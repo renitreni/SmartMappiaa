@@ -72,4 +72,21 @@ function resetClientForTests() {
   client = null;
 }
 
-module.exports = { ensureBucket, putObject, getObject, listObjects, deleteObjects, resetClientForTests };
+const s3Storage = { ensureBucket, putObject, getObject, listObjects, deleteObjects, resetClientForTests };
+
+// Resolved per call so tests and late config changes still see the right backend.
+let local = null;
+function backend() {
+  if (config.objectStorage.driver !== 'local') return s3Storage;
+  if (!local) local = require('./localStorage').create(config.objectStorage.localDir);
+  return local;
+}
+
+module.exports = {
+  ensureBucket: (...args) => backend().ensureBucket(...args),
+  putObject: (...args) => backend().putObject(...args),
+  getObject: (...args) => backend().getObject(...args),
+  listObjects: (...args) => backend().listObjects(...args),
+  deleteObjects: (...args) => backend().deleteObjects(...args),
+  resetClientForTests: () => backend().resetClientForTests(),
+};

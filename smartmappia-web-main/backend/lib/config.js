@@ -17,8 +17,13 @@ function toNumber(value, fallback) {
 }
 
 const config = {
+  // Built frontend (frontend/dist) served by this app for a single-origin deployment.
+  frontendDistDir: process.env.FRONTEND_DIST_DIR || '',
   database: {
     url: process.env.DATABASE_URL || '',
+    // SQLite is selected by SQLITE_PATH or a DATABASE_URL of the form sqlite:<file>.
+    sqlitePath: process.env.SQLITE_PATH
+      || (/^sqlite:/i.test(process.env.DATABASE_URL || '') ? process.env.DATABASE_URL : ''),
     poolMax: toNumber(process.env.DATABASE_POOL_MAX, 20),
     idleTimeoutMs: toNumber(process.env.DATABASE_IDLE_TIMEOUT_MS, 30000),
     connectionTimeoutMs: toNumber(process.env.DATABASE_CONNECTION_TIMEOUT_MS, 5000),
@@ -31,7 +36,14 @@ const config = {
     smtpPassword: process.env.SMTP_PASSWORD || '',
     from: process.env.MAIL_FROM || '',
   },
+  // Single-process mode (SQLite on shared hosting): no Redis realtime service, no MinIO.
+  realtime: {
+    local: (process.env.REALTIME_DRIVER || (process.env.SQLITE_PATH || /^sqlite:/i.test(process.env.DATABASE_URL || '') ? 'local' : '')) === 'local',
+  },
   objectStorage: {
+    driver: process.env.OBJECT_STORAGE_DRIVER
+      || ((process.env.SQLITE_PATH || /^sqlite:/i.test(process.env.DATABASE_URL || '')) && !process.env.OBJECT_STORAGE_ACCESS_KEY ? 'local' : 's3'),
+    localDir: process.env.OBJECT_STORAGE_LOCAL_DIR || './data/objects',
     endpoint: process.env.OBJECT_STORAGE_ENDPOINT || '',
     region: process.env.OBJECT_STORAGE_REGION || 'us-east-1',
     accessKey: process.env.OBJECT_STORAGE_ACCESS_KEY || '',

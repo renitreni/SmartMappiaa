@@ -1,7 +1,24 @@
 'use strict';
 
-const { Pool } = require('pg');
 const { config } = require('../config');
+
+const useSqlite = Boolean(config.database.sqlitePath);
+if (useSqlite) {
+  const sqlite = require('./sqlite');
+  sqlite.open(config.database.sqlitePath);
+  module.exports = {
+    driver: 'sqlite',
+    getPool() { throw new Error('getPool() is PostgreSQL-only; use database.query/transaction'); },
+    query: sqlite.query,
+    transaction: sqlite.transaction,
+    health: sqlite.health,
+    close: sqlite.close,
+    sqlite,
+  };
+  return;
+}
+
+const { Pool } = require('pg');
 
 let pool;
 
@@ -53,4 +70,4 @@ async function close() {
   await current.end();
 }
 
-module.exports = { getPool, query, transaction, health, close };
+module.exports = { driver: 'postgres', getPool, query, transaction, health, close };

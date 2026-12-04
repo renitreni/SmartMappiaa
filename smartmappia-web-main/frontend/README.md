@@ -356,14 +356,14 @@ team in Xcode before producing an App Store archive.
 
 ## Production
 
-Built on the VPS and served as static files by Nginx (apex and `www`), HTTPS via Certbot, Cloudflare
+Built on shared hosting and served as static files by Nginx (apex and `www`), HTTPS via Certbot, Cloudflare
 in front.
 
 ```bash
 git pull && npm install && npm run build
 ```
 
-> **Expect this on every VPS deploy.** Vite 8 uses the rolldown bundler, which needs a
+> **Expect this on every shared-hosting deploy.** Vite 8 uses the rolldown bundler, which needs a
 > platform-specific native binary. The committed `package-lock.json` was generated on Windows, so npm
 > skips the Linux one and the build fails with `Cannot find native binding`:
 >

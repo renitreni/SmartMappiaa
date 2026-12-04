@@ -13,7 +13,7 @@
 // evidence section E reads back.
 //
 // Run it against production by pointing PUBLIC_API_BASE at the live API, or
-// just run it ON the VPS, which is simpler and needs no extra config.
+// just run it ON the shared host, which is simpler and needs no extra config.
 // ---------------------------------------------------------------------
 require('dotenv').config();
 const { config } = require('../lib/config');

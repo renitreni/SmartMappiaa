@@ -4,13 +4,13 @@ API-owned login sessions and password recovery state are currently stored in SQL
 Supabase Auth still manages passwords and accounts; all other application data stays in Supabase.
 The session tables are created automatically, so `sql/app_gateway.sql` is not needed for this mode.
 
-Set `SESSION_SQLITE_PATH=/var/lib/smartmappia/auth.sqlite` on the VPS. The local default is
+Set `SESSION_SQLITE_PATH=/var/lib/smartmappia/auth.sqlite` on shared hosting. The local default is
 `backend/data/auth.sqlite` (gitignored). Keep the production database outside the checkout and
 preserve `SESSION_ENCRYPTION_KEY` across deployments. Sessions survive API restarts, expire after
 30 idle days or 90 total days, and are revoked by logout/password changes. Recovery links expire
 after one hour and completion tickets after 15 minutes; both are single-use.
 
-This store is for a single VPS with a persistent local disk. Multiple API servers would need
+This store is for a single shared host with a persistent local disk. Multiple API servers would need
 shared session storage. Use SQLite's online backup API rather than copying a live database file:
 
 ```bash
@@ -32,7 +32,7 @@ lines from one codebase and one driver fleet:
   (feature-flagged off by default via `SHOP_ENABLED`)
 
 **Node.js + Express** (plain JavaScript, CommonJS, no build step) on **Supabase** (Postgres 15, Auth,
-Storage, Realtime). Runs identically on a laptop and on the production VPS under PM2.
+Storage, Realtime). Runs identically on a laptop and on the production shared hosting under PM2.
 
 **Live:** `https://api.smartmappia.com` (Nginx + HTTPS, PM2 process `smartmappia-api`, Cloudflare in
 front).
@@ -324,7 +324,7 @@ it; RLS defends the path where a client uses the anon key directly.
 
 ## Production
 
-Deployed on a **Hostinger VPS**: Node under PM2 behind Nginx and Certbot, with Cloudflare in front.
+Deployed on a **Hostinger shared hosting**: Node under PM2 behind Nginx and Certbot, with Cloudflare in front.
 `app.set('trust proxy', 1)` is on so rate limits key on the real client IP.
 
 Redeploy:
@@ -478,4 +478,4 @@ record; push and realtime are best-effort.
   order. A migration adding a vertical-neutral reference is an open follow-up and has not been written.
 - `GET /:code/payment-instructions` has no rate limiter, unlike its siblings.
 - `ADMIN_API_KEY` / `DRIVER_API_KEY` / `PAYMENT_MODE` are legacy and read by no live code path.
-- `vercel.json` and `api/index.js` are **dead** — hosting is the Hostinger VPS only.
+- `vercel.json` and `api/index.js` are **dead** — hosting is the Hostinger shared hosting only.

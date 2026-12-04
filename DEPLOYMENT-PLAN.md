@@ -1,7 +1,150 @@
-# SmartMappia Docker Deployment Plan — Production Cutover
+# SmartMappia Shared-Hosting Deployment — `www.smartmappia.com`
 
-Target commit: `ce7c36b` ("Drop Supabase…") on branch `full`, already pushed to origin.
-Server: `root@187.127.100.178` (srv1777854, Ubuntu, Docker 29.6 + Compose v5.1.4, 83 GB free disk).
+Updated: **2026-12-04**. This is the canonical shared-hosting guide. The previous Docker cutover
+and `alabiq.yaramay.online` notes are retained below as historical appendices; do not use those
+commands on this target.
+
+- **SSH:** `ssh -p 65002 u805024096@178.16.135.22`
+- **Website:** `https://www.smartmappia.com/`
+- **API:** `https://www.smartmappia.com/api` (same origin; no API subdomain)
+- **Backend:** `/home/u805024096/smartmappia-api`
+- **Web root:** `/home/u805024096/domains/smartmappia.com/public_html`
+- **Database:** `/home/u805024096/smartmappia-api/data/smartmappia.db`, outside the web root
+
+> **Status: full stack deployed and verified 2026-12-04.** API health and SQLite are operational,
+> the SPA deep-link fallback works, and the authentication endpoint responds. See §7.
+
+## 1. Live topology
+
+```text
+smartmappia.com ──301──> https://www.smartmappia.com/
+www.smartmappia.com ────> Apache/CloudLinux Passenger
+                              └─ ONE Node.js process (~/smartmappia-api/server.js)
+                                   ├─ /api/* → Express routes + in-process SSE
+                                   ├─ other routes → frontend/dist + BrowserRouter fallback
+                                   ├─ SQLite at ~/smartmappia-api/data/smartmappia.db
+                                   └─ local object storage outside the web root
+```
+
+The hosting `cloudlinux-selector` CLI is installed, but its integration is broken because
+`/etc/cl.cpapi/domains.py` is absent. Passenger is therefore configured directly in the site's
+`.htaccess`. Preserve its `PassengerAppRoot`, `PassengerNodejs`, `PassengerAppType`,
+`PassengerStartupFile`, and canonical HTTPS/www directives during deployments.
+
+The backend uses `FRONTEND_DIST_DIR=/home/u805024096/domains/smartmappia.com/public_html` to serve
+the built SPA. Unknown `/api/*` routes remain JSON 404 responses. Do not restore the old static-only
+SPA rewrite to `index.html`; Passenger must receive non-file routes.
+
+## 2. Runtime rules
+
+- Run exactly one Passenger writer/process for SQLite. Never start a second `node server.js`, PM2,
+  Docker, nginx, Redis, MinIO, or port-bound process on this shared host.
+- Use Node 22 from `~/node22` and `SQLITE_DRIVER=node`. The `better-sqlite3` native binary is not
+  used on this host.
+- Passenger supplies its socket through `PORT`; the `.env` fallback port does not override it.
+- Restart after backend changes with:
+
+  ```bash
+  ssh -p 65002 u805024096@178.16.135.22     'mkdir -p ~/smartmappia-api/tmp && touch ~/smartmappia-api/tmp/restart.txt'
+  ```
+
+- Keep `.env`, SQLite files, object storage, logs, tests, dependencies, and backups outside the
+  public web root. Never commit or upload secrets into frontend `dist`.
+
+## 3. Build and test locally
+
+```bash
+cd smartmappia-web-main/backend
+npm test
+
+cd ../frontend
+# .env must contain VITE_API_BASE=https://www.smartmappia.com
+npm test
+npm run build
+test -f dist/index.html
+```
+
+Use the absolute same-origin URL rather than `/` for the normal production build so the same env
+also works for Capacitor. A web-only Docker build may explicitly use `VITE_API_BASE=/`.
+
+## 4. Deploy an update
+
+1. Run all tests and the frontend build. Back up the current web root, changed backend files,
+   backend `.env`, and SQLite database before changing files.
+2. Upload backend source without replacing `.env`, `data/`, `node_modules/`, or logs. Upload
+   frontend `dist` contents to the confirmed dedicated web root; do not upload backend files.
+3. Keep `PUBLIC_WEB_URL` and `PUBLIC_API_BASE` set to `https://www.smartmappia.com`, and keep
+   `FRONTEND_DIST_DIR` pointed at the web root.
+4. Restart Passenger using `tmp/restart.txt`, then run every check in §6.
+5. Do not use `rsync --delete` unless the destination and backup have both been verified. Preserve
+   `.htaccess`; the built static-only copy must not overwrite the live Passenger configuration.
+
+## 5. Backup and rollback
+
+Backups belong in `~/smartmappia-backups` with mode 700. Use SQLite's online backup mechanism for a
+live database rather than copying only its main file. Verify the backup with the application's
+SQLite adapter so its registered functions are available:
+
+```bash
+cd ~/smartmappia-api
+set -a; . ./.env; set +a
+~/node22/bin/node -e 'const db=require("./lib/database/pool"); console.log(db.sqlite.raw().prepare("pragma integrity_check").get().integrity_check); db.close();'
+```
+
+For frontend rollback, restore the prior web-root backup and reinstate the current Passenger
+`.htaccess`. For backend rollback, restore compatible source and restart Passenger. Roll back the
+database only with its matching code and while the app is stopped. Keep off-host backups and test
+restoration periodically.
+
+## 6. Acceptance checks
+
+```bash
+curl -fsS https://www.smartmappia.com/api/health
+# {"status":"ok","db":"connected",...}
+curl -fsS -o /dev/null -w '%{http_code}\n' https://www.smartmappia.com/
+# 200
+curl -fsS -o /dev/null -w '%{http_code}\n' https://www.smartmappia.com/portal/login
+# 200 (SPA fallback)
+curl -sS -o /dev/null -w '%{http_code}\n' https://www.smartmappia.com/api/not-a-route
+# 404 JSON, never index.html
+```
+
+Also check HTTPS/apex redirects, browser console/network requests, login/logout, enabled service
+domains, uploads and signed private downloads, SSE/polling, and persistence after a Passenger
+restart. Mobile builds must call `https://www.smartmappia.com`, not the retired API subdomain.
+Run SQLite `integrity_check` after database changes.
+
+## 7. Deployment log
+
+### 2026-12-04 — same-origin full stack live ✅
+
+- Added optional `FRONTEND_DIST_DIR` static/SPA hosting to Express and kept unmatched API routes as
+  JSON 404s. Added focused backend coverage; 221 backend tests and 18 frontend tests passed.
+- Changed the production frontend API base to `https://www.smartmappia.com` and rebuilt `dist`.
+- Backed up the site and backend as `~/smartmappia-backups/pre-single-origin-20261204-034829.tgz`
+  plus timestamped source/env files. Existing SQLite data and object storage were not replaced.
+- Configured CloudLinux Passenger directly in `.htaccess` using `~/node22/bin/node` and
+  `~/smartmappia-api/server.js` because the selector integration is unavailable.
+- Public verification passed repeatedly: `/api/health` 200 with connected DB, `/` 200,
+  `/portal/login` 200, unknown API route 404 JSON, and login validation 400 JSON. The Passenger
+  process remained active and SQLite `integrity_check` returned `ok`.
+
+### 2026-11-24 — shared-hosting frontend live
+
+- Deployed the static frontend to the dedicated web root and verified the landing page, assets,
+  HTTPS/www redirects, and SPA routes. The API was not yet public; this was superseded by the
+  same-origin deployment above.
+
+---
+
+# Appendix A — Legacy Docker cutover (historical)
+
+> The remainder describes the previous legacy Docker deployment. Preserve it
+> for incident history and the existing `alabiq.yaramay.online` setup only. It is not the plan for
+> `u805024096@178.16.135.22:65002`, and its PostgreSQL/MinIO/nginx commands do not enable SQLite.
+
+Original target commit: `ce7c36b` ("Drop Supabase…") on branch `full`, already pushed to origin.
+Original server: shared hosting (Ubuntu, Docker 29.6 + Compose v5.1.4, 83 GB free disk).
 
 ---
 
@@ -50,7 +193,7 @@ Old schema differs from the new baseline (old tables FK to `auth.users`; new bas
 ```sh
 mkdir -p csv && cd csv
 psql "$SUPABASE_DB_URL" -f backend/scripts/supabase-export.sql   # writes CSVs into ./csv
-scp -r csv root@187.127.100.178:/opt/SmartMappiaa/import/
+scp -r csv <user>@<host>:/opt/SmartMappiaa/import/
 ```
 
 `SUPABASE_DB_URL` is the direct Postgres connection string from the Supabase dashboard (pooler host `:6543` with `?pgbouncer=true&connection_limit=1` also works). The old and new schemas are **column-for-column identical** for all 43 public tables (verified by diff), so no table restructuring — only the `auth.users` → `app_users` mapping, which keeps UUIDs so every FK stays valid.
@@ -147,7 +290,7 @@ New checkout at `/opt/SmartMappiaa/smartmappia-docker` (old checkout left untouc
 1. Server-side `docker-compose.yml` (backup `docker-compose.yml.bak-20261022`): added `ports: ["127.0.0.1:4001:4000"]` to the `api` service, then `docker compose up -d api` to recreate. Verified externally: login → HTTP 200 with token.
 2. Same change committed to the repo, so the next deploy can't silently revert it. **The port mapping now lives in the base file AND the overlay — this is deliberate** (Compose v2 renders a single deduped binding when both files are used), so both `docker compose up -d` and the documented `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d` produce a working API.
 
-**Prevention checklist — run after ANY `docker compose` operation on srv1777854:**
+**Prevention checklist — run after ANY `docker compose` operation on the shared host:**
 - `ss -tlnp | grep 4001` — must show a listener bound to `127.0.0.1:4001`.
 - `curl -sS -o /dev/null -w '%{http_code}' -X POST https://api.smartmappia.com/api/auth/login -H 'Content-Type: application/json' -d '{"email":"x@x.x","password":"x"}'` — expect `401` (reachable, auth-rejected). **502 or timeout = port mapping lost; a "network error" report from users almost always means this.**
 - Watch for the tell-tale: `docker ps` shows the API container "Up N hours" with **no published ports** while the site is down.
@@ -190,7 +333,7 @@ docker compose up -d api      # Restart API container
 - REMAINING GAPS: SMTP not configured (password-reset emails fail — D3); GitHub deploy key not registered (deploys flow via `git push server-deploy full`); the archived Rizzkkk PAT should be rotated; nightly DB/object backups not yet scheduled.
 
 - Commit `affa193` (cutover tooling) + plan updates pushed to `renitreni/SmartMappiaa` (canonical remote; HEAD `b1eb157`).
-- NOTE: the server's old checkout tracks `github.com/Rizzkkk/SmartMappiaa` — a different repo without these commits. Server has no GitHub key, so the branch is pushed from local to a bare repo on the server (`git remote add server-deploy root@187.127.100.178:/opt/SmartMappiaa/smartmappiaa.git`) and the deploy dir is a real `git clone` of it, with `origin` set to `git@github.com:renitreni/SmartMappiaa.git` for when a deploy key is registered. Also: a live GitHub PAT is embedded in the old checkout's origin URL — rotate it.
+- NOTE: the server's old checkout tracks `github.com/Rizzkkk/SmartMappiaa` — a different repo without these commits. Server has no GitHub key, so the branch is pushed from local to a bare repo on the server (`git remote add server-deploy <user>@<host>:/opt/SmartMappiaa/smartmappiaa.git`) and the deploy dir is a real `git clone` of it, with `origin` set to `git@github.com:renitreni/SmartMappiaa.git` for when a deploy key is registered. Also: a live GitHub PAT is embedded in the old checkout's origin URL — rotate it.
 - Deployed to `/opt/SmartMappiaa/smartmappiaa-docker/smartmappia-web-main`; previous rsync copy kept at `/opt/SmartMappiaa/smartmappiaa-docker-rsync-backup` until cutover is verified.
 - Re-clone kept the same compose project name, so the existing Docker Postgres/Redis/MinIO **volumes were reused — all data preserved** (7 migrations, 4 buckets, 48 tables verified after the swap).
 - `.env` (compose) and `backend/.env` written server-side with on-server-generated secrets; Supabase/session keys stripped; `APP_SIGNING_KEY` added. **SMTP keys still missing (D3)** — password reset emails will fail until supplied.
@@ -204,3 +347,76 @@ docker compose up -d api      # Restart API container
 - **ETL importer:** `backend/scripts/import-supabase.js` (`import` / `verify` / `cleanup`) + `backend/scripts/supabase-export.sql` (psql `\copy` generator). New dep `pg-copy-streams`. npm aliases `import:supabase*`.
 - **Prod compose overlay:** `docker-compose.prod.yml` — publishes API as `127.0.0.1:4001:4000`; run with `-f docker-compose.yml -f docker-compose.prod.yml`.
 - **Smoke-tested locally:** baseline migrations + seed on throwaway Postgres 16 → synthetic 5-user `auth_users.csv` + `profiles.csv`/`merchants.csv` → import, re-run (idempotent: 0 inserted), bcrypt verify on imported hash, banned→disabled mapping, live-traffic tripwire (refuses with 1 session row), cleanup. Full suite **217/217 green**.
+
+---
+
+## 6. alabiq.yaramay.online — Additional Production Hostname
+
+**Purpose:** Serve the Smart Mappia frontend SPA **and** API under a single hostname on the shared hosting (Hostinger). The domain `yaramay.online` is already hosted on this server (§1 Neighbors).
+
+### 6.1 What it serves
+| Path | Upstream |
+|---|---|
+| `/api/*` (including `/api/events` SSE) | `http://127.0.0.1:4001` (docker `api` container) |
+| `/*` (all other routes) | Static frontend `dist` — SPA fallback to `/index.html` |
+
+Both frontends (`smartmappia.com` and `alabiq.yaramay.online`) share the **same** API container and database. They are separate entry points with independent TLS certificates.
+
+### 6.2 DNS & TLS
+- **A record:** `alabiq.yaramay.online` → `178.16.135.22`
+- **Certificate:** Certbot (Let's Encrypt) on the host nginx. Run once after DNS propagates:
+  ```bash
+  certbot --nginx -d alabiq.yaramay.online
+  ```
+  Certbot will create the HTTPS `server` block; you then add the proxy directives below.
+
+### 6.3 Nginx configuration
+File: `smartmappia-web-main/backend/deploy/nginx-alabiq.conf.example` (in repo).
+Add the directives to the HTTPS `server` block Certbot creates for `alabiq.yaramay.online`.
+
+Key directives (see the example file for full block):
+- `client_max_body_size 12m;` — matches `api.smartmappia.com`
+- `location = /api/events` — SSE-safe proxy to `127.0.0.1:4001` (buffering off, 75 s timeouts, `Connection ""`)
+- `location /api/` — proxy to `http://127.0.0.1:4001/api/`
+- `location /` — root `/opt/SmartMappiaa/smartmappia-web-main/alabiq-dist` (or symlink to main `dist`), `try_files $uri $uri/ /index.html;`
+
+The frontend `dist` can be the same build as `smartmappia.com` if `VITE_API_BASE` is set to a relative path (`/`) or the same-origin API URL. See §6.4.
+
+### 6.4 Backend CORS (`backend/.env`)
+Add the origin to `CORS_ORIGINS` (comma-separated):
+```bash
+CORS_ORIGINS=https://smartmappia.com,https://www.smartmappia.com,https://alabiq.yaramay.online,https://localhost,capacitor://localhost
+```
+Restart the API container after changing `.env`:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d api
+```
+
+### 6.5 Frontend build (`frontend/.env`)
+For the `alabiq.yaramay.online` build, set:
+```bash
+VITE_API_BASE=https://alabiq.yaramay.online
+```
+This makes API calls same-origin (no CORS preflight) and avoids hard-coding `api.smartmappia.com`.
+Build & deploy:
+```bash
+cd smartmappia-web-main/frontend
+cp .env.example .env
+# edit VITE_API_BASE=https://alabiq.yaramay.online
+npm run build
+# copy dist to /opt/SmartMappiaa/smartmappia-web-main/alabiq-dist (or symlink)
+```
+
+### 6.6 Realtime / SSE
+The `/api/events` endpoint is proxied through nginx with `proxy_buffering off` and long timeouts (see example config). The same `REALTIME_PUBLISH_TOKEN` and Redis-backed `realtime` container serve both hostnames.
+
+### 6.7 Verification checklist
+- [ ] DNS A record resolves to the shared host
+- [ ] `certbot --nginx -d alabiq.yaramay.online` succeeds
+- [ ] Nginx config includes SSE-safe `/api/events` block + `client_max_body_size 12m`
+- [ ] `CORS_ORIGINS` in `backend/.env` includes `https://alabiq.yaramay.online` and API container restarted
+- [ ] Frontend built with `VITE_API_BASE=https://alabiq.yaramay.online` and deployed to nginx root
+- [ ] `https://alabiq.yaramay.online/` loads the SPA (200, no console errors)
+- [ ] `https://alabiq.yaramay.online/api/auth/login` returns `401` (not 502/404)
+- [ ] `curl -N https://alabiq.yaramay.online/api/events?topic=test` opens SSE stream (401 expected without auth)
+- [ ] Mobile Capacitor builds (if used) include the origin in their allow-lists

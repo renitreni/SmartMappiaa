@@ -1,6 +1,7 @@
 const express = require('express');
 const database = require('../lib/database/pool');
 const { authenticate } = require('../middleware/auth');
+const { config } = require('../lib/config');
 
 const router = express.Router();
 const PUBLIC_TOPIC = /^(booking-SM-[A-Za-z0-9-]+|fd-order-FD-[A-Za-z0-9-]+|shop-order-SH-[A-Za-z0-9-]+)$/;
@@ -33,6 +34,7 @@ router.get('/', async (req, res) => {
     console.error('event authorization failed:', err);
     return res.status(503).json({ error: 'Live updates are temporarily unavailable' });
   }
+  if (config.realtime.local) return require('../lib/localRealtime').subscribe(topic, req, res);
   const base = process.env.REALTIME_INTERNAL_URL || 'http://realtime:4100';
   const abort = new AbortController();
   res.on('close', () => abort.abort());

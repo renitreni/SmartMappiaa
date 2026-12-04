@@ -22,6 +22,14 @@ const { startDispatchSweeper } = require('./lib/dispatch');
 
 const PORT = process.env.PORT || 4000;
 
+// SQLite has no separate migration step in deployment: bring the schema current at boot.
+const database = require('./lib/database/pool');
+if (database.driver === 'sqlite') {
+  const { migrateSqlite } = require('./lib/database/sqliteMigrate');
+  const { applied } = migrateSqlite(database.sqlite);
+  if (applied.length) console.log(`SQLite migrations applied: ${applied.join(', ')}`);
+}
+
 // Loud safety net: auto-verify short-circuits real payment review and MUST be
 // off in production. Surface it at boot so a mis-set .env can't hide.
 if (config.autoVerifyTestMode) {
@@ -34,7 +42,7 @@ if (config.autoVerifyTestMode) {
 app.listen(PORT, () => {
   console.log(`Smart Mappia API running on http://localhost:${PORT}`);
   // Grab-style dispatch: expire 30s driver offers and cascade to the next
-  // driver. Long-running server only (Hostinger VPS / local); on serverless
+  // driver. Long-running server only (shared hosting / local); on serverless
   // there is no interval — jobs still surface via the open-pool fallback.
   startDispatchSweeper();
   startErrorLogPruner();

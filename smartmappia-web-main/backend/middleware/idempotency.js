@@ -5,7 +5,7 @@
 // (same user + route + key) replay the ORIGINAL response instead of
 // re-executing — so a flaky network can't create two orders or double-
 // record a payment. In-memory per process, which matches how rate
-// limiting already works here (single VPS; best-effort per instance on
+// limiting already works here (single shared host; best-effort per instance on
 // serverless). Gateway webhooks get DB-level idempotency on top via the
 // unique order_payments.gateway_transaction_id index.
 // ---------------------------------------------------------------------

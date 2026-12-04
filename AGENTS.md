@@ -15,15 +15,30 @@ one driver fleet, three service lines:
 2. **Food Delivery** — restaurant ordering within 15 km (live)
 3. **Ecommerce** — partner-store goods (**feature-flagged off** by default via `SHOP_ENABLED`)
 
-Live: `https://smartmappia.com` + `https://api.smartmappia.com`
-Server: Hostinger VPS `srv1777854` (`root@187.127.100.178`, Ubuntu, Docker 29 + Compose v5).
+Live full stack: `https://www.smartmappia.com/` on Hostinger shared hosting
+(`u805024096@178.16.135.22:65002`, same-origin API deployed 2026-12-04). The API is
+`https://www.smartmappia.com/api`; `api.smartmappia.com` is unused. CloudLinux Passenger runs
+`~/smartmappia-api/server.js`, which serves both `/api` and the built SPA through
+`FRONTEND_DIST_DIR=~/domains/smartmappia.com/public_html`. The hosting Node-selector CLI is broken
+(missing `/etc/cl.cpapi/domains.py`), so the working Passenger directives are maintained directly in
+the site's `.htaccess`. The Docker stack is PostgreSQL-backed.
+**SQLite is supported** (set `SQLITE_PATH`): `lib/database/sqlite.js` + `translate.js` run the
+existing PG-style repository SQL on SQLite, schema in `migrations/sqlite/`, PL/pgSQL functions ported
+to `lib/database/functions.js`, in-process SSE (`lib/localRealtime.js`) and disk object storage
+(`lib/localStorage.js`) replace Redis/MinIO. Driver: `SQLITE_DRIVER=node` uses `node:sqlite`
+(Node ≥ 22.13) — required on the shared host, where the `better-sqlite3` native binary segfaults.
+Shared host layout: backend in `~/smartmappia-api` (+ `data/`), frontend `dist` in the site's
+`public_html`, Node 22 in `~/node22`; run scripts with `set -a; . ./.env; set +a`. Seed role accounts
+with `node scripts/seed-role-users.js`. Restart Passenger with
+`mkdir -p ~/smartmappia-api/tmp && touch ~/smartmappia-api/tmp/restart.txt`; do not start an ad-hoc
+port-bound server.
 
 ---
 
 ## 2. Current architecture (as of 2026-11 — post-Supabase)
 
-**The platform migrated OFF Supabase in Oct 2026.** Production is now a self-contained
-Docker stack. Anything still describing Supabase (`archive/README-legacy-supabase.md`,
+**The backend migrated OFF Supabase in Oct 2026.** The Docker runtime is a self-contained
+stack; the shared-hosting frontend was deployed separately on 2026-11-24. Anything still describing Supabase (`archive/README-legacy-supabase.md`,
 parts of `backend/README.md`, `archive/PROJECT-ANALYSIS-2026-10-06.md`) is **stale** —
 trust `DOCKER.md`, `DEPLOYMENT-PLAN.md`, and this file instead.
 
@@ -42,13 +57,17 @@ trust `DOCKER.md`, `DEPLOYMENT-PLAN.md`, and this file instead.
 | CI | GitHub Actions: unsigned iOS simulator build (`.github/workflows/ios-build.yml`) |
 | Legacy | PM2 process `smartmappia-api` on `127.0.0.1:4000` kept for rollback only |
 
-### Production topology (DEPLOYMENT-PLAN.md §5)
+### Live shared-hosting topology (DEPLOYMENT-PLAN.md §1)
 
 ```
-smartmappia.com      → nginx static dist (rebuilt from repo)
-api.smartmappia.com  → nginx → 127.0.0.1:4001 (docker api)   [SSE-safe /api/events block kept]
-compose network      → postgres, redis, minio, realtime, api  [private, no host ports]
+smartmappia.com       → 301 https://www.smartmappia.com
+www.smartmappia.com   → Apache/CloudLinux Passenger → ~/smartmappia-api/server.js
+                          ├─ /api/* → Express routes + SQLite + local SSE/object storage
+                          └─ all other routes → built frontend dist + SPA fallback
 ```
+
+Docker/VPS reference only: nginx publishes `127.0.0.1:4001` to the compose API, with private
+Postgres, Redis, MinIO, realtime, and API containers.
 
 ---
 
@@ -62,7 +81,7 @@ SmartMappiaa/                        ← git repo root (work here)
 │   ├── README-legacy-supabase.md    ⚠ pre-Docker install guide — historical only
 │   └── PROJECT-ANALYSIS-2026-10-06.md ⚠ pre-migration analysis — historical only
 ├── DEPLOYMENT-PLAN.md               ✅ current: cutover plan, topology, env plan, incident log
-├── .smartmappia-server-credentials.env   SSH creds for prod VPS (git-excluded; never commit)
+├── .smartmappia-server-credentials.env   SSH creds for shared hosting (git-excluded; never commit)
 ├── SmartMappiaa-backup-*.bundle     71 MB git bundle backup (gitignored)
 ├── .tmp-server-src/                 ad-hoc copies of FoodAdmin.jsx / ShopAdmin.jsx (Oct 28)
 └── smartmappia-web-main/            ← the actual application
@@ -202,7 +221,7 @@ npm run reset:orders · delete:account
 5. `/admin/ferdz` demo route in the prod route table — ensure it's protected/disabled.
 6. `AUTO_VERIFY_STCPAY_TEST_MODE` foot-gun (see §4).
 7. No frontend 404 catch-all (unknown routes render blank).
-8. No staging env — dev → prod VPS directly.
+8. No staging env — dev → prod shared hosting directly.
 9. Root `.gitignore` doesn't cover `.env*` broadly; credentials safety relies on
    `.git/info/exclude` (machine-local) for some files.
 10. Server credentials file + token-bearing remote live in the working tree — never
@@ -213,7 +232,7 @@ npm run reset:orders · delete:account
 ## 9. Working agreements for AI sessions
 
 - Work in `smartmappia-web-main/`; the repo root holds docs/backups only.
-- **Never** SSH to the prod VPS or touch live pages unless the owner explicitly asks.
+- **Never** SSH to the prod shared host or touch live pages unless the owner explicitly asks.
 - Targeted edits only; match existing naming/structure; no new dependencies without asking.
 - Backend: CommonJS, no build step, no TypeScript. Frontend: ESM + JSX.
 - Run `npm test` in `backend/` after changing money/auth/dispatch/repository logic.
@@ -230,7 +249,7 @@ npm run reset:orders · delete:account
 |---|---|
 | Current system truth | this file → `smartmappia-web-main/DOCKER.md` |
 | Repo landing / orientation | `README.md` |
-| Prod topology, cutover, incidents | `DEPLOYMENT-PLAN.md` (§1 layout, §5 topology, §10 log) |
+| Shared-hosting target, SQLite prerequisite, legacy deployment incidents | `DEPLOYMENT-PLAN.md` (current plan first; legacy Docker/alabiq appendix second) |
 | Historical pre-Docker analysis | `archive/` (⚠ both files predate the Docker migration) |
 | Backend endpoint/auth details | `smartmappia-web-main/backend/README.md` (⚠ partially stale) |
 | Env var reference | `backend/.env.example`, `frontend/.env.example`, `.env.docker.example` |

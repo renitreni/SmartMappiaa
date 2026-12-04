@@ -5,7 +5,7 @@
 // high-risk endpoints (payment-proof upload, public code lookups, driver
 // accept/location). All are IP-keyed (express-rate-limit default).
 //
-// PRODUCTION NOTE: behind a reverse proxy (Nginx on the VPS) set
+// PRODUCTION NOTE: behind a reverse proxy (Nginx on shared hosting) set
 //   app.set('trust proxy', 1)
 // so the real client IP is used for keying — otherwise every request looks
 // like it comes from the proxy and all users share a single bucket.

@@ -179,7 +179,7 @@ async function acceptRide(req, res) {
 // roughly the old 12s cadence while the map still feels live.
 //
 // State is a module-level Map, i.e. per-process. That is correct on the
-// long-running VPS (one process — the same assumption lib/dispatch.js's
+// long-running server (one process — the same assumption lib/dispatch.js's
 // sweeper already makes). On serverless each instance would keep its own
 // clock and throttle less aggressively; it degrades toward "write/broadcast
 // every ping", never toward dropping a ride's updates.

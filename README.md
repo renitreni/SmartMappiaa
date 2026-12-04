@@ -11,7 +11,7 @@ Food Delivery, and Ecommerce (feature-flagged) from one codebase and one driver 
 | File | What it is |
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | **System guide** — current architecture, invariants, layout, env, commands, risks. Read first. |
-| [`DEPLOYMENT-PLAN.md`](DEPLOYMENT-PLAN.md) | Production topology, cutover plan, incident log |
+| [`DEPLOYMENT-PLAN.md`](DEPLOYMENT-PLAN.md) | Shared-hosting deployment plan (`www.smartmappia.com`, SQLite target) and legacy deployment notes |
 | [`smartmappia-web-main/DOCKER.md`](smartmappia-web-main/DOCKER.md) | Docker dev stack — how to run everything locally |
 | [`smartmappia-web-main/backend/README.md`](smartmappia-web-main/backend/README.md) | Backend endpoints & auth details (partially pre-migration) |
 

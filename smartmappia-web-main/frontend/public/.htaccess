@@ -1,0 +1,14 @@
+DirectoryIndex index.html
+Options -Indexes
+RewriteEngine On
+
+# Canonical public entry point. The SSL certificate must cover both apex and www.
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^www\.smartmappia\.com$ [NC]
+RewriteRule ^ https://www.smartmappia.com%{REQUEST_URI} [R=301,L]
+
+# Serve real assets directly; send client-side routes to the React entry point.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+RewriteRule ^ index.html [L]

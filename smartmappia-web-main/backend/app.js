@@ -6,6 +6,8 @@
 //   - server.js   -> normal long-running server on your machine
 //   - api/index.js -> serverless function on Vercel
 // ---------------------------------------------------------------------
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -34,7 +36,7 @@ const { reportFatal } = require('./lib/errorLog');
 
 const app = express();
 
-// Behind the Nginx reverse proxy on the VPS: trust the first proxy hop so the
+// Behind the Nginx reverse proxy on shared hosting: trust the first proxy hop so the
 // real client IP (X-Forwarded-For) is used for rate limiting, not the proxy's.
 app.set('trust proxy', 1);
 
@@ -43,6 +45,8 @@ app.set('trust proxy', 1);
 // posture doesn't silently drift if helmet's defaults change.
 app.use(
   helmet({
+    // helmet's default CSP would block the SPA's Google Maps/inline scripts when this app serves it.
+    contentSecurityPolicy: config.frontendDistDir ? false : undefined,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     hsts: { maxAge: 15552000, includeSubDomains: true }, // 180 days
     referrerPolicy: { policy: 'no-referrer' },
@@ -85,7 +89,7 @@ app.use(requestContext);
 // used to exhaust memory before validation ever runs.
 app.use(express.json({ limit: '100kb' }));
 
-// Rate limiting. Effective on a single server/VPS; on serverless it's best-effort
+// Rate limiting. Effective on a single server; on serverless it's best-effort
 // per-instance. General cap on the whole API, stricter on auth to slow brute force.
 // The general cap is 240/min because map-heavy screens (live tracking + the
 // location picker) legitimately make many small read calls per minute; the
@@ -176,10 +180,24 @@ app.use('/api/route', routeRoutes);
 app.use('/api/food', foodRoutes);
 app.use('/api/locations', locationRoutes);
 
-// Friendly root
-app.get('/', (req, res) => {
-  res.json({ name: 'Smart Mappia API', status: 'running' });
+// Unknown /api paths are always JSON 404s, never the SPA shell.
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'Not found' });
 });
+
+const frontendDist = config.frontendDistDir && path.resolve(config.frontendDistDir);
+if (frontendDist && fs.existsSync(path.join(frontendDist, 'index.html'))) {
+  // Single-origin deployment: serve the built SPA from this app (frontend built with VITE_API_BASE=/).
+  app.use(express.static(frontendDist, { index: false, maxAge: '1h' }));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+} else {
+  // Friendly root
+  app.get('/', (req, res) => {
+    res.json({ name: 'Smart Mappia API', status: 'running' });
+  });
+}
 
 // 404 fallback for anything unmatched
 app.use((req, res) => {

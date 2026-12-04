@@ -16,8 +16,13 @@
 const url = process.env.REALTIME_INTERNAL_URL || 'http://realtime:4100';
 const key = process.env.REALTIME_PUBLISH_TOKEN || '';
 const { fetchWithTimeout } = require('./httpTimeout');
+const { config } = require('./config');
 
 async function broadcast(topic, event, payload) {
+  if (config.realtime.local) {
+    require('./localRealtime').publish(topic, event, payload);
+    return;
+  }
   try {
     // 3s. The header above promises realtime never blocks the request, and
     // that was true for ERRORS but not for LATENCY -- these calls are

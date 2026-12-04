@@ -20,7 +20,7 @@
 // compare-and-swap on the job itself (assigned_driver_id / deliveries
 // .driver_id still null). Two drivers can never both win.
 //
-// The sweeper (expiring stale offers) runs in-process on the VPS server
+// The sweeper (expiring stale offers) runs in-process on shared hosting server
 // (started from server.js). State lives in the DB, so a restart resumes
 // cleanly. On serverless there is no sweeper — jobs still reach drivers
 // through the open-pool fallback.
@@ -391,7 +391,7 @@ async function releaseFoodDelivery(
 
 // Watchdog: a rider who accepted but whose GPS has gone silent past
 // abandonMinutes (and hasn't picked up yet) is treated as disconnected — the
-// order is released and re-offered. Runs in-process on the VPS alongside the
+// order is released and re-offered. Runs in-process on shared hosting alongside the
 // offer sweeper (no watchdog on serverless; the open pool still catches jobs).
 async function sweepAbandonedDeliveries() {
   const staleBefore = Date.now() - config.dispatch.abandonMinutes * 60 * 1000;
