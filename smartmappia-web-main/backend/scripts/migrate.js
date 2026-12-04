@@ -2,7 +2,8 @@
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const crypto = require('node:crypto');
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
+const { migrationChecksums } = require('./lib/migrationChecksum');
 const { getPool, close } = require('../lib/database/pool');
 
 const MIGRATIONS_DIR = path.join(__dirname, '../migrations/postgres');
@@ -25,12 +26,12 @@ async function runMigrations() {
       .sort();
     for (const name of files) {
       const sql = await fs.readFile(path.join(MIGRATIONS_DIR, name), 'utf8');
-      const checksum = crypto.createHash('sha256').update(sql).digest('hex');
+      const { canonical: checksum, accepted } = migrationChecksums(sql);
       const applied = await client.query(
         'SELECT checksum FROM public.schema_migrations WHERE name = $1', [name],
       );
       if (applied.rowCount) {
-        if (applied.rows[0].checksum.trim() !== checksum) {
+        if (!accepted.has(applied.rows[0].checksum.trim())) {
           throw new Error(`Applied migration ${name} was changed; create a new migration instead`);
         }
         console.log(`already applied: ${name}`);

@@ -6,6 +6,25 @@ const merchant = require('../controllers/merchantController');
 const merchantOrders = require('../controllers/merchantOrdersController');
 const hours = require('../controllers/merchantHoursController');
 const merchantRepository = require('../repositories/merchantRepository');
+const database = require('../lib/database/pool');
+
+// Resolve ownership from the authenticated session, never a supplied merchant id.
+router.get('/catalog-review', requireMerchant, async (req, res) => {
+  try {
+    const owned = await merchantRepository.getByOwner(req.merchantOwnerId);
+    if (!owned) return res.status(404).json({ error: 'No business profile is linked to this account' });
+    const { rows } = await database.query(
+      `SELECT source_key,name,category,image_url,review FROM catalog_import_entries
+       WHERE merchant_id=$1 AND status='draft' ORDER BY category,name`, [owned.id]);
+    const table = owned.vertical === 'shop' ? 'products' : 'menu_items';
+    const totals = await database.query(
+      `SELECT count(*)::int total,count(*) FILTER(WHERE is_available)::int available FROM ${table} WHERE merchant_id=$1`, [owned.id]);
+    return res.json({ merchant: owned.name, ...totals.rows[0], draftCount: rows.length, drafts: rows });
+  } catch (error) {
+    console.error('catalog review:', error.message);
+    return res.status(500).json({ error: 'Could not load catalog review' });
+  }
+});
 
 const BUSINESS_FIELDS = {
   name: { type: 'string', required: true, maxLength: 120 },

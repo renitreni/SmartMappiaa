@@ -73,6 +73,7 @@ export function mapMerchantToCard(merchant, delivery) {
     // fields — portal/lib/storeHours.js reads an absent `hours` as "cannot
     // say" and shows nothing, which an empty array would defeat.
     isOpen: merchant.isOpen,
+    previewOnly: merchant.previewOnly,
     hours: merchant.hours,
     todayWeekday: merchant.todayWeekday,
     opensNext: merchant.opensNext || null,

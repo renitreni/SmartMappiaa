@@ -32,7 +32,7 @@ const tagStyles = {
 };
 
 export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
-  const closed = listing.isOpen === false;
+  const closed = listing.isOpen === false && !listing.previewOnly;
   const reopens = reopensLabel(listing);
   const hours = todayHoursLabel(listing);
 
@@ -94,6 +94,9 @@ export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
             </span>
             <span className="text-white text-xs font-bold">{reopens}</span>
           </span>
+        )}
+        {listing.previewOnly && (
+          <span className="absolute bottom-4 left-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-amber-800">Catalog preview</span>
         )}
 
         {!closed && (

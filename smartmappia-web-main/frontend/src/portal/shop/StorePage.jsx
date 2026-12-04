@@ -263,8 +263,14 @@ export default function StorePage() {
     <PortalShell title={store.name} subtitle={store.cuisine_type} onBack={() => navigate('/shop')} wide>
       {store.address && <p className="text-sm text-brand-grey mb-4">{store.address}</p>}
 
-      <ClosedBanner merchant={store} noun="store" />
-      <OpeningHoursCard merchant={store} />
+      {store.previewOnly ? (
+        <Card className="p-4 mb-4 border-amber-300 bg-amber-50">
+          <p className="font-bold text-brand-dark text-sm">Catalog preview</p>
+          <p className="text-xs text-brand-grey mt-0.5">Browse this shop's products. Ordering is unavailable until prices and the pickup location are confirmed.</p>
+        </Card>
+      ) : (
+        <><ClosedBanner merchant={store} noun="store" /><OpeningHoursCard merchant={store} /></>
+      )}
 
       <div className="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-1 px-1 sticky top-0 bg-brand-muted/80 backdrop-blur z-10">
         <button
@@ -292,7 +298,7 @@ export default function StorePage() {
         ))}
       </div>
 
-      {visible.length === 0 ? (
+      {visible.length === 0 && !(activeCat === 'all' && data.productPreviews?.length > 0) ? (
         <Card className="p-8 text-center">
           <p className="font-bold text-brand-black">Nothing here yet</p>
           <p className="text-sm text-brand-grey mt-1">This store has no products in that category.</p>
@@ -309,6 +315,23 @@ export default function StorePage() {
             />
           ))}
         </div>
+      )}
+
+      {activeCat === 'all' && data.productPreviews?.length > 0 && (
+        <section className="mt-8 pb-24" aria-label="Products awaiting prices">
+          <h2 className="text-lg font-bold text-brand-black mb-2">Products awaiting prices</h2>
+          <p className="text-sm text-brand-grey mb-4">These products are shown for preview. Ordering opens after their prices are confirmed.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {data.productPreviews.map((item) => (
+              <div key={item.id} className="flex gap-3 rounded-xl border border-brand-border bg-white p-3">
+                {item.imageUrl && <img src={item.imageUrl} alt={item.name} className="h-24 w-24 shrink-0 rounded-lg object-contain" />}
+                <div><p className="font-bold text-brand-black">{item.name}</p>
+                  <p className="text-xs text-brand-grey">{item.category}</p>
+                  <p className="text-sm font-semibold text-amber-800 mt-2">Price pending · Unavailable to order</p></div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {itemCount > 0 && (

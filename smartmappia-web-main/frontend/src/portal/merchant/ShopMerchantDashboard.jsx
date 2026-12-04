@@ -9,6 +9,7 @@
 // in two places rather than a UI convention.
 // ---------------------------------------------------------------------
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import CategoryFilter from './CategoryFilter';
 import {
   Package,
   Plus,
@@ -149,6 +150,18 @@ function OverviewTab({ store, analytics }) {
 
 // --- Products ---------------------------------------------------------
 function ProductsTab({ products, categories, onSaved, onDeleted }) {
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const categoryOptions = categories.map((category) => ({
+    value: category.id,
+    label: category.name,
+    count: products.filter((product) => product.category_id === category.id).length,
+  })).filter((category) => category.count > 0);
+  const uncategorizedCount = products.filter((product) => !product.category_id || !categories.some((category) => category.id === product.category_id)).length;
+  if (uncategorizedCount) categoryOptions.push({ value: 'uncategorized', label: 'Uncategorized', count: uncategorizedCount });
+  const visibleProducts = selectedCategory === 'all' ? products : products.filter((product) =>
+    selectedCategory === 'uncategorized'
+      ? !product.category_id || !categories.some((category) => category.id === product.category_id)
+      : product.category_id === selectedCategory);
   const [form, setForm] = useState(emptyProduct);
   const [editingId, setEditingId] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -337,13 +350,17 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
           </form>
         )}
 
+        {products.length > 0 && <CategoryFilter options={categoryOptions} selected={selectedCategory} onChange={setSelectedCategory} total={products.length} visible={visibleProducts.length} />}
+
         {products.length === 0 ? (
           <p className="text-sm text-brand-grey text-center py-8">
             No products yet. Add your first one above.
           </p>
+        ) : visibleProducts.length === 0 ? (
+          <p className="text-sm text-brand-grey text-center py-8">No products in this category.</p>
         ) : (
           <div className="space-y-2">
-            {products.map((p) => {
+            {visibleProducts.map((p) => {
               const band = stockBand(p.stock_quantity, p.low_stock_threshold, p.track_stock);
               return (
                 <div

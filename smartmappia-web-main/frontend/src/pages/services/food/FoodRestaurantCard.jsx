@@ -17,7 +17,7 @@ function formatReviewCount(count) {
 }
 
 export default function FoodRestaurantCard({ listing, minOrderLabel, favorite, onToggleFavorite, onOpen }) {
-  const closed = listing.isOpen === false;
+  const closed = listing.isOpen === false && !listing.previewOnly;
   const reopens = reopensLabel(listing);
   const hours = todayHoursLabel(listing);
   const cuisines = cuisineTokens(listing.cuisine);
@@ -81,6 +81,11 @@ export default function FoodRestaurantCard({ listing, minOrderLabel, favorite, o
             {reopens && <span className="text-white text-xs font-bold">{reopens}</span>}
           </span>
         )}
+        {listing.previewOnly && (
+          <span className="absolute bottom-3 left-3 rounded-full bg-white px-2.5 py-1 text-xs font-black text-amber-800 shadow-sm">
+            Catalog preview
+          </span>
+        )}
       </div>
 
       <div className="p-3 sm:p-4">
@@ -101,7 +106,7 @@ export default function FoodRestaurantCard({ listing, minOrderLabel, favorite, o
               {reviewLabel && <span className="font-medium text-brand-grey">({reviewLabel})</span>}
             </span>
           )}
-          {(hours || (closed && reopens)) && (
+          {!listing.previewOnly && (hours || (closed && reopens)) && (
             <span className="inline-flex items-center gap-1 min-w-0 truncate">
               <Clock3 className="w-3.5 h-3.5 text-brand-grey shrink-0" strokeWidth={2.2} />
               <span className="truncate">{closed ? reopens : hours}</span>

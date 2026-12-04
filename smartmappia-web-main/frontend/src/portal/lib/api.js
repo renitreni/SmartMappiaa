@@ -66,6 +66,9 @@ async function request(path, { method = 'GET', body, headers = {}, silent = fals
     if (!silent) notifyError(msg);
     throw err;
   }
+  if (method !== 'GET' && path.startsWith('/api/merchant')) {
+    window.dispatchEvent(new Event('sm-catalog-changed'));
+  }
   return data;
 }
 
@@ -375,6 +378,7 @@ export const api = {
   // Vertical-agnostic endpoint returning { merchant: { id, name, vertical, ... } }
   // Used by MerchantPortal for auto-detection and admin vertical selection.
   merchantMe: () => request('/api/merchant/me'),
+  merchantCatalogReview: () => request('/api/merchant/catalog-review'),
   merchantProfile: () => request('/api/merchant/profile'),
   merchantUpdateProfile: (body) => request('/api/merchant/profile', { method: 'PATCH', body }),
   merchantHours: () => request('/api/merchant/hours'),

@@ -127,7 +127,7 @@ export default function StoreHomePage() {
       for (const result of results) {
         const store = result?.store;
         if (!store?.id) continue;
-        for (const product of result.products || []) {
+        for (const product of [...(result.products || []), ...(result.productPreviews || []).map((p) => ({ ...p, previewOnly: true }))]) {
           if (!product?.name) continue;
           next.push({
             ...product,
@@ -263,7 +263,7 @@ export default function StoreHomePage() {
           {!productsLoading && matchingProducts.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {matchingProducts.map((product) => {
-                const price = priceLabel(productPrice(product));
+                const price = product.previewOnly ? null : priceLabel(productPrice(product));
                 return (
                   <button
                     key={`${product.storeId}-${product.id}`}
@@ -291,7 +291,7 @@ export default function StoreHomePage() {
                       <p className="text-xs font-bold text-brand-black truncate">{product.name}</p>
                       <p className="text-[10px] text-brand-grey truncate">{product.storeName}</p>
                       <div className="flex items-center justify-between mt-1.5">
-                        <p className="text-sm font-black text-brand-orange">{price || 'View'}</p>
+                        <p className="text-sm font-black text-brand-orange">{product.previewOnly ? 'Price pending' : (price || 'View')}</p>
                         <span className="w-7 h-7 rounded-lg bg-brand-warm border border-brand-orange/20 flex items-center justify-center">
                           <Plus className="w-4 h-4 text-brand-orange" strokeWidth={2.5} />
                         </span>

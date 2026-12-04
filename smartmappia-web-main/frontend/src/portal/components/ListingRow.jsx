@@ -68,7 +68,7 @@ export default function ListingRow({
   // Extra chip beside the name, e.g. food's "Menu soon".
   note,
 }) {
-  const closed = merchant.isOpen === false;
+  const closed = merchant.isOpen === false && !merchant.previewOnly;
   const reopens = reopensLabel(merchant);
   const hours = todayHoursLabel(merchant);
   const badge = BADGE_LABELS[merchant.badge] || null;
@@ -93,6 +93,9 @@ export default function ListingRow({
                 Closed
               </span>
             </span>
+          )}
+          {merchant.previewOnly && (
+            <span className="absolute bottom-1 left-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-amber-800">Catalog preview</span>
           )}
         </div>
 
@@ -134,7 +137,7 @@ export default function ListingRow({
             {/* The merchant's own hours, not a guessed ETA. Absent entirely
                 when the response carries no schedule — better a missing pill
                 than an invented one. */}
-            {(closed ? reopens : hours) && (
+            {!merchant.previewOnly && (closed ? reopens : hours) && (
               <span className="inline-flex items-center gap-1">
                 <Clock3 className="w-3.5 h-3.5 text-brand-orange" />
                 {closed ? reopens : hours}

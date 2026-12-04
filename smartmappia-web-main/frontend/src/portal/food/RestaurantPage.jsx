@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Clock3,
   Heart,
+  Eye,
   X,
   Truck,
   Navigation,
@@ -147,8 +148,8 @@ const cardVariants = {
 // The card is now a browsing surface only. Tapping anywhere (including the
 // pill) opens the customize sheet — it never adds straight to the cart, so
 // sized meals and rice/no-rice style choices are made deliberately.
-function ItemCard({ item, onOpen, brand, closed = false }) {
-  const unavailable = !item.is_available || closed;
+function ItemCard({ item, onOpen, brand, closed = false, previewOnly = false }) {
+  const unavailable = !item.is_available || (closed && !previewOnly);
   const sizes = enabledSizes(item);
   const hasSizes = sizes.length > 0;
   const isDrink = hasSizes || item.item_type === 'drink_dessert_addon';
@@ -219,7 +220,7 @@ function ItemCard({ item, onOpen, brand, closed = false }) {
             className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-110"
             style={{ backgroundColor: brand.color, color: brand.textOn }}
           >
-            <Plus className="w-4 h-4" strokeWidth={3} />
+            {previewOnly ? <Eye className="w-4 h-4" strokeWidth={2.5} /> : <Plus className="w-4 h-4" strokeWidth={3} />}
           </span>
         )}
       </div>
@@ -246,14 +247,14 @@ function QtyStepper({ qty, setQty, brand }) {
   );
 }
 
-function ItemDetailSheet({ item, brand, closed, busy, onClose, onAdd }) {
+function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClose, onAdd }) {
   const sizes = enabledSizes(item);
   const hasSizes = sizes.length > 0;
   const isDrink = hasSizes || item.item_type === 'drink_dessert_addon';
   const [sizeId, setSizeId] = useState(sizes[0]?.id || null);
   const [qty, setQty] = useState(1);
 
-  const unavailable = !item.is_available || closed;
+  const unavailable = !item.is_available || closed || previewOnly;
   const selected = sizes.find((s) => s.id === sizeId) || null;
   const unitPrice = hasSizes ? Number(selected?.price ?? sizes[0]?.price) : Number(item.price);
   const total = unitPrice * qty;
@@ -364,7 +365,7 @@ function ItemDetailSheet({ item, brand, closed, busy, onClose, onAdd }) {
         <div className="shrink-0 border-t border-brand-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {unavailable ? (
             <div className="rounded-2xl bg-brand-surface px-4 py-3 text-center text-sm font-bold text-brand-grey">
-              {closed ? 'This restaurant is closed right now' : 'This item is currently unavailable'}
+              {previewOnly ? 'Catalog preview: ordering opens after the pickup location is confirmed.' : (closed ? 'This restaurant is closed right now' : 'This item is currently unavailable')}
             </div>
           ) : (
             <button
@@ -432,7 +433,7 @@ function InfoCell({ Icon, label, value, brand }) {
   );
 }
 
-function MenuGrid({ items, brand, closed, onOpen, className = '' }) {
+function MenuGrid({ items, brand, closed, previewOnly, onOpen, className = '' }) {
   return (
     <motion.div
       variants={listVariants}
@@ -441,13 +442,13 @@ function MenuGrid({ items, brand, closed, onOpen, className = '' }) {
       className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3.5 ${className}`}
     >
       {items.map((item) => (
-        <ItemCard key={item.id} item={item} onOpen={onOpen} brand={brand} closed={closed} />
+        <ItemCard key={item.id} item={item} onOpen={onOpen} brand={brand} closed={closed} previewOnly={previewOnly} />
       ))}
     </motion.div>
   );
 }
 
-function GroupedMenuSections({ allItems, categories, brand, closed, onOpen, onSelectCategory }) {
+function GroupedMenuSections({ allItems, categories, brand, closed, previewOnly, onOpen, onSelectCategory }) {
   const sections = categories.filter((c) => c.id !== 'all');
 
   return (
@@ -477,7 +478,7 @@ function GroupedMenuSections({ allItems, categories, brand, closed, onOpen, onSe
                 </button>
               )}
             </div>
-            <MenuGrid items={preview} brand={brand} closed={closed} onOpen={onOpen} />
+            <MenuGrid items={preview} brand={brand} closed={closed} previewOnly={previewOnly} onOpen={onOpen} />
           </section>
         );
       })}
@@ -686,7 +687,7 @@ export default function RestaurantPage() {
                 <InfoCell
                   Icon={Clock3}
                   label="Hours"
-                  value={todayHoursLabel(restaurant) || (closed ? 'Closed now' : 'Open now')}
+                  value={restaurant.previewOnly ? 'Catalog preview' : (todayHoursLabel(restaurant) || (closed ? 'Closed now' : 'Open now'))}
                   brand={brand}
                 />
                 {restaurant.address && (
@@ -747,7 +748,7 @@ export default function RestaurantPage() {
           </div>
 
           <div className="mt-3 sm:mt-4 hidden md:block">
-            <OpeningHoursCard merchant={restaurant} />
+            {!restaurant.previewOnly && <OpeningHoursCard merchant={restaurant} />}
           </div>
 
           {addError && (
@@ -783,6 +784,7 @@ export default function RestaurantPage() {
               categories={categories}
               brand={brand}
               closed={closed}
+              previewOnly={restaurant.previewOnly}
               onOpen={setDetailItem}
               onSelectCategory={setActiveCat}
             />
@@ -793,6 +795,7 @@ export default function RestaurantPage() {
                 items={pagedItems}
                 brand={brand}
                 closed={closed}
+                previewOnly={restaurant.previewOnly}
                 onOpen={setDetailItem}
               />
               {hasMoreItems && (
@@ -816,6 +819,7 @@ export default function RestaurantPage() {
             item={detailItem}
             brand={brand}
             closed={closed}
+            previewOnly={restaurant.previewOnly}
             busy={addingId === detailItem.id}
             onClose={() => setDetailItem(null)}
             onAdd={addToCart}

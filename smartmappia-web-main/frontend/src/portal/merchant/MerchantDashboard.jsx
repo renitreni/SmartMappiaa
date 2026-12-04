@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import CategoryFilter from './CategoryFilter';
 import {
   Edit3,
   Plus,
@@ -323,6 +324,18 @@ function MenuTab({
   const itemImageInputRef = useRef(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imageError, setImageError] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const categoryOptions = categories.map((category) => ({
+    value: category.id,
+    label: category.name,
+    count: items.filter((item) => item.category_id === category.id).length,
+  })).filter((category) => category.count > 0);
+  const uncategorizedCount = items.filter((item) => !item.category_id || !categories.some((category) => category.id === item.category_id)).length;
+  if (uncategorizedCount) categoryOptions.push({ value: 'uncategorized', label: 'Uncategorized', count: uncategorizedCount });
+  const visibleItems = selectedCategory === 'all' ? items : items.filter((item) =>
+    selectedCategory === 'uncategorized'
+      ? !item.category_id || !categories.some((category) => category.id === item.category_id)
+      : item.category_id === selectedCategory);
 
   function openNew() {
     setEditingItemId(null);
@@ -501,8 +514,12 @@ function MenuTab({
           </div>
         )}
 
+        {items.length > 0 && <CategoryFilter options={categoryOptions} selected={selectedCategory} onChange={setSelectedCategory} total={items.length} visible={visibleItems.length} />}
+
         {items.length === 0 ? (
           <EmptyState icon={UtensilsCrossed} title="No menu items yet" message="Add your first dish so customers can start ordering." />
+        ) : visibleItems.length === 0 ? (
+          <p className="py-8 text-center text-sm text-brand-grey">No menu items in this category.</p>
         ) : (
           <div className="overflow-x-auto -mx-1 px-1">
             <table className="w-full min-w-[640px] text-left">
@@ -516,16 +533,24 @@ function MenuTab({
                 </tr>
               </thead>
               <tbody>
-                {items.map((item) => {
+                {visibleItems.map((item) => {
                   const category = categories.find((c) => c.id === item.category_id);
                   return (
                     <tr key={item.id} className="border-b border-brand-border/70 last:border-0 hover:bg-brand-surface/60">
                       <td className="py-4 pr-4">
+                        <div className="flex items-center gap-3">
+                        {item.image_url && <img src={item.image_url} alt={item.name} loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-contain border border-brand-border" />}
+                        <div>
                         <div className="font-bold text-brand-black">{item.name}</div>
                         {item.description && <div className="text-xs text-brand-grey mt-0.5 line-clamp-1">{item.description}</div>}
+                        </div>
+                        </div>
                       </td>
                       <td className="py-4 pr-4 text-sm text-brand-grey">{category?.name || '—'}</td>
-                      <td className="py-4 pr-4 text-sm font-bold text-brand-dark tabular-nums">{fmtSAR(item.price)}</td>
+                      <td className="py-4 pr-4 text-sm font-bold text-brand-dark tabular-nums">
+                        {fmtSAR(item.price)}
+                        {item.size_options?.filter(size => size.enabled !== false).map(size => <div key={size.id} className="text-xs font-normal">{size.label}: {fmtSAR(size.price)}</div>)}
+                      </td>
                       <td className="py-4 pr-4">
                         <Badge tone={item.is_available ? 'green' : 'grey'}>{item.is_available ? 'Available' : 'Hidden'}</Badge>
                       </td>

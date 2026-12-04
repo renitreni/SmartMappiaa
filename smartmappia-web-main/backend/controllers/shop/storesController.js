@@ -17,6 +17,7 @@
 //      the response carries a banded availability instead.
 // ---------------------------------------------------------------------
 const storefrontRepository = require('../../repositories/storefrontRepository');
+const database = require('../../lib/database/pool');
 const { config } = require('../../lib/config');
 const { logShopEvent } = require('../../lib/foodEvents');
 const { availabilityBand } = require('../../lib/shopMoney');
@@ -97,6 +98,7 @@ async function listStores(req, res) {
         const r = ratingMap.get(m.id);
         return {
           ...m,
+          previewOnly: String(m.address || '').startsWith('Riyadh DEMO pin'),
           rating: r ? r.rating : null,
           reviewCount: r ? r.reviewCount : 0,
           ...publicHoursState({
@@ -139,9 +141,12 @@ async function getStore(req, res) {
         hours: storeHourRows || [],
       })
     );
+    store.previewOnly = String(store.address || '').startsWith('Riyadh DEMO pin');
 
-    const [categories, products] = await Promise.all([
+    const [categories, products, previews] = await Promise.all([
       storefrontRepository.menuCategories(id), storefrontRepository.products(id),
+      database.query(`SELECT source_key,name,category,image_url FROM public.catalog_import_entries
+        WHERE merchant_id=$1 AND kind='shop' AND status='draft' ORDER BY category,name`, [id]),
     ]);
 
     logShopEvent({
@@ -156,6 +161,10 @@ async function getStore(req, res) {
       store: publicStore,
       categories,
       products: products.map(publicProduct),
+      productPreviews: previews.rows.map((p) => ({
+        id: p.source_key, name: p.name, category: p.category,
+        imageUrl: p.image_url, price: null, isAvailable: false,
+      })),
       deliveryFee: config.shop.deliveryFeeSar,
       delivery: deliveryTerms(config.shop.deliveryFeeSar, await getMaxDistanceKm()),
       minOrder: config.shop.minOrderSar,

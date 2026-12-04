@@ -177,10 +177,18 @@ export default function MerchantPortal() {
 
   if (!vertical) return <FullScreenSpinner />;
 
+  const dashboard = (
+    <Suspense fallback={<FullScreenSpinner />}>
+      {vertical === 'shop' ? <ShopMerchantDashboard /> : <MerchantDashboard />}
+    </Suspense>
+  );
+
+  if (!isAdmin) return dashboard;
+
   return (
-    <PortalShell title="Business portal">
-      {isAdmin && showSelector && (
-        <div className="mb-4">
+    <PortalShell title="Business portal" wide>
+      {showSelector && (
+        <div className="mb-4 max-w-md">
           <label className="block text-sm font-medium text-brand-grey mb-2">
             Merchant Portal Vertical
             {merchant && <span className="ml-2 text-sm font-normal text-brand-black">— {merchant.name}</span>}
@@ -194,9 +202,7 @@ export default function MerchantPortal() {
         </div>
       )}
 
-      <Suspense fallback={<FullScreenSpinner />}>
-        {vertical === 'shop' ? <ShopMerchantDashboard /> : <MerchantDashboard />}
-      </Suspense>
+      {dashboard}
     </PortalShell>
   );
 }

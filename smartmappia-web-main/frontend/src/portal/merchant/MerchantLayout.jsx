@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { useAuth } from '../lib/AuthProvider';
 import NotificationBell from '../components/NotificationBell';
 import SoundToggle from '../components/SoundToggle';
+import CatalogReview from './CatalogReview';
 
 export const MERCHANT_NAV = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -101,8 +102,9 @@ function NavButton({ id, label, icon: Icon, compact = false, isActive, onSelect 
     <button
       type="button"
       onClick={() => onSelect(id)}
+      title={label}
       className={`w-full flex items-center gap-3 rounded-xl text-left transition-all cursor-pointer ${
-        compact ? 'px-3 py-2.5' : 'px-3 py-3'
+        compact ? 'px-3 py-2.5' : 'px-2 lg:px-3 py-3'
       } ${
         isActive
           ? 'bg-white/10 text-white shadow-inner shadow-black/10'
@@ -116,16 +118,16 @@ function NavButton({ id, label, icon: Icon, compact = false, isActive, onSelect 
       >
         <Icon className="w-[18px] h-[18px]" />
       </span>
-      <span className="text-sm font-semibold tracking-tight">{label}</span>
+      <span className={`${compact ? '' : 'hidden lg:inline'} text-sm font-semibold tracking-tight`}>{label}</span>
       {isActive && !compact && (
-        <span className="ml-auto w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
+        <span className="hidden lg:block ml-auto w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
       )}
     </button>
   );
 }
 
 export default function MerchantLayout({ activeTab, onTabChange, children, vertical = 'food' }) {
-  const { user, signOut } = useAuth();
+  const { user, role, signOut } = useAuth();
   const [mobileNav, setMobileNav] = useState(false);
   const isShop = vertical === 'shop';
   const navItems = isShop ? SHOP_NAV : MERCHANT_NAV;
@@ -141,13 +143,13 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
 
   return (
     <div className="min-h-screen flex bg-[#0c1018]">
-      <aside className="hidden lg:flex w-[260px] shrink-0 flex-col border-r border-white/5">
-        <div className="h-[72px] px-5 flex items-center gap-3">
+      <aside className="hidden md:flex w-[76px] lg:w-[260px] shrink-0 flex-col border-r border-white/5">
+        <div className="h-16 lg:h-[72px] px-3 lg:px-5 flex items-center gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0 group">
             <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 group-hover:bg-white/15 transition-colors">
               <img src="/mappia-new-logo.png" alt="" className="w-7 h-7 object-contain" />
             </div>
-            <div className="min-w-0">
+            <div className="hidden lg:block min-w-0">
               <div className="font-black text-white text-sm tracking-tight leading-none">
                 Smart <span className="text-brand-orange">Mappia</span>
               </div>
@@ -158,24 +160,24 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
           </Link>
         </div>
 
-        <div className="px-4 mb-2">
-          <p className="px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/30 mb-2">
+        <div className="px-2 lg:px-4 mb-2">
+          <p className="hidden lg:block px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/30 mb-2">
             Navigation
           </p>
           <nav className="space-y-1">
             {navItems.map(({ id, label, icon }) => (
-              <NavButton key={id} id={id} label={label} icon={icon} isActive={activeTab === id} onSelect={selectTab} />
+              <NavButton key={id} id={id} label={label} icon={icon} compact={false} isActive={activeTab === id} onSelect={selectTab} />
             ))}
           </nav>
         </div>
 
-        <div className="mt-auto p-4">
+        <div className="mt-auto p-2 lg:p-4">
           <div className="rounded-2xl bg-white/[0.04] border border-white/8 p-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-brand-red text-white flex items-center justify-center font-black text-sm shrink-0">
                 {initial}
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="hidden lg:block min-w-0 flex-1">
                 <div className="text-xs font-semibold text-white truncate">{user?.email}</div>
                 <div className="text-[10px] text-white/45 font-medium mt-0.5">Business owner</div>
               </div>
@@ -184,9 +186,10 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
               type="button"
               onClick={() => signOut()}
               className="mt-3 w-full flex items-center justify-center gap-2 text-xs font-semibold text-white/60 hover:text-white py-2 rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
+              title="Sign out"
             >
               <LogOut className="w-3.5 h-3.5" />
-              Sign out
+              <span className="hidden lg:inline">Sign out</span>
             </button>
           </div>
         </div>
@@ -199,7 +202,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
               <button
                 type="button"
                 onClick={() => setMobileNav(true)}
-                className="lg:hidden p-2.5 rounded-xl bg-white shadow-sm border border-black/5 cursor-pointer"
+                className="md:hidden p-2.5 rounded-xl bg-white shadow-sm border border-black/5 cursor-pointer"
                 aria-label="Open menu"
               >
                 <Menu className="w-5 h-5 text-brand-dark" />
@@ -219,7 +222,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
             </div>
           </div>
 
-          <div className="lg:hidden flex gap-2 px-4 pb-3 overflow-x-auto">
+          <div className="md:hidden flex gap-2 px-4 pb-3 overflow-x-auto">
             {navItems.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
@@ -238,13 +241,14 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
           </div>
         </header>
 
-        <main className="flex-1 px-4 md:px-8 py-6 md:py-8 w-full">
+        <main className="flex-1 px-4 md:px-6 lg:px-8 py-6 md:py-8 w-full max-w-[1400px]">
+          {role === 'merchant' && <CatalogReview />}
           {children}
         </main>
       </div>
 
       {mobileNav && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 md:hidden">
           <button
             type="button"
             className="absolute inset-0 bg-black/50 cursor-pointer backdrop-blur-sm"

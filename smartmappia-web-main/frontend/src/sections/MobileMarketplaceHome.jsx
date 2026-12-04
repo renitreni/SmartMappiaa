@@ -105,7 +105,7 @@ export default function MobileMarketplaceHome() {
       for (const result of results) {
         const store = result?.store;
         if (!store?.id) continue;
-        for (const product of result.products || []) {
+        for (const product of [...(result.products || []), ...(result.productPreviews || []).map((p) => ({ ...p, previewOnly: true }))]) {
           if (!product?.name) continue;
           next.push({
             ...product,
@@ -180,7 +180,7 @@ export default function MobileMarketplaceHome() {
 
   function openStore(store) {
     setSearchOpen(false);
-    if (store.isOpen === false) return;
+    if (store.isOpen === false && !store.previewOnly) return;
     navigate(`/shop/s/${store.id}`);
   }
 
@@ -430,7 +430,7 @@ function ShopPane({
         {!productsLoading && products.length > 0 && (
           <div className="grid grid-cols-2 gap-2.5">
             {products.slice(0, 16).map((product, index) => {
-              const price = priceLabel(productPrice(product));
+              const price = product.previewOnly ? null : priceLabel(productPrice(product));
               return (
                 <motion.button
                   key={`${product.storeId}-${product.id}`}
@@ -461,7 +461,7 @@ function ShopPane({
                     <p className="text-xs font-bold text-brand-black truncate">{product.name}</p>
                     <p className="text-[10px] text-brand-grey truncate">{product.storeName}</p>
                     <div className="flex items-center justify-between mt-1.5">
-                      <p className="text-sm font-black text-brand-orange">{price || 'View'}</p>
+                      <p className="text-sm font-black text-brand-orange">{product.previewOnly ? 'Price pending' : (price || 'View')}</p>
                       <span className="w-7 h-7 rounded-lg bg-brand-warm border border-brand-orange/20 flex items-center justify-center">
                         <Plus className="w-4 h-4 text-brand-orange" strokeWidth={2.5} />
                       </span>

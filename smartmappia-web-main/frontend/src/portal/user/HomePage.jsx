@@ -50,39 +50,41 @@ export default function HomePage() {
   const firstName = (profile?.fullName || '').split(' ')[0];
 
   return (
-    <PortalShell title="Smart Mappia" subtitle={firstName ? `Welcome back, ${firstName}` : 'What do you need today?'}>
-      <div className="max-w-2xl mx-auto">
+    <PortalShell wide title="Smart Mappia" subtitle={firstName ? `Welcome back, ${firstName}` : 'What do you need today?'}>
+      <div className="w-full">
         <h2 className="text-xl font-black text-brand-black mb-4">Choose a service</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <ServiceCard
-            to="/book"
-            icon={Plane}
-            title="Airport Pick & Drop"
-            description="Book a ride to or from the airport with a verified driver."
-            cta="Book a ride"
-          />
-          <ServiceCard
-            to="/food"
-            icon={UtensilsCrossed}
-            title="Food Delivery"
-            description="Order from local restaurants, delivered to your door."
-            cta="Browse restaurants"
-          />
-        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)] gap-4 lg:gap-6 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <ServiceCard
+              to="/book"
+              icon={Plane}
+              title="Airport Pick & Drop"
+              description="Book a ride to or from the airport with a verified driver."
+              cta="Book a ride"
+            />
+            <ServiceCard
+              to="/food"
+              icon={UtensilsCrossed}
+              title="Food Delivery"
+              description="Order from local restaurants, delivered to your door."
+              cta="Browse restaurants"
+            />
+          </div>
 
-        <div className="mt-4 space-y-3">
-          <QuickLink
-            to="/transactions"
-            icon={ShieldCheck}
-            title="Transaction records"
-            subtitle="Secure history & PDF receipts for every order and trip"
-          />
-          <QuickLink
-            to="/food/orders"
-            icon={ReceiptText}
-            title="My food orders"
-            subtitle="Track live orders and reorder favorites"
-          />
+          <div className="space-y-3">
+            <QuickLink
+              to="/transactions"
+              icon={ShieldCheck}
+              title="Transaction records"
+              subtitle="Secure history & PDF receipts for every order and trip"
+            />
+            <QuickLink
+              to="/food/orders"
+              icon={ReceiptText}
+              title="My food orders"
+              subtitle="Track live orders and reorder favorites"
+            />
+          </div>
         </div>
       </div>
     </PortalShell>

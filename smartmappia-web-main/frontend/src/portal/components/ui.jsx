@@ -93,7 +93,7 @@ export function PortalShell({ title, subtitle, right, onBack, children, wide = f
   return (
     <div className="min-h-screen bg-brand-muted">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-brand-border">
-        <div className={`${wide ? 'max-w-7xl' : 'max-w-5xl'} mx-auto px-4 md:px-6 h-14 sm:h-16 flex items-center justify-between gap-3`}>
+        <div className={`${wide ? 'max-w-[1600px]' : 'max-w-5xl'} mx-auto px-4 md:px-6 h-14 sm:h-16 flex items-center justify-between gap-3`}>
           <div className="flex items-center gap-1 shrink-0">
             {onBack && (
               <button
@@ -127,7 +127,7 @@ export function PortalShell({ title, subtitle, right, onBack, children, wide = f
           </div>
         </div>
       </header>
-      <main className={`${wide ? 'max-w-7xl' : 'max-w-5xl'} mx-auto px-3 sm:px-4 md:px-6 ${compact ? 'py-3 md:py-6' : 'py-4 md:py-6'}`}>{children}</main>
+      <main className={`${wide ? 'max-w-[1600px]' : 'max-w-5xl'} mx-auto px-3 sm:px-4 md:px-6 ${compact ? 'py-3 md:py-6' : 'py-4 md:py-6'}`}>{children}</main>
     </div>
   );
 }
