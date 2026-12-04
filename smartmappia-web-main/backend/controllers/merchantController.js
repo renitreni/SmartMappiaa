@@ -190,7 +190,8 @@ async function confirmMenuItemImageUpload(req, res) {
     if (!merchant) return;
 
     const path = req.body?.path;
-    const prefix = `${merchant.id}/menu-items/`;
+    // buildMenuItemImagePath stores menu photos as <merchant-id>/item-<timestamp>-<random>.<ext>.
+    const prefix = `${merchant.id}/item-`;
     if (!path || !String(path).startsWith(prefix)) {
       return res.status(400).json({ error: 'Invalid image path' });
     }

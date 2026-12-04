@@ -368,7 +368,7 @@ function MenuTab({
         mime_type: check.mimeType,
       });
       if (file.size > signed.maxBytes) {
-        throw new Error('Image must be 2 MB or smaller.');
+        throw new Error(`Image must be ${Math.floor(signed.maxBytes / 1024 / 1024)} MB or smaller.`);
       }
       await uploadProofFile(signed.bucket, signed.path, signed.token, file);
       const data = await api.merchantMenuItemImageConfirm({

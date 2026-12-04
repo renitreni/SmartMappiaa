@@ -18,7 +18,8 @@ export const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 export const MENU_IMAGE_ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'];
 export const MENU_IMAGE_ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png'];
 export const MENU_IMAGE_ACCEPT = '.jpg,.jpeg,.png,image/jpeg,image/png';
-export const MENU_IMAGE_FORMATS_HINT = 'JPG or PNG only. Max 2 MB. No PDF or documents.';
+export const MENU_IMAGE_FORMATS_HINT = 'JPG or PNG only. Max 5 MB. No PDF or documents.';
+export const MENU_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 const BLOCKED_EXTENSIONS = new Set([
   '.doc',
@@ -147,8 +148,8 @@ export function validateMenuImageFile(file) {
     return { ok: false, error: 'Only JPG and PNG images are accepted.' };
   }
 
-  if (file.size > LOGO_MAX_BYTES) {
-    return { ok: false, error: 'Image must be 2 MB or smaller.' };
+  if (file.size > MENU_IMAGE_MAX_BYTES) {
+    return { ok: false, error: 'Image must be 5 MB or smaller.' };
   }
 
   return { ok: true, mimeType };
