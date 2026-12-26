@@ -95,7 +95,7 @@ async function getPaymentInstructions(req, res) {
       applePayEnabled: !!config.tap.applePayEnabled,
       instructions: stcPayAvailable
         ? [
-            `Open STC Pay and send ${payable} ${booking.currency} to ${config.stcPay.number} (${config.stcPay.recipientName}).`,
+            `Open STC Pay and send ₱${payable} to ${config.stcPay.number} (${config.stcPay.recipientName}).`,
             `Put your booking code ${booking.booking_code} in the transfer note.`,
             'Take a screenshot of the successful transfer.',
             'Upload that screenshot as your payment proof to confirm your booking.',

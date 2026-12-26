@@ -2,7 +2,7 @@
 // DEMO/TEST-ONLY — drive a virtual driver along a real road route.
 //
 // Exists so "is the map actually moving?" can be answered at a desk instead
-// of by paying someone to drive around Riyadh with two phones. It posts to
+// of by paying someone to drive around Metro Manila with two phones. It posts to
 // the SAME endpoint the driver app posts to (POST /api/driver/location), as
 // a real signed-in approved driver, so every layer under test is the real
 // one: rate limiter, auth, the write/broadcast throttles, realtime fan-out,
@@ -10,7 +10,7 @@
 //
 //   npm run sim:driver -- --code SM-ABC123
 //   npm run sim:driver -- --code SM-ABC123 --speed 60 --ping 4000
-//   npm run sim:driver -- --from 24.72,46.69 --to 24.6913,46.6852
+//   npm run sim:driver -- --from 14.5400,121.0200 --to 14.5547,121.0244
 //
 // Options
 //   --code   <bookingCode>  Drive that booking's route: driver -> pickup ->

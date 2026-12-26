@@ -1,8 +1,8 @@
-// DEMO-ONLY — create (or reuse) 5 demo customer accounts located in Riyadh.
+// DEMO-ONLY — create (or reuse) 5 demo customer accounts located in Metro Manila.
 //   npm run seed:customers
 //
 // Each customer is an app_users row + a profiles row (role 'passenger') with
-// an address in a different Riyadh district. Emails follow the pattern
+// an address in a different Metro Manila district. Emails follow the pattern
 // demo.customerN@smartmappia.com so `npm run seed:clean` can find them.
 const { findUserByEmail } = require('./_demo-lib');
 const authRepository = require('../../repositories/authRepository');
@@ -14,11 +14,11 @@ const DEMO_PASSWORD = process.env.DEMO_CUSTOMER_PASSWORD
   || require('node:crypto').randomBytes(9).toString('base64url');
 
 const DEMO_CUSTOMERS = [
-  { email: 'demo.customer1@smartmappia.com', full_name: 'Sara Alotaibi (Demo)', whatsapp_number: '+966501234567', address: 'Al Olaya, Riyadh' },
-  { email: 'demo.customer2@smartmappia.com', full_name: 'Mohammed Alharbi (Demo)', whatsapp_number: '+966502345678', address: 'Al Malqa, Riyadh' },
-  { email: 'demo.customer3@smartmappia.com', full_name: 'Noura Alqhtani (Demo)', whatsapp_number: '+966503456789', address: 'Hittin, Riyadh' },
-  { email: 'demo.customer4@smartmappia.com', full_name: 'Khalid Alsubaie (Demo)', whatsapp_number: '+966504567890', address: 'Al Rawdah, Riyadh' },
-  { email: 'demo.customer5@smartmappia.com', full_name: 'Reem Aldossari (Demo)', whatsapp_number: '+966505678901', address: 'Al Narjis, Riyadh' },
+  { email: 'demo.customer1@smartmappia.com', full_name: 'Sara Alonzo (Demo)', whatsapp_number: '+639501234567', address: 'Makati, Metro Manila' },
+  { email: 'demo.customer2@smartmappia.com', full_name: 'Miguel Herrera (Demo)', whatsapp_number: '+639502345678', address: 'Quezon City, Metro Manila' },
+  { email: 'demo.customer3@smartmappia.com', full_name: 'Nora Quizon (Demo)', whatsapp_number: '+639503456789', address: 'Taguig, Metro Manila' },
+  { email: 'demo.customer4@smartmappia.com', full_name: 'Karlo Sebastian (Demo)', whatsapp_number: '+639504567890', address: 'Pasig, Metro Manila' },
+  { email: 'demo.customer5@smartmappia.com', full_name: 'Rina Dizon (Demo)', whatsapp_number: '+639505678901', address: 'Manila, Metro Manila' },
 ];
 
 async function run() {
@@ -39,7 +39,7 @@ async function run() {
     console.log(`✓ ${c.full_name.padEnd(24)} ${c.email}  — ${c.address}`);
   }
 
-  console.log(`\n✅ ${DEMO_CUSTOMERS.length} demo customers ready (all located in Riyadh)`);
+  console.log(`\n✅ ${DEMO_CUSTOMERS.length} demo customers ready (all located in Metro Manila)`);
   console.log(`   Password for all demo customers: ${DEMO_PASSWORD}\n`);
 }
 

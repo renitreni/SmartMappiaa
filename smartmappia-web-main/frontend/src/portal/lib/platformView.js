@@ -59,3 +59,10 @@ export function setAndroidPreview(enabled) {
   url.searchParams.delete('view');
   window.location.assign(url.toString());
 }
+
+// Bottom offset for a page's own fixed bar, so it sits on top of
+// MobileBottomNav (4rem tall, hidden from md up except in Android view).
+export function aboveBottomNav() {
+  const offset = 'bottom-[calc(4rem+env(safe-area-inset-bottom,0px))]';
+  return isAndroidPreview() ? offset : `${offset} md:bottom-0`;
+}

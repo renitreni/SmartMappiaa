@@ -11,7 +11,7 @@
 // AdvancedMarkerElement takes directly as marker content.
 // ---------------------------------------------------------------------
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RIYADH_CENTER } from '../../lib/constants';
+import { MANILA_CENTER } from '../../lib/constants';
 import { haversineKm, pathMetrics, projectOnPath, pointAlongPath } from '../../lib/geo';
 import { buildPinEl, refreshPinEl, updateDriverHeading, pinSignature } from '../map/pinHtml';
 
@@ -135,9 +135,9 @@ export default function GoogleMap({
         gRef.current = g;
         // initialCenter matters most in interactive mode: there are no markers
         // to derive a camera from and the fit-all effect is suppressed, so
-        // without it the map would open over RIYADH_CENTER regardless of where
+        // without it the map would open over MANILA_CENTER regardless of where
         // the caller's pin actually is.
-        const first = initialCenter || valid[0] || RIYADH_CENTER;
+        const first = initialCenter || valid[0] || MANILA_CENTER;
         const map = new g.Map(containerRef.current, {
           center: { lat: first.lat, lng: first.lng },
           zoom: initialCenter ? 16 : 12,
@@ -430,7 +430,7 @@ export default function GoogleMap({
 
   if (failed) {
     return (
-      <div className="w-full h-full flex items-center justify-center" style={{ background: '#F3F4F6' }}>
+      <div className="w-full h-full flex items-center justify-center" style={{ background: 'var(--color-brand-surface)' }}>
         <p className="text-sm font-bold text-brand-grey px-6 text-center">
           The live map could not be loaded. Please check your connection and try again.
         </p>
@@ -442,7 +442,7 @@ export default function GoogleMap({
     <div
       ref={containerRef}
       className="sm-ride-map"
-      style={{ height: '100%', width: '100%', background: '#F3F4F6' }}
+      style={{ height: '100%', width: '100%', background: 'var(--color-brand-surface)' }}
     />
   );
 }

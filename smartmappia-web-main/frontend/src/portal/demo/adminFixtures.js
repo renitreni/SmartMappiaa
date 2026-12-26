@@ -44,23 +44,23 @@ function monthStart(back) {
 const MONTHLY_REVENUE = [2140, 2480, 2870, 3210, 3630, 4110];
 
 const PASSENGERS = [
-  'Abdullah Al-Harbi', 'Sara Al-Qahtani', 'Mohammed Al-Otaibi', 'Noura Al-Zahrani',
-  'Faisal Al-Dosari', 'Maria Santos', 'Khalid Al-Shammari', 'Reem Al-Ghamdi',
-  'Yousef Al-Maliki', 'Joel Ramirez', 'Hind Al-Subaie', 'Omar Al-Rashid',
-  'Lina Haddad', 'Tariq Al-Amri', 'Grace Mendoza', 'Ahmed Al-Juhani',
+  'Andres Villanueva', 'Sarah Dimaculangan', 'Miguel Ocampo', 'Nora Zamora',
+  'Francis Dizon', 'Maria Santos', 'Karlo Samonte', 'Rina Gutierrez',
+  'Jose Malonzo', 'Joel Ramirez', 'Hilda Sebastian', 'Oscar Reyes',
+  'Lina Herrera', 'Teodoro Amador', 'Grace Mendoza', 'Arnel Javier',
 ];
 
 const DRIVER_NAMES = [
-  'Bilal Ahmed', 'Rashid Khan', 'Emmanuel Cruz', 'Saeed Al-Balawi',
-  'Imran Sheikh', 'Marlon Reyes', 'Hamza Al-Nasser', 'Zubair Ali',
-  'Dennis Aquino', 'Yasir Al-Anazi', 'Noel Bautista', 'Adnan Farooq',
-  'Sultan Al-Mutairi', 'Rico Villanueva', 'Waleed Al-Harthy',
+  'Benjie Alonzo', 'Ramon Castro', 'Emmanuel Cruz', 'Samuel Balagtas',
+  'Ian Soriano', 'Marlon Reyes', 'Hector Navarro', 'Zaldy Lim',
+  'Dennis Aquino', 'Jayson Anonuevo', 'Noel Bautista', 'Allan Fajardo',
+  'Santi Mercado', 'Rico Villanueva', 'Warren Hidalgo',
 ];
 
 const TRIP_TYPES = ['one_way', 'round_trip', 'hourly'];
 
 const plate = () => `${pick(['A', 'B', 'J', 'R', 'T'])}${pick(['H', 'K', 'M', 'S'])}${pick(['A', 'D', 'N'])} ${Math.floor(between(1000, 9999))}`;
-const mobile = () => `+9665${Math.floor(between(10000000, 99999999))}`;
+const mobile = () => `+639${Math.floor(between(100000000, 999999999))}`;
 
 // --- drivers ----------------------------------------------------------
 // Two left unapproved so the "New drivers" attention card has work in it.
@@ -100,8 +100,8 @@ function makeRide(createdAt, { booking_status, payment_status, payment_method })
     passenger_whatsapp: mobile(),
     trip_type: pick(TRIP_TYPES),
     pickup_datetime: new Date(createdAt.getTime() + between(1, 30) * 60 * 60 * 1000).toISOString(),
-    pickup_address: pick(['King Fahd Road, Riyadh', 'Al Olaya District, Riyadh', 'Exit 9, Riyadh', 'Al Malqa, Riyadh']),
-    dropoff_address: pick(['King Khalid Airport', 'Riyadh Park Mall', 'Diplomatic Quarter', 'Al Nakheel District']),
+    pickup_address: pick(['Ayala Avenue, Makati', 'Bonifacio Global City, Taguig', 'Ortigas Center, Pasig', 'Ermita, Manila']),
+    dropoff_address: pick(['NAIA Terminal 1', 'NAIA Terminal 3', 'SM Mall of Asia, Pasay', 'Quezon City Circle']),
     fare_amount: round2(between(25, 120)),
     currency: 'SAR',
     payment_method,
@@ -177,8 +177,8 @@ rides.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 const restaurants = [
   ['Aling Maria\'s Kitchen', 'Filipino'],
   ['Shawarma House', 'Middle Eastern'],
-  ['Al Baik Corner', 'Fried Chicken'],
-  ['Mandi Al Reef', 'Saudi'],
+  ['Manok ni Mang Tino', 'Fried Chicken'],
+  ['Lutong Bahay ni Nena', 'Filipino'],
   ['Bombay Spice', 'Indian'],
   ['Green Bowl', 'Healthy'],
 ].map(([name, cuisine_type], i) => ({
@@ -187,11 +187,11 @@ const restaurants = [
   cuisine_type,
   description: `${cuisine_type} favourites, delivered.`,
   logo_url: null,
-  address: pick(['Al Olaya, Riyadh', 'Al Malqa, Riyadh', 'Al Nakheel, Riyadh']),
-  street: 'King Abdulaziz Road',
+  address: pick(['Makati, Metro Manila', 'Taguig, Metro Manila', 'Quezon City, Metro Manila']),
+  street: 'Ayala Avenue',
   building_number: String(Math.floor(between(1000, 9999))),
-  lat: round2(between(24.6, 24.85)),
-  lng: round2(between(46.6, 46.8)),
+  lat: round2(between(14.53, 14.68)),
+  lng: round2(between(120.98, 121.08)),
   is_active: true,
   // one suspended, so the Food tab shows both states
   status: i === 4 ? 'suspended' : 'active',
@@ -205,8 +205,8 @@ const restaurants = [
 }));
 
 const stores = [
-  ['Riyadh Fresh Mart', 'Groceries'],
-  ['Gadget Souq', 'Electronics'],
+  ['Manila Fresh Mart', 'Groceries'],
+  ['Gadget Hub', 'Electronics'],
   ['Daily Pharmacy', 'Pharmacy'],
   ['Home Essentials', 'Household'],
 ].map(([name, cuisine_type], i) => ({
@@ -214,13 +214,13 @@ const stores = [
   name,
   vertical: 'shop',
   cuisine_type,
-  description: `${cuisine_type} delivered across Riyadh.`,
+  description: `${cuisine_type} delivered across Metro Manila.`,
   logo_url: null,
-  address: pick(['Al Olaya, Riyadh', 'Al Sahafah, Riyadh', 'Al Wurud, Riyadh']),
-  street: 'Prince Turki Road',
+  address: pick(['Makati, Metro Manila', 'Pasig, Metro Manila', 'Manila, Metro Manila']),
+  street: 'Taft Avenue',
   building_number: String(Math.floor(between(1000, 9999))),
-  lat: round2(between(24.6, 24.85)),
-  lng: round2(between(46.6, 46.8)),
+  lat: round2(between(14.53, 14.68)),
+  lng: round2(between(120.98, 121.08)),
   is_active: true,
   status: 'active',
   accepting_orders: true,
@@ -293,8 +293,8 @@ const foodOrders = Array.from({ length: 42 }, (_, i) => {
     marginTotal: m.margin,
     vatAmount: m.vat,
     total: m.total,
-    deliveryAddress: pick(['Al Olaya, Riyadh', 'Al Malqa, Riyadh', 'Al Nakheel, Riyadh']),
-    deliveryStreet: 'King Abdulaziz Road',
+    deliveryAddress: pick(['Makati, Metro Manila', 'Taguig, Metro Manila', 'Quezon City, Metro Manila']),
+    deliveryStreet: 'Ayala Avenue',
     deliveryBuilding: String(Math.floor(between(1000, 9999))),
     merchantId: merchant.id,
     merchantName: merchant.name,
@@ -349,8 +349,8 @@ const shopOrders = Array.from({ length: 26 }, (_, i) => {
     vat_rate: VAT_RATE,
     total: m.total,
     distance_km: round2(between(1.5, 14)),
-    delivery_address: pick(['Al Olaya, Riyadh', 'Al Sahafah, Riyadh', 'Al Wurud, Riyadh']),
-    delivery_street: 'Prince Turki Road',
+    delivery_address: pick(['Makati, Metro Manila', 'Pasig, Metro Manila', 'Manila, Metro Manila']),
+    delivery_street: 'Taft Avenue',
     delivery_building: String(Math.floor(between(1000, 9999))),
     contact_phone: mobile(),
     payment_status: status === 'pending' ? pick(['awaiting', 'paid']) : 'paid',
@@ -509,8 +509,8 @@ const admins = [
     id: 'demo-admin-1',
     email: 'ferdzsabado@smartmappia.com',
     full_name: 'Ferdz Sabado',
-    mobile_number: '+966 50 000 0001',
-    whatsapp_number: '+966 50 000 0001',
+    mobile_number: '+63 917 000 0001',
+    whatsapp_number: '+63 917 000 0001',
     role: 'admin',
     is_super_admin: true,
     disabled_at: null,
@@ -522,7 +522,7 @@ const admins = [
     id: 'demo-admin-2',
     email: 'operations@smartmappia.com',
     full_name: 'Operations Desk',
-    mobile_number: '+966 50 000 0002',
+    mobile_number: '+63 917 000 0002',
     whatsapp_number: null,
     role: 'admin',
     is_super_admin: false,

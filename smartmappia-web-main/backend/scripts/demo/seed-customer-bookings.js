@@ -2,20 +2,20 @@
 //   npm run seed:customers:bookings
 //
 // Every booking is tagged DEMO_TAG in notes, so `npm run seed:clean` removes them.
-// Pickups are at each customer's Riyadh district; dropoff is King Khalid Intl T1.
+// Pickups are at each customer's Metro Manila district; dropoff is King Khalid Intl T1.
 const {
   DEMO_TAG, database, findUserByEmail, insertRow, insertRows, frontendBase,
 } = require('./_demo-lib');
 
 // Approximate center of each district (lat/lng).
 const DISTRICTS = {
-  'Al Olaya, Riyadh': { lat: 24.6913, lng: 46.6852 },
-  'Al Malqa, Riyadh': { lat: 24.8175, lng: 46.6168 },
-  'Hittin, Riyadh': { lat: 24.7950, lng: 46.6140 },
-  'Al Rawdah, Riyadh': { lat: 24.7530, lng: 46.7713 },
-  'Al Narjis, Riyadh': { lat: 24.8600, lng: 46.6760 },
+  'Makati, Metro Manila': { lat: 14.5547, lng: 121.0244 },
+  'Quezon City, Metro Manila': { lat: 14.6760, lng: 121.0437 },
+  'Taguig, Metro Manila': { lat: 14.5176, lng: 121.0509 },
+  'Pasig, Metro Manila': { lat: 14.5764, lng: 121.0851 },
+  'Manila, Metro Manila': { lat: 14.5995, lng: 120.9842 },
 };
-const AIRPORT = { lat: 24.9576, lng: 46.7012, address: 'King Khalid Intl — Terminal 1' };
+const AIRPORT = { lat: 14.5086, lng: 121.0194, address: 'NAIA Terminal 1' };
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -60,7 +60,7 @@ async function run() {
     const { rows: [profile] } = (await database.query(
       'SELECT full_name, whatsapp_number, address FROM public.profiles WHERE id=$1', [user.id],
     ));
-    const home = DISTRICTS[profile.address] || DISTRICTS['Al Olaya, Riyadh'];
+    const home = DISTRICTS[profile.address] || DISTRICTS['Makati, Metro Manila'];
 
     const pickupAt = now + spec.pickupInMs;
     const booking = await insertRow('bookings', {

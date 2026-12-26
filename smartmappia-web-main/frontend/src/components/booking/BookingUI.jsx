@@ -33,15 +33,15 @@ export function DirectionToggle({ value, onChange, variant = 'cards' }) {
               onClick={() => onChange(opt.id)}
               className={`py-2.5 md:py-3 rounded-lg text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 active
-                  ? 'bg-brand-orange text-white shadow-md shadow-brand-orange/20'
+                  ? 'bg-brand-orange-deep text-white'
                   : 'text-brand-grey hover:text-brand-dark'
               }`}
             >
-              <FromIcon size={16} />
-              <span className="hidden sm:inline">{opt.from.label}</span>
-              <ArrowRight size={13} />
-              <ToIcon size={16} />
-              <span className="hidden sm:inline">{opt.to.label}</span>
+              <FromIcon size={16} className="hidden sm:block shrink-0" />
+              <span>{opt.from.label}</span>
+              <ArrowRight size={14} className="shrink-0" />
+              <ToIcon size={16} className="hidden sm:block shrink-0" />
+              <span>{opt.to.label}</span>
             </button>
           );
         })}
@@ -62,7 +62,7 @@ export function DirectionToggle({ value, onChange, variant = 'cards' }) {
             onClick={() => onChange(opt.id)}
             className={`group relative text-left rounded-2xl border-2 p-4 transition-all duration-200 cursor-pointer ${
               active
-                ? 'border-brand-orange bg-brand-warm shadow-md shadow-brand-orange/10'
+                ? 'border-brand-orange bg-brand-warm'
                 : 'border-brand-border bg-white hover:border-brand-orange/40 hover:bg-brand-muted'
             }`}
           >
@@ -72,7 +72,7 @@ export function DirectionToggle({ value, onChange, variant = 'cards' }) {
             <div className="flex items-center gap-2 mb-2">
               <span
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-bold ${
-                  active ? 'bg-brand-orange text-white' : 'bg-brand-surface text-brand-grey'
+                  active ? 'bg-brand-orange-deep text-white' : 'bg-brand-surface text-brand-grey'
                 }`}
               >
                 <FromIcon size={12} />
@@ -88,7 +88,7 @@ export function DirectionToggle({ value, onChange, variant = 'cards' }) {
                 {opt.to.label}
               </span>
             </div>
-            <div className={`font-black text-sm ${active ? 'text-brand-black' : 'text-brand-dark'}`}>
+            <div className={`font-extrabold text-sm ${active ? 'text-brand-black' : 'text-brand-dark'}`}>
               {opt.title}
             </div>
           </button>
@@ -111,7 +111,7 @@ export function TripRoutePreview({ direction, airportName, homeLabel = 'Your add
 
   return (
     <div className="rounded-2xl bg-brand-muted border border-brand-border p-4">
-      <p className="text-[10px] font-bold text-brand-grey uppercase tracking-widest mb-3">Your route</p>
+      <p className="text-sm font-semibold text-brand-dark mb-3">Your route</p>
       <div className="space-y-0">
         {stops.map((stop, i) => {
           const Icon = stop.Icon;
@@ -133,7 +133,7 @@ export function TripRoutePreview({ direction, airportName, homeLabel = 'Your add
                 )}
               </div>
               <div className={`min-w-0 ${isLast ? '' : 'pb-3'}`}>
-                <p className="text-[10px] font-bold text-brand-orange uppercase tracking-wider">{stop.sub}</p>
+                <p className="text-[10px] font-bold text-brand-orange-deep uppercase tracking-wider">{stop.sub}</p>
                 <p className="text-sm font-bold text-brand-black truncate">{stop.label}</p>
               </div>
             </div>
@@ -157,29 +157,29 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
       <div className="pt-4 mt-1 border-t border-brand-border space-y-2">
         <div className="flex justify-between text-sm text-brand-grey">
           <span>Base fare</span>
-          <span>SAR {fare.base.toFixed(2)}</span>
+          <span>₱{fare.base.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm text-brand-grey">
           <span>Service fee ({fare.serviceFeePercent}%)</span>
-          <span>SAR {fare.serviceFee.toFixed(2)}</span>
+          <span>₱{fare.serviceFee.toFixed(2)}</span>
         </div>
         {vatAmount > 0 && (
           <div className="flex justify-between text-sm text-brand-grey">
             <span>{vatLabel(fare.vatRate)}</span>
-            <span>SAR {vatAmount.toFixed(2)}</span>
+            <span>₱{vatAmount.toFixed(2)}</span>
           </div>
         )}
         <div className="flex items-center justify-between pt-3 border-t border-brand-border gap-4">
           <div>
-            <div className="text-xs font-bold text-brand-grey uppercase tracking-wide">Total</div>
-            <div className="text-2xl md:text-3xl font-black text-brand-orange tabular-nums mt-0.5">SAR {displayTotal.toFixed(2)}</div>
+            <div className="text-sm text-brand-grey">Total</div>
+            <div className="text-2xl md:text-3xl font-extrabold text-brand-orange-deep tabular-nums mt-0.5">₱{displayTotal.toFixed(2)}</div>
           </div>
           {showButton && (
             <button
               type={onButtonClick ? 'button' : 'submit'}
               onClick={onButtonClick}
               disabled={busy || buttonDisabled}
-              className="inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange/90 text-white font-black py-3.5 px-6 rounded-xl transition-all shadow-lg shadow-brand-orange/20 disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 bg-brand-orange-deep hover:bg-brand-orange-deep/90 text-white font-bold py-3.5 px-6 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer shrink-0"
             >
               {busy ? (
                 <span className="inline-block w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -195,36 +195,36 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
 
   return (
     <div className="rounded-2xl border border-brand-border bg-white overflow-hidden">
-      <div className="px-5 py-4 bg-gradient-to-r from-brand-warm to-white border-b border-brand-border">
-        <p className="text-[10px] font-bold text-brand-grey uppercase tracking-widest">Price breakdown</p>
+      <div className="px-5 py-4 bg-white border-b border-brand-border">
+        <p className="text-sm font-semibold text-brand-dark">Price breakdown</p>
       </div>
       <div className="px-5 py-4 space-y-2.5">
         <div className="flex justify-between text-sm">
           <span className="text-brand-grey">Base fare</span>
-          <span className="font-medium text-brand-dark">SAR {fare.base.toFixed(2)}</span>
+          <span className="font-medium text-brand-dark">₱{fare.base.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-brand-grey">Service fee ({fare.serviceFeePercent}%)</span>
-          <span className="font-medium text-brand-dark">SAR {fare.serviceFee.toFixed(2)}</span>
+          <span className="font-medium text-brand-dark">₱{fare.serviceFee.toFixed(2)}</span>
         </div>
         {vatAmount > 0 && (
           <div className="flex justify-between text-sm">
             <span className="text-brand-grey">{vatLabel(fare.vatRate)}</span>
-            <span className="font-medium text-brand-dark">SAR {vatAmount.toFixed(2)}</span>
+            <span className="font-medium text-brand-dark">₱{vatAmount.toFixed(2)}</span>
           </div>
         )}
         <div className="flex items-end justify-between pt-3 border-t border-brand-border">
           <div>
-            <p className="text-[10px] font-bold text-brand-grey uppercase tracking-widest">Total</p>
+            <p className="text-sm font-semibold text-brand-dark">Total</p>
             <p className="text-xs text-brand-grey mt-0.5">Fixed price · no surge</p>
           </div>
           <motion.span
             key={displayTotal}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="text-3xl font-black text-brand-orange tabular-nums"
+            className="text-3xl font-extrabold text-brand-orange-deep tabular-nums"
           >
-            SAR {displayTotal.toFixed(2)}
+            ₱{displayTotal.toFixed(2)}
           </motion.span>
         </div>
       </div>
@@ -234,7 +234,7 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
             type={onButtonClick ? 'button' : 'submit'}
             onClick={onButtonClick}
             disabled={busy || buttonDisabled}
-            className="w-full inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange/90 text-white font-black py-3.5 px-5 rounded-xl transition-all shadow-lg shadow-brand-orange/20 disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 bg-brand-orange-deep hover:bg-brand-orange-deep/90 text-white font-bold py-3.5 px-5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer"
           >
             {busy ? (
               <span className="inline-block w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -259,11 +259,11 @@ export function BookingStepIndicator({ steps, current }) {
           <div key={label} className="flex items-center gap-2 flex-1 min-w-0">
             <div className="flex items-center gap-2 min-w-0">
               <span
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-colors ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 transition-colors ${
                   done
                     ? 'bg-green-500 text-white'
                     : active
-                      ? 'bg-brand-orange text-white shadow-md shadow-brand-orange/25'
+                      ? 'bg-brand-orange-deep text-white'
                       : 'bg-brand-surface text-brand-grey border border-brand-border'
                 }`}
               >
@@ -292,12 +292,12 @@ export function FormSection({ icon: Icon, title, description, children }) {
     <div className="space-y-4">
       <div className="flex items-start gap-3">
         {Icon && (
-          <span className="w-9 h-9 rounded-xl bg-brand-warm border border-brand-orange/20 text-brand-orange flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-xl bg-brand-warm border border-brand-orange/20 text-brand-orange-deep flex items-center justify-center shrink-0">
             <Icon size={18} />
           </span>
         )}
         <div className="min-w-0 pt-0.5">
-          <h3 className="font-black text-brand-black text-sm">{title}</h3>
+          <h3 className="font-extrabold text-brand-black text-sm">{title}</h3>
           {description && <p className="text-xs text-brand-grey mt-0.5">{description}</p>}
         </div>
       </div>
@@ -323,7 +323,7 @@ export function LegalConsentNote({ className = '' }) {
       <button
         type="button"
         onClick={() => openLegalModal('privacy')}
-        className="text-brand-orange hover:underline font-medium cursor-pointer"
+        className="text-brand-orange-deep hover:underline font-medium cursor-pointer"
       >
         Privacy Policy
       </button>{' '}
@@ -331,7 +331,7 @@ export function LegalConsentNote({ className = '' }) {
       <button
         type="button"
         onClick={() => openLegalModal('terms')}
-        className="text-brand-orange hover:underline font-medium cursor-pointer"
+        className="text-brand-orange-deep hover:underline font-medium cursor-pointer"
       >
         Terms of Service
       </button>
@@ -344,11 +344,11 @@ export function MapPinLegend() {
   return (
     <div className="flex items-center gap-4 text-xs text-brand-grey px-1 py-2">
       <span className="inline-flex items-center gap-1.5">
-        <span className="w-5 h-5 rounded-md bg-brand-orange text-white text-[10px] font-black flex items-center justify-center">H</span>
+        <span className="w-5 h-5 rounded-md bg-brand-orange-deep text-white text-[10px] font-extrabold flex items-center justify-center">H</span>
         Your location
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="w-5 h-5 rounded-md bg-brand-dark text-white text-[10px] font-black flex items-center justify-center">A</span>
+        <span className="w-5 h-5 rounded-md bg-brand-dark text-white text-[10px] font-extrabold flex items-center justify-center">A</span>
         Airport
       </span>
     </div>

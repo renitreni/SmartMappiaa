@@ -76,8 +76,8 @@ function ImageUploadField({ merchantId, kind, value, onChange }) {
 }
 
 // Item category. The platform markup now comes from the net price (below),
-// not from this bucket — item_type only falls back to a flat margin (SAR 5 /
-// SAR 3) for items left WITHOUT a net price.
+// not from this bucket — item_type only falls back to a flat margin (₱5 /
+// ₱3) for items left WITHOUT a net price.
 const ITEM_TYPES = [
   { value: 'meal_package', label: 'Meal / package' },
   { value: 'drink_dessert_addon', label: 'Drink / dessert / add-on' },
@@ -141,7 +141,7 @@ const DEFAULT_SIZE_ROWS = [
 // Live markup preview for the item form: list price - net price.
 function markupHint(price, netPrice) {
   if (netPrice === '' || netPrice == null) {
-    return { text: 'No net price — a flat SAR 5 / SAR 3 margin applies.', tone: 'muted' };
+    return { text: 'No net price — a flat ₱5 / ₱3 margin applies.', tone: 'muted' };
   }
   const p = Number(price);
   const n = Number(netPrice);

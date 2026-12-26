@@ -174,7 +174,7 @@ async function confirmGatewayPayment({ vertical, code, chargeId, status, amountP
     return { ok: true, alreadyPaid: true, record };
   }
 
-  if (currency && String(currency).toUpperCase() !== 'SAR') {
+  if (currency && String(currency).toUpperCase() !== 'PHP') {
     return { ok: false, reason: 'currency_mismatch', currency, record };
   }
 

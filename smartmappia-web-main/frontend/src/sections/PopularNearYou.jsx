@@ -10,7 +10,7 @@ import FoodRestaurantCard, { FoodRestaurantCardSkeleton } from '../pages/service
 function compactSar(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n)) return null;
-  return n % 1 === 0 ? `SAR ${n}` : fmtSAR(n);
+  return n % 1 === 0 ? `₱${n}` : fmtSAR(n);
 }
 
 export default function PopularNearYou() {

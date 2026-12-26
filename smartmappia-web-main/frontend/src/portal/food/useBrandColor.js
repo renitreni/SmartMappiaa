@@ -9,6 +9,7 @@
 // so the page always has a sensible scheme.
 // ---------------------------------------------------------------------
 import { useEffect, useMemo, useState } from 'react';
+import { useTheme } from '../lib/theme';
 
 const FALLBACK = { r: 255, g: 126, b: 33 }; // brand orange
 
@@ -38,20 +39,34 @@ function luminance({ r, g, b }) {
   return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
 }
 
-function paletteFrom(base) {
+// The brand color darkened just enough to be read as text on white (4.5:1).
+function readable(base) {
+  let c = base;
+  for (let i = 0; i < 24 && 1.05 / (luminance(c) + 0.05) < 4.5; i += 1) c = mix(c, 0, 0.08);
+  return c;
+}
+
+// The same colour lightened until it reads on the dark card surface.
+const DARK_CARD = luminance({ r: 24, g: 28, b: 36 });
+function readableOnDark(base) {
+  let c = base;
+  for (let i = 0; i < 24 && (luminance(c) + 0.05) / (DARK_CARD + 0.05) < 4.5; i += 1) c = mix(c, 255, 0.08);
+  return c;
+}
+
+function paletteFrom(base, isDark) {
   const lum = luminance(base);
   return {
     base,
     color: rgbStr(base),
-    // A darker end for the cover gradient — always readable behind white text.
-    dark: rgbStr(mix(base, 0, lum > 0.5 ? 0.55 : 0.35)),
+    text: rgbStr(isDark ? readableOnDark(base) : readable(base)),
     // Soft tints for chips and surfaces.
-    soft: rgbStr(base, 0.12),
-    softer: rgbStr(base, 0.08),
+    soft: rgbStr(base, isDark ? 0.24 : 0.12),
+    softer: rgbStr(base, isDark ? 0.18 : 0.08),
     ring: rgbStr(base, 0.4),
     // Text color that sits on a solid fill of `base`.
-    textOn: lum > 0.6 ? '#1F2937' : '#FFFFFF',
-    isLight: lum > 0.6,
+    textOn: lum > 0.3 ? '#1F2937' : '#FFFFFF',
+    isLight: lum > 0.3,
   };
 }
 
@@ -105,6 +120,7 @@ function extractDominant(img) {
 
 export function useBrandColor(logoUrl) {
   const [base, setBase] = useState(null);
+  const { isDark } = useTheme();
 
   useEffect(() => {
     setBase(null);
@@ -124,5 +140,5 @@ export function useBrandColor(logoUrl) {
     };
   }, [logoUrl]);
 
-  return useMemo(() => paletteFrom(base || FALLBACK), [base]);
+  return useMemo(() => paletteFrom(base || FALLBACK, isDark), [base, isDark]);
 }

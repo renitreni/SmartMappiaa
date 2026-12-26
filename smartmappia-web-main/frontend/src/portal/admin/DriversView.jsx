@@ -74,7 +74,7 @@ const EMPTY = {
 
 function money(n) {
   const v = Number(n) || 0;
-  return `SAR ${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `₱${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function initials(name, email) {
@@ -269,7 +269,7 @@ function DriverCashPanel() {
   async function settle(d) {
     const raw = window.prompt(
       `Record cash settlement from ${d.fullName || 'this driver'}.\n` +
-      `They owe SAR ${d.cashOwed.toFixed(2)}. Amount received (SAR)?`,
+      `They owe ₱${d.cashOwed.toFixed(2)}. Amount received (₱)?`,
       d.cashOwed.toFixed(2)
     );
     if (raw == null) return;
@@ -477,7 +477,7 @@ export default function DriversView() {
               >
                 <Icon className="w-4 h-4" />
                 {f.label}
-                <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-white/15' : 'bg-brand-surface'}`}>
+                <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-pure-white/15' : 'bg-brand-surface'}`}>
                   {counts[f.id]}
                 </span>
               </button>

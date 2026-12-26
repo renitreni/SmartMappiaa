@@ -32,8 +32,8 @@ test('no money knob is being read from the environment during tests', () => {
   assert.deepEqual(leaked, []);
 });
 
-test('KSA VAT is 15 percent', () => {
-  assert.equal(config.vat.rate, 0.15);
+test('VAT is 12 percent', () => {
+  assert.equal(config.vat.rate, 0.12);
 });
 
 test('distance pricing is shared by all three services at 15 km free, 0.25 per km, 50 km cap', () => {
@@ -85,10 +85,10 @@ test('driver settlement: 20 percent commission, 500 SAR cash-owed cap, alert at 
   assert.equal(config.ledger.cashOwedAlertPct, 0.8);
 });
 
-test('opening hours are evaluated in Asia/Riyadh, not in the server timezone', () => {
-  // Merchant hours are stored as wall-clock times; 09:00 means 09:00 in Saudi
-  // whatever the host clock says. Saudi has no DST.
-  assert.equal(config.platform.timezone, 'Asia/Riyadh');
+test('opening hours are evaluated in Asia/Manila, not in the server timezone', () => {
+  // Merchant hours are stored as wall-clock times; 09:00 means 09:00 in Manila
+  // whatever the host clock says. Manila has no DST.
+  assert.equal(config.platform.timezone, 'Asia/Manila');
 });
 
 test('delivery ETAs are floored at 45 minutes and shown as a 5-minute band', () => {

@@ -117,7 +117,7 @@ function FoodScreen() {
             />
           </motion.div>
         </AnimatePresence>
-        <div className="absolute inset-0 bg-linear-to-t from-brand-black/45 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-t from-ink/45 via-transparent to-transparent pointer-events-none" />
         <div className="absolute inset-0 p-4 flex flex-col justify-end pointer-events-none">
           {/* Illustrative, like the rest of this mockup — but it still has to
               be a claim we would honour. We do not deliver free. */}
@@ -135,7 +135,7 @@ function FoodScreen() {
           <div>
             <p className="text-[11px] text-brand-grey">Deliver to</p>
             <p className="text-sm font-bold text-brand-black flex items-center gap-1">
-              Riyadh, Al Olaya
+              Home, Philippines
               <ChevronDown className="w-3.5 h-3.5 text-brand-grey" strokeWidth={2.5} />
             </p>
           </div>
@@ -291,8 +291,8 @@ function TrackScreen() {
             <UserCircle className="w-7 h-7 text-brand-orange" strokeWidth={1.75} />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-black text-brand-black">Ahmed is delivering</p>
-            <p className="text-xs text-brand-grey">Toyota Camry • ABC 1234</p>
+            <p className="text-sm font-black text-brand-black">Marlon is delivering</p>
+            <p className="text-xs text-brand-grey">Toyota Vios • ABC 1234</p>
           </div>
           <button className="bg-brand-orange text-white p-2.5 rounded-xl shadow-md shadow-brand-orange/25">
             <Phone className="w-4 h-4" strokeWidth={2.25} />
@@ -338,7 +338,7 @@ function ShopScreen() {
           alt={partner.name}
           className="max-h-[55%] max-w-[55%] object-contain"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-brand-black/70 via-brand-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-ink/70 via-ink/20 to-transparent" />
         <div className="absolute bottom-3 left-4">
           <p className="text-xs font-bold flex items-center gap-1" style={{ color: partner.accent }}>
             <ShoppingBag className="w-3.5 h-3.5" strokeWidth={2.25} />
@@ -402,7 +402,7 @@ function ShopScreen() {
                 <p className="text-xs font-bold text-brand-black truncate">{p.name}</p>
                 <p className="text-[9px] text-brand-grey truncate">{p.store}</p>
                 <div className="flex items-center justify-between mt-1">
-                  <p className="text-sm text-brand-orange font-black">SAR {p.price}</p>
+                  <p className="text-sm text-brand-orange font-black">₱{p.price}</p>
                   <span className="w-7 h-7 rounded-lg bg-brand-warm border border-brand-orange/20 flex items-center justify-center">
                     <Plus className="w-4 h-4 text-brand-orange" strokeWidth={2.5} />
                   </span>
@@ -517,7 +517,7 @@ const PhoneMockup = () => {
             <div className="relative bg-linear-to-b from-brand-dark to-brand-black rounded-[3.15rem] p-[10px] shadow-[0_40px_80px_-20px_rgba(17,24,39,0.35)]">
               <div className="absolute top-[18px] left-1/2 -translate-x-1/2 z-30 w-[100px] h-[28px] bg-brand-black rounded-full border border-brand-border/20 flex items-center justify-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-brand-orange animate-pulse" />
-                <div className="w-12 h-1.5 rounded-full bg-white/15" />
+                <div className="w-12 h-1.5 rounded-full bg-pure-white/15" />
               </div>
 
               <div className="relative bg-brand-light rounded-[2.75rem] overflow-hidden border border-brand-border/30">

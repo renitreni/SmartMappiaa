@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import ThemeToggle from '../../portal/components/ThemeToggle';
 
 // Deliberately lighter chrome than ServiceDetailLayout: these routes are reached
 // from the in-app auth footer as well as the marketing site, and the landing page
@@ -20,6 +21,7 @@ export default function LegalLayout({ title, children }) {
             <ArrowLeft className="h-5 w-5" />
           </button>
           <h1 className="text-lg font-black text-brand-black">{title}</h1>
+          <ThemeToggle className="ml-auto" />
         </div>
       </header>
 

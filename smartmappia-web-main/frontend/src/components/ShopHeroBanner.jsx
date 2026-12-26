@@ -5,7 +5,7 @@ const COPY = {
   food: {
     kicker: 'SmartMappia Food',
     title: 'Your favorites, delivered fast.',
-    subtitle: 'Top restaurants in Riyadh, tracked live.',
+    subtitle: 'Top restaurants near you, tracked live.',
     Icon: UtensilsCrossed,
   },
   shop: {
@@ -22,7 +22,7 @@ export default function ShopHeroBanner({ compact = false, variant = 'shop' }) {
 
   return (
     <section
-      className={`relative overflow-hidden rounded-[22px] sm:rounded-[28px] bg-[#FFF1E6] ${
+      className={`relative overflow-hidden rounded-[22px] sm:rounded-[28px] bg-brand-warm ${
         compact ? 'min-h-[140px]' : 'min-h-[150px] sm:min-h-[220px]'
       }`}
     >

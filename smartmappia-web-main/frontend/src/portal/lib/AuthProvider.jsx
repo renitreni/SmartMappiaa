@@ -59,15 +59,23 @@ export function AuthProvider({ children }) {
         if (mounted) { setSession(null); setLoading(false); }
         return;
       }
-      try {
-        const data = await api.authSession();
-        if (mounted) setSession({ user: data.user });
-      } catch {
-        setSessionToken(null);
-        if (mounted) setSession(null);
-      } finally {
-        if (mounted) setLoading(false);
+      // Only a 401 means the session is over, and api.js has already dropped
+      // the token by then. Anything else (page closing mid-request, no signal,
+      // server restarting) keeps the token and tries again.
+      for (let attempt = 0; mounted; attempt += 1) {
+        try {
+          const data = await api.authSession();
+          if (mounted) setSession({ user: data.user });
+          break;
+        } catch (err) {
+          if (err.status === 401 || attempt >= 2) {
+            if (mounted) setSession(null);
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
+        }
       }
+      if (mounted) setLoading(false);
     };
     restore();
     const unsubscribe = onSessionChange(restore);

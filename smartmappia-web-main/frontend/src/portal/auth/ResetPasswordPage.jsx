@@ -13,6 +13,7 @@ import { getPasswordValidationError } from '../lib/passwordValidation';
 import { btnPrimary, Spinner, Field } from '../components/ui';
 import PasswordInput from '../components/PasswordInput';
 import MobileNewPasswordScreen from './mobile/screens/NewPasswordScreen';
+import ThemeToggle from '../components/ThemeToggle';
 
 // Marks "this tab is mid-recovery", so a reload between arriving and
 // submitting does not drop the user back to the invalid-link state. Cleared
@@ -100,6 +101,7 @@ export default function ResetPasswordPage() {
   // --- web --------------------------------------------------------------
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-light px-4 py-10">
+      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
       <div className="w-full max-w-md">
         <Link
           to="/login"

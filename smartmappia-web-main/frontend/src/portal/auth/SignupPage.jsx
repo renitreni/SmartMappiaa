@@ -34,6 +34,7 @@ import { COMPANY } from '../../config/company';
 import { isMobileAppView } from '../lib/platformView';
 import MobileSignUpScreen from './mobile/screens/SignUpScreen';
 import MobileConfirmationSentScreen from './mobile/screens/ConfirmationSentScreen';
+import ThemeToggle from '../components/ThemeToggle';
 
 const STEPS = ['Account type', 'Personal info', 'Create login'];
 
@@ -44,13 +45,13 @@ const GENDERS = [
 ];
 
 const PHONE_REGIONS = [
-  { value: '+966', label: '+966 SA' },
+  { value: '+63', label: '+63 PH' },
   { value: '+971', label: '+971 AE' },
   { value: '+965', label: '+965 KW' },
   { value: '+973', label: '+973 BH' },
   { value: '+974', label: '+974 QA' },
   { value: '+968', label: '+968 OM' },
-  { value: '+63', label: '+63 PH' },
+  { value: '+966', label: '+966 SA' },
   { value: '+91', label: '+91 IN' },
   { value: '+92', label: '+92 PK' },
   { value: '+20', label: '+20 EG' },
@@ -194,7 +195,7 @@ function CustomDropdown({
   );
 }
 
-function PhoneNumberField({ region, onRegionChange, local, onLocalChange, hasError, placeholder = '5XXXXXXXX' }) {
+function PhoneNumberField({ region, onRegionChange, local, onLocalChange, hasError, placeholder = '9XXXXXXXXX' }) {
   return (
     <div className="flex gap-2">
       <CustomDropdown
@@ -443,10 +444,10 @@ export default function SignupPage() {
   const [role, setRole] = useState('passenger');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [mobileRegion, setMobileRegion] = useState('+966');
+  const [mobileRegion, setMobileRegion] = useState('+63');
   const [mobileLocal, setMobileLocal] = useState('');
   const [whatsappSameAsMobile, setWhatsappSameAsMobile] = useState(true);
-  const [whatsappRegion, setWhatsappRegion] = useState('+966');
+  const [whatsappRegion, setWhatsappRegion] = useState('+63');
   const [whatsappLocal, setWhatsappLocal] = useState('');
   const [birthDay, setBirthDay] = useState('');
   const [birthMonth, setBirthMonth] = useState('');
@@ -626,6 +627,7 @@ export default function SignupPage() {
   if (confirmSent) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-brand-light px-5">
+        <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute -top-20 -right-20 w-[280px] h-[280px] rounded-full bg-brand-orange/10 blur-[80px]" />
         </div>
@@ -650,6 +652,7 @@ export default function SignupPage() {
   
   return (
     <div className="min-h-screen flex bg-brand-light">
+      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
       <div className="hidden lg:flex lg:w-[44%] xl:w-[42%] relative overflow-hidden bg-brand-warm">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-brand-orange/15 blur-[100px]" />
@@ -733,7 +736,7 @@ export default function SignupPage() {
             {step > 1 ? 'Previous step' : partnerPanel ? 'Back to account types' : 'Back to home'}
           </button>
 
-          <Link to="/" className="flex items-center gap-2 lg:hidden">
+          <Link to="/" className="flex items-center gap-2 mr-12 lg:hidden">
             <img src="/mappia-new-logo.png" alt="Smart Mappia" className="w-9 h-9 object-contain" />
             <span className="font-black tracking-tight text-brand-black text-sm">
               Smart <span className="text-brand-orange">Mappia</span>
@@ -833,7 +836,7 @@ export default function SignupPage() {
                           className={`${inputClass} ${showStepErrors && getNameError(firstName, 'First name') ? 'border-red-300 ring-2 ring-red-100' : ''}`}
                           value={firstName}
                           onChange={(e) => setFirstName(sanitizeName(e.target.value))}
-                          placeholder="Ahmed"
+                          placeholder="Juan"
                           autoComplete="given-name"
                           maxLength={MAX_NAME_LENGTH}
                         />
@@ -843,7 +846,7 @@ export default function SignupPage() {
                           className={`${inputClass} ${showStepErrors && getNameError(lastName, 'Last name') ? 'border-red-300 ring-2 ring-red-100' : ''}`}
                           value={lastName}
                           onChange={(e) => setLastName(sanitizeName(e.target.value))}
-                          placeholder="Al-Rashid"
+                          placeholder="Dela Cruz"
                           autoComplete="family-name"
                           maxLength={MAX_NAME_LENGTH}
                         />

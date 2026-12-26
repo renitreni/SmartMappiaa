@@ -12,13 +12,13 @@ test('the fare ladder is base 100 plus a 3.75 percent service fee, ex-VAT', () =
   // 103.75 is the figure stored in bookings.fare_amount and the ONLY base the
   // driver commission is computed from.
   assert.equal(quote.amount, 103.75);
-  assert.equal(quote.currency, 'SAR');
+  assert.equal(quote.currency, 'PHP');
 });
 
 test('the passenger pays the fare plus VAT on it', () => {
   const quote = quoteFare({ distanceKm: null });
-  assert.equal(quote.vatAmount, 15.56); // 15% of 103.75 is 15.5625, half-up
-  assert.equal(quote.totalAmount, 119.31);
+  assert.equal(quote.vatAmount, 12.45); // 12% of 103.75 is 12.45
+  assert.equal(quote.totalAmount, 116.2);
 });
 
 test('the distance surcharge sits beside VAT: inside the total, outside the commission base', () => {
@@ -28,8 +28,8 @@ test('the distance surcharge sits beside VAT: inside the total, outside the comm
   const quote = quoteFare({ distanceKm: 20 });
   assert.equal(quote.amount, 103.75, 'the commission base does not move with distance');
   assert.equal(quote.distanceSurcharge, 1.25);
-  assert.equal(quote.vatAmount, 15.75); // VAT on 105.00: the extra km are taxable too
-  assert.equal(quote.totalAmount, 120.75);
+  assert.equal(quote.vatAmount, 12.6); // VAT on 105.00: the extra km are taxable too
+  assert.equal(quote.totalAmount, 117.6);
 });
 
 test('the service fee is charged on the base only, never on the surcharge', () => {
@@ -44,7 +44,7 @@ test('rides have no distance cap', () => {
   // legitimate booking and refusing it would be a new restriction.
   const quote = quoteFare({ distanceKm: 400 });
   assert.equal(quote.distanceSurcharge, 96.25); // 385 chargeable km at 0.25
-  assert.equal(quote.totalAmount, 230);
+  assert.equal(quote.totalAmount, 224);
 });
 
 test('a ride with no coordinates is quoted at the flat fare, not refused', () => {
@@ -60,7 +60,7 @@ test('a stored fare breaks back down into exactly the base and fee that made it'
     serviceFeeRate: 0.0375,
     serviceFee: 3.75,
     total: 103.75,
-    currency: 'SAR',
+    currency: 'PHP',
   });
 });
 

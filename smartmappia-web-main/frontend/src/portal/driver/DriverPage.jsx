@@ -279,7 +279,7 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
   return (
 
-    <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-lg shadow-black/5">
+    <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-brand-border shadow-lg shadow-black/5">
 
       <div className="flex items-center gap-3 min-w-0">
 
@@ -365,7 +365,7 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 // Saved to the profile so dispatch and the pull feeds respect it server-side.
 function ServiceToggles({ services, onToggle, saving }) {
   return (
-    <div className="p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-lg shadow-black/5">
+    <div className="p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-brand-border shadow-lg shadow-black/5">
       <div className="flex items-baseline justify-between gap-2 mb-1">
         <div className="font-black text-brand-black text-sm">My services</div>
         <div className="text-[11px] text-brand-grey">Choose the work you take</div>
@@ -404,7 +404,7 @@ function ServiceToggles({ services, onToggle, saving }) {
                 }`}
               >
                 <span
-                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
+                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-pure-white shadow transition-all ${
                     on ? 'left-[22px]' : 'left-0.5'
                   }`}
                 />
@@ -480,7 +480,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
             <div className="text-[10px] font-bold text-brand-grey uppercase">Fare</div>
 
-            <div className="font-black text-xl text-brand-orange leading-none mt-0.5">SAR {ride.fareAmount}</div>
+            <div className="font-black text-xl text-brand-orange leading-none mt-0.5">₱{ride.fareAmount}</div>
 
           </div>
 
@@ -753,7 +753,7 @@ function RequestCard({ ride, dist, busyCode, onAccept }) {
 
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-brand-border/60">
 
-        <span className="font-black text-brand-orange">SAR {ride.fareAmount}</span>
+        <span className="font-black text-brand-orange">₱{ride.fareAmount}</span>
 
         <button
 
@@ -1356,12 +1356,12 @@ export default function DriverPage() {
           }`}>
             <div className="flex items-center justify-between gap-3">
               <span className="font-bold">Cash owed to SmartMappia</span>
-              <span className="font-black tabular-nums">SAR {Number(cash.cashOwed).toFixed(2)}</span>
+              <span className="font-black tabular-nums">₱{Number(cash.cashOwed).toFixed(2)}</span>
             </div>
             <p className="text-xs mt-1 opacity-90">
               {cash.blocked
-                ? `You've hit your SAR ${Number(cash.cashOwedLimit).toFixed(2)} limit — you can't accept new cash rides until you settle with SmartMappia.`
-                : `Settle weekly with SmartMappia. Limit SAR ${Number(cash.cashOwedLimit).toFixed(2)}.`}
+                ? `You've hit your ₱${Number(cash.cashOwedLimit).toFixed(2)} limit — you can't accept new cash rides until you settle with SmartMappia.`
+                : `Settle weekly with SmartMappia. Limit ₱${Number(cash.cashOwedLimit).toFixed(2)}.`}
             </p>
           </div>
         )}
@@ -1394,7 +1394,7 @@ export default function DriverPage() {
 
               <div className="text-sm text-emerald-700">
 
-                Payout <b>SAR {lastPayout.driverNet}</b> · {lastPayout.payoutStatus}
+                Payout <b>₱{lastPayout.driverNet}</b> · {lastPayout.payoutStatus}
 
               </div>
 
@@ -1442,7 +1442,7 @@ export default function DriverPage() {
 
                   <div className="bg-amber-50/95 backdrop-blur-sm border border-amber-200 text-amber-900 text-xs font-medium px-3 py-2 rounded-xl shadow-sm">
 
-                    Client pickup is in Riyadh ({clientDist.toFixed(0)} km away). Map shows your area — use Google Maps to navigate.
+                    Client pickup is in Metro Manila ({clientDist.toFixed(0)} km away). Map shows your area — use Google Maps to navigate.
 
                   </div>
 

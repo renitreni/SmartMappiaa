@@ -98,7 +98,7 @@ async function main() {
       if (byEmail.has(email)) continue;
       const c=credential(email,role);
       await request('/auth/signup',{email,password:c.password,role});
-      await request('/auth/sync',{role,full_name:'Local '+role,whatsapp_number:'+966500000001'},await login(email));
+      await request('/auth/sync',{role,full_name:'Local '+role,whatsapp_number:'+639500000001'},await login(email));
       c.state='created'; saveHandoff();
     }
     await storage.ensureBucket(config.merchantImages.bucket);

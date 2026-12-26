@@ -93,7 +93,7 @@ export default function NewOrderAlertBar({ onOpenOrders }) {
         <button
           type="button"
           onClick={acknowledgeAllUrgentAlerts}
-          className="px-4 py-3 rounded-xl border border-white/50 text-white font-bold text-sm cursor-pointer hover:bg-white/10 transition-colors"
+          className="px-4 py-3 rounded-xl border border-white/50 text-white font-bold text-sm cursor-pointer hover:bg-pure-white/10 transition-colors"
         >
           Silence
         </button>

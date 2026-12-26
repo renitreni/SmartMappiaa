@@ -32,7 +32,7 @@ test('payment verification writes payment, proof, and booking in one transaction
   const { verifyBookingPayment } = require('../lib/payments');
   const result = await verifyBookingPayment({
     booking: { id: 'booking-id', booking_code: 'SM-payment-test', fare_amount: 100,
-      vat_amount: 15, total_amount: 115, currency: 'SAR' },
+      vat_amount: 15, total_amount: 115, currency: 'PHP' },
     mode: 'gateway_webhook', provider: 'tap', gateway: { paymentId: 'tap-payment', status: 'CAPTURED', raw: { ok: true } },
     proofId: 'proof-id',
   });

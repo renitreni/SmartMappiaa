@@ -998,7 +998,7 @@ export default function DateTimePicker({ value, onChange, minDate, drawerTitle =
 
         }}
 
-        className={`w-full min-w-0 bg-white border rounded-xl px-4 py-3 text-sm transition-all cursor-pointer flex items-center gap-2.5 focus:outline-none ${
+        className={`w-full min-w-0 min-h-[62px] bg-white border rounded-xl px-4 py-3 text-sm transition-all cursor-pointer flex items-center gap-2.5 focus:outline-none ${
 
           open
 

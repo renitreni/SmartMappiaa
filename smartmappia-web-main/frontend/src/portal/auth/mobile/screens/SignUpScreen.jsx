@@ -173,8 +173,8 @@ if (partnerPanel) {
       {step === 2 && (
         <form onSubmit={(e) => { e.preventDefault(); goNext(); }} noValidate>
 <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-  <AuthInput id="firstName" label="First name *" value={firstName} onChange={setFirstName} placeholder="Ahmed" maxLength={MAX_NAME_LENGTH} error={showStepErrors ? getNameError(firstName, 'First name') : null} />
-  <AuthInput id="lastName" label="Last name *" value={lastName} onChange={setLastName} placeholder="Al-Rashid" maxLength={MAX_NAME_LENGTH} error={showStepErrors ? getNameError(lastName, 'Last name') : null} />
+  <AuthInput id="firstName" label="First name *" value={firstName} onChange={setFirstName} placeholder="Juan" maxLength={MAX_NAME_LENGTH} error={showStepErrors ? getNameError(firstName, 'First name') : null} />
+  <AuthInput id="lastName" label="Last name *" value={lastName} onChange={setLastName} placeholder="Dela Cruz" maxLength={MAX_NAME_LENGTH} error={showStepErrors ? getNameError(lastName, 'Last name') : null} />
 </div>
 
           <PhoneInput countryCode={mobileRegion} onCountryChange={setMobileRegion} value={mobileLocal} onChange={setMobileLocal} />

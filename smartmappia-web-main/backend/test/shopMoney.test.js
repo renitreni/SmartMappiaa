@@ -86,11 +86,11 @@ test('a cheap-item shop order leaves the store square, never in debt', () => {
   assert.equal(quote.subtotal - quote.marginTotal, 0);
 });
 
-test('shop VAT is 15 percent on the goods only -- the 15 SAR delivery fee is outside the base', () => {
+test('shop VAT is 12 percent on the goods only -- the 15 PHP delivery fee is outside the base', () => {
   const quote = priceShopOrder({ items: [product(1.99, 30)], distanceKm: null });
   assert.equal(quote.baseDeliveryFee, 15);
-  assert.equal(quote.vatAmount, 8.96); // 15% of 59.70 is 8.955, rounded half-up
-  assert.equal(quote.total, 83.66);
+  assert.equal(quote.vatAmount, 7.16); // 12% of 59.70 is 7.164, rounded half-up
+  assert.equal(quote.total, 81.86);
 });
 
 test('shop mirrors food on the delivery split: driver 90 percent, platform 10', () => {

@@ -63,7 +63,7 @@ function ChannelCard({ channel }) {
     <div
       className={`relative flex flex-col rounded-3xl p-5 border ${
         channel.featured
-          ? 'bg-brand-black text-white border-transparent shadow-lg shadow-brand-orange/20'
+          ? 'bg-ink text-white border-transparent shadow-lg shadow-brand-orange/20'
           : 'bg-white text-brand-black border-brand-border shadow-sm'
       }`}
     >
@@ -80,7 +80,7 @@ function ChannelCard({ channel }) {
         <span
           className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
             channel.featured
-              ? 'bg-white/10 text-white/75'
+              ? 'bg-pure-white/10 text-white/75'
               : 'bg-brand-warm text-brand-orange'
           }`}
         >
@@ -116,7 +116,7 @@ function ChannelCard({ channel }) {
         className={`mt-5 inline-flex items-center justify-center gap-2 w-full rounded-2xl py-3 text-sm font-black cursor-pointer ${
           channel.featured
             ? 'bg-linear-to-r from-brand-orange to-brand-red text-white'
-            : 'bg-brand-black text-white'
+            : 'bg-ink text-white'
         }`}
       >
         {channel.cta}

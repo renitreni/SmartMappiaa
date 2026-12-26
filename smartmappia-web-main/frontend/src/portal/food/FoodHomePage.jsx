@@ -6,13 +6,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, UtensilsCrossed, ReceiptText, RefreshCw, Sparkles } from 'lucide-react';
+import { Search, UtensilsCrossed, ReceiptText, RefreshCw } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/AuthProvider';
 import { deliveryFeeFromLabel, deliveryFeeNote } from '../lib/constants';
 import { notifyMenuUnavailable } from '../lib/notify';
 import ListingRow, { ListingRowSkeleton } from '../components/ListingRow';
 import { PortalShell, Card, btnPrimary, inputClass } from '../components/ui';
+
+// Orderable first, then listed without a menu yet, then closed.
+const sinkRank = (r) => (r.isOpen === false ? 2 : r.hasMenu === false ? 1 : 0);
 
 export default function FoodHomePage() {
   const navigate = useNavigate();
@@ -61,7 +64,7 @@ export default function FoodHomePage() {
   const restaurants = useMemo(
     () =>
       [...(data?.restaurants || [])].sort(
-        (a, b) => (a.isOpen === false ? 1 : 0) - (b.isOpen === false ? 1 : 0)
+        (a, b) => sinkRank(a) - sinkRank(b)
       ),
     [data]
   );
@@ -103,25 +106,20 @@ export default function FoodHomePage() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-6 rounded-3xl border border-brand-border bg-white p-4 sm:p-5 shadow-sm overflow-hidden relative"
+        className="mb-5"
       >
-        <div className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-l from-brand-orange/8 to-transparent pointer-events-none" />
-        <p className="text-[11px] font-black uppercase tracking-widest text-brand-orange mb-1">
-          Order nearby
-        </p>
-        <h2 className="font-black text-brand-black text-xl sm:text-2xl tracking-tight">
-          Restaurants near you
+        <h2 className="font-extrabold text-brand-black text-2xl sm:text-3xl tracking-tight">
+          What are you craving?
         </h2>
-        <p className="text-sm text-brand-grey mt-1 max-w-xl">
-          Browse partner kitchens, pick your favorites, and track delivery live.
-        </p>
+        {deliveryNote && <p className="text-sm text-brand-grey mt-1">{deliveryNote}</p>}
         <div className="relative mt-4">
           <Search className="w-4 h-4 text-brand-grey absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search restaurants by name"
-            className={inputClass + ' !pl-10 !rounded-2xl !py-3'}
+            aria-label="Search restaurants by name"
+            className={inputClass + ' !pl-10 !py-3.5'}
           />
         </div>
         {(data?.cuisines || []).length > 0 && (
@@ -129,10 +127,10 @@ export default function FoodHomePage() {
             <button
               type="button"
               onClick={() => setCuisine('')}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-black border whitespace-nowrap cursor-pointer transition-colors ${
+              className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 ${
                 !cuisine
                   ? 'bg-brand-black text-white border-brand-black'
-                  : 'bg-white text-brand-grey border-brand-border hover:border-brand-orange/40'
+                  : 'bg-white text-brand-grey border-brand-border hover:border-brand-orange'
               }`}
             >
               All cuisines
@@ -142,10 +140,10 @@ export default function FoodHomePage() {
                 key={c}
                 type="button"
                 onClick={() => setCuisine(c === cuisine ? '' : c)}
-                className={`shrink-0 px-4 py-2 rounded-full text-xs font-black border whitespace-nowrap cursor-pointer transition-colors ${
+                className={`shrink-0 px-4 py-2 rounded-full text-sm font-semibold border whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 ${
                   cuisine === c
                     ? 'bg-brand-black text-white border-brand-black'
-                    : 'bg-white text-brand-grey border-brand-border hover:border-brand-orange/40'
+                    : 'bg-white text-brand-grey border-brand-border hover:border-brand-orange'
                 }`}
               >
                 {c}
@@ -154,10 +152,6 @@ export default function FoodHomePage() {
           </div>
         )}
       </motion.div>
-
-      {/* The delivery rule in one line, so the "From" on every row below has
-          something to point at. Absent until the terms arrive. */}
-      {deliveryNote && <p className="text-xs text-brand-grey mb-4">{deliveryNote}</p>}
 
       {error && (
         <Card className="p-6 text-center rounded-3xl">
@@ -170,7 +164,7 @@ export default function FoodHomePage() {
       )}
 
       {loading && !error && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {[...Array(6)].map((_, i) => (
             <ListingRowSkeleton key={i} />
           ))}
@@ -190,7 +184,7 @@ export default function FoodHomePage() {
       )}
 
       {!loading && !error && restaurants.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {restaurants.map((r) => (
             <ListingRow
               key={r.id}
@@ -203,8 +197,7 @@ export default function FoodHomePage() {
               // blank page — but it says so up front.
               note={
                 r.hasMenu === false ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-black/85 text-white px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
-                    <Sparkles className="w-3 h-3 text-brand-orange" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-surface text-brand-dark px-2 py-0.5 text-[11px] font-bold">
                     Menu soon
                   </span>
                 ) : null

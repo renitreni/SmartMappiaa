@@ -84,7 +84,7 @@ export default function BookPage() {
     if (fromLanding) setAirport(fromLanding);
 
     const district = searchParams.get('district');
-    if (district) setHomeAddress((addr) => addr || `${district} District, Riyadh`);
+    if (district) setHomeAddress((addr) => addr || `${district}, Metro Manila`);
   }, [searchParams]);
 
   useEffect(() => {
@@ -213,17 +213,17 @@ export default function BookPage() {
   return (
     <PortalShell
       title="Book a Pick & Drop"
-      subtitle={step === 'form' ? `SAR ${FARE.total.toFixed(2)} · Step ${currentStep} of 2` : `Booking ${booking?.bookingCode}`}
+      subtitle={step === 'form' ? `₱${FARE.total.toFixed(2)} · Step ${currentStep} of 2` : `Booking ${booking?.bookingCode}`}
       onBack={step === 'pay' ? () => setStep('form') : () => navigate('/')}
     >
       {step === 'cash' && booking && (
         <div className="max-w-xl mx-auto">
           <Card className="overflow-hidden">
-            <div className="px-6 py-6 bg-gradient-to-r from-green-50 to-white border-b border-brand-border text-center">
-              <div className="w-14 h-14 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center mx-auto mb-3">
+            <div className="px-6 py-6 bg-white border-b border-brand-border text-center">
+              <div className="w-14 h-14 rounded-xl bg-green-700 text-white flex items-center justify-center mx-auto mb-3">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h2 className="font-black text-brand-black text-lg">Booking confirmed</h2>
+              <h2 className="font-extrabold text-brand-black text-lg">Booking confirmed</h2>
               <p className="text-sm text-brand-grey mt-1">
                 Booking code{' '}
                 <span className="font-mono font-bold text-brand-dark bg-brand-surface px-2 py-0.5 rounded-md">
@@ -234,13 +234,13 @@ export default function BookPage() {
             <div className="p-6 space-y-5">
               <div className="rounded-2xl border border-brand-border bg-brand-warm px-5 py-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-xl bg-brand-orange text-white flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-xl bg-brand-orange-deep text-white flex items-center justify-center shrink-0">
                     <Banknote className="w-5 h-5" />
                   </span>
                   <span className="text-sm font-bold text-brand-dark">Pay your driver in cash at pickup</span>
                 </div>
-                <span className="text-2xl font-black text-brand-orange tabular-nums shrink-0">
-                  SAR {FARE.total.toFixed(2)}
+                <span className="text-2xl font-extrabold text-brand-orange-deep tabular-nums shrink-0">
+                  ₱{FARE.total.toFixed(2)}
                 </span>
               </div>
               <p className="text-sm text-brand-grey text-center">
@@ -306,13 +306,13 @@ export default function BookPage() {
                   <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={name} readOnly placeholder="Full name" />
                 </Field>
                 <Field label="WhatsApp">
-                  <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={whatsapp} readOnly placeholder="+9665XXXXXXXX" />
+                  <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={whatsapp} readOnly placeholder="+639XXXXXXXXX" />
                 </Field>
               </div>
               <p className="-mt-1 text-xs text-brand-grey">From your account — edit these in your Profile.</p>
 
               <div>
-                <p className="text-xs font-bold text-brand-grey uppercase tracking-wide mb-2">How would you like to pay?</p>
+                <p className="text-sm font-semibold text-brand-dark mb-2">How would you like to pay?</p>
                 <div className="space-y-2">
                   {payMethods.map(({ id, label, hint, icon: Icon }) => (
                     <button
@@ -322,11 +322,11 @@ export default function BookPage() {
                       className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
                         payMethod === id
                           ? 'border-brand-orange bg-brand-warm'
-                          : 'border-brand-border hover:border-brand-orange/40'
+                          : 'border-brand-border hover:border-brand-orange'
                       }`}
                     >
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                        payMethod === id ? 'bg-brand-orange text-white' : 'bg-brand-surface text-brand-grey'
+                        payMethod === id ? 'bg-brand-orange-deep text-white' : 'bg-brand-surface text-brand-grey'
                       }`}>
                         <Icon className="w-5 h-5" />
                       </div>
@@ -335,7 +335,7 @@ export default function BookPage() {
                         <p className="text-xs text-brand-grey">{hint}</p>
                       </div>
                       <span className={`w-4 h-4 rounded-full border-2 shrink-0 ${
-                        payMethod === id ? 'border-brand-orange bg-brand-orange' : 'border-brand-border'
+                        payMethod === id ? 'border-brand-orange-deep bg-brand-orange-deep' : 'border-brand-border'
                       }`} />
                     </button>
                   ))}
@@ -355,7 +355,7 @@ export default function BookPage() {
 
           <Card className="p-3 self-start overflow-hidden hidden lg:block">
             <div className="px-2 py-2 border-b border-brand-border mb-2">
-              <p className="text-xs font-black text-brand-black">Route preview</p>
+              <p className="text-sm font-bold text-brand-black">Route preview</p>
             </div>
             <RideMap markers={mapMarkers} legend={mapLegend} height={380} />
             <div className="px-2 pt-2">
@@ -375,8 +375,8 @@ export default function BookPage() {
           </button>
 
           <Card className="overflow-hidden">
-            <div className="px-6 py-5 bg-gradient-to-r from-green-50 to-white border-b border-brand-border">
-              <div className="flex items-center gap-2 text-green-700 font-black">
+            <div className="px-6 py-5 bg-white border-b border-brand-border">
+              <div className="flex items-center gap-2 text-green-700 font-extrabold">
                 <CheckCircle2 className="w-5 h-5" />
                 Trip reserved — complete payment
               </div>
@@ -402,23 +402,17 @@ export default function BookPage() {
                     onError={setError}
                   />
                 )}
-                {!chosenCard && stcOn && (
-                <div className="relative my-5 text-center">
-                  <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-brand-border" /></div>
-                  <span className="relative bg-white px-3 text-xs font-bold uppercase tracking-wider text-brand-grey">or pay manually</span>
-                </div>
-                )}
               </div>
 
               {!chosenCard && stcOn && (
                 <>
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <span className="w-8 h-8 rounded-xl bg-brand-warm text-brand-orange flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-xl bg-brand-warm text-brand-orange-deep flex items-center justify-center">
                     <CreditCard size={16} />
                   </span>
                   <div>
-                    <h3 className="font-black text-brand-black text-sm">Pay via STC Pay</h3>
+                    <h3 className="font-extrabold text-brand-black text-sm">Pay via STC Pay</h3>
                     <p className="text-xs text-brand-grey">Transfer the exact amount below</p>
                   </div>
                 </div>
@@ -431,7 +425,7 @@ export default function BookPage() {
                   ].map(({ key, label, value, mono }) => (
                     <div key={key} className="flex items-center justify-between gap-3 px-4 py-3 bg-white">
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold text-brand-grey uppercase tracking-wider">{label}</p>
+                        <p className="text-xs text-brand-grey">{label}</p>
                         <p className={`text-sm font-bold text-brand-dark truncate ${mono ? 'font-mono' : ''}`}>{value}</p>
                       </div>
                       <button
@@ -450,19 +444,19 @@ export default function BookPage() {
                   ))}
                   <div className="flex items-center justify-between px-4 py-4 bg-brand-warm">
                     <span className="text-sm font-bold text-brand-dark">Total to pay</span>
-                    <span className="text-2xl font-black text-brand-orange tabular-nums">
-                      SAR {Number(instructions.fare?.total ?? instructions.amount).toFixed(2)}
+                    <span className="text-2xl font-extrabold text-brand-orange-deep tabular-nums">
+                      ₱{Number(instructions.fare?.total ?? instructions.amount).toFixed(2)}
                     </span>
                   </div>
                 </div>
               </div>
 
               <div>
-                <p className="text-[10px] font-bold text-brand-grey uppercase tracking-widest mb-3">How to pay</p>
+                <p className="text-sm font-semibold text-brand-dark mb-3">How to pay</p>
                 <ol className="space-y-2">
                   {instructions.instructions.map((s, i) => (
                     <li key={i} className="flex gap-3 text-sm text-brand-dark">
-                      <span className="w-6 h-6 rounded-full bg-brand-orange/10 text-brand-orange text-xs font-black flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-brand-orange/10 text-brand-orange-deep text-xs font-extrabold flex items-center justify-center shrink-0">
                         {i + 1}
                       </span>
                       <span className="pt-0.5 leading-relaxed">{s}</span>
@@ -472,7 +466,7 @@ export default function BookPage() {
               </div>
 
               <div>
-                <p className="text-[10px] font-bold text-brand-grey uppercase tracking-widest mb-3">Upload payment proof</p>
+                <p className="text-sm font-semibold text-brand-dark mb-3">Upload payment proof</p>
                 <label
                   className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 cursor-pointer transition-colors ${
                     file

@@ -46,6 +46,7 @@ import ShopServicePage from './pages/services/ShopServicePage.jsx'
 import PickDropServicePage from './pages/services/PickDropServicePage.jsx'
 import { registerServiceWorker } from './portal/lib/pushNotifications.js'
 import { installAlertUnlock } from './portal/lib/alertSound.js'
+import { installTheme } from './portal/lib/theme.js'
 
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
@@ -67,6 +68,7 @@ if (import.meta.env.PROD) {
 // ever asked it to resume. Every driver, passenger and tracking alert was
 // therefore mute with nothing on screen to say why.
 installAlertUnlock()
+installTheme()
 
 function RootRedirect() {
   const { session, role } = useAuth()

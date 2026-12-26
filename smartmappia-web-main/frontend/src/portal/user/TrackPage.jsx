@@ -245,7 +245,7 @@ export default function TrackPage() {
         <div className="flex items-center gap-3">
           {waiting && <Spinner />}
           <div>
-            <div className="font-black text-lg text-brand-black leading-tight">{meta.label}</div>
+            <div className="font-extrabold text-lg text-brand-black leading-tight">{meta.label}</div>
             <div className="text-xs text-brand-grey">
               {waiting ? 'Hang tight — matching you with a nearby driver…' : `Driver status: ${data.driverRideStatus || '—'}`}
             </div>
@@ -266,12 +266,12 @@ export default function TrackPage() {
           />
           {eta != null && line && (
             <div className="absolute top-4 left-4 z-[400] bg-white rounded-xl shadow-lg border border-brand-border px-4 py-2 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-brand-orange" />
+              <Clock className="w-4 h-4 text-brand-orange-deep" />
               <div>
                 <div className="text-[10px] font-bold text-brand-grey uppercase leading-none">
                   {isActive ? 'ETA' : 'Est. trip'}
                 </div>
-                <div className="font-black text-brand-black leading-tight">{eta} min</div>
+                <div className="font-extrabold text-brand-black leading-tight">{eta} min</div>
                 {isActive && driverLoc && (
                   driverSpeedKmh != null && (movement.moving || driverSpeedKmh >= 3) ? (
                     <div className="text-[10px] font-bold text-green-600 leading-none mt-0.5">
@@ -300,11 +300,11 @@ export default function TrackPage() {
           {data.driver ? (
             <Card className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-brand-orange/10 flex items-center justify-center text-brand-orange">
+                <div className="w-12 h-12 rounded-full bg-brand-orange/10 flex items-center justify-center text-brand-orange-deep">
                   <Car className="w-6 h-6" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-black text-brand-black truncate">{data.driver.name || 'Your driver'}</div>
+                  <div className="font-extrabold text-brand-black truncate">{data.driver.name || 'Your driver'}</div>
                   <div className="text-xs text-brand-grey">Smart Mappia driver</div>
                 </div>
               </div>
@@ -330,7 +330,7 @@ export default function TrackPage() {
               <div className="min-w-0">
                 <p className="font-bold text-brand-dark text-sm">Cash trip</p>
                 <p className="text-xs text-brand-grey">
-                  Pay SAR {Number(data.fareAmount).toFixed(2)} to your driver in cash at pickup.
+                  Pay ₱{Number(data.fareAmount).toFixed(2)} to your driver in cash at pickup.
                 </p>
               </div>
             </Card>
@@ -338,11 +338,11 @@ export default function TrackPage() {
 
           {/* Trip completed: warm thank-you + downloadable PDF invoice (spec §6). */}
           {data.bookingStatus === 'completed' && (
-            <Card className="p-5 text-center bg-gradient-to-br from-brand-orange/10 to-white border-brand-orange/30">
-              <div className="w-12 h-12 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center mx-auto mb-2">
+            <Card className="p-5 text-center">
+              <div className="w-12 h-12 rounded-full bg-brand-warm text-brand-orange-deep flex items-center justify-center mx-auto mb-2">
                 <Heart className="w-6 h-6" />
               </div>
-              <p className="font-black text-brand-black">Thank you for riding with Smart Mappia!</p>
+              <p className="font-extrabold text-brand-black">Thank you for riding with Smart Mappia!</p>
               <p className="text-xs text-brand-grey mt-1 mb-4">
                 We hope you had a great trip. Your invoice is ready to download.
               </p>
@@ -371,7 +371,7 @@ export default function TrackPage() {
                     driverName: data.driver?.name,
                   })
                 }
-                className="w-full inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange/90 text-white font-black py-3 rounded-xl transition-all shadow-lg shadow-brand-orange/20 text-sm cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-brand-orange-deep hover:bg-brand-orange-deep/90 text-white font-bold py-3 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 text-sm cursor-pointer"
               >
                 <Download className="w-4 h-4" /> Download invoice (PDF)
               </button>
@@ -386,7 +386,7 @@ export default function TrackPage() {
 
           <Card className="p-4 space-y-3">
             <div className="flex gap-3">
-              <MapPin className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
+              <MapPin className="w-5 h-5 text-brand-orange-deep shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <div className="text-[10px] font-bold text-brand-grey uppercase">Pickup</div>
                 <div className="text-sm font-medium text-brand-dark">
@@ -413,7 +413,7 @@ export default function TrackPage() {
             </div>
             <div className="flex justify-between pt-2 border-t border-brand-border text-sm">
               <span className="text-brand-grey">Fare</span>
-              <span className="font-black text-brand-orange">SAR {data.fareAmount}</span>
+              <span className="font-extrabold text-brand-orange-deep">₱{data.fareAmount}</span>
             </div>
           </Card>
 
@@ -438,8 +438,8 @@ export default function TrackPage() {
       </div>
 
       <Card className="p-5 mt-4">
-        <div className="flex items-center gap-2 font-black text-brand-black mb-4">
-          <Navigation className="w-4 h-4 text-brand-orange" /> Trip timeline
+        <div className="flex items-center gap-2 font-extrabold text-brand-black mb-4">
+          <Navigation className="w-4 h-4 text-brand-orange-deep" /> Trip timeline
         </div>
         <ol className="space-y-4">
           {(data.timeline || []).map((e, i) => (

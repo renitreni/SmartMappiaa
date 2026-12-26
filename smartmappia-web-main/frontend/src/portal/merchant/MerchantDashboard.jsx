@@ -429,13 +429,13 @@ function MenuTab({
                   ))}
                 </select>
               </Field>
-              <Field label="Price (SAR) *">
+              <Field label="Price (₱) *">
                 <input type="number" step="0.01" min="0.01" className={inputClass} value={itemForm.price} onChange={(e) => setItemForm((f) => ({ ...f, price: e.target.value }))} required />
               </Field>
               <Field label="Item type *">
                 <select className={inputClass} value={itemForm.item_type} onChange={(e) => setItemForm((f) => ({ ...f, item_type: e.target.value }))}>
-                  <option value="meal_package">Meal / package (+SAR {FOOD_MARGIN_MEAL} margin)</option>
-                  <option value="drink_dessert_addon">Drink / add-on (+SAR {FOOD_MARGIN_DRINK} margin)</option>
+                  <option value="meal_package">Meal / package (+₱{FOOD_MARGIN_MEAL} margin)</option>
+                  <option value="drink_dessert_addon">Drink / add-on (+₱{FOOD_MARGIN_DRINK} margin)</option>
                 </select>
               </Field>
               <div className="md:col-span-2">

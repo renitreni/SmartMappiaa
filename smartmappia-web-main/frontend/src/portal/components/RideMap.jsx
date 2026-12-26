@@ -66,7 +66,7 @@ export default function RideMap({
       style={{ height }}
     >
       <Suspense
-        fallback={<div className="w-full h-full animate-pulse" style={{ background: '#F3F4F6' }} />}
+        fallback={<div className="w-full h-full animate-pulse" style={{ background: 'var(--color-brand-surface)' }} />}
       >
         <MapRenderer
           markers={markers}

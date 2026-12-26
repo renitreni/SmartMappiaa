@@ -31,6 +31,7 @@ import { useAuth } from '../lib/AuthProvider';
 import { useViewMode } from '../lib/ViewModeProvider';
 import NotificationBell from '../components/NotificationBell';
 import SoundToggle from '../components/SoundToggle';
+import ThemeToggle from '../components/ThemeToggle';
 
 function ViewSwitchMenu({ onRefresh }) {
   const navigate = useNavigate();
@@ -193,13 +194,13 @@ function NavButton({ id, label, icon: Icon, active, onSelect }) {
       title={label}
       className={`w-full flex items-center justify-center lg:justify-start gap-3 rounded-2xl text-left transition-all cursor-pointer px-0 py-2.5 lg:px-3 lg:py-2.5 ${
         active
-          ? 'bg-white/10 text-white'
-          : 'text-white/50 hover:text-white hover:bg-white/5'
+          ? 'bg-pure-white/10 text-white'
+          : 'text-white/50 hover:text-white hover:bg-pure-white/5'
       }`}
     >
       <span
         className={`flex items-center justify-center w-10 h-10 lg:w-9 lg:h-9 rounded-xl shrink-0 ${
-          active ? 'bg-linear-to-br from-brand-orange to-brand-red text-white shadow-md shadow-brand-orange/30' : 'bg-white/5 text-white/70'
+          active ? 'bg-linear-to-br from-brand-orange to-brand-red text-white shadow-md shadow-brand-orange/30' : 'bg-pure-white/5 text-white/70'
         }`}
       >
         <Icon className="w-[18px] h-[18px]" />
@@ -220,7 +221,7 @@ function SidebarBrand({ expanded = false }) {
         expanded ? 'justify-start px-0' : 'justify-center lg:justify-start px-2 lg:px-0'
       }`}
     >
-      <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 group-hover:bg-white/15 transition-colors">
+      <div className="w-10 h-10 rounded-xl bg-pure-white/10 flex items-center justify-center shrink-0 group-hover:bg-pure-white/15 transition-colors">
         <img src="/mappia-new-logo.png" alt="" className="w-7 h-7 object-contain" />
       </div>
       <div className={`min-w-0 ${expanded ? 'block' : 'hidden lg:block'}`}>
@@ -274,7 +275,7 @@ export default function AdminLayout({ activeTab, onTabChange, onRefresh, childre
         </div>
 
         <div className="p-2 lg:p-4 flex-shrink-0">
-          <div className="rounded-2xl bg-white/[0.08] border border-white/10 p-2 lg:p-3 min-h-[80px] lg:min-h-[100px]">
+          <div className="rounded-2xl bg-pure-white/[0.08] border border-white/10 p-2 lg:p-3 min-h-[80px] lg:min-h-[100px]">
             <div className="flex items-center justify-center lg:justify-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-linear-to-br from-brand-orange to-brand-red text-white flex items-center justify-center font-black text-sm shrink-0">
                 {initial}
@@ -288,7 +289,7 @@ export default function AdminLayout({ activeTab, onTabChange, onRefresh, childre
               type="button"
               onClick={() => signOut()}
               title="Sign out"
-              className="mt-2 lg:mt-3 w-full flex items-center justify-center gap-2 text-xs font-semibold text-white/60 hover:text-white py-2 rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
+              className="mt-2 lg:mt-3 w-full flex items-center justify-center gap-2 text-xs font-semibold text-white/60 hover:text-white py-2 rounded-lg hover:bg-pure-white/5 cursor-pointer transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden lg:inline">Sign out</span>
@@ -298,7 +299,7 @@ export default function AdminLayout({ activeTab, onTabChange, onRefresh, childre
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 admin-shell-bg">
-        <header className="sticky top-0 z-30 bg-[#eef1f6]/90 backdrop-blur-xl border-b border-black/5">
+        <header className="sticky top-0 z-30 bg-brand-shell/90 backdrop-blur-xl border-b border-black/5">
           <div className="min-h-16 lg:min-h-[72px] px-3 sm:px-5 md:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -320,6 +321,7 @@ export default function AdminLayout({ activeTab, onTabChange, onRefresh, childre
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <ThemeToggle />
               <SoundToggle />
               <div className="rounded-xl bg-white border border-black/5 shadow-sm">
                 <NotificationBell />
@@ -365,7 +367,7 @@ export default function AdminLayout({ activeTab, onTabChange, onRefresh, childre
                 <button
                   type="button"
                   onClick={() => setMobileNav(false)}
-                  className="p-2 rounded-lg hover:bg-white/5 cursor-pointer text-white/70"
+                  className="p-2 rounded-lg hover:bg-pure-white/5 cursor-pointer text-white/70"
                   aria-label="Close menu"
                 >
                   <X className="w-5 h-5" />
@@ -379,15 +381,15 @@ export default function AdminLayout({ activeTab, onTabChange, onRefresh, childre
                     onClick={() => selectTab(id)}
                     className={`w-full flex items-center gap-3 rounded-2xl px-3 py-3 text-left cursor-pointer ${
                       activeTab === id
-                        ? 'bg-white/10 text-white'
-                        : 'text-white/55 hover:text-white hover:bg-white/5'
+                        ? 'bg-pure-white/10 text-white'
+                        : 'text-white/55 hover:text-white hover:bg-pure-white/5'
                     }`}
                   >
                     <span
                       className={`flex items-center justify-center w-9 h-9 rounded-xl ${
                         activeTab === id
                           ? 'bg-linear-to-br from-brand-orange to-brand-red text-white'
-                          : 'bg-white/5'
+                          : 'bg-pure-white/5'
                       }`}
                     >
                       <Icon className="w-[18px] h-[18px]" />

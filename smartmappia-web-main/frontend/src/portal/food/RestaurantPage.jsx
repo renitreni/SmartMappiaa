@@ -23,7 +23,6 @@ import {
   Heart,
   Eye,
   X,
-  Truck,
   Navigation,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -32,11 +31,13 @@ import { fmtSAR } from '../lib/constants';
 import { notifyMenuUnavailable } from '../lib/notify';
 import { reopensLabel, todayHoursLabel } from '../lib/storeHours';
 import { PortalShell, Spinner, btnPrimary } from '../components/ui';
+import { aboveBottomNav } from '../lib/platformView';
 import OpeningHoursCard from '../components/OpeningHours';
 import { useBrandColor } from './useBrandColor';
 
 const FAVORITES_KEY = 'sm_food_favorites';
 const MOBILE_SECTION_PREVIEW = 5;
+const DESKTOP_SECTION_PREVIEW = 6;
 const MOBILE_PAGE_SIZE = 12;
 
 function useMobile(breakpoint = 768) {
@@ -108,7 +109,7 @@ function CategoryScroller({ categories, activeCat, onSelect, brand }) {
                 type="button"
                 data-cat-id={cat.id}
                 onClick={() => onSelect(cat.id)}
-                className={`relative shrink-0 px-4 py-2 rounded-full text-xs font-black whitespace-nowrap cursor-pointer transition-colors ${
+                className={`relative shrink-0 px-4 py-2 rounded-full text-xs font-extrabold whitespace-nowrap cursor-pointer transition-colors ${
                   active
                     ? 'text-white'
                     : 'text-brand-grey bg-white border border-brand-border hover:text-brand-dark'
@@ -169,14 +170,14 @@ function ItemCard({ item, onOpen, brand, closed = false, previewOnly = false }) 
           onOpen(item);
         }
       }}
-      className={`group relative flex gap-2.5 sm:gap-4 rounded-2xl border bg-white p-2.5 sm:p-3.5 transition-all duration-300 ${
+      className={`group relative flex gap-2.5 sm:gap-4 rounded-2xl border bg-white p-2.5 sm:p-3.5 transition-[border-color,box-shadow] ${
         unavailable
           ? 'opacity-50 border-brand-border cursor-not-allowed'
-          : 'border-brand-border hover:shadow-[0_12px_34px_-14px_rgba(17,24,39,0.35)] hover:-translate-y-0.5 cursor-pointer'
+          : 'border-brand-border hover:border-brand-orange hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2'
       }`}
     >
       <div className="min-w-0 flex-1 flex flex-col order-1">
-        <h3 className="font-black text-brand-black text-[12px] sm:text-[15px] leading-snug tracking-tight line-clamp-2">
+        <h3 className="font-extrabold text-brand-black text-sm sm:text-[15px] leading-snug tracking-tight line-clamp-2">
           {item.name}
         </h3>
         {item.description && (
@@ -186,18 +187,18 @@ function ItemCard({ item, onOpen, brand, closed = false, previewOnly = false }) 
         )}
 
         <div className="mt-auto pt-2 sm:pt-3 flex items-center justify-between gap-3">
-          <p className="font-black text-[13px] sm:text-lg tabular-nums tracking-tight" style={{ color: brand.color }}>
+          <p className="font-extrabold text-[15px] sm:text-lg tabular-nums tracking-tight" style={{ color: brand.text }}>
             {hasSizes ? `From ${fmtSAR(fromPrice)}` : fmtSAR(fromPrice)}
           </p>
         </div>
       </div>
 
-      <div className="relative w-[4.5rem] h-[4.5rem] sm:w-28 sm:h-28 rounded-xl sm:rounded-2xl overflow-hidden shrink-0 bg-brand-warm order-2">
+      <div className="relative w-20 h-20 sm:w-28 sm:h-28 rounded-xl sm:rounded-2xl overflow-hidden shrink-0 bg-pure-white border border-brand-border order-2">
         {item.image_url ? (
           <img
             src={item.image_url}
             alt=""
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover "
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: brand.softer }}>
@@ -210,14 +211,14 @@ function ItemCard({ item, onOpen, brand, closed = false, previewOnly = false }) 
         )}
         {unavailable ? (
           <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-            <span className="text-[10px] font-black uppercase tracking-wider text-brand-grey bg-white px-2 py-1 rounded-full shadow-sm">
+            <span className="text-[11px] font-bold text-brand-dark bg-white px-2 py-1 rounded-full shadow-sm">
               {closed ? 'Closed' : 'Sold out'}
             </span>
           </div>
         ) : (
           <span
             aria-hidden="true"
-            className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md transition-transform duration-200 group-hover:scale-110"
+            className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md"
             style={{ backgroundColor: brand.color, color: brand.textOn }}
           >
             {previewOnly ? <Eye className="w-4 h-4" strokeWidth={2.5} /> : <Plus className="w-4 h-4" strokeWidth={3} />}
@@ -237,7 +238,7 @@ function QtyStepper({ qty, setQty, brand }) {
       <button type="button" className={btn} disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
         <Minus className="w-4 h-4" strokeWidth={3} />
       </button>
-      <span className="min-w-[1.5rem] text-center font-black text-brand-black tabular-nums" style={{ color: brand.color }}>
+      <span className="min-w-[1.5rem] text-center font-extrabold text-brand-black tabular-nums" style={{ color: brand.text }}>
         {qty}
       </span>
       <button type="button" className={btn} disabled={qty >= 50} onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label="Increase quantity">
@@ -278,9 +279,9 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0, scale: 0.98 }}
         transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-        className="relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
+        className="relative w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col"
       >
-        <div className="relative shrink-0 bg-[#F7F7F7] border-b border-brand-border/50">
+        <div className="relative shrink-0 bg-white border-b border-brand-border/50">
           <div className="relative w-full aspect-[5/3] sm:aspect-[16/9] flex items-center justify-center px-6 py-5 sm:px-8 sm:py-6">
             {item.image_url ? (
               <img
@@ -310,8 +311,8 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
 
         <div className="flex-1 overflow-y-auto px-5 pt-4 pb-3">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="font-black text-brand-black text-xl tracking-tight">{item.name}</h2>
-            <p className="font-black text-lg tabular-nums shrink-0" style={{ color: brand.color }}>
+            <h2 className="font-extrabold text-brand-black text-xl tracking-tight">{item.name}</h2>
+            <p className="font-extrabold text-lg tabular-nums shrink-0" style={{ color: brand.text }}>
               {fmtSAR(unitPrice)}
             </p>
           </div>
@@ -321,7 +322,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
 
           {hasSizes && (
             <div className="mt-5">
-              <p className="text-xs font-black uppercase tracking-wider text-brand-grey mb-2">Choose a size</p>
+              <p className="text-sm font-semibold text-brand-dark mb-2">Choose a size</p>
               <div className="space-y-2">
                 {sizes.map((s) => {
                   const active = sizeId === s.id;
@@ -332,23 +333,23 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
                       onClick={() => setSizeId(s.id)}
                       className="w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all cursor-pointer"
                       style={{
-                        borderColor: active ? brand.color : 'rgb(229,231,235)',
-                        backgroundColor: active ? brand.softer : '#fff',
+                        borderColor: active ? brand.color : 'var(--color-brand-border)',
+                        backgroundColor: active ? brand.softer : 'var(--background-color-white)',
                       }}
                     >
                       <span className="inline-flex items-center gap-2.5">
                         <span
                           className="w-5 h-5 rounded-full border-2 flex items-center justify-center"
-                          style={{ borderColor: active ? brand.color : 'rgb(203,213,225)' }}
+                          style={{ borderColor: active ? brand.color : 'var(--border-color-slate-300)' }}
                         >
                           {active && <span className="w-2 h-2 rounded-full" style={{ backgroundColor: brand.color }} />}
                         </span>
                         <span className="text-sm font-bold text-brand-dark inline-flex items-center gap-1.5">
-                          <CupSoda className="w-3.5 h-3.5" style={{ color: brand.color }} />
+                          <CupSoda className="w-3.5 h-3.5" style={{ color: brand.text }} />
                           {s.label}
                         </span>
                       </span>
-                      <span className="text-sm font-black text-brand-dark tabular-nums">{fmtSAR(s.price)}</span>
+                      <span className="text-sm font-extrabold text-brand-dark tabular-nums">{fmtSAR(s.price)}</span>
                     </button>
                   );
                 })}
@@ -357,7 +358,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
           )}
 
           <div className="mt-5 flex items-center justify-between">
-            <p className="text-xs font-black uppercase tracking-wider text-brand-grey">Quantity</p>
+            <p className="text-sm font-semibold text-brand-dark">Quantity</p>
             <QtyStepper qty={qty} setQty={setQty} brand={brand} />
           </div>
         </div>
@@ -372,7 +373,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
               type="button"
               disabled={busy || (hasSizes && !sizeId)}
               onClick={() => onAdd(item, { size: hasSizes ? sizeId : null, quantity: qty })}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-black shadow-lg cursor-pointer transition-transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 font-extrabold cursor-pointer transition-transform active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ backgroundColor: brand.color, color: brand.textOn }}
             >
               {busy ? (
@@ -404,14 +405,14 @@ function AddedToast({ itemName, brand, onDone }) {
       initial={{ opacity: 0, y: 24, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 12, scale: 0.96 }}
-      className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[60] max-w-[min(92vw,22rem)]"
+      className="fixed left-1/2 -translate-x-1/2 bottom-40 md:bottom-24 z-[60] max-w-[min(92vw,22rem)]"
     >
       <div className="flex items-center gap-2.5 rounded-2xl bg-brand-black text-white px-4 py-3 shadow-2xl">
         <span className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: brand.color, color: brand.textOn }}>
           <Check className="w-3.5 h-3.5" strokeWidth={3} />
         </span>
         <p className="text-sm font-bold leading-snug min-w-0">
-          Added <span style={{ color: brand.color }}>{itemName}</span> to your cart
+          Added {itemName} to your cart
         </p>
       </div>
     </motion.div>
@@ -422,12 +423,12 @@ function AddedToast({ itemName, brand, onDone }) {
 function InfoCell({ Icon, label, value, brand }) {
   return (
     <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: brand.softer, color: brand.color }}>
+      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: brand.softer, color: brand.text }}>
         <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       </span>
       <div className="min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-brand-grey leading-tight">{label}</p>
-        <p className="text-[12px] sm:text-[13px] font-black text-brand-black leading-tight truncate">{value}</p>
+        <p className="text-xs text-brand-grey leading-tight">{label}</p>
+        <p className="text-[12px] sm:text-[13px] font-extrabold text-brand-black leading-tight truncate">{value}</p>
       </div>
     </div>
   );
@@ -448,7 +449,7 @@ function MenuGrid({ items, brand, closed, previewOnly, onOpen, className = '' })
   );
 }
 
-function GroupedMenuSections({ allItems, categories, brand, closed, previewOnly, onOpen, onSelectCategory }) {
+function GroupedMenuSections({ previewCount, allItems, categories, brand, closed, previewOnly, onOpen, onSelectCategory }) {
   const sections = categories.filter((c) => c.id !== 'all');
 
   return (
@@ -460,19 +461,19 @@ function GroupedMenuSections({ allItems, categories, brand, closed, previewOnly,
             : allItems.filter((i) => i.category_id === cat.id);
         if (!catItems.length) return null;
 
-        const preview = catItems.slice(0, MOBILE_SECTION_PREVIEW);
+        const preview = catItems.slice(0, previewCount);
         const hasMore = catItems.length > preview.length;
 
         return (
           <section key={cat.id}>
             <div className="flex items-center justify-between gap-3 mb-2.5">
-              <h3 className="font-black text-brand-black text-[15px] tracking-tight truncate">{cat.name}</h3>
+              <h3 className="font-extrabold text-brand-black text-[15px] tracking-tight truncate">{cat.name}</h3>
               {hasMore && (
                 <button
                   type="button"
                   onClick={() => onSelectCategory(cat.id)}
-                  className="shrink-0 text-[11px] font-black cursor-pointer"
-                  style={{ color: brand.color }}
+                  className="shrink-0 text-[11px] font-extrabold cursor-pointer"
+                  style={{ color: brand.text }}
                 >
                   View all ({catItems.length})
                 </button>
@@ -586,10 +587,10 @@ export default function RestaurantPage() {
   const restaurant = data?.restaurant;
   const closed = restaurant?.isOpen === false;
   const tags = cuisineTags(restaurant?.cuisine_type);
-  const freeRadius = data?.delivery?.freeRadiusKm;
-  const showGroupedMobile = isMobile && activeCat === 'all' && categories.length > 1;
-  const pagedItems = isMobile && !showGroupedMobile ? items.slice(0, visibleCount) : items;
-  const hasMoreItems = isMobile && !showGroupedMobile && visibleCount < items.length;
+  const baseRadius = data?.delivery?.freeRadiusKm;
+  const showGrouped = activeCat === 'all' && categories.length > 1;
+  const pagedItems = isMobile && !showGrouped ? items.slice(0, visibleCount) : items;
+  const hasMoreItems = isMobile && !showGrouped && visibleCount < items.length;
 
   return (
     <PortalShell
@@ -619,39 +620,30 @@ export default function RestaurantPage() {
       )}
 
       {data && !error && (
-        <div className="pb-28">
+        <div className="pb-32 md:pb-28">
           {/* Cover banner in the restaurant's own color */}
           <motion.section
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-            className="overflow-hidden rounded-3xl shadow-sm"
+            className="overflow-hidden rounded-2xl shadow-sm"
           >
             <div
-              className="relative h-32 sm:h-52"
-              style={{ background: `linear-gradient(120deg, ${brand.color} 0%, ${brand.dark} 100%)` }}
+              className="relative h-32 sm:h-44"
+              style={{ backgroundColor: brand.color }}
             >
-              <div className="absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_18%_25%,white,transparent_42%),radial-gradient(circle_at_88%_10%,white,transparent_38%)]" />
-              {restaurant.logo_url && (
-                <img
-                  src={restaurant.logo_url}
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute -right-6 -bottom-8 w-48 h-48 sm:w-60 sm:h-60 object-contain opacity-20 rotate-6 select-none pointer-events-none"
-                />
-              )}
               <div className="relative h-full flex items-end gap-3 sm:gap-4 px-3 sm:px-6 pb-3 sm:pb-4">
-                <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl bg-white p-1 sm:p-1.5 shadow-lg ring-1 ring-black/5 shrink-0">
+                <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl bg-pure-white p-1 sm:p-1.5 shadow-lg ring-1 ring-black/5 shrink-0">
                   <div className="w-full h-full rounded-xl overflow-hidden bg-white flex items-center justify-center">
                     {restaurant.logo_url ? (
                       <img src={restaurant.logo_url} alt="" className="w-full h-full object-contain" />
                     ) : (
-                      <UtensilsCrossed className="w-9 h-9" style={{ color: brand.color }} />
+                      <UtensilsCrossed className="w-9 h-9" style={{ color: brand.text }} />
                     )}
                   </div>
                 </div>
                 <div className="min-w-0 flex-1 pb-1">
-                  <h2 className="font-black text-xl sm:text-3xl tracking-tight truncate" style={{ color: brand.textOn }}>
+                  <h2 className="font-extrabold text-xl sm:text-3xl tracking-tight truncate" style={{ color: brand.textOn }}>
                     {restaurant.name}
                   </h2>
                   {tags.length > 0 && (
@@ -659,7 +651,7 @@ export default function RestaurantPage() {
                       {tags.map((t) => (
                         <span
                           key={t}
-                          className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-black backdrop-blur-sm"
+                          className="inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-extrabold "
                           style={{
                             backgroundColor: brand.isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.22)',
                             color: brand.textOn,
@@ -675,14 +667,16 @@ export default function RestaurantPage() {
             </div>
 
             {/* Facts strip */}
-            <div className="bg-white border-x border-b border-brand-border rounded-b-3xl px-3 sm:px-5 py-3 sm:py-4">
+            <div className="bg-white border-x border-b border-brand-border rounded-b-2xl px-3 sm:px-5 py-3 sm:py-4">
               <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible">
-                <InfoCell Icon={Bike} label="Delivery Fee" value={`From ${fmtSAR(data.deliveryFee)}`} brand={brand} />
-                {freeRadius && (
-                  <InfoCell Icon={Truck} label="Free Delivery" value={`Within ${freeRadius} km`} brand={brand} />
-                )}
+                <InfoCell
+                  Icon={Bike}
+                  label="Delivery fee"
+                  value={baseRadius ? `${fmtSAR(data.deliveryFee)} within ${baseRadius} km` : `From ${fmtSAR(data.deliveryFee)}`}
+                  brand={brand}
+                />
                 {restaurant.service_radius_km && (
-                  <InfoCell Icon={Navigation} label="Service Area" value={`${restaurant.service_radius_km} km`} brand={brand} />
+                  <InfoCell Icon={Navigation} label="Service area" value={`${restaurant.service_radius_km} km`} brand={brand} />
                 )}
                 <InfoCell
                   Icon={Clock3}
@@ -692,12 +686,12 @@ export default function RestaurantPage() {
                 />
                 {restaurant.address && (
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: brand.softer, color: brand.color }}>
+                    <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: brand.softer, color: brand.text }}>
                       <MapPin className="w-4 h-4" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-brand-grey leading-tight">Location</p>
-                      <p className="text-[13px] font-black text-brand-black leading-tight truncate">{restaurant.address}</p>
+                      <p className="text-xs text-brand-grey leading-tight">Location</p>
+                      <p className="text-[13px] font-extrabold text-brand-black leading-tight truncate">{restaurant.address}</p>
                     </div>
                   </div>
                 )}
@@ -705,11 +699,11 @@ export default function RestaurantPage() {
                   type="button"
                   onClick={toggleFavorite}
                   aria-pressed={favorite}
-                  className="shrink-0 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-black cursor-pointer transition-colors"
+                  className="shrink-0 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-extrabold cursor-pointer transition-colors"
                   style={{
-                    borderColor: favorite ? brand.color : 'rgb(229,231,235)',
-                    color: favorite ? brand.color : 'rgb(107,114,128)',
-                    backgroundColor: favorite ? brand.softer : '#fff',
+                    borderColor: favorite ? brand.color : 'var(--color-brand-border)',
+                    color: favorite ? brand.color : 'var(--color-brand-grey)',
+                    backgroundColor: favorite ? brand.softer : 'var(--background-color-white)',
                   }}
                 >
                   <Heart className="w-3.5 h-3.5" fill={favorite ? brand.color : 'none'} />
@@ -718,34 +712,6 @@ export default function RestaurantPage() {
               </div>
             </div>
           </motion.section>
-
-          {/* Delivery terms + tracking strip (real numbers, no invented promo codes) */}
-          <div className="mt-3 sm:mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
-            <div className="flex items-center gap-3 rounded-2xl border px-3 sm:px-4 py-2.5 sm:py-3" style={{ backgroundColor: brand.softer, borderColor: brand.ring }}>
-              <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: brand.color, color: brand.textOn }}>
-                <Truck className="w-4 h-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[13px] font-black text-brand-black leading-tight">
-                  {freeRadius ? `Free delivery within ${freeRadius} km` : `Delivery from ${fmtSAR(data.deliveryFee)}`}
-                </p>
-                <p className="text-[11px] font-medium text-brand-grey leading-tight">
-                  {data?.delivery?.surchargePerKm
-                    ? `Then ${fmtSAR(data.delivery.surchargePerKm)}/km beyond`
-                    : 'Fees shown at checkout'}
-                </p>
-              </div>
-            </div>
-            <div className="hidden sm:flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-              <span className="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                <Bike className="w-4 h-4" />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[13px] font-black text-emerald-800 leading-tight">Live Tracking Available</p>
-                <p className="text-[11px] font-medium text-emerald-700/80 leading-tight">Follow your rider in real time</p>
-              </div>
-            </div>
-          </div>
 
           <div className="mt-3 sm:mt-4 hidden md:block">
             {!restaurant.previewOnly && <OpeningHoursCard merchant={restaurant} />}
@@ -766,20 +732,21 @@ export default function RestaurantPage() {
           )}
 
           <div className="flex items-center gap-2 mb-4">
-            <h3 className="font-black text-brand-black text-lg tracking-tight">
-              {activeCat === 'all' ? 'Popular Items' : categories.find((c) => c.id === activeCat)?.name || 'Menu'}
+            <h3 className="font-extrabold text-brand-black text-lg tracking-tight">
+              {activeCat === 'all' ? 'Full menu' : categories.find((c) => c.id === activeCat)?.name || 'Menu'}
             </h3>
             <span className="text-xs font-bold text-brand-grey">· {items.length}</span>
           </div>
 
           {items.length === 0 ? (
-            <div className="bg-white border border-brand-border rounded-3xl shadow-sm p-10 text-center">
+            <div className="bg-white border border-brand-border rounded-2xl shadow-sm p-10 text-center">
               <UtensilsCrossed className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
               <p className="font-bold text-brand-dark">No items here yet</p>
               <p className="text-sm text-brand-grey mt-1">This restaurant has not added items to this section.</p>
             </div>
-          ) : showGroupedMobile ? (
+          ) : showGrouped ? (
             <GroupedMenuSections
+              previewCount={isMobile ? MOBILE_SECTION_PREVIEW : DESKTOP_SECTION_PREVIEW}
               allItems={data.items || []}
               categories={categories}
               brand={brand}
@@ -802,7 +769,7 @@ export default function RestaurantPage() {
                 <button
                   type="button"
                   onClick={() => setVisibleCount((n) => n + MOBILE_PAGE_SIZE)}
-                  className="mt-4 w-full rounded-2xl border border-brand-border bg-white py-3 text-sm font-black text-brand-dark cursor-pointer hover:border-brand-orange/40 hover:text-brand-orange transition-colors"
+                  className="mt-4 w-full rounded-2xl border border-brand-border bg-white py-3 text-sm font-extrabold text-brand-dark cursor-pointer hover:border-brand-orange transition-colors"
                 >
                   Load more ({items.length - visibleCount} remaining)
                 </button>
@@ -838,7 +805,7 @@ export default function RestaurantPage() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 90, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-            className="fixed bottom-0 inset-x-0 z-40 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            className={`${aboveBottomNav()} fixed inset-x-0 z-40 p-3`}
           >
             <div className="max-w-7xl mx-auto">
               <motion.button
@@ -852,15 +819,15 @@ export default function RestaurantPage() {
                     <ShoppingCart className="w-4 h-4" />
                   </span>
                   <span className="text-left min-w-0">
-                    <span className="block text-[11px] font-bold text-white/60 uppercase tracking-wider">Your cart</span>
-                    <span className="block text-sm font-black truncate">
+                    <span className="block text-xs text-white/70">Your cart</span>
+                    <span className="block text-sm font-extrabold truncate">
                       {cartCount} {cartCount === 1 ? 'item' : 'items'} ready
                     </span>
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-black tabular-nums shrink-0">
+                <span className="inline-flex items-center gap-1.5 font-extrabold tabular-nums shrink-0">
                   {fmtSAR(cart.subtotal)}
-                  <ChevronRight className="w-4 h-4" style={{ color: brand.color }} />
+                  <ChevronRight className="w-4 h-4" />
                 </span>
               </motion.button>
             </div>

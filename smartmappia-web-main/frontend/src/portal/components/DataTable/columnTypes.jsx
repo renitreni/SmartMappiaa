@@ -12,11 +12,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-export function formatCurrency(value, currency = 'SAR') {
+export function formatCurrency(value, currency = 'PHP') {
   if (value === null || value === undefined || value === '') return '-';
   const number = Number(value);
   if (Number.isNaN(number)) return '-';
-  return new Intl.NumberFormat('en-SA', {
+  return new Intl.NumberFormat('en-PH', {
     style: 'currency',
     currency,
     minimumFractionDigits: number % 1 === 0 ? 0 : 2,
@@ -236,7 +236,7 @@ export const DefaultColumnConfig = {
   text: { type: 'text', sortable: true, filterable: true, filterType: 'text' },
   email: { type: 'email', sortable: true, filterable: true, filterType: 'text' },
   phone: { type: 'phone', sortable: false, filterable: false },
-  currency: { type: 'currency', sortable: true, filterable: false, currency: 'SAR' },
+  currency: { type: 'currency', sortable: true, filterable: false, currency: 'PHP' },
   date: { type: 'date', sortable: true, filterable: true, filterType: 'date' },
   datetime: { type: 'datetime', sortable: true, filterable: true, filterType: 'date' },
   badge: { type: 'badge', sortable: true, filterable: true, filterType: 'select' },

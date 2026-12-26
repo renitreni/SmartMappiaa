@@ -71,7 +71,7 @@ const SponsoredReel = () => {
               <img
                 src={promo.logo}
                 alt={`${promo.brand} logo`}
-                className="w-14 h-14 rounded-2xl border border-brand-border bg-white object-contain p-2"
+                className="w-14 h-14 rounded-2xl border border-brand-border bg-pure-white object-contain p-2"
               />
               <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-brand-dark text-white">
                 Sponsored

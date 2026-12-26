@@ -70,28 +70,28 @@ test('a cheap-item order leaves the merchant square, never in debt', () => {
   assert.equal(quote.subtotal - quote.marginTotal, 0, 'merchant payout is zero, and above all not negative');
 });
 
-test('VAT is 15 percent ADDED ON TOP of the goods, and the delivery fee is outside the base', () => {
+test('VAT is 12 percent ADDED ON TOP of the goods, and the delivery fee is outside the base', () => {
   const quote = priceOrder({ items: [meal(65)], distanceKm: 5 });
   assert.equal(quote.subtotal, 65);
   assert.equal(quote.deliveryFee, 10);
-  assert.equal(quote.vatRate, 0.15);
-  // 15% of 65.00. Taxing the delivery too would make it 11.25 -- the
+  assert.equal(quote.vatRate, 0.12);
+  // 12% of 65.00. Taxing the delivery too would make it 9.00 -- the
   // difference is what this test exists to pin.
-  assert.equal(quote.vatAmount, 9.75);
-  assert.equal(quote.total, 84.75);
+  assert.equal(quote.vatAmount, 7.8);
+  assert.equal(quote.total, 82.8);
   assert.ok(quote.total > quote.subtotal + quote.deliveryFee, 'tax-inclusive would leave the total unchanged');
 });
 
 test('VAT is computed once on the summed base, not per line', () => {
-  // Per line the 15% figures are 7.58 + 4.52 = 12.10, but the tax owed on the
-  // 80.60 base is 12.09. Per-line tax over-collects on mixed baskets.
+  // Per line the 12% figures are 1.81 + 1.82 = 3.63, but the tax owed on the
+  // 30.30 base is 3.64. Per-line rounding gives a different cent on mixed baskets.
   const quote = priceOrder({
-    items: [meal(50.5), meal(30.1, 1, { menuItemId: 'mi-2' })],
+    items: [meal(15.1), meal(15.2, 1, { menuItemId: 'mi-2' })],
     distanceKm: null,
   });
-  assert.equal(quote.subtotal, 80.6);
-  assert.equal(quote.vatAmount, 12.09);
-  assert.equal(quote.total, 102.69);
+  assert.equal(quote.subtotal, 30.3);
+  assert.equal(quote.vatAmount, 3.64);
+  assert.equal(quote.total, 43.94);
 });
 
 test('the customer is never charged the platform markup', () => {
@@ -125,7 +125,7 @@ test('distance past the free radius is charged, not refused', () => {
   assert.equal(quote.deliveryFee, 11.25);
   // The surcharge is inside deliveryFee, and delivery is outside the tax
   // base -- so distance never moves the VAT on a food order.
-  assert.equal(quote.vatAmount, 9.75); // 15% of 65.00, same as at 5 km
+  assert.equal(quote.vatAmount, 7.8); // 12% of 65.00, same as at 5 km
 });
 
 test('the cut-off is the 50 km max radius, not the 15 km free band', () => {
@@ -199,9 +199,9 @@ test('what a cash rider owes us is markup + VAT + our share of delivery, never t
     quote.marginTotal + quote.vatAmount + round2(quote.deliveryFee - quote.driverFee)
   );
   assert.equal(quote.marginTotal, 10);
-  assert.equal(quote.vatAmount, 15);
+  assert.equal(quote.vatAmount, 12);
   assert.equal(quote.driverFee, 9);
-  assert.equal(owed, 26);
+  assert.equal(owed, 23);
   // And the rider is left holding exactly their fee out of what they collected.
   assert.equal(round2(quote.total - owed - (quote.subtotal - quote.marginTotal)), quote.driverFee);
 });

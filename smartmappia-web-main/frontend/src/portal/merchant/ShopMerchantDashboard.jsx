@@ -280,7 +280,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Price (SAR)">
+              <Field label="Price (₱)">
                 <input
                   type="number"
                   step="0.01"

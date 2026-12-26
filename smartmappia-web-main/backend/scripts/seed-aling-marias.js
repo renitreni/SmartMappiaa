@@ -12,7 +12,7 @@ const MERCHANT = {
   cuisine_type: 'Filipino',
   description: '100% all natural, finest quality ingredients — food crafted, made with love.',
   logo_url: '/brands/aling-marias.png',
-  address: 'Riyadh, Saudi Arabia',
+  address: 'Metro Manila, NCR',
   is_active: true,
   status: 'active',
   is_featured: true,

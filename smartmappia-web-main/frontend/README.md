@@ -340,7 +340,19 @@ handler, registered only in production builds).
 | deployment target | iOS 15 |
 | bundle id | `com.smartmappia` |
 
-After `npm run mobile:sync`, resolve packages and verify an unsigned Simulator build:
+Sync with the iOS script, which checks the API address, leaves the Android APK and promo video out
+of the app, and keeps `Package.swift` paths valid when run on Windows:
+
+```bash
+npm run mobile:sync:ios         # release: live server, or VITE_API_BASE if set (full https:// address)
+npm run mobile:sync:ios:local   # testing: backend on your own machine
+```
+
+The local script defaults to `http://10.0.2.2:4000`, the host PC as seen from a QEMU macOS guest. If
+the backend runs on the Mac itself, set `IOS_LOCAL_API=http://localhost:4000`. Either way, add
+`capacitor://localhost` to the backend's `CORS_ORIGINS`.
+
+Then resolve packages and verify an unsigned Simulator build:
 
 ```bash
 xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App

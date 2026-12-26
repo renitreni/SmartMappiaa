@@ -3,11 +3,13 @@
 // ---------------------------------------------------------------------
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut, UserCircle, History, ChevronDown, CreditCard } from 'lucide-react';
+import { ArrowLeft, LogOut, UserCircle, History, ChevronDown, CreditCard, Moon, Sun } from 'lucide-react';
 import { TONE_CLASSES } from '../lib/constants';
 import { useAuth } from '../lib/AuthProvider';
 import NotificationBell from './NotificationBell';
 import SoundToggle from './SoundToggle';
+import ThemeToggle from './ThemeToggle';
+import { useTheme } from '../lib/theme';
 import MobileBottomNav from './MobileBottomNav';
 import { isAndroidPreview } from '../lib/platformView';
 
@@ -21,6 +23,7 @@ function initialsOf(name, email) {
 // Payment methods / Logout. Replaces the old raw-email + logout icon.
 export function UserMenu() {
   const { user, profile, signOut } = useAuth();
+  const { isDark, setPref } = useTheme();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -51,7 +54,7 @@ export function UserMenu() {
         className="flex items-center gap-2 pl-1.5 pr-2 py-1.5 rounded-full hover:bg-brand-surface cursor-pointer transition-colors"
         title={displayName}
       >
-        <span className="w-8 h-8 rounded-full overflow-hidden bg-gradient-to-br from-brand-orange to-brand-red flex items-center justify-center shrink-0">
+        <span className="w-8 h-8 rounded-full overflow-hidden bg-brand-orange-deep flex items-center justify-center shrink-0">
           {avatarUrl ? (
             <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
           ) : (
@@ -69,13 +72,17 @@ export function UserMenu() {
             <p className="text-xs text-brand-grey truncate">{user.email}</p>
           </div>
           <button type="button" onClick={() => go('/profile')} className={itemClass}>
-            <UserCircle className="w-4 h-4 text-brand-orange" /> My Profile
+            <UserCircle className="w-4 h-4 text-brand-orange-deep" /> My Profile
           </button>
           <button type="button" onClick={() => go('/transactions')} className={itemClass}>
-            <History className="w-4 h-4 text-brand-orange" /> Order History
+            <History className="w-4 h-4 text-brand-orange-deep" /> Order History
           </button>
           <button type="button" onClick={() => go('/payment-methods')} className={itemClass}>
-            <CreditCard className="w-4 h-4 text-brand-orange" /> Payment methods
+            <CreditCard className="w-4 h-4 text-brand-orange-deep" /> Payment methods
+          </button>
+          <button type="button" onClick={() => setPref(isDark ? 'light' : 'dark')} className={itemClass}>
+            {isDark ? <Sun className="w-4 h-4 text-brand-orange-deep" /> : <Moon className="w-4 h-4 text-brand-orange-deep" />}
+            {isDark ? 'Light mode' : 'Dark mode'}
           </button>
           <button
             type="button"
@@ -113,7 +120,7 @@ export function PortalShell({ title, subtitle, right, onBack, children, wide = f
             <Link to="/" className="flex items-center gap-2">
               <img src="/mappia-new-logo.png" alt="Smart Mappia" className="w-8 h-8 sm:w-9 sm:h-9 object-contain" />
               <span className="font-black tracking-tight text-brand-black hidden sm:block">
-                Smart <span className="text-brand-orange">Mappia</span>
+                Smart <span className="text-brand-orange-deep">Mappia</span>
               </span>
             </Link>
           </div>
@@ -123,6 +130,8 @@ export function PortalShell({ title, subtitle, right, onBack, children, wide = f
           </div>
           <div className="shrink-0 flex items-center gap-1">
             {right}
+            {/* Signed-in phones have the same switch in the account menu. */}
+            <ThemeToggle className={user ? 'max-sm:hidden' : ''} />
             {user && (
               <>
                 <SoundToggle />
@@ -167,7 +176,7 @@ export function Spinner({ className = '' }) {
 
 export function Card({ children, className = '' }) {
   return (
-    <div className={`bg-white border border-brand-border rounded-2xl shadow-sm ${className}`}>
+    <div className={`bg-white border border-brand-border rounded-2xl ${className}`}>
       {children}
     </div>
   );
@@ -176,7 +185,7 @@ export function Card({ children, className = '' }) {
 export function Field({ label, children, error }) {
   return (
     <label className="block">
-      <span className="text-xs font-bold text-brand-grey uppercase tracking-wider block mb-1.5">
+      <span className="text-sm font-semibold text-brand-dark block mb-1.5">
         {label}
       </span>
       {children}
@@ -191,20 +200,20 @@ export function Field({ label, children, error }) {
 
 export const inputClass =
   'w-full bg-white border border-brand-border rounded-xl px-4 py-3 text-brand-dark text-sm ' +
-  'focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-dark/30 transition-colors';
+  'focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/25 transition-colors';
 
 // Styled <input type="file"> — orange "choose file" button + standard input look.
 export const fileInputClass =
   inputClass +
-  ' cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-brand-orange ' +
+  ' cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-brand-orange-deep ' +
   'file:text-white file:px-3 file:py-1.5 file:font-bold';
 
 export const btnPrimary =
-  'inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange/90 ' +
-  'text-white font-black py-3 px-5 rounded-xl transition-all shadow-lg shadow-brand-orange/20 ' +
+  'inline-flex items-center justify-center gap-2 bg-brand-orange-deep hover:bg-brand-orange-deep/90 ' +
+  'text-white font-bold py-3 px-5 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 ' +
   'disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer';
 
 export const btnGhost =
   'inline-flex items-center justify-center gap-2 bg-white hover:bg-brand-surface ' +
-  'text-brand-dark font-bold py-3 px-5 rounded-xl border border-brand-border transition-all ' +
+  'text-brand-dark font-bold py-3 px-5 rounded-xl border border-brand-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 ' +
   'disabled:opacity-50 disabled:cursor-not-allowed text-sm cursor-pointer';

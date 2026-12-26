@@ -13,9 +13,30 @@
   --auth-link: #f7891f;
   --auth-error: #d93025;
   --auth-footer-text: #8a8a8a;
+  --auth-orange-tint: #fdf1e7;
+  --auth-notice-text: #8a5a1f;
   --auth-font:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
+}
+
+html.dark {
+  --auth-bg: #0f1218;
+  --auth-bg-glow: #2a2019;
+  --auth-card-bg: #181c24;
+  --auth-text-heading: #f8fafc;
+  --auth-text-body: #a3acba;
+  --auth-text-label: #d5dae2;
+  --auth-border: #2c3340;
+  --auth-input-bg: #0f1218;
+  --auth-error: #fca5a5;
+  --auth-footer-text: #a3acba;
+  --auth-orange-tint: #2a2019;
+  --auth-notice-text: #fdba74;
+  --auth-ink: #f8fafc;
+  --auth-gray-400: #7d8797;
+  --auth-gray-500: #a3acba;
+  --gray-700: #d5dae2;
 }
 
 /* ---------- Layout ---------- */
@@ -328,7 +349,7 @@
   padding: 13px 12px;
   border-radius: 12px;
   border: 1px solid var(--auth-border);
-  background: #fff;
+  background: var(--auth-card-bg);
   font-size: 14.5px;
   font-weight: 600;
   color: var(--auth-text-heading);
@@ -392,13 +413,13 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  background: #fdf1e9;
-  border: 1px solid #f6ddc4;
+  background: var(--auth-orange-tint);
+  border: 1px solid var(--auth-border);
   border-radius: 12px;
   padding: 14px;
   margin-bottom: 22px;
   font-size: 13px;
-  color: #8a5a1f;
+  color: var(--auth-notice-text);
   line-height: 1.4;
 }
 
@@ -445,7 +466,7 @@
 
 .auth-otp-box:focus {
   border-color: var(--auth-orange);
-  background: #fff;
+  background: var(--auth-card-bg);
 }
 
 /* ---------- Footer ---------- */
@@ -480,7 +501,7 @@
   gap: 10px;
   align-items: flex-start;
   background: var(--orange-tint);
-  border: 1px solid #f2d9c2;
+  border: 1px solid var(--auth-border);
   border-radius: var(--radius-md);
   padding: 14px 16px;
   font-size: 13px;
@@ -549,7 +570,7 @@
 .auth-phone-field:focus-within {
   border-color: var(--auth-orange);
   box-shadow: 0 0 0 3px rgba(245, 118, 12, 0.12);
-  background: #fff;
+  background: var(--auth-card-bg);
 }
 
 /* Country code trigger button */
@@ -593,7 +614,7 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: #fff;
+  background: var(--auth-card-bg);
   border: 1px solid var(--auth-border, #e5dcd3);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
@@ -654,7 +675,7 @@
   gap: 10px;
   align-items: flex-start;
   background: var(--auth-bg-glow);
-  border: 1px solid #f2d9c2;
+  border: 1px solid var(--auth-border);
   border-radius: 12px;
   padding: 14px 16px;
   font-size: 13px;
@@ -781,7 +802,7 @@
   border: 1.5px solid var(--auth-border);
   border-radius: 14px;
   margin-bottom: 12px;
-  background: #fff;
+  background: var(--auth-card-bg);
   cursor: pointer;
   text-align: left;
   font-family: var(--auth-font);
@@ -879,7 +900,7 @@
 }
 .auth-partner-card {
   background: var(--auth-bg-glow);
-  border: 1px solid #f2d9c2;
+  border: 1px solid var(--auth-border);
   border-radius: 16px;
   padding: 20px;
   margin-bottom: 16px;
@@ -953,7 +974,7 @@
   padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid var(--auth-border);
-  background: #fff;
+  background: var(--auth-card-bg);
   text-decoration: none;
   margin-bottom: 10px;
   box-sizing: border-box;

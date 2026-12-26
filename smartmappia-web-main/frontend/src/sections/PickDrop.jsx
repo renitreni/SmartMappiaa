@@ -12,13 +12,13 @@ import {
 } from "../components/booking/BookingUI";
 
 const FARE = fareBreakdown();
-const DISTRICTS = ["Malaz", "Sulamania", "Olaya", "Batha"];
+const DISTRICTS = ["Makati", "Taguig", "Quezon City", "Manila"];
 
 const AIRPORT_OPTIONS = airportDropdownOptions();
-const DISTRICT_OPTIONS = DISTRICTS.map((dist) => ({ value: dist, label: `${dist} District` }));
+const DISTRICT_OPTIONS = DISTRICTS.map((dist) => ({ value: dist, label: dist }));
 
 const perks = [
-  { Icon: MapPin, text: "Olaya, Sulamania, Malaz & Batha" },
+  { Icon: MapPin, text: "Door to door, both directions" },
   { Icon: Shield, text: "Fixed rates, no hidden fees" },
   { Icon: Clock, text: "24/7 secure app access" },
 ];
@@ -26,7 +26,7 @@ const perks = [
 const PickDrop = () => {
   const [serviceType, setServiceType] = useState("house_to_airport");
   const [airportId, setAirportId] = useState(AIRPORTS[0].id);
-  const [district, setDistrict] = useState("Olaya");
+  const [district, setDistrict] = useState("Makati");
 
   const bookUrl = useMemo(() => {
     const params = new URLSearchParams({
@@ -60,7 +60,7 @@ const PickDrop = () => {
               <span className="text-brand-orange">Pick & Drop</span> in seconds
             </h2>
             <p className="text-brand-grey text-base md:text-lg mt-5 leading-relaxed max-w-lg">
-              Door-to-terminal rides across Riyadh. Choose your direction, see your fare instantly, and book with confidence.
+              Door-to-terminal rides, wherever you are. Choose your direction, see your fare instantly, and book with confidence.
             </p>
 
             <div className="mt-8 grid gap-3">

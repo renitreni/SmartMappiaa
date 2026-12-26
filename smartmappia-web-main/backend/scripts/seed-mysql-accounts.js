@@ -210,7 +210,7 @@ async function run() {
         if (existingMerchant.length === 0) {
           await conn.execute(
             `INSERT INTO merchants (id, owner_id, vertical, name, address, lat, lng, is_active, status)
-             VALUES (?, ?, ?, ?, 'Riyadh', 24.7136, 46.6753, 1, 'active')`,
+             VALUES (?, ?, ?, ?, 'Metro Manila', 14.5995, 120.9842, 1, 'active')`,
             [crypto.randomUUID(), userId, account.merchant.vertical, account.merchant.name],
           );
         }

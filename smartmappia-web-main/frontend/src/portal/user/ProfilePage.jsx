@@ -16,6 +16,7 @@ import { compressImage } from '../lib/imageCompress';
 import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
 import { getPasswordValidationError } from '../lib/passwordValidation';
 import { PortalShell, Card, Field, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
+import { ThemeChoice } from '../components/ThemeToggle';
 
 function initialsOf(name, email) {
   const source = (name || email || '?').trim();
@@ -207,6 +208,11 @@ export default function ProfilePage() {
         </Card>
 
         <Card className="p-6">
+          <p className="font-black text-brand-black mb-4">Appearance</p>
+          <ThemeChoice />
+        </Card>
+
+        <Card className="p-6">
           <p className="font-black text-brand-black mb-4 flex items-center gap-2">
             <User className="w-4 h-4 text-brand-orange" /> Personal information
           </p>
@@ -218,13 +224,13 @@ export default function ProfilePage() {
               <Field label="Mobile number">
                 <div className="relative">
                   <Phone className="w-4 h-4 text-brand-grey absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input value={form.mobile} onChange={set('mobile')} className={inputClass + ' !pl-10'} placeholder="05XXXXXXXX" />
+                  <input value={form.mobile} onChange={set('mobile')} className={inputClass + ' !pl-10'} placeholder="09XXXXXXXXX" />
                 </div>
               </Field>
               <Field label="WhatsApp number">
                 <div className="relative">
                   <Phone className="w-4 h-4 text-brand-grey absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input value={form.whatsapp} onChange={set('whatsapp')} className={inputClass + ' !pl-10'} placeholder="05XXXXXXXX" />
+                  <input value={form.whatsapp} onChange={set('whatsapp')} className={inputClass + ' !pl-10'} placeholder="09XXXXXXXXX" />
                 </div>
               </Field>
             </div>

@@ -23,14 +23,14 @@ const DEMO_TAG = '__DEMO__';
 const DEMO_DRIVER = {
   email: 'driver1@smartmappia.com',
   password: process.env.DEMO_DRIVER_PASSWORD || require('node:crypto').randomBytes(9).toString('base64url'),
-  full_name: 'Ahmed (Demo Driver)',
-  whatsapp_number: '+966512345678',
+  full_name: 'Arnel (Demo Driver)',
+  whatsapp_number: '+639512345678',
 };
 
-// Riyadh coordinates used across the demo.
-const PICKUP = { lat: 24.6913, lng: 46.6852, address: 'Al Olaya, Riyadh' };
-const DROPOFF = { lat: 24.9576, lng: 46.7012, address: 'King Khalid Intl — Terminal 1' };
-const DRIVER_AT = { lat: 24.72, lng: 46.69 }; // a few km out -> shows a live ETA
+// Metro Manila coordinates used across the demo.
+const PICKUP = { lat: 14.5547, lng: 121.0244, address: 'Makati, Metro Manila' };
+const DROPOFF = { lat: 14.5086, lng: 121.0194, address: 'NAIA Terminal 1' };
+const DRIVER_AT = { lat: 14.5400, lng: 121.0200 }; // a few km out -> shows a live ETA
 
 const frontendBase = () => process.env.DEMO_FRONTEND_URL || 'http://localhost:5173';
 
@@ -96,7 +96,7 @@ function demoBooking(overrides = {}) {
     dropoff_lng: DROPOFF.lng,
     pickup_datetime: new Date(Date.now() + 3600000).toISOString(),
     passenger_name: 'Sara (Demo Rider)',
-    passenger_whatsapp: '+966555555555',
+    passenger_whatsapp: '+639555555555',
     fare_amount: 103.75,
     currency: 'SAR',
     notes: DEMO_TAG,

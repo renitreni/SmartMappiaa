@@ -11,6 +11,7 @@ import { Minus, Plus, Trash2, ShoppingCart, AlertCircle, ArrowRight } from 'luci
 import { api } from '../lib/api';
 import { fmtSAR, vatLabel } from '../lib/constants';
 import { PortalShell, Card, Badge, Spinner, btnPrimary, btnGhost } from '../components/ui';
+import { aboveBottomNav } from '../lib/platformView';
 
 const MAX_QTY = 50;
 
@@ -61,7 +62,7 @@ function QtyControl({ line, busy, onChange }) {
           onChange={(e) => handleType(e.target.value)}
           onBlur={() => { clearTimeout(timer.current); commit(text); }}
           onKeyDown={(e) => { if (e.key === 'Enter') { clearTimeout(timer.current); commit(text); e.target.blur(); } }}
-          className="w-11 h-8 text-center font-black text-brand-dark tabular-nums rounded-lg border border-brand-border focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 outline-none"
+          className="w-11 h-8 text-center font-extrabold text-brand-dark tabular-nums rounded-lg border border-brand-border focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 outline-none"
           aria-label="Quantity"
         />
       )}
@@ -159,12 +160,12 @@ export default function FoodCartPage() {
           <>
             <Card className="divide-y divide-brand-border mb-4">
               {items.map((line) => (
-                <div key={line.id} className="p-4 flex items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold text-brand-dark truncate">{line.name}</p>
+                <div key={line.id} className="p-4 flex flex-wrap sm:flex-nowrap items-center gap-3">
+                  <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+                    <p className="font-bold text-brand-dark sm:truncate">{line.name}</p>
                     <p className="text-xs text-brand-grey">
                       {line.sizeLabel && (
-                        <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded-md bg-brand-orange/10 text-brand-orange font-bold text-[10px] uppercase tracking-wide">
+                        <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded-md bg-brand-orange/10 text-brand-orange-deep font-bold text-[10px] uppercase tracking-wide">
                           {line.sizeLabel}
                         </span>
                       )}
@@ -175,7 +176,7 @@ export default function FoodCartPage() {
                     )}
                   </div>
                   <QtyControl line={line} busy={busyId === line.id} onChange={changeQty} />
-                  <div className="w-20 text-right font-bold text-brand-dark tabular-nums">
+                  <div className="ml-auto sm:ml-0 min-w-20 text-right font-bold text-brand-dark tabular-nums">
                     {fmtSAR(line.lineTotal)}
                   </div>
                   <button
@@ -204,7 +205,7 @@ export default function FoodCartPage() {
                 <span className="font-bold tabular-nums">{fmtSAR(cart.subtotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-brand-grey">Delivery charge (within 15 km)</span>
+                <span className="text-brand-grey">Delivery charge</span>
                 <span className="font-bold tabular-nums">{fmtSAR(cart.deliveryFee)}</span>
               </div>
               <div className="flex justify-between">
@@ -213,7 +214,7 @@ export default function FoodCartPage() {
               </div>
               <div className="flex justify-between pt-2 border-t border-brand-border">
                 <span className="font-bold text-brand-dark">Total</span>
-                <span className="font-black text-brand-orange tabular-nums">
+                <span className="font-extrabold text-brand-orange-deep tabular-nums">
                   {fmtSAR(cart.total)}
                 </span>
               </div>
@@ -239,7 +240,7 @@ export default function FoodCartPage() {
 
       {/* Sticky checkout bar: disabled below the minimum or with dead items */}
       {cart && items.length > 0 && (
-        <div className="fixed bottom-0 inset-x-0 z-40 p-3 bg-white/95 backdrop-blur border-t border-brand-border">
+        <div className={`${aboveBottomNav()} fixed inset-x-0 z-40 p-3 bg-white/95 backdrop-blur border-t border-brand-border`}>
           <div className="max-w-2xl mx-auto flex gap-2">
             <Link to={`/food/r/${merchantId}`} className={btnGhost + ' shrink-0'}>
               Add more
