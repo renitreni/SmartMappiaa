@@ -33,6 +33,8 @@ const eventRoutes = require('./routes/events');
 const { config } = require('./lib/config');
 const { requestContext } = require('./lib/requestContext');
 const { reportFatal } = require('./lib/errorLog');
+const seo = require('./lib/seo');
+const storefrontRepository = require('./repositories/storefrontRepository');
 
 const app = express();
 
@@ -188,9 +190,35 @@ app.use('/api', (req, res) => {
 const frontendDist = config.frontendDistDir && path.resolve(config.frontendDistDir);
 if (frontendDist && fs.existsSync(path.join(frontendDist, 'index.html'))) {
   // Single-origin deployment: serve the built SPA from this app (frontend built with VITE_API_BASE=/).
+  const siteUrl = (config.publicUrls.web || 'https://www.smartmappia.com').replace(/\/+$/, '');
+  const shopEnabled = config.shop.enabled;
+  app.get('/robots.txt', (req, res) => res.type('text/plain').send(seo.robotsTxt(siteUrl)));
+  app.get('/sitemap.xml', async (req, res) => {
+    let restaurants = [];
+    try {
+      restaurants = await storefrontRepository.listMerchants('food', { limit: 1000 });
+    } catch (err) {
+      console.error('sitemap restaurants failed:', err.message);
+    }
+    res.type('application/xml').send(seo.sitemapXml(siteUrl, { shopEnabled, restaurants }));
+  });
   app.use(express.static(frontendDist, { index: false, maxAge: '1h' }));
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(frontendDist, 'index.html'));
+  app.get('*', async (req, res, next) => {
+    try {
+      const page = await seo.describePage(req.path, {
+        baseUrl: siteUrl,
+        shopEnabled,
+        loadRestaurant: async (id) => {
+          const merchant = await storefrontRepository.merchantById('food', id);
+          return merchant && merchant.is_active && merchant.status === 'active' ? merchant : null;
+        },
+      });
+      const html = await fs.promises.readFile(path.join(frontendDist, 'index.html'), 'utf8');
+      // no-cache: a new release must not leave browsers on a shell whose assets are gone.
+      res.status(page.status).set('Cache-Control', 'no-cache').type('html').send(seo.renderPage(html, page, siteUrl));
+    } catch (err) {
+      next(err);
+    }
   });
 } else {
   // Friendly root

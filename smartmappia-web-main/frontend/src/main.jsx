@@ -6,6 +6,7 @@ import App from './App.jsx'
 import { AuthProvider } from './portal/lib/AuthProvider.jsx'
 import { ViewModeProvider } from './portal/lib/ViewModeProvider.jsx'
 import RequireAuth from './portal/components/RequireAuth.jsx'
+import RouteTitle from './components/RouteTitle.jsx'
 import PushNotificationPrompt from './portal/components/PushNotificationPrompt.jsx'
 import LoginPage from './portal/auth/LoginPage.jsx'
 import SignupPage from './portal/auth/SignupPage.jsx'
@@ -160,6 +161,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
           <ScrollToHash />
+          <RouteTitle />
           <PushNotificationPrompt />
         </ViewModeProvider>
       </AuthProvider>
