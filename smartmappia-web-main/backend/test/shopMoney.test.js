@@ -1,4 +1,4 @@
-require('./helpers/pureEnv');
+require('./helpers/sampleTerms');
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

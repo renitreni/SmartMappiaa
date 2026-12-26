@@ -29,9 +29,9 @@ test('insertMerchant pins the food vertical and whitelists body fields', async (
   const row = await repository.insertMerchant({ name: 'Bistro', lat: 24.7, lng: 46.7, owner_id: 'nope' });
   assert.equal(row.id, 'm-1');
   const [sql, values] = query.mock.calls[0].arguments;
-  assert.match(sql, /INSERT INTO public\.merchants \(vertical,name,lat,lng\)/);
-  assert.match(sql, /VALUES \('food',\$1,\$2,\$3\)/);
-  assert.deepEqual(values, ['Bistro', 24.7, 46.7]);
+  assert.match(sql, /INSERT INTO public\.merchants \(vertical,credit_limit,name,lat,lng\)/);
+  assert.match(sql, /VALUES \('food',\$1,\$2,\$3,\$4\)/);
+  assert.deepEqual(values, [5127, 'Bistro', 24.7, 46.7]);
 });
 
 test('insertItem JSON-encodes size_options for the jsonb column', async (t) => {

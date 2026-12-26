@@ -36,27 +36,27 @@ test('VAT is 12 percent', () => {
   assert.equal(config.vat.rate, 0.12);
 });
 
-test('distance pricing is shared by all three services at 15 km free, 0.25 per km, 50 km cap', () => {
+test('distance pricing is shared by all three services at 15 km free, 4.27 per km, 50 km cap', () => {
   assert.equal(config.delivery.freeRadiusKm, 15);
-  assert.equal(config.delivery.surchargePerKm, 0.25);
+  assert.equal(config.delivery.surchargePerKm, 4.27);
   assert.equal(config.delivery.maxRadiusKm, 50);
   // The free band is not the cut-off: past 15 km we still deliver and charge,
   // only past 50 km do we refuse.
   assert.ok(config.delivery.freeRadiusKm < config.delivery.maxRadiusKm);
 });
 
-test('food delivery terms: 30 SAR minimum, 10 SAR promo fee, 5/3 SAR margins', () => {
-  assert.equal(config.food.minOrderSar, 30);
-  assert.equal(config.food.deliveryFeeSar, 10); // promo rate, first 3 months
+test('food delivery terms: 513 PHP minimum, 171 PHP promo fee, 85/51 PHP margins', () => {
+  assert.equal(config.food.minOrderSar, 513);
+  assert.equal(config.food.deliveryFeeSar, 171); // promo rate, first 3 months
   assert.equal(config.food.radiusKm, 15);
-  assert.deepEqual(config.food.margins, { meal_package: 5, drink_dessert_addon: 3 });
+  assert.deepEqual(config.food.margins, { meal_package: 85, drink_dessert_addon: 51 });
 });
 
-test('shop terms: 50 SAR minimum, 15 SAR fee, 5 SAR fallback markup', () => {
-  assert.equal(config.shop.minOrderSar, 50);
-  assert.equal(config.shop.deliveryFeeSar, 15);
+test('shop terms: 855 PHP minimum, 256 PHP fee, 85 PHP fallback markup', () => {
+  assert.equal(config.shop.minOrderSar, 855);
+  assert.equal(config.shop.deliveryFeeSar, 256);
   assert.equal(config.shop.radiusKm, 15);
-  assert.equal(config.shop.defaultMargin, 5);
+  assert.equal(config.shop.defaultMargin, 85);
   assert.equal(config.shop.lowStockThreshold, 5);
 });
 
@@ -67,21 +67,21 @@ test('the shop vertical is OFF by default', () => {
   assert.equal(config.shop.enabled, false);
 });
 
-test('there is ONE merchant credit model: 300 SAR limit, alert at 80 percent', () => {
+test('there is ONE merchant credit model: 5,127 PHP limit, alert at 80 percent', () => {
   // config.shop deliberately has no copy of these -- both verticals charge the
   // same merchants.credit_limit / credit_used columns.
-  assert.equal(config.food.merchantCreditLimit, 300);
+  assert.equal(config.food.merchantCreditLimit, 5127);
   assert.equal(config.food.creditAlertPct, 0.8);
   assert.equal(config.shop.merchantCreditLimit, undefined);
   assert.equal(config.shop.creditAlertPct, undefined);
 });
 
-test('driver settlement: 20 percent commission, 500 SAR cash-owed cap, alert at 80 percent', () => {
+test('driver settlement: 20 percent commission, 8,545 PHP cash-owed cap, alert at 80 percent', () => {
   assert.equal(config.ledger.commissionRate, 0.2);
   assert.equal(config.ledger.manualPaymentFee, 0);
-  // Must stay in sync with the profiles.cash_owed_limit column default
-  // (migration 0022) -- the DB carries its own copy of this number.
-  assert.equal(config.ledger.cashOwedLimit, 500);
+  // profileRepository writes this on every new profile; the old column
+  // default is a riyal figure.
+  assert.equal(config.ledger.cashOwedLimit, 8545);
   assert.equal(config.ledger.cashOwedAlertPct, 0.8);
 });
 

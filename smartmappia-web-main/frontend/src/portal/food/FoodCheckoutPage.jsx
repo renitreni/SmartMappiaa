@@ -2,7 +2,7 @@
 // Food Delivery — checkout: /food/checkout?m=<merchantId>
 // Step 1: delivery address (with device location for the 15 km rule) +
 //         order summary. Placing the order calls the backend, which
-//         recomputes all money and enforces the 30 SAR minimum (422).
+//         recomputes all money and enforces the ₱513 minimum (422).
 // Step 2: payment (shared PaymentPanel) -> /food/track/:code.
 // ---------------------------------------------------------------------
 import { useEffect, useMemo, useState } from 'react';

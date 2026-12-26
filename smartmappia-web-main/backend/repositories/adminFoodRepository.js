@@ -5,6 +5,7 @@
 // merchants is shared with the Ecommerce vertical (vertical = 'food' here).
 // ---------------------------------------------------------------------
 const database = require('../lib/database/pool');
+const { config } = require('../lib/config');
 
 const MERCHANT_SELECT = `id,name,cuisine_type,description,logo_url,address,street,building_number,lat,lng,
   is_active,status,accepting_orders,credit_limit,credit_used,is_featured,badge,owner_id,created_at`;
@@ -166,7 +167,7 @@ async function emailsByIds(ids) {
 }
 
 async function insertMerchant(body) {
-  const fields = pickFields(body, MERCHANT_FIELDS);
+  const fields = { credit_limit: config.food.merchantCreditLimit, ...pickFields(body, MERCHANT_FIELDS) };
   const names = Object.keys(fields);
   const result = await database.query(
     `INSERT INTO public.merchants (vertical,${names.join(',')})

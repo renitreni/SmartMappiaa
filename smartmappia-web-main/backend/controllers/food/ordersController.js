@@ -14,7 +14,7 @@
 // HARD RULES enforced here (never client-side):
 //   * money is recomputed from DB menu prices via lib/foodMoney.js —
 //     any client-sent totals are ignored (the schema doesn't accept them)
-//   * subtotal < 30 SAR  -> 422 { failure_reason: 'min_order' }
+//   * subtotal < 513 PHP -> 422 { failure_reason: 'min_order' }
 //   * outside the 15 km radius -> 422 { failure_reason: 'outside_radius' }
 //   * only the gateway token / transaction id is stored, never card data
 // ---------------------------------------------------------------------

@@ -15,7 +15,7 @@
 // HARD RULES enforced here (never client-side):
 //   * money is recomputed from DB catalogue prices via lib/shopMoney.js —
 //     any client-sent totals are ignored (the schema doesn't accept them)
-//   * subtotal < 50 SAR         -> 422 { failure_reason: 'min_order' }
+//   * subtotal < 855 PHP        -> 422 { failure_reason: 'min_order' }
 //   * outside the 15 km radius  -> 422 { failure_reason: 'outside_radius' }
 //   * insufficient stock        -> 409 { failure_reason: 'out_of_stock' }
 //   * only the gateway token / transaction id is stored, never card data

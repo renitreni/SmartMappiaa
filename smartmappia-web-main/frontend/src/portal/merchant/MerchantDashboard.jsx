@@ -185,7 +185,7 @@ function OverviewTab({ merchant, analytics, categories, items }) {
   const breakdown = analytics?.statusBreakdown || [];
   const maxCount = Math.max(1, ...breakdown.map((b) => b.count));
   const creditUsed = summary?.creditUsed ?? merchant?.creditUsed ?? 0;
-  const creditLimit = summary?.creditLimit ?? merchant?.creditLimit ?? 300;
+  const creditLimit = summary?.creditLimit ?? merchant?.creditLimit ?? 5127;
   const creditPct = Math.min(100, (creditUsed / creditLimit) * 100);
 
   return (

@@ -56,7 +56,7 @@ router.patch(
 router.delete('/cart/items/:id', requireAuth, removeCartItem);
 
 // --- Checkout: the server recomputes ALL money from DB prices, enforces the
-//     50 SAR minimum + 15 km radius (422), and reserves stock atomically
+//     855 PHP minimum + 15 km radius (422), and reserves stock atomically
 //     inside one Postgres transaction (409 out_of_stock on a shortfall). ---
 router.post(
   '/orders',

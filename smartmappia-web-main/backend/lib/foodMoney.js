@@ -1,15 +1,15 @@
 // ---------------------------------------------------------------------
 // Food Delivery money math — the SINGLE source of truth (server-side).
 //
-// Every SAR amount on a food order is computed here from DB menu prices
+// Every peso amount on a food order is computed here from DB menu prices
 // at checkout and stored as a snapshot. Client-sent totals are ignored
 // everywhere. The hard rules (PRD §7 / §10):
-//   * subtotal = Σ(unit_price × quantity), must be >= 30 SAR
-//   * per-item platform margin: 5 SAR (meal_package),
-//     3 SAR (drink_dessert_addon)
-//   * delivery fee: flat 10 SAR within 15 km (3-month promo), plus
-//     0.25 SAR per km beyond it; past 50 km checkout is rejected
-//   * VAT: 15% charged ON TOP of the subtotal only. The delivery fee is
+//   * subtotal = Σ(unit_price × quantity), must be >= 513 PHP
+//   * per-item platform margin: 85 PHP (meal_package),
+//     51 PHP (drink_dessert_addon)
+//   * delivery fee: flat 171 PHP within 15 km (3-month promo), plus
+//     4.27 PHP per km beyond it; past 50 km checkout is rejected
+//   * VAT: 12% charged ON TOP of the subtotal only. The delivery fee is
 //     outside the taxable base — a customer paying 100 for food and 10 for
 //     delivery is taxed on the 100.
 //   * of the delivery fee, the driver keeps 90% and the platform 10%

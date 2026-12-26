@@ -1,6 +1,7 @@
 'use strict';
 
 const database = require('../lib/database/pool');
+const { config } = require('../lib/config');
 
 const WRITABLE_PROFILE_FIELDS = new Set([
   'email', 'full_name', 'role', 'date_of_birth', 'gender', 'national_id',
@@ -41,6 +42,13 @@ async function upsertProfile(row) {
   const placeholders = values.map((_, index) => `$${index + 1}`);
   const updates = names.filter((name) => name !== 'id')
     .map((name) => `${name} = EXCLUDED.${name}`);
+  // Insert only: the column default is an old riyal figure. An existing
+  // profile keeps whatever limit it already has.
+  if (!names.includes('cash_owed_limit')) {
+    names.push('cash_owed_limit');
+    values.push(config.ledger.cashOwedLimit);
+    placeholders.push(`$${values.length}`);
+  }
   if (!updates.length) updates.push('updated_at = now()');
   const { rows } = await database.query(
     `INSERT INTO public.profiles (${names.join(', ')}) VALUES (${placeholders.join(', ')})

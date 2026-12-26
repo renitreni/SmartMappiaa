@@ -56,7 +56,7 @@ router.patch(
 router.delete('/cart/items/:id', requireAuth, removeCartItem);
 
 // --- Checkout: the server recomputes ALL money from DB prices and
-//     enforces the 30 SAR minimum + 15 km radius (422 on failure). ---
+//     enforces the 513 PHP minimum + 15 km radius (422 on failure). ---
 router.post(
   '/orders',
   requireAuth,
