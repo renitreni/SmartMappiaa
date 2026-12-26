@@ -64,7 +64,7 @@ const EMPTY = {
 
 function money(n) {
   const v = Number(n) || 0;
-  return `SAR ${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `₱${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function initials(name, email) {

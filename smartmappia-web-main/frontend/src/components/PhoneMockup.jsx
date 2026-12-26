@@ -291,8 +291,8 @@ function TrackScreen() {
             <UserCircle className="w-7 h-7 text-brand-orange" strokeWidth={1.75} />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-black text-brand-black">Ahmed is delivering</p>
-            <p className="text-xs text-brand-grey">Toyota Camry • ABC 1234</p>
+            <p className="text-sm font-black text-brand-black">Marlon is delivering</p>
+            <p className="text-xs text-brand-grey">Toyota Vios • ABC 1234</p>
           </div>
           <button className="bg-brand-orange text-white p-2.5 rounded-xl shadow-md shadow-brand-orange/25">
             <Phone className="w-4 h-4" strokeWidth={2.25} />
@@ -402,7 +402,7 @@ function ShopScreen() {
                 <p className="text-xs font-bold text-brand-black truncate">{p.name}</p>
                 <p className="text-[9px] text-brand-grey truncate">{p.store}</p>
                 <div className="flex items-center justify-between mt-1">
-                  <p className="text-sm text-brand-orange font-black">SAR {p.price}</p>
+                  <p className="text-sm text-brand-orange font-black">₱{p.price}</p>
                   <span className="w-7 h-7 rounded-lg bg-brand-warm border border-brand-orange/20 flex items-center justify-center">
                     <Plus className="w-4 h-4 text-brand-orange" strokeWidth={2.5} />
                   </span>

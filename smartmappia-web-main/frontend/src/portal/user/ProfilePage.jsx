@@ -224,13 +224,13 @@ export default function ProfilePage() {
               <Field label="Mobile number">
                 <div className="relative">
                   <Phone className="w-4 h-4 text-brand-grey absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input value={form.mobile} onChange={set('mobile')} className={inputClass + ' !pl-10'} placeholder="05XXXXXXXX" />
+                  <input value={form.mobile} onChange={set('mobile')} className={inputClass + ' !pl-10'} placeholder="09XXXXXXXXX" />
                 </div>
               </Field>
               <Field label="WhatsApp number">
                 <div className="relative">
                   <Phone className="w-4 h-4 text-brand-grey absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input value={form.whatsapp} onChange={set('whatsapp')} className={inputClass + ' !pl-10'} placeholder="05XXXXXXXX" />
+                  <input value={form.whatsapp} onChange={set('whatsapp')} className={inputClass + ' !pl-10'} placeholder="09XXXXXXXXX" />
                 </div>
               </Field>
             </div>

@@ -23,7 +23,7 @@ export function roleHome(role, next = '/') {
 // KSA VAT, charged on top of the pre-tax amounts (mirrors backend lib/vat.js).
 // Display only — every amount actually charged comes from the server, and a
 // stored order/booking carries the rate it was really billed at.
-export const VAT_RATE = 0.15;
+export const VAT_RATE = 0.12;
 
 // "VAT (15%)". Prefers the rate stored on the row so a receipt reprinted
 // after a rate change still shows what was charged.
@@ -57,11 +57,11 @@ export function fareBreakdown() {
   };
 }
 
-// Riyadh airports with approximate coordinates (used for map + matching).
+// Metro Manila airports with approximate coordinates (used for map + matching).
 export const AIRPORTS = [
-  { id: 'kkia_t1', name: 'King Khalid Intl — Terminal 1', lat: 24.9576, lng: 46.7012 },
-  { id: 'kkia_t2', name: 'King Khalid Intl — Terminal 2', lat: 24.9618, lng: 46.6952 },
-  { id: 'kkia_t5', name: 'King Khalid Intl — Terminal 5', lat: 24.9489, lng: 46.7026 },
+  { id: 'naia_t1', name: 'NAIA — Terminal 1', lat: 14.5124, lng: 121.0148 },
+  { id: 'naia_t2', name: 'NAIA — Terminal 2', lat: 14.5086, lng: 121.0190 },
+  { id: 'naia_t3', name: 'NAIA — Terminal 3', lat: 14.5088, lng: 121.0214 },
 ];
 
 /** Dropdown options with terminal name prominent and airport as secondary line. */
@@ -73,7 +73,7 @@ export function airportDropdownOptions() {
   });
 }
 
-export const RIYADH_CENTER = { lat: 24.7136, lng: 46.6753 };
+export const MANILA_CENTER = { lat: 14.5995, lng: 120.9842 };
 
 // Human-friendly labels + colors for booking statuses.
 export const BOOKING_STATUS = {
@@ -141,7 +141,7 @@ export function whatsappLink(number, text) {
 // through resolveCoordsFromAddress() — that helper falls back to an airport,
 // district, or whole-city centroid when a booking has no pin, which is fine
 // for drawing an approximate marker on a map and actively harmful for
-// navigation. Sending a driver confidently to the middle of Riyadh is worse
+// navigation. Sending a driver confidently to the middle of Metro Manila is worse
 // than admitting we do not know.
 //
 // So, in order: real coordinates, else the customer's own address text (let
@@ -186,11 +186,11 @@ export const FOOD_MIN_ORDER = 30;
 export const FOOD_DELIVERY_FEE = 10;
 export const FOOD_RADIUS_KM = 15;
 export const MERCHANT_CREDIT_LIMIT = 300;
-export const MERCHANT_CREDIT_ALERT = 240; // 80% of the 300 SAR limit
+export const MERCHANT_CREDIT_ALERT = 240; // 80% of the 300 PHP limit
 
-// Currency shown as `SAR 30.00` consistently across the food screens.
+// Currency shown as `₱30.00` consistently across the food screens.
 export function fmtSAR(amount) {
-  return `SAR ${Number(amount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `₱${Number(amount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 // Merchant-uploaded photos only. Bundled `/products/*.svg` cartoons and
@@ -202,7 +202,7 @@ export function liveProductImage(url) {
   return '';
 }
 
-// Absolute timestamps are pinned to Riyadh, not the reader's machine: an
+// Absolute timestamps are pinned to Manila, not the reader's machine: an
 // admin diagnosing an incident from another timezone has to be able to
 // compare what they see here against the server log and a driver's account
 // of when it happened. Pair it with relativeTime() from lib/notifications.js
@@ -212,7 +212,7 @@ export function formatDateTime(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleString('en-GB', {
-    timeZone: 'Asia/Riyadh',
+    timeZone: 'Asia/Manila',
     day: '2-digit',
     month: 'short',
     year: 'numeric',
@@ -251,7 +251,7 @@ export const BADGE_LABELS = {
 //
 // `terms` is the `delivery` object the discovery endpoints return; the bare
 // `deliveryFee` number from an older response is accepted too so a cached
-// bundle degrades to "From SAR 10" instead of throwing.
+// bundle degrades to "From ₱10" instead of throwing.
 function deliveryBaseFee(terms) {
   const fee = Number(terms && typeof terms === 'object' ? terms.baseFee : terms);
   return Number.isFinite(fee) && fee > 0 ? fee : null;

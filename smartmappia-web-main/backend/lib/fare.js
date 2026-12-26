@@ -36,7 +36,7 @@ const { surchargeFor } = require('./deliveryPricing');
 
 const FARE_BASE = 100;
 const SERVICE_FEE_RATE = 0.0375; // 3.75%
-const CURRENCY = 'SAR';
+const CURRENCY = 'PHP';
 
 const { round2 } = require('./money');
 

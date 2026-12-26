@@ -52,10 +52,10 @@ const config = {
   },
   // The platform's operating timezone. Merchant opening hours (0038) are
   // stored as wall-clock times and evaluated against this, so a store that
-  // says it opens at 09:00 means 09:00 in Saudi regardless of where the
-  // server or the customer happens to be. Saudi has no DST.
+  // says it opens at 09:00 means 09:00 in Manila regardless of where the
+  // server or the customer happens to be. Manila has no DST.
   platform: {
-    timezone: process.env.PLATFORM_TIMEZONE || 'Asia/Riyadh',
+    timezone: process.env.PLATFORM_TIMEZONE || 'Asia/Manila',
   },
 
   // When true, uploading a proof auto-verifies the booking. TESTING ONLY.
@@ -173,7 +173,7 @@ const config = {
   // rate here never rewrites the tax on money already taken. Rate is a
   // fraction: 0.15 = 15%.
   vat: {
-    rate: toNumber(process.env.VAT_RATE, 0.15),
+    rate: toNumber(process.env.VAT_RATE, 0.12),
   },
 
   // Distance pricing + ETA, SHARED by all three services (food, shop and

@@ -21,7 +21,7 @@ async function ensureMerchant(ownerId, { vertical, name }) {
   if (rowCount) return;
   await database.query(
     `INSERT INTO public.merchants(owner_id,vertical,name,address,lat,lng,is_active,status)
-     VALUES ($1,$2,$3,'Riyadh',24.7136,46.6753,true,'active')`, [ownerId, vertical, name],
+     VALUES ($1,$2,$3,'Metro Manila',14.5995,120.9842,true,'active')`, [ownerId, vertical, name],
   );
 }
 

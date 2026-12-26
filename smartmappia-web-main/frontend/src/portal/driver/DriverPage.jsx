@@ -480,7 +480,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
             <div className="text-[10px] font-bold text-brand-grey uppercase">Fare</div>
 
-            <div className="font-black text-xl text-brand-orange leading-none mt-0.5">SAR {ride.fareAmount}</div>
+            <div className="font-black text-xl text-brand-orange leading-none mt-0.5">₱{ride.fareAmount}</div>
 
           </div>
 
@@ -753,7 +753,7 @@ function RequestCard({ ride, dist, busyCode, onAccept }) {
 
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-brand-border/60">
 
-        <span className="font-black text-brand-orange">SAR {ride.fareAmount}</span>
+        <span className="font-black text-brand-orange">₱{ride.fareAmount}</span>
 
         <button
 
@@ -1356,12 +1356,12 @@ export default function DriverPage() {
           }`}>
             <div className="flex items-center justify-between gap-3">
               <span className="font-bold">Cash owed to SmartMappia</span>
-              <span className="font-black tabular-nums">SAR {Number(cash.cashOwed).toFixed(2)}</span>
+              <span className="font-black tabular-nums">₱{Number(cash.cashOwed).toFixed(2)}</span>
             </div>
             <p className="text-xs mt-1 opacity-90">
               {cash.blocked
-                ? `You've hit your SAR ${Number(cash.cashOwedLimit).toFixed(2)} limit — you can't accept new cash rides until you settle with SmartMappia.`
-                : `Settle weekly with SmartMappia. Limit SAR ${Number(cash.cashOwedLimit).toFixed(2)}.`}
+                ? `You've hit your ₱${Number(cash.cashOwedLimit).toFixed(2)} limit — you can't accept new cash rides until you settle with SmartMappia.`
+                : `Settle weekly with SmartMappia. Limit ₱${Number(cash.cashOwedLimit).toFixed(2)}.`}
             </p>
           </div>
         )}
@@ -1394,7 +1394,7 @@ export default function DriverPage() {
 
               <div className="text-sm text-emerald-700">
 
-                Payout <b>SAR {lastPayout.driverNet}</b> · {lastPayout.payoutStatus}
+                Payout <b>₱{lastPayout.driverNet}</b> · {lastPayout.payoutStatus}
 
               </div>
 
@@ -1442,7 +1442,7 @@ export default function DriverPage() {
 
                   <div className="bg-amber-50/95 backdrop-blur-sm border border-amber-200 text-amber-900 text-xs font-medium px-3 py-2 rounded-xl shadow-sm">
 
-                    Client pickup is in Riyadh ({clientDist.toFixed(0)} km away). Map shows your area — use Google Maps to navigate.
+                    Client pickup is in Metro Manila ({clientDist.toFixed(0)} km away). Map shows your area — use Google Maps to navigate.
 
                   </div>
 

@@ -157,22 +157,22 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
       <div className="pt-4 mt-1 border-t border-brand-border space-y-2">
         <div className="flex justify-between text-sm text-brand-grey">
           <span>Base fare</span>
-          <span>SAR {fare.base.toFixed(2)}</span>
+          <span>₱{fare.base.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm text-brand-grey">
           <span>Service fee ({fare.serviceFeePercent}%)</span>
-          <span>SAR {fare.serviceFee.toFixed(2)}</span>
+          <span>₱{fare.serviceFee.toFixed(2)}</span>
         </div>
         {vatAmount > 0 && (
           <div className="flex justify-between text-sm text-brand-grey">
             <span>{vatLabel(fare.vatRate)}</span>
-            <span>SAR {vatAmount.toFixed(2)}</span>
+            <span>₱{vatAmount.toFixed(2)}</span>
           </div>
         )}
         <div className="flex items-center justify-between pt-3 border-t border-brand-border gap-4">
           <div>
             <div className="text-sm text-brand-grey">Total</div>
-            <div className="text-2xl md:text-3xl font-extrabold text-brand-orange-deep tabular-nums mt-0.5">SAR {displayTotal.toFixed(2)}</div>
+            <div className="text-2xl md:text-3xl font-extrabold text-brand-orange-deep tabular-nums mt-0.5">₱{displayTotal.toFixed(2)}</div>
           </div>
           {showButton && (
             <button
@@ -201,16 +201,16 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
       <div className="px-5 py-4 space-y-2.5">
         <div className="flex justify-between text-sm">
           <span className="text-brand-grey">Base fare</span>
-          <span className="font-medium text-brand-dark">SAR {fare.base.toFixed(2)}</span>
+          <span className="font-medium text-brand-dark">₱{fare.base.toFixed(2)}</span>
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-brand-grey">Service fee ({fare.serviceFeePercent}%)</span>
-          <span className="font-medium text-brand-dark">SAR {fare.serviceFee.toFixed(2)}</span>
+          <span className="font-medium text-brand-dark">₱{fare.serviceFee.toFixed(2)}</span>
         </div>
         {vatAmount > 0 && (
           <div className="flex justify-between text-sm">
             <span className="text-brand-grey">{vatLabel(fare.vatRate)}</span>
-            <span className="font-medium text-brand-dark">SAR {vatAmount.toFixed(2)}</span>
+            <span className="font-medium text-brand-dark">₱{vatAmount.toFixed(2)}</span>
           </div>
         )}
         <div className="flex items-end justify-between pt-3 border-t border-brand-border">
@@ -224,7 +224,7 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
             animate={{ opacity: 1, scale: 1 }}
             className="text-3xl font-extrabold text-brand-orange-deep tabular-nums"
           >
-            SAR {displayTotal.toFixed(2)}
+            ₱{displayTotal.toFixed(2)}
           </motion.span>
         </div>
       </div>

@@ -11,7 +11,7 @@ const faqs = [
   {
     question: "Is the airport transfer rate fixed?",
     answer:
-      "Yes, our rates are fully transparent. Whether you're arriving or departing, prices range from 80 to 100 SR depending on the terminal, with no hidden charges, ever.",
+      "Yes, our rates are fully transparent. Whether you're arriving or departing, you see the full price, fees and VAT included, before you confirm your booking.",
   },
   {
     question: "Which areas do you cover?",

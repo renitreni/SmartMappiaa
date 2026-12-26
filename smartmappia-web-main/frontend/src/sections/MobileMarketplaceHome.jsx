@@ -36,7 +36,7 @@ const easeOut = [0.22, 1, 0.36, 1];
 function priceLabel(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n)) return null;
-  return n % 1 === 0 ? `SAR ${n}` : fmtSAR(n);
+  return n % 1 === 0 ? `₱${n}` : fmtSAR(n);
 }
 
 function productPrice(product) {

@@ -42,7 +42,7 @@ function tapConfigured() {
 // The amount as Tap formats it: fixed to the currency's decimal places.
 // Load-bearing for verifyWebhookHash — "123.4" and "123.40" hash to
 // different values, so an unpadded amount silently 401s every webhook.
-function formatAmount(amount, currency = 'SAR') {
+function formatAmount(amount, currency = 'PHP') {
   const n = Number(amount);
   if (!Number.isFinite(n)) return '';
   const decimals = CURRENCY_DECIMALS[String(currency).toUpperCase()] ?? 2;
@@ -178,10 +178,10 @@ async function createCustomer(profile) {
       first_name: first || 'Customer',
       ...(rest.length ? { last_name: rest.join(' ') } : {}),
       ...(profile.email ? { email: profile.email } : {}),
-      // Saudi numbers arrive as 05xxxxxxxx or 9665xxxxxxxx; Tap wants the
+      // Philippine numbers arrive as 09xxxxxxxxx or 639xxxxxxxxx; Tap wants the
       // country code split out and the national part without its leading 0.
       ...(phone
-        ? { phone: { country_code: '966', number: phone.replace(/^966/, '').replace(/^0/, '') } }
+        ? { phone: { country_code: '63', number: phone.replace(/^63/, '').replace(/^0/, '') } }
         : {}),
     },
   });
@@ -224,7 +224,7 @@ async function fetchCharge(chargeId) {
 // Tap's save-card scenarios this is; the caller decides, not this function.
 async function createCharge({
   amount,
-  currency = 'SAR',
+  currency = 'PHP',
   code,
   vertical,
   customerId,

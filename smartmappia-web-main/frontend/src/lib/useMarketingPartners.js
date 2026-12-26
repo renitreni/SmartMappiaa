@@ -56,7 +56,7 @@ export function mapMerchantToCard(merchant, delivery) {
     name: merchant.name,
     rating: merchant.rating ?? null,
     reviews: merchant.reviewCount > 0 ? String(merchant.reviewCount) : null,
-    // "From SAR 10", or NOTHING when we do not know. This used to fall back
+    // "From ₱10", or NOTHING when we do not know. This used to fall back
     // to the literal string "Free delivery", which was both untrue and shown
     // most often when the request had failed and we knew nothing at all.
     // It is also a floor, not a price — a delivery past the free radius costs

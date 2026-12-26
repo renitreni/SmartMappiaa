@@ -98,7 +98,7 @@ async function listStores(req, res) {
         const r = ratingMap.get(m.id);
         return {
           ...m,
-          previewOnly: String(m.address || '').startsWith('Riyadh DEMO pin'),
+          previewOnly: String(m.address || '').startsWith('Metro Manila DEMO pin'),
           rating: r ? r.rating : null,
           reviewCount: r ? r.reviewCount : 0,
           ...publicHoursState({
@@ -141,7 +141,7 @@ async function getStore(req, res) {
         hours: storeHourRows || [],
       })
     );
-    store.previewOnly = String(store.address || '').startsWith('Riyadh DEMO pin');
+    store.previewOnly = String(store.address || '').startsWith('Metro Manila DEMO pin');
 
     const [categories, products, previews] = await Promise.all([
       storefrontRepository.menuCategories(id), storefrontRepository.products(id),

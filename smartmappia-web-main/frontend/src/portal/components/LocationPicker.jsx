@@ -362,7 +362,7 @@ export default function LocationPicker({
             className={inputClass}
             value={streetInput}
             onChange={(e) => handleStreetChange(e.target.value)}
-            placeholder="e.g. King Fahd Rd"
+            placeholder="e.g. Taft Avenue"
             required={requireStreetAndBuilding}
             aria-required={requireStreetAndBuilding}
           />

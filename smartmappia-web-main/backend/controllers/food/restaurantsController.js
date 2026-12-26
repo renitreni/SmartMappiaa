@@ -60,7 +60,7 @@ async function listRestaurants(req, res) {
         const itemCount = itemCountByMerchant.get(m.id) || 0;
         return {
           ...m,
-          previewOnly: String(m.address || '').startsWith('Riyadh DEMO pin'),
+          previewOnly: String(m.address || '').startsWith('Metro Manila DEMO pin'),
           rating: r ? r.rating : null,
           reviewCount: r ? r.reviewCount : 0,
           itemCount,
@@ -106,7 +106,7 @@ async function getRestaurant(req, res) {
         hours: merchantHours || [],
       })
     );
-    merchant.previewOnly = String(merchant.address || '').startsWith('Riyadh DEMO pin');
+    merchant.previewOnly = String(merchant.address || '').startsWith('Metro Manila DEMO pin');
 
     const [categories, items] = await Promise.all([
       storefrontRepository.menuCategories(id), storefrontRepository.menuItems(id),

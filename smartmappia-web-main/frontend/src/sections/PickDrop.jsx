@@ -12,10 +12,10 @@ import {
 } from "../components/booking/BookingUI";
 
 const FARE = fareBreakdown();
-const DISTRICTS = ["Malaz", "Sulamania", "Olaya", "Batha"];
+const DISTRICTS = ["Makati", "Taguig", "Quezon City", "Manila"];
 
 const AIRPORT_OPTIONS = airportDropdownOptions();
-const DISTRICT_OPTIONS = DISTRICTS.map((dist) => ({ value: dist, label: `${dist} District` }));
+const DISTRICT_OPTIONS = DISTRICTS.map((dist) => ({ value: dist, label: dist }));
 
 const perks = [
   { Icon: MapPin, text: "Door to door, both directions" },
@@ -26,7 +26,7 @@ const perks = [
 const PickDrop = () => {
   const [serviceType, setServiceType] = useState("house_to_airport");
   const [airportId, setAirportId] = useState(AIRPORTS[0].id);
-  const [district, setDistrict] = useState("Olaya");
+  const [district, setDistrict] = useState("Makati");
 
   const bookUrl = useMemo(() => {
     const params = new URLSearchParams({

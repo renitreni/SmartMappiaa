@@ -84,7 +84,7 @@ export default function BookPage() {
     if (fromLanding) setAirport(fromLanding);
 
     const district = searchParams.get('district');
-    if (district) setHomeAddress((addr) => addr || `${district} District, Riyadh`);
+    if (district) setHomeAddress((addr) => addr || `${district}, Metro Manila`);
   }, [searchParams]);
 
   useEffect(() => {
@@ -213,7 +213,7 @@ export default function BookPage() {
   return (
     <PortalShell
       title="Book a Pick & Drop"
-      subtitle={step === 'form' ? `SAR ${FARE.total.toFixed(2)} · Step ${currentStep} of 2` : `Booking ${booking?.bookingCode}`}
+      subtitle={step === 'form' ? `₱${FARE.total.toFixed(2)} · Step ${currentStep} of 2` : `Booking ${booking?.bookingCode}`}
       onBack={step === 'pay' ? () => setStep('form') : () => navigate('/')}
     >
       {step === 'cash' && booking && (
@@ -240,7 +240,7 @@ export default function BookPage() {
                   <span className="text-sm font-bold text-brand-dark">Pay your driver in cash at pickup</span>
                 </div>
                 <span className="text-2xl font-extrabold text-brand-orange-deep tabular-nums shrink-0">
-                  SAR {FARE.total.toFixed(2)}
+                  ₱{FARE.total.toFixed(2)}
                 </span>
               </div>
               <p className="text-sm text-brand-grey text-center">
@@ -306,7 +306,7 @@ export default function BookPage() {
                   <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={name} readOnly placeholder="Full name" />
                 </Field>
                 <Field label="WhatsApp">
-                  <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={whatsapp} readOnly placeholder="+9665XXXXXXXX" />
+                  <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={whatsapp} readOnly placeholder="+639XXXXXXXXX" />
                 </Field>
               </div>
               <p className="-mt-1 text-xs text-brand-grey">From your account — edit these in your Profile.</p>
@@ -445,7 +445,7 @@ export default function BookPage() {
                   <div className="flex items-center justify-between px-4 py-4 bg-brand-warm">
                     <span className="text-sm font-bold text-brand-dark">Total to pay</span>
                     <span className="text-2xl font-extrabold text-brand-orange-deep tabular-nums">
-                      SAR {Number(instructions.fare?.total ?? instructions.amount).toFixed(2)}
+                      ₱{Number(instructions.fare?.total ?? instructions.amount).toFixed(2)}
                     </span>
                   </div>
                 </div>

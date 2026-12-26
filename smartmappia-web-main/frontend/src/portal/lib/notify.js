@@ -49,7 +49,7 @@ function isSafeForAudience(message) {
 }
 
 /**
- * Public-facing error popup. Business messages ("Minimum order is SAR 30")
+ * Public-facing error popup. Business messages ("Minimum order is ₱30")
  * pass through unchanged; anything that looks like internal diagnostics is
  * replaced with a generic line for non-admins.
  */

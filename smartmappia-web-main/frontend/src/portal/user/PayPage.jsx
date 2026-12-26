@@ -95,14 +95,14 @@ export default function PayPage() {
               <div className="flex justify-between"><span className="text-brand-grey">Recipient</span><span className="font-bold">{instructions.stcPay?.recipientName}</span></div>
               {instructions.fare && (
                 <>
-                  <div className="flex justify-between"><span className="text-brand-grey">Base fare</span><span>SAR {instructions.fare.base.toFixed(2)}</span></div>
-                  <div className="flex justify-between"><span className="text-brand-grey">Service fee ({instructions.fare.serviceFeePercent}%)</span><span>SAR {instructions.fare.serviceFee.toFixed(2)}</span></div>
+                  <div className="flex justify-between"><span className="text-brand-grey">Base fare</span><span>₱{instructions.fare.base.toFixed(2)}</span></div>
+                  <div className="flex justify-between"><span className="text-brand-grey">Service fee ({instructions.fare.serviceFeePercent}%)</span><span>₱{instructions.fare.serviceFee.toFixed(2)}</span></div>
                   {Number(instructions.fare.vatAmount) > 0 && (
-                    <div className="flex justify-between"><span className="text-brand-grey">{vatLabel(instructions.fare.vatRate)}</span><span>SAR {Number(instructions.fare.vatAmount).toFixed(2)}</span></div>
+                    <div className="flex justify-between"><span className="text-brand-grey">{vatLabel(instructions.fare.vatRate)}</span><span>₱{Number(instructions.fare.vatAmount).toFixed(2)}</span></div>
                   )}
                 </>
               )}
-              <div className="flex justify-between pt-2 border-t border-brand-border"><span className="text-brand-grey font-bold">Total to pay</span><span className="font-extrabold text-brand-orange-deep">SAR {Number(instructions.fare?.total ?? instructions.amount).toFixed(2)}</span></div>
+              <div className="flex justify-between pt-2 border-t border-brand-border"><span className="text-brand-grey font-bold">Total to pay</span><span className="font-extrabold text-brand-orange-deep">₱{Number(instructions.fare?.total ?? instructions.amount).toFixed(2)}</span></div>
               <div className="flex justify-between"><span className="text-brand-grey">Reference (note)</span><span className="font-mono font-bold">{instructions.reference}</span></div>
             </div>
 

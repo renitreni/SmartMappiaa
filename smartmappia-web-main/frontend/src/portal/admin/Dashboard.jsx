@@ -367,7 +367,7 @@ export default function Dashboard({ onNavigate }) {
 
             <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto lg:min-w-[30rem]">
               {[
-                { icon: Wallet, label: 'Revenue', hint: 'Verified fares', value: `SAR ${money(t.revenue)}` },
+                { icon: Wallet, label: 'Revenue', hint: 'Verified fares', value: `₱${money(t.revenue)}` },
                 { icon: BadgeCheck, label: 'Finished', hint: 'Trips completed', value: `${completionRate}%` },
                 { icon: UserCheck, label: 'Drivers', hint: 'Approved to drive', value: d.approved },
               ].map(({ icon: Icon, label, hint, value }) => (
@@ -400,7 +400,7 @@ export default function Dashboard({ onNavigate }) {
               <p className="text-xs text-brand-grey mt-0.5">Verified fares, last {trend.length} months</p>
             </div>
             <p className="text-lg font-black text-brand-orange tabular-nums shrink-0">
-              SAR {money(trend[trend.length - 1].revenue)}
+              ₱{money(trend[trend.length - 1].revenue)}
             </p>
           </div>
           <div className="flex items-end gap-2">

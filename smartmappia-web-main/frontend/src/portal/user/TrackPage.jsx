@@ -330,7 +330,7 @@ export default function TrackPage() {
               <div className="min-w-0">
                 <p className="font-bold text-brand-dark text-sm">Cash trip</p>
                 <p className="text-xs text-brand-grey">
-                  Pay SAR {Number(data.fareAmount).toFixed(2)} to your driver in cash at pickup.
+                  Pay ₱{Number(data.fareAmount).toFixed(2)} to your driver in cash at pickup.
                 </p>
               </div>
             </Card>
@@ -413,7 +413,7 @@ export default function TrackPage() {
             </div>
             <div className="flex justify-between pt-2 border-t border-brand-border text-sm">
               <span className="text-brand-grey">Fare</span>
-              <span className="font-extrabold text-brand-orange-deep">SAR {data.fareAmount}</span>
+              <span className="font-extrabold text-brand-orange-deep">₱{data.fareAmount}</span>
             </div>
           </Card>
 

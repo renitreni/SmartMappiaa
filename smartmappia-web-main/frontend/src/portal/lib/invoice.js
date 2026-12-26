@@ -38,7 +38,7 @@ const SOFT = '#F9FAFB';
 const FONT_STACK =
   "'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans Arabic', 'Segoe UI Arabic', Tahoma, sans-serif";
 
-const money = (n, currency = 'SAR') => `${currency} ${Number(n ?? 0).toFixed(2)}`;
+const money = (n, currency = 'PHP') => `${currency} ${Number(n ?? 0).toFixed(2)}`;
 
 function fmtDate(iso) {
   if (!iso) return '—';
@@ -88,7 +88,7 @@ function invoiceHtml({
   lineItems,
   totals,
   grandTotal,
-  currency = 'SAR',
+  currency = 'PHP',
   paymentStatus,
   paymentMethod,
   reference,
@@ -361,7 +361,7 @@ export function downloadFoodInvoice({ order, items, merchant, customerName, driv
 }
 
 export function downloadRideInvoice({ booking, customerName, driverName }) {
-  const currency = booking.currency || 'SAR';
+  const currency = booking.currency || 'PHP';
   const dateISO = booking.pickup_datetime || booking.created_at;
   return buildInvoice({
     docTitle: 'INVOICE',

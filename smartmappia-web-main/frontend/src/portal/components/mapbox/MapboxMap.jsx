@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { RIYADH_CENTER } from '../../lib/constants';
+import { MANILA_CENTER } from '../../lib/constants';
 import { haversineKm, pathMetrics, pointAlongPath, projectOnPath } from '../../lib/geo';
 import { buildPinEl, pinSignature, refreshPinEl, updateDriverHeading } from '../map/pinHtml';
 
@@ -102,7 +102,7 @@ export default function MapboxMap({
 
     try {
       mapboxgl.accessToken = ACCESS_TOKEN;
-      const first = initialCenter || valid[0] || RIYADH_CENTER;
+      const first = initialCenter || valid[0] || MANILA_CENTER;
       const map = new mapboxgl.Map({
         container: containerRef.current,
         style: STYLE_URL,

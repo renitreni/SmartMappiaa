@@ -4,14 +4,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
-import { AIRPORTS, RIYADH_CENTER } from './constants';
+import { AIRPORTS, MANILA_CENTER } from './constants';
 import { confirmAction } from './notify';
 
-const RIYADH_DISTRICTS = {
-  malaz: { lat: 24.6872, lng: 46.7438 },
-  olaya: { lat: 24.6905, lng: 46.6853 },
-  sulamania: { lat: 24.6782, lng: 46.7127 },
-  batha: { lat: 24.6315, lng: 46.7155 },
+// Metro Manila areas used when a saved address has no GPS pin. Approximate.
+const MANILA_DISTRICTS = {
+  makati: { lat: 14.5547, lng: 121.0244 },
+  bgc: { lat: 14.5504, lng: 121.0494 },
+  'bonifacio global city': { lat: 14.5504, lng: 121.0494 },
+  ortigas: { lat: 14.5866, lng: 121.0611 },
+  'quezon city': { lat: 14.6760, lng: 121.0437 },
+  pasay: { lat: 14.5378, lng: 121.0014 },
+  mandaluyong: { lat: 14.5794, lng: 121.0359 },
+  intramuros: { lat: 14.5896, lng: 120.9747 },
 };
 
 export function parseCoord(value) {
@@ -32,14 +37,14 @@ export function resolveCoordsFromAddress(address, lat, lng) {
   const lower = String(address).toLowerCase();
   for (const airport of AIRPORTS) {
     const name = airport.name.toLowerCase();
-    if (lower.includes(name) || lower.includes('king khalid') || lower.includes('kkia')) {
+    if (lower.includes(name) || lower.includes('ninoy aquino') || lower.includes('naia')) {
       return { lat: airport.lat, lng: airport.lng };
     }
   }
-  for (const [district, coords] of Object.entries(RIYADH_DISTRICTS)) {
+  for (const [district, coords] of Object.entries(MANILA_DISTRICTS)) {
     if (lower.includes(district)) return coords;
   }
-  if (lower.includes('riyadh')) return RIYADH_CENTER;
+  if (lower.includes('manila')) return MANILA_CENTER;
   return null;
 }
 

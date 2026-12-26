@@ -223,7 +223,7 @@ const ServicesPage = () => {
               {/* Never "Free delivery": we do not offer it, and the fallback
                   fired hardest exactly when the request had failed. The base
                   fee is also a floor — deliveryPricing adds per-km past the
-                  free radius — so it reads "From SAR 10". */}
+                  free radius — so it reads "From ₱10". */}
               {(food.loading || food.failed ? null : deliveryFeeFromLabel(food.delivery)) ?? "—"}
             </span>
             <span className="inline-flex items-center gap-1">

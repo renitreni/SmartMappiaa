@@ -84,7 +84,7 @@ function timeAgo(iso) {
 
 function money(n) {
   const v = Number(n) || 0;
-  return `SAR ${v.toLocaleString(undefined, { minimumFractionDigits: v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
+  return `₱${v.toLocaleString(undefined, { minimumFractionDigits: v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
 function initials(name) {

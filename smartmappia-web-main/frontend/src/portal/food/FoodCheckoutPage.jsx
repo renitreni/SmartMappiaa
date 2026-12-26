@@ -208,7 +208,7 @@ export default function FoodCheckoutPage() {
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
                 className={inputClass}
-                placeholder="05XXXXXXXX"
+                placeholder="09XXXXXXXXX"
                 maxLength={40}
               />
               <p className="text-xs text-brand-grey">

@@ -56,9 +56,9 @@ async function ensureMerchant(spec) {
         spec.cuisine_type || null,
         spec.description || null,
         spec.logo_url || null,
-        spec.address || 'Riyadh, Saudi Arabia',
-        spec.lat ?? 24.7136,
-        spec.lng ?? 46.6753,
+        spec.address || 'Metro Manila, NCR',
+        spec.lat ?? 14.5995,
+        spec.lng ?? 120.9842,
         Boolean(spec.is_featured),
         spec.badge || null,
       ],
@@ -80,9 +80,9 @@ async function ensureMerchant(spec) {
       spec.cuisine_type || null,
       spec.description || null,
       spec.logo_url || null,
-      spec.address || 'Riyadh, Saudi Arabia',
-      spec.lat ?? 24.7136,
-      spec.lng ?? 46.6753,
+      spec.address || 'Metro Manila, NCR',
+      spec.lat ?? 14.5995,
+      spec.lng ?? 120.9842,
       Boolean(spec.is_featured),
       spec.badge || null,
     ],
@@ -185,8 +185,8 @@ async function run() {
     password: DEFAULT_PASS,
     profile: {
       role: 'driver',
-      full_name: 'Ahmed Al-Qahtani (Driver)',
-      whatsapp_number: '+966512345678',
+      full_name: 'Arnel Castillo (Driver)',
+      whatsapp_number: '+639512345678',
       driver_approved: true,
     },
   });
@@ -197,7 +197,7 @@ async function run() {
     profile: {
       role: 'merchant',
       full_name: 'Ka Inasal Manager',
-      whatsapp_number: '+966511112222',
+      whatsapp_number: '+639511112222',
     },
   });
 
@@ -207,7 +207,7 @@ async function run() {
     profile: {
       role: 'merchant',
       full_name: 'Al Wafa Store Manager',
-      whatsapp_number: '+966511113333',
+      whatsapp_number: '+639511113333',
     },
   });
 
@@ -216,9 +216,9 @@ async function run() {
     password: DEFAULT_PASS,
     profile: {
       role: 'passenger',
-      full_name: 'Sara Alotaibi',
-      whatsapp_number: '+966501234567',
-      address: 'Al Olaya, Riyadh',
+      full_name: 'Sara Alonzo',
+      whatsapp_number: '+639501234567',
+      address: 'Makati, Metro Manila',
     },
   });
 
@@ -226,13 +226,13 @@ async function run() {
   const kaInasalId = await ensureMerchant({
     owner_id: foodMerchantUser.id,
     vertical: 'food',
-    name: 'Ka Inasal Riyadh',
+    name: 'Ka Inasal Manila',
     cuisine_type: 'Filipino Grill',
     description: 'Authentic charcoal-grilled chicken inasal, garlic rice, and classic Pinoy favorites.',
     logo_url: '/brands/ka-inasal.png',
-    address: 'Al Olaya, Riyadh',
-    lat: 24.6913,
-    lng: 46.6852,
+    address: 'Makati, Metro Manila',
+    lat: 14.5547,
+    lng: 121.0244,
     is_featured: true,
     badge: 'popular',
   });
@@ -275,9 +275,9 @@ async function run() {
     cuisine_type: 'Filipino',
     description: 'Comfort silogs, pancit canton, and sizzling plates made fresh to order.',
     logo_url: '/brands/kuys.png',
-    address: 'Al Malqa, Riyadh',
-    lat: 24.8175,
-    lng: 46.6168,
+    address: 'Quezon City, Metro Manila',
+    lat: 14.6760,
+    lng: 121.0437,
     is_featured: true,
     badge: 'featured',
   });
@@ -301,9 +301,9 @@ async function run() {
     cuisine_type: 'Filipino',
     description: '100% all natural, finest quality ingredients — food crafted, made with love.',
     logo_url: '/brands/aling-marias.png',
-    address: 'Hittin, Riyadh',
-    lat: 24.795,
-    lng: 46.614,
+    address: 'Taguig, Metro Manila',
+    lat: 14.5176,
+    lng: 121.0509,
     is_featured: true,
     badge: 'new',
   });
@@ -323,9 +323,9 @@ async function run() {
     cuisine_type: 'Groceries',
     description: 'Daily groceries, pantry staples, snacks, and household essentials.',
     logo_url: '/brands/al-wafa-hypermarket.png',
-    address: 'Al Rawdah, Riyadh',
-    lat: 24.753,
-    lng: 46.7713,
+    address: 'Pasig, Metro Manila',
+    lat: 14.5764,
+    lng: 121.0851,
     is_featured: true,
     badge: 'popular',
   });
@@ -365,9 +365,9 @@ async function run() {
     cuisine_type: 'Asian Groceries',
     description: 'Your favorite Filipino sauces, noodles, snacks, and specialty goods.',
     logo_url: '/brands/pinas-supermarket.png',
-    address: 'Al Olaya, Riyadh',
-    lat: 24.695,
-    lng: 46.688,
+    address: 'Makati, Metro Manila',
+    lat: 14.5560,
+    lng: 121.0260,
     is_featured: true,
     badge: 'featured',
   });
@@ -394,7 +394,7 @@ async function run() {
   // 4. Live driver GPS + 1 demo ride in progress (if none exists yet)
   await database.query(
     `INSERT INTO public.driver_locations (driver_id, lat, lng, accuracy_meters)
-     VALUES ($1, 24.72, 46.69, 10)`,
+     VALUES ($1, 14.5400, 121.0200, 10)`,
     [driver.id],
   );
 
@@ -409,16 +409,16 @@ async function run() {
       user_id: customer.id,
       assigned_driver_id: driver.id,
       trip_type: 'house_to_airport',
-      airport_terminal: 'King Khalid Intl — Terminal 1',
-      pickup_address: 'Al Olaya, Riyadh',
-      pickup_lat: 24.6913,
-      pickup_lng: 46.6852,
-      dropoff_address: 'King Khalid Intl — Terminal 1',
-      dropoff_lat: 24.9576,
-      dropoff_lng: 46.7012,
+      airport_terminal: 'NAIA Terminal 1',
+      pickup_address: 'Makati, Metro Manila',
+      pickup_lat: 14.5547,
+      pickup_lng: 121.0244,
+      dropoff_address: 'NAIA Terminal 1',
+      dropoff_lat: 14.5086,
+      dropoff_lng: 121.0194,
       pickup_datetime: new Date(now + 3600000).toISOString(),
-      passenger_name: 'Sara Alotaibi',
-      passenger_whatsapp: '+966501234567',
+      passenger_name: 'Sara Alonzo',
+      passenger_whatsapp: '+639501234567',
       passenger_email: 'demo.customer1@smartmappia.com',
       fare_amount: 103.75,
       total_amount: 119.31,

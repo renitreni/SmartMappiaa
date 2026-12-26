@@ -8,39 +8,39 @@ const { placeFromMapboxReverse } = require('../lib/geo');
 const poi = {
   id: 'poi.1',
   place_type: ['poi'],
-  text: 'Olaya Mall',
-  place_name: 'Olaya Mall, Riyadh, Saudi Arabia',
-  center: [46.68, 24.71],
+  text: 'Greenbelt',
+  place_name: 'Greenbelt, Makati, Metro Manila, Philippines',
+  center: [121.0196, 14.5536],
   properties: { mapbox_id: 'pc' },
 };
 const street = {
   id: 'address.1',
   place_type: ['address'],
-  text: 'King Fahd Rd',
+  text: 'Paseo de Roxas',
   address: '12',
-  place_name: '12 King Fahd Rd, Al Olaya, Riyadh 12211, Saudi Arabia',
-  center: [46.68, 24.7],
+  place_name: '12 Paseo de Roxas, Makati, Metro Manila 1226, Philippines',
+  center: [121.02, 14.55],
   properties: { mapbox_id: 'st' },
-  context: [{ id: 'street.1', text: 'King Fahd Rd' }],
+  context: [{ id: 'street.1', text: 'Paseo de Roxas' }],
 };
 const roadOnly = {
   id: 'road.1',
   place_type: ['road'],
-  text: 'King Fahd Rd',
-  place_name: 'King Fahd Rd, Riyadh Saudi Arabia',
+  text: 'Paseo de Roxas',
+  place_name: 'Paseo de Roxas, Makati Metro Manila Philippines',
   properties: { mapbox_id: 'rt' },
-  context: [{ id: 'street.1', text: 'King Fahd Rd' }],
+  context: [{ id: 'street.1', text: 'Paseo de Roxas' }],
 };
 
 test('a street address beats a POI listed first', () => {
-  const place = placeFromMapboxReverse([poi, roadOnly, street], 24.7, 46.68);
+  const place = placeFromMapboxReverse([poi, roadOnly, street], 14.55, 121.02);
   assert.equal(place.id, 'st');
   assert.equal(place.address, street.place_name);
 });
 
 test('street and building number come from the chosen feature', () => {
-  const place = placeFromMapboxReverse([street], 24.7, 46.68);
-  assert.equal(place.street, 'King Fahd Rd');
+  const place = placeFromMapboxReverse([street], 14.55, 121.02);
+  assert.equal(place.street, 'Paseo de Roxas');
   assert.equal(place.buildingNumber, '12');
 });
 
@@ -48,8 +48,8 @@ test('without an address feature, the first feature is used', () => {
   const place = placeFromMapboxReverse([roadOnly, poi], 1, 2);
   assert.equal(place.id, 'rt');
   // Street falls back to the street context entry.
-  assert.equal(place.street, 'King Fahd Rd');
-  // Common in KSA: the customer has to type it.
+  assert.equal(place.street, 'Paseo de Roxas');
+  // Common in the Philippines: the customer has to type it.
   assert.equal(place.buildingNumber, '');
   // No usable center on the result: the point asked about is kept.
   assert.deepEqual([place.lat, place.lng], [1, 2]);

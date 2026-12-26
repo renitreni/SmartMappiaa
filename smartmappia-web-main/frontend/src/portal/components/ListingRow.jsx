@@ -56,7 +56,7 @@ function RowShell({ closed, to, onClick, children }) {
 
 export default function ListingRow({
   merchant,
-  // "From SAR 10" — a floor, never the final fee. Null when unknown, and
+  // "From ₱10" — a floor, never the final fee. Null when unknown, and
   // then nothing renders: see deliveryFeeFromLabel in lib/constants.js.
   deliveryLabel,
   // Rendered when the merchant has no logo yet. A listed merchant with no
