@@ -26,6 +26,7 @@ const { haversineKm } = require('../../lib/geo');
 const { travelEtaMinutes, deliveryEtaBand } = require('../../lib/eta');
 const { latestDriverFix } = require('../../lib/tracking');
 const { priceOrder } = require('../../lib/foodMoney');
+const { checkedTotal, checkedLine } = require('../../lib/money');
 const { getMaxDistanceKm, getStcPayEnabled } = require('../../lib/settings');
 const { tapConfigured } = require('../../lib/tap');
 const { merchantOpenState, CLOSED_RESPONSE } = require('../../lib/storeHours');
@@ -204,7 +205,7 @@ async function checkout(req, res) {
          RETURNING ${ORDER_SELECT}`,
         [req.userId,merchant.id,priced.subtotal,priced.deliveryFee,priced.deliverySurcharge,
           priced.driverFee,priced.driverFeeRate,priced.marginTotal,priced.vatAmount,priced.vatRate,
-          priced.total,distanceKm != null ? Math.round(distanceKm * 100) / 100 : null,
+          checkedTotal(priced.subtotal, priced.deliveryFee, priced.vatAmount),distanceKm != null ? Math.round(distanceKm * 100) / 100 : null,
           b.delivery_address,b.delivery_lat ?? null,b.delivery_lng ?? null,b.delivery_street,
           b.delivery_building,b.contact_phone || null,b.payment_method || 'stcpay'],
       );
@@ -214,7 +215,8 @@ async function checkout(req, res) {
           `INSERT INTO public.order_items(order_id,menu_item_id,name_snapshot,size_snapshot,unit_price,
            quantity,line_total,margin_per_item,margin_total) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
           [created.id,line.menuItemId,line.name,line.sizeLabel || null,line.unitPrice,line.quantity,
-            line.lineTotal,line.marginPerItem,line.marginTotal],
+            checkedLine(line.unitPrice, line.quantity),line.marginPerItem,
+            checkedLine(line.marginPerItem, line.quantity)],
         );
       }
       if (cart) await client.query('DELETE FROM public.carts WHERE id=$1', [cart.id]);

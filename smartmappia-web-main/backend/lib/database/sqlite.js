@@ -12,6 +12,7 @@ const { AsyncLocalStorage } = require('node:async_hooks');
 const { openDatabase } = require('./sqliteDriver');
 const { translate } = require('./translate');
 const functions = require('./functions');
+const { round2 } = require('../money');
 
 const CONSTRAINT_CODES = {
   SQLITE_CONSTRAINT_UNIQUE: '23505',
@@ -109,6 +110,7 @@ function decoderFor(stmt, aliases) {
   const plan = cols.map((c) => {
     const declared = (c.type || '').toLowerCase();
     let kind = ['text_ts', 'text_json', 'text_arr', 'integer_bool'].includes(declared) ? declared : null;
+    if (declared === 'numeric(14,2)') kind = 'money';
     if (!kind && aliases.has(c.name)) kind = 'text_json';
     if (!kind && schema.byName.has(c.name) && !c.column) kind = schema.byName.get(c.name);
     return { name: c.name, kind };
@@ -118,6 +120,7 @@ function decoderFor(stmt, aliases) {
       const v = row[name];
       if (v === null || v === undefined) continue;
       if (kind === 'text_ts') row[name] = typeof v === 'string' ? new Date(v) : v;
+      else if (kind === 'money') row[name] = typeof v === 'number' ? round2(v) : v;
       else if (kind === 'integer_bool') row[name] = v === 1 || v === true;
       else if (typeof v === 'string') {
         try { row[name] = normaliseJson(JSON.parse(v), schema.boolNames); } catch { /* keep raw text */ }
