@@ -21,6 +21,7 @@ import { isMobileAppView } from '../lib/platformView';
 import { api } from '../lib/api';
 import { Field, btnPrimary, Spinner } from '../components/ui';
 import MobileForgotPasswordScreen from './mobile/screens/ForgotPasswordScreen';
+import ThemeToggle from '../components/ThemeToggle';
 
 const inputWithIconClass =
   'w-full bg-white border border-brand-border rounded-xl pl-11 pr-4 py-3 text-brand-dark text-sm ' +
@@ -77,6 +78,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-light px-4 py-10">
+      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
       <div className="w-full max-w-md">
         <Link
           to="/login"

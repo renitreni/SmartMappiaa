@@ -23,7 +23,7 @@ const ShopMerchantDashboard = lazy(() => import('./ShopMerchantDashboard'));
 
 function FullScreenSpinner() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#eef1f6]">
+    <div className="min-h-screen flex items-center justify-center bg-brand-shell">
       <Spinner className="!w-8 !h-8" />
     </div>
   );

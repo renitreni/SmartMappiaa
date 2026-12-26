@@ -15,7 +15,7 @@ import AdminPage from './AdminPage';
 export default function AdminDemoPage() {
   return (
     <div className="min-h-screen">
-      <div className="sticky top-0 z-50 flex items-center justify-center gap-2 px-4 py-2 bg-amber-400 text-brand-black text-center">
+      <div className="sticky top-0 z-50 flex items-center justify-center gap-2 px-4 py-2 bg-amber-400 text-ink text-center">
         <FlaskConical className="w-4 h-4 shrink-0" />
         <p className="text-xs sm:text-sm font-bold">
           Demo data. Every figure on this page is made up — nothing here comes from the live system.

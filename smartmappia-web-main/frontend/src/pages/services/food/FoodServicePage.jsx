@@ -253,7 +253,7 @@ const FoodServicePage = () => {
   const shopClosed = !shop.loading && !shop.failed && shop.partners.length === 0;
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-brand-dark">
+    <div className="min-h-screen bg-brand-muted text-brand-dark">
       <FoodMarketplaceHeader
         search={search}
         onSearchChange={setSearch}
@@ -273,7 +273,7 @@ const FoodServicePage = () => {
               <motion.section
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="relative overflow-hidden rounded-[22px] sm:rounded-[28px] bg-[#FFF1E6] min-h-[150px] sm:min-h-[260px]"
+                className="relative overflow-hidden rounded-[22px] sm:rounded-[28px] bg-brand-warm min-h-[150px] sm:min-h-[260px]"
               >
                 <div className="relative z-10 max-w-xl p-4 sm:p-8 lg:p-10">
                   <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-brand-black leading-[1.1]">
@@ -508,7 +508,7 @@ const FoodServicePage = () => {
           </div>
 
           <aside className="hidden xl:block space-y-4">
-            <div className="relative overflow-hidden rounded-[24px] bg-[#FFE8D6] min-h-[200px] p-5">
+            <div className="relative overflow-hidden rounded-[24px] bg-orange-100 min-h-[200px] p-5">
               <p className="text-[11px] font-black uppercase tracking-[0.18em] text-brand-orange">Exclusive offer</p>
               <h3 className="text-2xl font-black text-brand-black leading-tight mt-1 max-w-[11rem]">
                 {featured ? featured.name : 'Partner picks, delivered fast.'}

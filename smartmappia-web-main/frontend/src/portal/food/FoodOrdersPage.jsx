@@ -59,13 +59,13 @@ export default function FoodOrdersPage() {
             <Card key={order.order_code} className="p-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-black text-brand-black truncate">
+                  <p className="font-extrabold text-brand-black truncate">
                     {order.merchants?.name || 'Restaurant'}
                   </p>
                   <p className="text-xs text-brand-grey font-mono">{order.order_code}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-black text-brand-orange tabular-nums">{fmtSAR(order.total)}</p>
+                  <p className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(order.total)}</p>
                   <p className="text-[11px] text-brand-grey">{new Date(order.created_at).toLocaleString()}</p>
                 </div>
               </div>

@@ -71,7 +71,7 @@ function StatusStepper({ status, deliveryStatus }) {
                   done
                     ? 'bg-brand-orange border-brand-orange text-white'
                     : active
-                      ? 'border-brand-orange text-brand-orange'
+                      ? 'border-brand-orange text-brand-orange-deep'
                       : 'border-brand-border text-transparent'
                 }`}
               >
@@ -84,7 +84,7 @@ function StatusStepper({ status, deliveryStatus }) {
             <div className="pb-5 min-w-0">
               <p className={`text-sm font-bold ${done || active ? 'text-brand-dark' : 'text-brand-grey/60'}`}>
                 {step.label}
-                {active && <span className="ml-2 text-xs font-medium text-brand-orange">Now</span>}
+                {active && <span className="ml-2 text-xs font-medium text-brand-orange-deep">Now</span>}
               </p>
               {active && step.desc && (
                 <p className="text-xs text-brand-grey mt-0.5">{step.desc}</p>
@@ -119,14 +119,14 @@ const FOOD_TRACK_PHASE = {
 function TrackHeader({ eta, note, progress, live }) {
   return (
     <Card className="p-0 overflow-hidden">
-      <div className="p-5 bg-gradient-to-br from-brand-orange/10 to-white">
+      <div className="p-5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-3xl font-black text-brand-black leading-none tabular-nums">{eta}</p>
+            <p className="text-3xl font-extrabold text-brand-black leading-none tabular-nums">{eta}</p>
             <p className="text-sm font-bold text-brand-dark mt-2">{note}</p>
           </div>
-          <div className="w-14 h-14 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0">
-            <Clock className="w-7 h-7 text-brand-orange" />
+          <div className="w-14 h-14 rounded-xl bg-brand-orange-deep text-white flex items-center justify-center shrink-0">
+            <Clock className="w-7 h-7" />
           </div>
         </div>
         {live && (
@@ -148,16 +148,16 @@ function TrackHeader({ eta, note, progress, live }) {
 function OrderMetaCard({ code, from, address, total }) {
   return (
     <Card className="p-5 space-y-3">
-      <p className="font-black text-brand-black">Order details</p>
+      <p className="font-extrabold text-brand-black">Order details</p>
       <Row label="Order number" value={<span className="font-mono font-bold text-brand-dark">{code}</span>} />
       {from && (
         <Row
           label="Order from"
-          value={<span className="font-bold text-brand-dark inline-flex items-center gap-1.5"><Store className="w-3.5 h-3.5 text-brand-orange" /> {from}</span>}
+          value={<span className="font-bold text-brand-dark inline-flex items-center gap-1.5"><Store className="w-3.5 h-3.5 text-brand-orange-deep" /> {from}</span>}
         />
       )}
       {address && <Row label="Delivery address" value={<span className="text-brand-dark text-right">{address}</span>} />}
-      {total != null && <Row label="Total" value={<span className="font-black text-brand-orange tabular-nums">{fmtSAR(total)}</span>} />}
+      {total != null && <Row label="Total" value={<span className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(total)}</span>} />}
     </Card>
   );
 }
@@ -178,18 +178,18 @@ function RiderCard({ rider, etaMinutes }) {
     <Card className="p-5">
       <p className="text-xs font-bold text-brand-grey uppercase tracking-wider mb-3">Your delivery rider</p>
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-brand-orange to-brand-red text-white flex items-center justify-center font-black text-lg shrink-0">
+        <div className="w-12 h-12 rounded-full bg-brand-orange-deep text-white flex items-center justify-center font-extrabold text-lg shrink-0">
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-black text-brand-black truncate">{rider.name || 'Rider assigned'}</p>
+          <p className="font-extrabold text-brand-black truncate">{rider.name || 'Rider assigned'}</p>
           <p className="text-xs text-brand-grey flex items-center gap-1">
             <Bike className="w-3.5 h-3.5" /> Smart Mappia rider
           </p>
         </div>
         {etaMinutes != null && (
           <div className="text-right shrink-0">
-            <p className="text-xl font-black text-brand-orange tabular-nums leading-none">{etaMinutes}</p>
+            <p className="text-xl font-extrabold text-brand-orange-deep tabular-nums leading-none">{etaMinutes}</p>
             <p className="text-[10px] font-bold text-brand-grey uppercase tracking-wider">min away</p>
           </div>
         )}
@@ -443,7 +443,7 @@ export default function FoodTrackPage() {
             {/* No rider yet (searching, or the previous one cancelled/disconnected). */}
             {findingRider && (
               <Card className="p-5 flex items-center gap-3">
-                <Loader2 className="w-5 h-5 text-brand-orange animate-spin shrink-0" />
+                <Loader2 className="w-5 h-5 text-brand-orange-deep animate-spin shrink-0" />
                 <div className="min-w-0">
                   <p className="font-bold text-brand-dark text-sm">Finding you a rider…</p>
                   <p className="text-xs text-brand-grey">We're matching your order with the nearest available rider.</p>
@@ -467,11 +467,11 @@ export default function FoodTrackPage() {
 
             {/* Delivered: warm thank-you + downloadable PDF receipt (spec §6). */}
             {order.status === 'delivered' && (
-              <Card className="p-5 text-center bg-gradient-to-br from-brand-orange/10 to-white border-brand-orange/30">
-                <div className="w-12 h-12 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center mx-auto mb-2">
+              <Card className="p-5 text-center">
+                <div className="w-12 h-12 rounded-full bg-brand-warm text-brand-orange-deep flex items-center justify-center mx-auto mb-2">
                   <Heart className="w-6 h-6" />
                 </div>
-                <p className="font-black text-brand-black">Thank you for ordering with Smart Mappia!</p>
+                <p className="font-extrabold text-brand-black">Thank you for ordering with Smart Mappia!</p>
                 <p className="text-xs text-brand-grey mt-1 mb-4">
                   We hope you enjoy your meal. Your receipt is ready to download.
                 </p>
@@ -486,7 +486,7 @@ export default function FoodTrackPage() {
                       driverName: data.rider?.name,
                     })
                   }
-                  className="w-full inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange/90 text-white font-black py-3 rounded-xl transition-all shadow-lg shadow-brand-orange/20 text-sm cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 bg-brand-orange-deep hover:bg-brand-orange-deep/90 text-white font-bold py-3 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 text-sm cursor-pointer"
                 >
                   <Download className="w-4 h-4" /> Download receipt (PDF)
                 </button>
@@ -505,7 +505,7 @@ export default function FoodTrackPage() {
 
             {data.merchant && (
               <Card className="p-5 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-orange/15 to-brand-red/10 flex items-center justify-center overflow-hidden shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-pure-white border border-brand-border flex items-center justify-center overflow-hidden shrink-0">
                   {data.merchant.logo_url ? (
                     <img src={data.merchant.logo_url} alt="" className="w-full h-full object-cover" />
                   ) : (
@@ -545,8 +545,8 @@ export default function FoodTrackPage() {
             />
 
             <Card className="p-5">
-              <p className="font-black text-brand-black mb-3 flex items-center gap-2">
-                <ReceiptText className="w-4 h-4 text-brand-orange" /> Receipt
+              <p className="font-extrabold text-brand-black mb-3 flex items-center gap-2">
+                <ReceiptText className="w-4 h-4 text-brand-orange-deep" /> Receipt
               </p>
               <div className="space-y-1.5 text-sm">
                 {(data.items || []).map((line, i) => (
@@ -583,7 +583,7 @@ export default function FoodTrackPage() {
                 )}
                 <div className="flex justify-between pt-1.5 border-t border-brand-border">
                   <span className="font-bold text-brand-dark">Total</span>
-                  <span className="font-black text-brand-orange tabular-nums">{fmtSAR(order.total)}</span>
+                  <span className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(order.total)}</span>
                 </div>
                 {order.payment_method && (
                   <div className="flex justify-between pt-1.5">

@@ -279,7 +279,7 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
   return (
 
-    <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-lg shadow-black/5">
+    <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-brand-border shadow-lg shadow-black/5">
 
       <div className="flex items-center gap-3 min-w-0">
 
@@ -365,7 +365,7 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 // Saved to the profile so dispatch and the pull feeds respect it server-side.
 function ServiceToggles({ services, onToggle, saving }) {
   return (
-    <div className="p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-white/80 shadow-lg shadow-black/5">
+    <div className="p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-brand-border shadow-lg shadow-black/5">
       <div className="flex items-baseline justify-between gap-2 mb-1">
         <div className="font-black text-brand-black text-sm">My services</div>
         <div className="text-[11px] text-brand-grey">Choose the work you take</div>
@@ -404,7 +404,7 @@ function ServiceToggles({ services, onToggle, saving }) {
                 }`}
               >
                 <span
-                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${
+                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-pure-white shadow transition-all ${
                     on ? 'left-[22px]' : 'left-0.5'
                   }`}
                 />

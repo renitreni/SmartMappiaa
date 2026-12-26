@@ -10,7 +10,7 @@ import { PortalShell, Card } from '../components/ui';
 
 function QuickLink({ to, icon: Icon, title, subtitle }) {
   return (
-    <Card className="p-4 flex items-center justify-between gap-3 hover:border-brand-orange/50 transition-colors">
+    <Card className="p-4 flex items-center justify-between gap-3 hover:border-brand-orange transition-colors">
       <div className="flex items-center gap-3 min-w-0">
         <div className="w-10 h-10 rounded-xl bg-brand-surface flex items-center justify-center shrink-0">
           <Icon className="w-5 h-5 text-brand-grey" />
@@ -20,7 +20,7 @@ function QuickLink({ to, icon: Icon, title, subtitle }) {
           <p className="text-xs text-brand-grey truncate">{subtitle}</p>
         </div>
       </div>
-      <Link to={to} className="text-sm font-bold text-brand-orange shrink-0 flex items-center gap-1">
+      <Link to={to} className="text-sm font-bold text-brand-orange-deep shrink-0 flex items-center gap-1 rounded focus-visible:ring-2 focus-visible:ring-brand-orange">
         Open <ArrowRight className="w-4 h-4" />
       </Link>
     </Card>
@@ -31,14 +31,14 @@ function ServiceCard({ to, icon: Icon, title, description, cta }) {
   return (
     <Link
       to={to}
-      className="block bg-white border border-brand-border rounded-2xl shadow-sm p-6 hover:border-brand-orange/50 hover:shadow-md transition-all group"
+      className="block bg-white border border-brand-border rounded-2xl p-6 hover:border-brand-orange hover:shadow-md transition-[border-color,box-shadow] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2"
     >
-      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-orange to-brand-red text-white flex items-center justify-center mb-4">
+      <div className="w-12 h-12 rounded-xl bg-brand-orange-deep text-white flex items-center justify-center mb-5">
         <Icon className="w-6 h-6" />
       </div>
-      <p className="font-black text-brand-black text-lg">{title}</p>
+      <p className="font-extrabold text-brand-black text-lg tracking-tight">{title}</p>
       <p className="text-sm text-brand-grey mt-1">{description}</p>
-      <p className="text-sm font-bold text-brand-orange mt-4 flex items-center gap-1.5">
+      <p className="text-sm font-bold text-brand-orange-deep mt-5 flex items-center gap-1.5">
         {cta} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
       </p>
     </Link>
@@ -52,7 +52,10 @@ export default function HomePage() {
   return (
     <PortalShell wide title="Smart Mappia" subtitle={firstName ? `Welcome back, ${firstName}` : 'What do you need today?'}>
       <div className="w-full">
-        <h2 className="text-xl font-black text-brand-black mb-4">Choose a service</h2>
+        <div className="mb-5">
+          <h2 className="text-2xl font-extrabold text-brand-black tracking-tight">Choose a service</h2>
+          <p className="text-sm text-brand-grey mt-1">Rides, meals and groceries, all in one account.</p>
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)] gap-4 lg:gap-6 items-start">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <ServiceCard

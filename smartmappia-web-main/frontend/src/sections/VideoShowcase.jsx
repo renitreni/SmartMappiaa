@@ -48,7 +48,7 @@ const VideoShowcase = () => {
     <section
       ref={sectionRef}
       id="see-it-in-action"
-      className="relative w-full bg-brand-dark px-8 md:px-20 py-24 border-t border-white/5 overflow-hidden"
+      className="relative w-full bg-ink px-8 md:px-20 py-24 border-t border-white/5 overflow-hidden"
     >
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div className="absolute -top-32 right-0 w-[480px] h-[480px] rounded-full bg-brand-orange/10 blur-[120px]" />
@@ -113,7 +113,7 @@ const VideoShowcase = () => {
               className="w-full h-full object-cover"
             />
 
-            <div className="absolute inset-0 bg-linear-to-t from-brand-dark/70 via-transparent to-brand-dark/20 pointer-events-none" />
+            <div className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-ink/20 pointer-events-none" />
             <div className="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-3xl pointer-events-none" />
 
             <button

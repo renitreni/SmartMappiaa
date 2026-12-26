@@ -15,6 +15,7 @@ import MobileLoginScreen from './mobile/screens/LoginScreen';
 import PasswordInput from '../components/PasswordInput';
 import { getAuthErrorMessage } from './mobile/authErrorMessages';
 import { getEmailError, getRequiredError, isClean } from '../lib/fieldValidation';
+import ThemeToggle from '../components/ThemeToggle';
 
 const features = [
   { icon: Utensils, text: 'Order food from 500+ restaurants' },
@@ -113,6 +114,7 @@ if (isMobileAppView()) {
   
   return (
     <div className="min-h-screen flex bg-brand-light">
+      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
       <div className="hidden lg:flex lg:w-[44%] xl:w-[42%] relative overflow-hidden bg-brand-warm">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-brand-orange/15 blur-[100px]" />
@@ -205,7 +207,7 @@ if (isMobileAppView()) {
             Back to home
           </button>
 
-          <Link to="/" className="flex items-center gap-2 lg:hidden">
+          <Link to="/" className="flex items-center gap-2 mr-12 lg:hidden">
             <img src="/mappia-new-logo.png" alt="Smart Mappia" className="w-9 h-9 object-contain" />
             <span className="font-black tracking-tight text-brand-black text-sm">
               Smart <span className="text-brand-orange">Mappia</span>

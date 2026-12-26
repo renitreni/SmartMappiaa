@@ -190,7 +190,7 @@ export const MERCHANT_CREDIT_ALERT = 240; // 80% of the 300 SAR limit
 
 // Currency shown as `SAR 30.00` consistently across the food screens.
 export function fmtSAR(amount) {
-  return `SAR ${Number(amount ?? 0).toFixed(2)}`;
+  return `SAR ${Number(amount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 // Merchant-uploaded photos only. Bundled `/products/*.svg` cartoons and

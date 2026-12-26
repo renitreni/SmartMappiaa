@@ -251,7 +251,7 @@ export default function RestaurantOrders() {
             <ClipboardList className="w-4 h-4" />
             All live
             {orders !== null && (
-              <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${!onlyWaiting ? 'bg-white/15' : 'bg-brand-surface'}`}>
+              <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${!onlyWaiting ? 'bg-pure-white/15' : 'bg-brand-surface'}`}>
                 {liveCount}
               </span>
             )}

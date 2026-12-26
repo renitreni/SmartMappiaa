@@ -477,7 +477,7 @@ export default function DriversView() {
               >
                 <Icon className="w-4 h-4" />
                 {f.label}
-                <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-white/15' : 'bg-brand-surface'}`}>
+                <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${active ? 'bg-pure-white/15' : 'bg-brand-surface'}`}>
                   {counts[f.id]}
                 </span>
               </button>

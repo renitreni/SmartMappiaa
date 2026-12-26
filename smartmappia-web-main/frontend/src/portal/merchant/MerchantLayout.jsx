@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { useAuth } from '../lib/AuthProvider';
 import NotificationBell from '../components/NotificationBell';
 import SoundToggle from '../components/SoundToggle';
+import ThemeToggle from '../components/ThemeToggle';
 import CatalogReview from './CatalogReview';
 
 export const MERCHANT_NAV = [
@@ -107,13 +108,13 @@ function NavButton({ id, label, icon: Icon, compact = false, isActive, onSelect 
         compact ? 'px-3 py-2.5' : 'px-2 lg:px-3 py-3'
       } ${
         isActive
-          ? 'bg-white/10 text-white shadow-inner shadow-black/10'
-          : 'text-white/55 hover:text-white hover:bg-white/5'
+          ? 'bg-pure-white/10 text-white shadow-inner shadow-black/10'
+          : 'text-white/55 hover:text-white hover:bg-pure-white/5'
       }`}
     >
       <span
         className={`flex items-center justify-center w-9 h-9 rounded-lg shrink-0 ${
-          isActive ? 'bg-brand-orange text-white' : 'bg-white/5 text-white/70'
+          isActive ? 'bg-brand-orange text-white' : 'bg-pure-white/5 text-white/70'
         }`}
       >
         <Icon className="w-[18px] h-[18px]" />
@@ -146,7 +147,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
       <aside className="hidden md:flex w-[76px] lg:w-[260px] shrink-0 flex-col border-r border-white/5">
         <div className="h-16 lg:h-[72px] px-3 lg:px-5 flex items-center gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0 group">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 group-hover:bg-white/15 transition-colors">
+            <div className="w-10 h-10 rounded-xl bg-pure-white/10 flex items-center justify-center shrink-0 group-hover:bg-pure-white/15 transition-colors">
               <img src="/mappia-new-logo.png" alt="" className="w-7 h-7 object-contain" />
             </div>
             <div className="hidden lg:block min-w-0">
@@ -172,7 +173,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
         </div>
 
         <div className="mt-auto p-2 lg:p-4">
-          <div className="rounded-2xl bg-white/[0.04] border border-white/8 p-3">
+          <div className="rounded-2xl bg-pure-white/[0.04] border border-white/8 p-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-orange to-brand-red text-white flex items-center justify-center font-black text-sm shrink-0">
                 {initial}
@@ -185,7 +186,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
             <button
               type="button"
               onClick={() => signOut()}
-              className="mt-3 w-full flex items-center justify-center gap-2 text-xs font-semibold text-white/60 hover:text-white py-2 rounded-lg hover:bg-white/5 cursor-pointer transition-colors"
+              className="mt-3 w-full flex items-center justify-center gap-2 text-xs font-semibold text-white/60 hover:text-white py-2 rounded-lg hover:bg-pure-white/5 cursor-pointer transition-colors"
               title="Sign out"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -196,7 +197,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 admin-shell-bg">
-        <header className="sticky top-0 z-30 bg-[#eef1f6]/80 backdrop-blur-xl border-b border-black/5">
+        <header className="sticky top-0 z-30 bg-brand-shell/80 backdrop-blur-xl border-b border-black/5">
           <div className="h-[72px] px-4 md:px-8 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
@@ -215,6 +216,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
               </div>
             </div>
             <div className="flex items-center gap-1.5">
+              <ThemeToggle />
               <SoundToggle />
               <div className="rounded-xl bg-white border border-black/5 shadow-sm">
                 <NotificationBell />
@@ -261,7 +263,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
               <button
                 type="button"
                 onClick={() => setMobileNav(false)}
-                className="p-2 rounded-lg hover:bg-white/5 cursor-pointer text-white/70"
+                className="p-2 rounded-lg hover:bg-pure-white/5 cursor-pointer text-white/70"
               >
                 <X className="w-5 h-5" />
               </button>

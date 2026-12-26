@@ -66,7 +66,7 @@ export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
           : 'hover:-translate-y-2 hover:border-brand-orange/30 hover:shadow-2xl hover:shadow-brand-orange/10'
       }`}
     >
-      <div className="relative h-44 sm:h-48 bg-white overflow-hidden">
+      <div className="relative h-44 sm:h-48 bg-pure-white overflow-hidden">
         {media}
 
         {listing.tag && !closed && (

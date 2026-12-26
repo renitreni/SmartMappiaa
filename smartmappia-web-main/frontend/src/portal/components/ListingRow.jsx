@@ -27,10 +27,10 @@ import { reopensLabel, todayHoursLabel } from '../lib/storeHours';
 // navigable element at all, not merely a suppressed click, so keyboard and
 // screen-reader users get the same answer the dimming gives everyone else.
 function RowShell({ closed, to, onClick, children }) {
-  const className = `block w-full text-left rounded-2xl border bg-white transition-all ${
+  const className = `block w-full text-left rounded-2xl border bg-white transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 ${
     closed
       ? 'border-brand-border opacity-60 cursor-not-allowed'
-      : 'border-brand-border hover:border-brand-orange/40 hover:shadow-md cursor-pointer'
+      : 'border-brand-border hover:border-brand-orange hover:shadow-md cursor-pointer'
   }`;
 
   if (closed) {
@@ -76,20 +76,20 @@ export default function ListingRow({
   return (
     <RowShell closed={closed} to={to} onClick={onClick}>
       <div className="flex gap-3 p-3">
-        <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden bg-gradient-to-br from-brand-orange/15 to-brand-red/10 flex items-center justify-center">
+        <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden border border-brand-border bg-pure-white flex items-center justify-center">
           {merchant.logo_url ? (
             <img
               src={merchant.logo_url}
               alt=""
               loading="lazy"
-              className={`w-full h-full object-cover ${closed ? 'grayscale' : ''}`}
+              className={`w-full h-full object-contain p-1 ${closed ? 'grayscale' : ''}`}
             />
           ) : (
             FallbackIcon && <FallbackIcon className="w-7 h-7 text-brand-orange/50" strokeWidth={1.6} />
           )}
           {closed && (
             <span className="absolute inset-0 flex items-center justify-center bg-black/45">
-              <span className="px-2 py-0.5 rounded-full bg-white text-brand-dark text-[10px] font-black">
+              <span className="px-2 py-0.5 rounded-full bg-white text-brand-dark text-[10px] font-extrabold">
                 Closed
               </span>
             </span>
@@ -101,11 +101,11 @@ export default function ListingRow({
 
         <div className="min-w-0 flex-1 py-0.5">
           <div className="flex items-start gap-2">
-            <p className="font-black text-brand-black leading-tight truncate flex-1">
+            <p className="font-extrabold tracking-tight text-brand-black leading-tight truncate flex-1">
               {merchant.name}
             </p>
             {badge && !closed && (
-              <span className="shrink-0 rounded-full bg-brand-orange/10 text-brand-orange px-2 py-0.5 text-[10px] font-black uppercase tracking-wider">
+              <span className="shrink-0 rounded-full bg-brand-warm text-brand-orange-deep px-2 py-0.5 text-[11px] font-bold">
                 {badge}
               </span>
             )}
@@ -130,7 +130,7 @@ export default function ListingRow({
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1.5 text-xs text-brand-grey">
             {deliveryLabel && (
               <span className="inline-flex items-center gap-1">
-                <Bike className="w-3.5 h-3.5 text-brand-orange" />
+                <Bike className="w-3.5 h-3.5 text-brand-orange-deep" />
                 {deliveryLabel}
               </span>
             )}
@@ -139,7 +139,7 @@ export default function ListingRow({
                 than an invented one. */}
             {!merchant.previewOnly && (closed ? reopens : hours) && (
               <span className="inline-flex items-center gap-1">
-                <Clock3 className="w-3.5 h-3.5 text-brand-orange" />
+                <Clock3 className="w-3.5 h-3.5 text-brand-orange-deep" />
                 {closed ? reopens : hours}
               </span>
             )}
@@ -148,7 +148,7 @@ export default function ListingRow({
 
           {merchant.address && (
             <p className="text-xs text-brand-grey mt-1.5 inline-flex items-center gap-1 min-w-0 max-w-full">
-              <MapPin className="w-3 h-3 shrink-0 text-brand-orange" />
+              <MapPin className="w-3 h-3 shrink-0 text-brand-orange-deep" />
               <span className="truncate">{merchant.address}</span>
             </p>
           )}

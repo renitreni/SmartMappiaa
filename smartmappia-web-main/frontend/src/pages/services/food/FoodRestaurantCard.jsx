@@ -44,7 +44,7 @@ export default function FoodRestaurantCard({ listing, minOrderLabel, favorite, o
         closed ? 'opacity-70' : 'hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.12)]'
       }`}
     >
-      <div className="relative aspect-[4/3] sm:aspect-[5/4] bg-[#FAFAFA] overflow-hidden">
+      <div className="relative aspect-[4/3] sm:aspect-[5/4] bg-pure-white overflow-hidden">
         {media}
 
         {listing.tag && !closed && (

@@ -405,7 +405,7 @@ export default function MapboxMap({
 
   if (failed) {
     return (
-      <div className="w-full h-full flex items-center justify-center" style={{ background: '#F3F4F6' }}>
+      <div className="w-full h-full flex items-center justify-center" style={{ background: 'var(--color-brand-surface)' }}>
         <p className="text-sm font-bold text-brand-grey px-6 text-center">
           The live map could not be loaded. Please check your connection and try again.
         </p>
@@ -417,7 +417,7 @@ export default function MapboxMap({
     <div
       ref={containerRef}
       className="sm-ride-map"
-      style={{ height: '100%', width: '100%', background: '#F3F4F6' }}
+      style={{ height: '100%', width: '100%', background: 'var(--color-brand-surface)' }}
     />
   );
 }

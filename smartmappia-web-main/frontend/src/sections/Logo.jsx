@@ -6,7 +6,7 @@ import { useMarketingPartners } from '../lib/useMarketingPartners';
 
 const PartnerCard = ({ partner }) => (
   <div className="group relative shrink-0 mx-5 sm:mx-7 md:mx-8 z-0 hover:z-20 transition-[transform,z-index] duration-300">
-    <div className="w-36 h-36 sm:w-40 sm:h-40 md:w-44 md:h-44 lg:w-48 lg:h-48 flex items-center justify-center bg-white border border-brand-border rounded-3xl p-6 sm:p-7 transition-all duration-300 ease-out group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-brand-orange/15 group-hover:border-brand-orange/30">
+    <div className="w-36 h-36 sm:w-40 sm:h-40 md:w-44 md:h-44 lg:w-48 lg:h-48 flex items-center justify-center bg-pure-white border border-brand-border rounded-3xl p-6 sm:p-7 transition-all duration-300 ease-out group-hover:scale-110 group-hover:shadow-xl group-hover:shadow-brand-orange/15 group-hover:border-brand-orange/30">
       {/* Already a usable src: admin-uploaded logos are absolute Supabase
           Storage URLs. Prefixing "/" here would produce "/https://...". */}
       <img

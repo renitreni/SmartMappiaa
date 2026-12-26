@@ -117,7 +117,7 @@ function FoodScreen() {
             />
           </motion.div>
         </AnimatePresence>
-        <div className="absolute inset-0 bg-linear-to-t from-brand-black/45 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-t from-ink/45 via-transparent to-transparent pointer-events-none" />
         <div className="absolute inset-0 p-4 flex flex-col justify-end pointer-events-none">
           {/* Illustrative, like the rest of this mockup — but it still has to
               be a claim we would honour. We do not deliver free. */}
@@ -338,7 +338,7 @@ function ShopScreen() {
           alt={partner.name}
           className="max-h-[55%] max-w-[55%] object-contain"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-brand-black/70 via-brand-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-ink/70 via-ink/20 to-transparent" />
         <div className="absolute bottom-3 left-4">
           <p className="text-xs font-bold flex items-center gap-1" style={{ color: partner.accent }}>
             <ShoppingBag className="w-3.5 h-3.5" strokeWidth={2.25} />
@@ -517,7 +517,7 @@ const PhoneMockup = () => {
             <div className="relative bg-linear-to-b from-brand-dark to-brand-black rounded-[3.15rem] p-[10px] shadow-[0_40px_80px_-20px_rgba(17,24,39,0.35)]">
               <div className="absolute top-[18px] left-1/2 -translate-x-1/2 z-30 w-[100px] h-[28px] bg-brand-black rounded-full border border-brand-border/20 flex items-center justify-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-brand-orange animate-pulse" />
-                <div className="w-12 h-1.5 rounded-full bg-white/15" />
+                <div className="w-12 h-1.5 rounded-full bg-pure-white/15" />
               </div>
 
               <div className="relative bg-brand-light rounded-[2.75rem] overflow-hidden border border-brand-border/30">

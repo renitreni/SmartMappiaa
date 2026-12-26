@@ -174,8 +174,8 @@ export default function FoodCheckoutPage() {
             )}
 
             <Card className="p-5 space-y-3">
-              <p className="font-black text-brand-black flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-brand-orange" /> Delivery address
+              <p className="font-extrabold text-brand-black flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-brand-orange-deep" /> Delivery address
               </p>
               <LocationPicker
                 label="Address"
@@ -200,8 +200,8 @@ export default function FoodCheckoutPage() {
 
             {/* Contact number — editable later while the order is in progress */}
             <Card className="p-5 space-y-2">
-              <p className="font-black text-brand-black flex items-center gap-2">
-                <Phone className="w-4 h-4 text-brand-orange" /> Contact number
+              <p className="font-extrabold text-brand-black flex items-center gap-2">
+                <Phone className="w-4 h-4 text-brand-orange-deep" /> Contact number
               </p>
               <input
                 type="tel"
@@ -218,7 +218,7 @@ export default function FoodCheckoutPage() {
             </Card>
 
             <Card className="p-5">
-              <p className="font-black text-brand-black mb-3">How would you like to pay?</p>
+              <p className="font-extrabold text-brand-black mb-3">How would you like to pay?</p>
               <div className="space-y-2">
                 {payMethods.map(({ id, label, hint, icon: Icon }) => (
                   <button
@@ -228,11 +228,11 @@ export default function FoodCheckoutPage() {
                     className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
                       method === id
                         ? 'border-brand-orange bg-brand-warm'
-                        : 'border-brand-border hover:border-brand-orange/40'
+                        : 'border-brand-border hover:border-brand-orange'
                     }`}
                   >
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                      method === id ? 'bg-brand-orange text-white' : 'bg-brand-surface text-brand-grey'
+                      method === id ? 'bg-brand-orange-deep text-white' : 'bg-brand-surface text-brand-grey'
                     }`}>
                       <Icon className="w-5 h-5" />
                     </div>
@@ -241,7 +241,7 @@ export default function FoodCheckoutPage() {
                       <p className="text-xs text-brand-grey">{hint}</p>
                     </div>
                     <span className={`w-4 h-4 rounded-full border-2 shrink-0 ${
-                      method === id ? 'border-brand-orange bg-brand-orange' : 'border-brand-border'
+                      method === id ? 'border-brand-orange-deep bg-brand-orange-deep' : 'border-brand-border'
                     }`} />
                   </button>
                 ))}
@@ -249,7 +249,7 @@ export default function FoodCheckoutPage() {
             </Card>
 
             <Card className="p-5">
-              <p className="font-black text-brand-black mb-3">Order summary</p>
+              <p className="font-extrabold text-brand-black mb-3">Order summary</p>
               <div className="space-y-1.5 text-sm">
                 {items.map((line) => (
                   <div key={line.id} className="flex justify-between gap-3">
@@ -267,7 +267,7 @@ export default function FoodCheckoutPage() {
                 <div className="flex justify-between"><span className="text-brand-grey">{vatLabel(cart.vatRate)}</span><span className="font-bold tabular-nums">{fmtSAR(cart.vatAmount)}</span></div>
                 <div className="flex justify-between pt-1.5 border-t border-brand-border">
                   <span className="font-bold text-brand-dark">Total</span>
-                  <span className="font-black text-brand-orange tabular-nums">{fmtSAR(cart.total)}</span>
+                  <span className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(cart.total)}</span>
                 </div>
               </div>
             </Card>

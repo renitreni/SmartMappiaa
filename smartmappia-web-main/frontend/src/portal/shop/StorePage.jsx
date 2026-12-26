@@ -15,6 +15,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../lib/AuthProvider';
 import { fmtSAR, availabilityMeta, TONE_CLASSES, liveProductImage } from '../lib/constants';
 import { PortalShell, Card, Spinner, btnPrimary, btnGhost } from '../components/ui';
+import { aboveBottomNav } from '../lib/platformView';
 import OpeningHoursCard, { ClosedBanner } from '../components/OpeningHours';
 
 function AvailabilityPill({ band }) {
@@ -335,7 +336,7 @@ export default function StorePage() {
       )}
 
       {itemCount > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-brand-border z-20">
+        <div className={`${aboveBottomNav()} fixed left-0 right-0 p-4 bg-white border-t border-brand-border z-20`}>
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
             <div>
               <p className="text-xs text-brand-grey">

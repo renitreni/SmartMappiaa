@@ -321,7 +321,7 @@ export default function LocationPicker({
   return (
     <div className={`space-y-3 ${className}`}>
       <div>
-        <span className="text-xs font-bold text-brand-grey uppercase tracking-wider block mb-1.5">
+        <span className="text-sm font-semibold text-brand-dark block mb-1.5">
           {label}
         </span>
         <div className="relative">

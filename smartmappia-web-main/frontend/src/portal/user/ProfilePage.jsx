@@ -16,6 +16,7 @@ import { compressImage } from '../lib/imageCompress';
 import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
 import { getPasswordValidationError } from '../lib/passwordValidation';
 import { PortalShell, Card, Field, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
+import { ThemeChoice } from '../components/ThemeToggle';
 
 function initialsOf(name, email) {
   const source = (name || email || '?').trim();
@@ -204,6 +205,11 @@ export default function ProfilePage() {
               <History className="w-3.5 h-3.5" /> Order history
             </button>
           </div>
+        </Card>
+
+        <Card className="p-6">
+          <p className="font-black text-brand-black mb-4">Appearance</p>
+          <ThemeChoice />
         </Card>
 
         <Card className="p-6">

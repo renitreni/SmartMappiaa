@@ -19,6 +19,8 @@ import { useAuth } from "../portal/lib/AuthProvider";
 import { roleHome } from "../portal/lib/constants";
 import { isNativeApp, isAndroidPreview, setAndroidPreview } from "../portal/lib/platformView";
 import { UserMenu } from "../portal/components/ui";
+import ThemeToggle from "../portal/components/ThemeToggle";
+import { useTheme } from "../portal/lib/theme";
 
 // Absolute paths (not bare "#anchor") since Navbar renders on more than one
 // route (/, /services) — a bare hash would try to jump within whatever page
@@ -200,6 +202,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [hoveredLink, setHoveredLink] = useState(null);
   const location = useLocation();
+  const { isDark } = useTheme();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -217,9 +220,7 @@ const Navbar = () => {
       <motion.nav
         data-site-nav
         animate={{
-          backgroundColor: scrolled
-            ? "rgba(255,255,255,0.97)"
-            : "rgba(255,255,255,0.80)",
+          backgroundColor: `rgba(${isDark ? "15,18,24" : "255,255,255"},${scrolled ? 0.97 : 0.8})`,
           boxShadow: scrolled
             ? "0 8px 32px rgba(249,115,22,0.10), 0 2px 8px rgba(0,0,0,0.06)"
             : "0 2px 4px rgba(0,0,0,0.04)",
@@ -292,10 +293,13 @@ const Navbar = () => {
             <ShoppingCart className="w-4 h-4" />
           </Link>
 
+          <ThemeToggle className="!rounded-full !w-10 !h-10" />
+
           <AuthActions />
         </div>
 
         <div className="flex items-center gap-1 2xl:hidden">
+          <ThemeToggle />
           {location.pathname === "/" && (
             <Link
               to="/shop"
@@ -315,17 +319,17 @@ const Navbar = () => {
               <motion.span
                 animate={isOpen ? { rotate: 45, y: 8 } : { rotate: 0, y: 0 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
-                className="block h-0.5 w-full bg-brand-dark rounded-full"
+                className="block h-0.5 w-full bg-current text-brand-dark rounded-full"
               />
               <motion.span
                 animate={isOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
                 transition={{ duration: 0.18 }}
-                className="block h-0.5 w-full bg-brand-dark rounded-full"
+                className="block h-0.5 w-full bg-current text-brand-dark rounded-full"
               />
               <motion.span
                 animate={isOpen ? { rotate: -45, y: -8 } : { rotate: 0, y: 0 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
-                className="block h-0.5 w-full bg-brand-dark rounded-full"
+                className="block h-0.5 w-full bg-current text-brand-dark rounded-full"
               />
             </div>
           </button>

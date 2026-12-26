@@ -104,7 +104,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
 
   return (
     <Card className="p-5 sm:p-6">
-      <p className="font-black text-brand-black mb-1">Pay for your order</p>
+      <p className="font-extrabold text-brand-black mb-1">Pay for your order</p>
       <p className="text-sm text-brand-grey mb-4">
         Order <span className="font-mono font-bold text-brand-dark">{info.orderCode || code}</span>
       </p>
@@ -140,7 +140,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         <div className="flex justify-between"><span className="text-brand-grey">Recipient</span><span className="font-bold">{info.stcPay?.recipientName}</span></div>
         <div className="flex justify-between pt-2 border-t border-brand-border">
           <span className="text-brand-grey font-bold">Total to pay</span>
-          <span className="font-black text-brand-orange">{fmtSAR(info.amount)}</span>
+          <span className="font-extrabold text-brand-orange-deep">{fmtSAR(info.amount)}</span>
         </div>
         <div className="flex justify-between"><span className="text-brand-grey">Reference (note)</span><span className="font-mono font-bold">{info.reference}</span></div>
       </div>

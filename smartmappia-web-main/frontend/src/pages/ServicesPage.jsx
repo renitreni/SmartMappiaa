@@ -267,7 +267,7 @@ const ServicesPage = () => {
         </section>
 
         <section id="rides" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-8 sm:py-10">
-          <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-black to-[#1f2937] p-5 sm:p-8 md:p-10 flex flex-col md:flex-row md:items-center gap-6">
+          <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-ink to-[#1f2937] p-5 sm:p-8 md:p-10 flex flex-col md:flex-row md:items-center gap-6">
             <div className="absolute -right-10 -top-10 w-40 h-40 bg-brand-orange/20 rounded-full blur-3xl pointer-events-none" />
             <div className="relative min-w-0 flex-1">
               <span className="inline-flex items-center gap-2 text-brand-orange text-[11px] font-bold uppercase tracking-widest">

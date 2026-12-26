@@ -126,7 +126,7 @@ function DonutChart({ segments, size = 156 }) {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#EEF2F7"
+          stroke="var(--color-brand-border)"
           strokeWidth={stroke}
         />
         {arcs.map((arc) => (
@@ -345,7 +345,7 @@ export default function Dashboard({ onNavigate }) {
     <div className="space-y-5 sm:space-y-7">
       <Panel className="overflow-hidden">
         <div className="relative p-5 sm:p-6 md:p-8">
-          <div className="absolute inset-0 bg-linear-to-br from-brand-black via-[#1a2235] to-[#111827]" />
+          <div className="absolute inset-0 bg-linear-to-br from-ink via-[#1a2235] to-[#111827]" />
           <div className="absolute top-0 right-0 w-56 sm:w-72 h-56 sm:h-72 bg-brand-orange/20 rounded-full blur-3xl translate-x-1/3 -translate-y-1/2" />
           <div className="absolute bottom-0 left-1/3 w-40 sm:w-56 h-40 sm:h-56 bg-sky-500/10 rounded-full blur-3xl" />
 
@@ -373,7 +373,7 @@ export default function Dashboard({ onNavigate }) {
               ].map(({ icon: Icon, label, hint, value }) => (
                 <div
                   key={label}
-                  className="rounded-xl sm:rounded-2xl bg-white/10 backdrop-blur border border-white/10 px-2.5 py-3 sm:px-4 sm:py-4 min-w-0"
+                  className="rounded-xl sm:rounded-2xl bg-pure-white/10 backdrop-blur border border-white/10 px-2.5 py-3 sm:px-4 sm:py-4 min-w-0"
                 >
                   <div className="flex items-center gap-1.5 text-brand-orange mb-1.5">
                     <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -403,14 +403,16 @@ export default function Dashboard({ onNavigate }) {
               SAR {money(trend[trend.length - 1].revenue)}
             </p>
           </div>
-          <div className="flex items-end gap-2 h-24">
+          <div className="flex items-end gap-2">
             {trend.map((m) => (
               <div key={m.bucket} className="flex-1 min-w-0 flex flex-col items-center gap-1.5">
                 <span className="text-[10px] font-bold text-brand-grey tabular-nums">{money(m.revenue)}</span>
-                <div
-                  className="w-full rounded-t-sm bg-brand-orange/80"
-                  style={{ height: `${Math.max(6, (m.revenue / trendPeak) * 100)}%` }}
-                />
+                <div className="w-full h-24 flex items-end">
+                  <div
+                    className="w-full rounded-t-sm bg-brand-orange/80"
+                    style={{ height: `${Math.max(6, (m.revenue / trendPeak) * 100)}%` }}
+                  />
+                </div>
                 <span className="text-[10px] font-medium text-brand-grey truncate w-full text-center">{m.label}</span>
               </div>
             ))}
@@ -624,7 +626,7 @@ export default function Dashboard({ onNavigate }) {
             />
           </div>
 
-          <div className="rounded-2xl bg-linear-to-br from-brand-black to-[#1a2235] p-5 text-white mt-4">
+          <div className="rounded-2xl bg-linear-to-br from-ink to-[#1a2235] p-5 text-white mt-4">
             <div className="flex items-center gap-2 text-brand-orange mb-3">
               <Shield className="w-4 h-4" />
               <span className="text-xs font-bold uppercase tracking-wider">Driver fleet</span>

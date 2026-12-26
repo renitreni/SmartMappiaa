@@ -259,7 +259,7 @@ export default function BookingsView() {
                 <span className="sm:hidden">{f.short}</span>
                 <span className="hidden sm:inline">{f.label}</span>
                 {active && !loading && (
-                  <span className="text-[11px] tabular-nums px-1.5 py-0.5 rounded-md bg-white/15">
+                  <span className="text-[11px] tabular-nums px-1.5 py-0.5 rounded-md bg-pure-white/15">
                     {filtered.length}
                   </span>
                 )}
