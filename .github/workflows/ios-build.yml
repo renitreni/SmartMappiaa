@@ -33,7 +33,7 @@ jobs:
         working-directory: smartmappia-web-main/frontend
 
     env:
-      VITE_API_BASE: ${{ vars.VITE_API_BASE || 'https://api.smartmappia.com' }}
+      VITE_API_BASE: ${{ vars.VITE_API_BASE || 'https://www.smartmappia.com' }}
       VITE_MAP_PROVIDER: ${{ vars.VITE_MAP_PROVIDER || 'google' }}
       VITE_GOOGLE_MAPS_BROWSER_KEY: ${{ vars.VITE_GOOGLE_MAPS_BROWSER_KEY }}
       VITE_GOOGLE_MAP_ID: ${{ vars.VITE_GOOGLE_MAP_ID }}
@@ -59,9 +59,7 @@ jobs:
         run: npm ci
 
       - name: Build web app and sync Capacitor
-        run: |
-          npm run build
-          npx cap sync ios
+        run: npm run mobile:sync:ios
 
       - name: Resolve Swift packages
         run: |

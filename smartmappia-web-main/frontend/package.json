@@ -12,6 +12,8 @@
     "lint": "eslint .",
     "mobile:assets": "capacitor-assets generate --ios && capacitor-assets generate --android",
     "mobile:sync": "npm run build && cap sync",
+    "mobile:sync:ios": "node scripts/sync-ios.mjs",
+    "mobile:sync:ios:local": "node scripts/sync-ios.mjs --local",
     "test": "node --test test/*.test.js",
     "preview": "vite preview"
   },

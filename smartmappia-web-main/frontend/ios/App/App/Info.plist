@@ -30,7 +30,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
@@ -51,6 +51,11 @@
 	<string>Smart Mappia needs camera access so you can photograph your ID and vehicle documents for driver verification, and payment receipts at checkout.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Smart Mappia needs photo access so you can upload your ID, vehicle documents and payment receipts from your photo library.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
