@@ -86,7 +86,7 @@ const Footer = () => {
           </span>
         </Link>
         <p className="text-xs text-white/50 mt-3 leading-relaxed">
-          Food, groceries, and airport rides across Riyadh.
+          Food, groceries, and airport rides across the Philippines.
         </p>
 
         <div className="grid grid-cols-3 gap-2 mt-5">
@@ -229,7 +229,7 @@ const Footer = () => {
 
             <p className="text-sm leading-relaxed max-w-xs text-white/50">
               Order food, send packages, and book airport transfers, all in one app
-              with real-time tracking and exclusive rewards across Riyadh.
+              with real-time tracking and exclusive rewards across the Philippines.
             </p>
 
             <div className="flex gap-2 mt-1">

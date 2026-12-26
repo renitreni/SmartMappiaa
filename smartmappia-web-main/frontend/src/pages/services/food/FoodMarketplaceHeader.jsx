@@ -139,7 +139,7 @@ export default function FoodMarketplaceHeader({
               <div className="absolute left-0 top-full mt-2 w-72 bg-white border border-brand-border rounded-2xl shadow-xl p-4 z-50">
                 <p className="text-sm font-black text-brand-black">Delivery area</p>
                 <p className="text-xs text-brand-grey mt-1 leading-relaxed">
-                  Partner restaurants currently serve Riyadh. A saved address is used at checkout.
+                  Delivering across the Philippines. A saved address is used at checkout.
                 </p>
                 <button
                   type="button"

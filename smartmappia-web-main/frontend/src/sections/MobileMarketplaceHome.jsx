@@ -63,7 +63,7 @@ export default function MobileMarketplaceHome() {
   const locRef = useRef(null);
   const searchRef = useRef(null);
 
-  const locationLabel = (profile?.address || '').trim() || 'Riyadh, Saudi Arabia';
+  const locationLabel = (profile?.address || '').trim() || 'Philippines';
   const locationShort = locationLabel.split(',')[0].trim() || locationLabel;
 
   const stores = shops.partners;
@@ -230,7 +230,7 @@ export default function MobileMarketplaceHome() {
                 >
                   <p className="text-sm font-black text-brand-black">Delivery area</p>
                   <p className="text-xs text-brand-grey mt-1 leading-relaxed">
-                    Currently serving {locationLabel}. A saved address is used at checkout.
+                    Delivering across the Philippines. A saved address is used at checkout.
                   </p>
                   <button
                     type="button"
@@ -542,7 +542,7 @@ function RidePane() {
           House to terminal, tracked live.
         </h2>
         <p className="text-sm text-brand-grey font-medium mt-2 leading-relaxed">
-          Book a pick & drop to or from Riyadh airports. Fixed rates, no surprise extras.
+          Book a pick & drop to or from the airport. Fixed rates, no surprise extras.
         </p>
         <Link
           to="/book"

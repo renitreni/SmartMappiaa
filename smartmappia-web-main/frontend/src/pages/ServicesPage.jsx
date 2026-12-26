@@ -177,7 +177,7 @@ const ServicesPage = () => {
                 Order food, shop, or book a ride.
               </h1>
               <p className="text-brand-grey text-sm sm:text-base mt-3 max-w-xl">
-                Live restaurants and partner stores in Riyadh — plus airport pick & drop when you need a car.
+                Live restaurants and partner stores near you — plus airport pick & drop when you need a car.
               </p>
             </motion.div>
 
@@ -278,7 +278,7 @@ const ServicesPage = () => {
                 Airport transfers with a fare you see first.
               </h2>
               <p className="text-white/70 text-sm mt-2 max-w-md">
-                Door to terminal across Riyadh. Fixed rates, live driver tracking, no surprise extras.
+                Door to terminal, wherever you are. Fixed rates, live driver tracking, no surprise extras.
               </p>
             </div>
             <Link

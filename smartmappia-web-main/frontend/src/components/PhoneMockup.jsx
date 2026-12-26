@@ -135,7 +135,7 @@ function FoodScreen() {
           <div>
             <p className="text-[11px] text-brand-grey">Deliver to</p>
             <p className="text-sm font-bold text-brand-black flex items-center gap-1">
-              Riyadh, Al Olaya
+              Home, Philippines
               <ChevronDown className="w-3.5 h-3.5 text-brand-grey" strokeWidth={2.5} />
             </p>
           </div>

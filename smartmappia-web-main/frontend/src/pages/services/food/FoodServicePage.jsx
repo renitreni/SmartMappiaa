@@ -175,7 +175,7 @@ const FoodServicePage = () => {
   const [favorites, setFavorites] = useState(readFavorites);
   const [recentOrders, setRecentOrders] = useState([]);
 
-  const locationLabel = (profile?.address || '').trim() || 'Riyadh, Saudi Arabia';
+  const locationLabel = (profile?.address || '').trim() || 'Philippines';
   const etaLabel = '15–25 min';
   const feeFloor = deliveryFeeFromLabel(delivery);
   const feeShort = compactSar(

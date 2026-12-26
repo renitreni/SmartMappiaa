@@ -5,7 +5,7 @@ const COPY = {
   food: {
     kicker: 'SmartMappia Food',
     title: 'Your favorites, delivered fast.',
-    subtitle: 'Top restaurants in Riyadh, tracked live.',
+    subtitle: 'Top restaurants near you, tracked live.',
     Icon: UtensilsCrossed,
   },
   shop: {
