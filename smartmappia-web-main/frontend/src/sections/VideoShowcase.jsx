@@ -38,7 +38,7 @@ const VideoShowcase = () => {
     if (!video) return;
 
     if (video.paused) {
-      video.play();
+      video.play().catch(() => {});
     } else {
       video.pause();
     }
@@ -104,7 +104,8 @@ const VideoShowcase = () => {
             <video
               ref={videoRef}
               src="/media/smartmappia-ads.mp4"
-              autoPlay
+              poster="/media/smartmappia-ads-poster.webp"
+              preload="none"
               loop
               muted
               playsInline
