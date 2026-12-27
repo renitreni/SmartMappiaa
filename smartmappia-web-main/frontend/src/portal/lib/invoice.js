@@ -65,7 +65,7 @@ function invoiceNumber(code, dateISO) {
 
 // Brand logo image (same-origin asset; buildInvoice awaits img load before rasterizing).
 const LOGO_HTML = `
-  <img src="/sm-full.svg" width="96" height="68" style="display:block;object-fit:contain;" alt="Smart Mappia" />`;
+  <img src="/mappia-new-logo.png" width="68" height="68" style="display:block;object-fit:contain;" alt="Smart Mappia" />`;
 
 // Build the invoice as an HTML string (self-contained inline styles). Address
 // and name fields get dir="auto" so the browser orders Arabic runs RTL.
@@ -286,16 +286,16 @@ async function buildInvoice(model) {
     const pageH = doc.internal.pageSize.getHeight();
     const imgW = pageW;
     const imgH = (canvas.height / canvas.width) * imgW;
-    const img = canvas.toDataURL('image/png');
+    const img = canvas.toDataURL('image/jpeg', 0.92);
 
     if (imgH <= pageH) {
-      doc.addImage(img, 'PNG', 0, 0, imgW, imgH);
+      doc.addImage(img, 'JPEG', 0, 0, imgW, imgH);
     } else {
       // Taller than one page — tile the single image across pages.
       let position = 0;
       let remaining = imgH;
       while (remaining > 0) {
-        doc.addImage(img, 'PNG', 0, position, imgW, imgH);
+        doc.addImage(img, 'JPEG', 0, position, imgW, imgH);
         remaining -= pageH;
         if (remaining > 0) {
           doc.addPage();
@@ -404,7 +404,7 @@ export function downloadRideInvoice({ booking, customerName, driverName }) {
     grandTotal: booking.total_amount ?? booking.fare_amount,
     currency,
     paymentStatus: booking.payment_status,
-    paymentMethod: booking.payment_method || 'STC Pay',
+    paymentMethod: { stcpay_manual: 'STC Pay', cash: 'Cash', tap: 'Card' }[booking.payment_method] || booking.payment_method || 'STC Pay',
     reference: booking.booking_code,
     trackUrl: `${window.location.origin}/track/${booking.booking_code}`,
   });

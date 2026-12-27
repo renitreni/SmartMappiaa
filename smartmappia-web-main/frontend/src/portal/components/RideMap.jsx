@@ -21,7 +21,7 @@ const OsmMap = lazy(() => import('./osm/OsmMap.jsx'));
 function MapLegend({ items }) {
   if (!items?.length) return null;
   return (
-    <div className="absolute bottom-6 left-3 z-[400] flex flex-wrap gap-2 pointer-events-none">
+    <div className="absolute bottom-6 left-3 right-14 z-[400] flex flex-wrap gap-2 pointer-events-none">
       {items.map((item) => (
         <span
           key={item.label}

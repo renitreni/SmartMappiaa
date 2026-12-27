@@ -11,7 +11,7 @@ const {
   foodEventsLimiter,
   cardChargeLimiter,
 } = require('../middleware/rateLimiters');
-const { listRestaurants, getRestaurant } = require('../controllers/food/restaurantsController');
+const { listRestaurants, getRestaurant, discover } = require('../controllers/food/restaurantsController');
 const {
   listCarts,
   getCart,
@@ -33,6 +33,7 @@ const { recordEvent } = require('../controllers/food/eventsController');
 const { rateFoodDriver } = require('../controllers/ratingsController');
 
 // --- Discovery (public; optionalAuth only tags analytics) ---
+router.get('/discover', foodSearchLimiter, discover);
 router.get('/restaurants', foodSearchLimiter, optionalAuth, listRestaurants);
 router.get('/restaurants/:id', foodSearchLimiter, optionalAuth, getRestaurant);
 

@@ -9,7 +9,12 @@ async function listMerchants(vertical, { q = '', category = '', featured = false
   const clauses = ["vertical=$1", "is_active=true", "status='active'"];
   if (q) {
     values.push(`%${q.replace(/[%_]/g, '\\$&')}%`);
-    clauses.push(`name ILIKE $${values.length} ESCAPE E'\\\\'`);
+    const like = `ILIKE $${values.length} ESCAPE E'\\\\'`;
+    // People search for the dish as often as for the restaurant.
+    clauses.push(vertical === 'food'
+      ? `(name ${like} OR EXISTS (SELECT 1 FROM public.menu_items i
+          WHERE i.merchant_id=merchants.id AND i.is_available=true AND i.name ${like}))`
+      : `name ${like}`);
   }
   if (category) { values.push(category); clauses.push(`cuisine_type=$${values.length}`); }
   if (featured) clauses.push('is_featured=true');
@@ -94,7 +99,19 @@ async function products(merchantId) {
   return result.rows;
 }
 
+// Dishes with a photo, from restaurants customers can order from right now.
+async function photoDishes(limit = 1000) {
+  const result = await database.query(
+    `SELECT i.id,i.name,i.price,i.image_url,i.merchant_id,m.name AS merchant_name
+       FROM public.menu_items i JOIN public.merchants m ON m.id=i.merchant_id
+      WHERE m.vertical='food' AND m.is_active=true AND m.status='active' AND m.accepting_orders=true
+        AND i.is_available=true AND i.image_url IS NOT NULL AND i.image_url<>''
+      ORDER BY i.merchant_id,i.created_at,i.id LIMIT $1`, [limit],
+  );
+  return result.rows;
+}
+
 module.exports = {
-  listMerchants, cuisines, ratings, menuCounts, hours, merchantById,
+  photoDishes, listMerchants, cuisines, ratings, menuCounts, hours, merchantById,
   menuCategories, menuItems, products,
 };

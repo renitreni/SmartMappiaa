@@ -117,8 +117,8 @@ export default function FoodHomePage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search restaurants by name"
-            aria-label="Search restaurants by name"
+            placeholder="Search a dish or restaurant"
+            aria-label="Search a dish or restaurant"
             className={inputClass + ' !pl-10 !py-3.5'}
           />
         </div>

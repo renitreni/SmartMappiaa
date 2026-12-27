@@ -225,7 +225,7 @@ export default function TransactionsPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-black text-brand-black truncate">{row.title}</p>
-                  <p className="text-xs text-brand-grey font-mono">{row.code}</p>
+                  <p className="text-xs text-brand-grey font-mono break-all">{row.code}</p>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="font-black text-brand-orange tabular-nums">

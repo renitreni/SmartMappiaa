@@ -312,6 +312,7 @@ export const api = {
 
   // --- food delivery: customer ---
   foodRestaurants: (params = '') => request(`/api/food/restaurants${params}`, { silent: true }),
+  foodDiscover: () => request('/api/food/discover', { silent: true }),
   foodRestaurant: (id) => request(`/api/food/restaurants/${id}`, { silent: true }),
   listFoodCarts: () => request("/api/food/carts", { silent: true }),
   listShopCarts: () => request("/api/shop/carts", { silent: true }),
