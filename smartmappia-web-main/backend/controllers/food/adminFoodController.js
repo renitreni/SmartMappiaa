@@ -13,9 +13,9 @@
 //
 // Every action here is a privileged admin operation -> audit-logged.
 // ---------------------------------------------------------------------
+const { canEditOwner } = require('../../routes/ownerDetails');
 const foodRepository = require('../../repositories/adminFoodRepository');
 const authRepository = require('../../repositories/authRepository');
-const profileRepository = require('../../repositories/profileRepository');
 const { hashPassword } = require('../../lib/passwords');
 const { config } = require('../../lib/config');
 const { round2 } = require('../../lib/foodMoney');
@@ -39,7 +39,7 @@ const {
 const { validateImageFile, validateMenuImageFile } = require('../../lib/uploadValidation');
 const { normalizeSizeOptions } = require('../../lib/foodSizes');
 const { passwordError } = require('../../lib/validate');
-const { resolveOwnerProfile } = require('../../lib/merchantOwner');
+const { provisionOwner } = require('../../lib/merchantOwner');
 
 // Credit summary for a restaurant (used / limit / warning / suspended).
 function creditView(merchant) {
@@ -75,6 +75,7 @@ async function getOverview(req, res) {
 
     return res.json({
       totalOrders: totalOrders || 0,
+      liveOrders: rows.filter(o => ['pending', 'accepted', 'preparing', 'ready', 'out_for_delivery'].includes(o.status)).length,
       todayOrders: todayOrders || 0,
       delivered: rows.filter((o) => o.status === 'delivered').length,
       pending: rows.filter((o) => o.status === 'pending').length,
@@ -196,7 +197,9 @@ async function listMerchants(req, res) {
       isFeatured: m.is_featured,
       badge: m.badge,
       ownerId: m.owner_id,
+      canEditOwner: Boolean(m.owner_id) && canEditOwner(req),
       ownerEmail: m.owner_id ? ownerEmailById.get(m.owner_id) || null : null,
+      todayOrders: m.today_orders,
       createdAt: m.created_at,
     }));
 
@@ -219,7 +222,7 @@ async function listMerchants(req, res) {
   }
 }
 
-// --- Admin-driven onboarding: restaurants contact SmartMappia and an admin
+// --- Admin-driven onboarding: restaurants contact Smart Mappia and an admin
 // creates them + imports the menu. owner_id is linked later (nullable).
 async function createMerchant(req, res) {
   try {
@@ -597,11 +600,10 @@ async function listOrders(req, res) {
 
     // Backward compatibility: status, payment_status
     const status = filtersObj.status || req.query.status;
-    const paymentStatus = filtersObj.payment_status || req.query.payment_status;
+    const paymentStatus = filtersObj.payment_status || filtersObj.paymentStatus || req.query.payment_status;
 
-    const offset = (page - 1) * limit;
-    const result = await foodRepository.listOrders({
-      offset,
+    const { rows, total } = await foodRepository.listOrders({
+      offset: (page - 1) * limit,
       limit,
       sortBy,
       sortOrder,
@@ -610,8 +612,6 @@ async function listOrders(req, res) {
       paymentStatus,
       filters: filtersObj,
     });
-
-    const rows = result.rows;
 
     // Fetch the proof references for awaiting STC payments in one shot.
     const awaitingIds = (rows || [])
@@ -631,7 +631,7 @@ async function listOrders(req, res) {
     const proofUrlByOrder = new Map();
     await Promise.all(
       [...latestPayment.entries()].map(async ([orderId, p]) => {
-        const proofPath = p.gateway_raw && p.gateway_raw.proof_path;
+        const proofPath = p.proof_path || p.gateway_raw?.proof_path;
         if (!proofPath) return;
         try {
           proofUrlByOrder.set(orderId, await createProofDownloadUrl(proofPath));
@@ -678,11 +678,11 @@ async function listOrders(req, res) {
     return res.json({
       data: orders,
       pagination: {
-        total: result.total,
+        total: total,
         page,
         limit,
-        totalPages: Math.ceil(result.total / limit),
-        hasNext: page < Math.ceil(result.total / limit),
+        totalPages: Math.ceil(total / limit),
+        hasNext: page < Math.ceil(total / limit),
         hasPrev: page > 1,
       },
       sort: { sortBy, sortOrder },
@@ -1001,7 +1001,7 @@ async function createMerchantImageUploadUrlHandler(req, res) {
 
 // --- Owner account provisioning (contract-signing step) ---------------------
 // POST /api/admin/food/merchants/:id/owner
-//   body: { email, password, full_name?, phone? }
+//   body: { email, password, full_name?, phone?, confirm_owner_id? }
 //
 // Restaurants are onboarded by admins: after the contract is signed the admin
 // creates (or reuses) the owner's auth account, sets its password, grants it
@@ -1014,75 +1014,25 @@ async function createMerchantImageUploadUrlHandler(req, res) {
 // created with email_confirm). Recovery is setMerchantOwnerPassword below.
 async function setMerchantOwner(req, res) {
   try {
-    const b = req.body || {};
-    const email = String(b.email || '').trim().toLowerCase();
-    if (!email) return res.status(400).json({ error: 'email is required' });
-
-    const password = String(b.password || '');
-    const pwError = passwordError(password);
-    if (pwError) return res.status(400).json({ error: pwError });
-
-    const merchant = await foodRepository.loadMerchant(req.params.id);
-    if (!merchant) return res.status(404).json({ error: 'Merchant not found' });
-    if (merchant.owner_id) {
-      return res.status(409).json({
-        error: 'This restaurant already has an owner account linked. Unlink it first if you need to change it.',
-      });
+    const result = await provisionOwner('food', req.params.id, req.body);
+    if (result.error) {
+      const { status, ...failure } = result;
+      return res.status(status).json(failure);
     }
+    const { ownerId, email, reusedExistingAccount } = result;
 
-    // Never point this flow at a staff account — see lib/merchantOwner.js.
-    const { error: guardErr, status: guardStatus, profile: existingProfile } =
-      await resolveOwnerProfile(email);
-    if (guardErr) return res.status(guardStatus).json({ error: guardErr });
-
-    // Create the auth user with a confirmed email (no confirmation mail). If
-    // one already exists, reuse it (the person may already be a customer)
-    // and apply the admin's password to it.
-    let ownerId = null;
-    let reusedExistingAccount = false;
-    if (existingProfile) {
-      const existingUser = await authRepository.getUserById(existingProfile.id);
-      if (!existingUser) return res.status(409).json({ error: 'Account is not available for linking.' });
-      ownerId = existingProfile.id;
-      reusedExistingAccount = true;
-      await authRepository.updatePassword(ownerId, await hashPassword(password));
-      await authRepository.setDisabled(ownerId, false);
-    } else {
-      if (await authRepository.getUserByEmail(email)) {
-        return res.status(409).json({ error: 'An account with this email exists but could not be linked. Please check the address.' });
-      }
-      const created = await authRepository.createUser({ email, passwordHash: await hashPassword(password) });
-      ownerId = created.id;
-    }
-
-    await profileRepository.upsertProfile(
-      {
-        id: ownerId,
-        role: 'merchant',
-        email,
-        full_name: b.full_name ?? null,
-        mobile_number: b.phone ?? null,
-      },
-    );
-
-    const linked = await foodRepository.linkMerchantOwner(merchant.id, ownerId);
-    if (!linked) {
-      return res.status(500).json({ error: 'Could not link the owner to the restaurant' });
-    }
-
-    // Audit meta carries WHO was linked, never the password.
     logAudit({
       actorId: req.adminId,
       action: 'admin_merchant_owner_linked',
       resourceType: 'merchant',
-      resourceId: merchant.id,
+      resourceId: req.params.id,
       meta: { owner_id: ownerId, email, reused_existing_account: reusedExistingAccount },
     });
 
     return res.status(201).json({
       ownerId,
       email,
-      merchantId: merchant.id,
+      merchantId: req.params.id,
       reusedExistingAccount,
     });
   } catch (err) {
@@ -1204,6 +1154,7 @@ async function getSettlement(req, res) {
       return {
         orderCode: o.order_code,
         date: o.created_at,
+        status: o.status,
         merchantId: o.merchants ? o.merchants.id : null,
         merchant: o.merchants ? o.merchants.name : null,
         subtotal,

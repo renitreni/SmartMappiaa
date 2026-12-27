@@ -20,7 +20,7 @@ test('offer feed joins each vertical and preserves the card data shape', async (
 
 test('driver claims use compare-and-swap predicates and allowlisted vertical tables', async (t) => {
   const query = t.mock.method(database, 'query', async (sql) => ({ rows: sql.includes('RETURNING id,booking_code')
-    ? [{ id:'ride-1',booking_code:'SM-1',user_id:'user-1' }] : [{ id:'delivery-1' }] }));
+    ? [{ id:'ride-1',booking_code:'AL-1',user_id:'user-1' }] : [{ id:'delivery-1' }] }));
   await repository.claimDelivery('shop','order-1','driver-1');
   await repository.claimRide('ride-1','driver-1');
   await repository.acceptOffer({id:'offer-1',driverId:'driver-1'});

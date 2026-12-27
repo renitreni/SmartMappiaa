@@ -130,8 +130,12 @@ function decoderFor(stmt, aliases) {
   };
 }
 
+// node:sqlite reports every failure as ERR_SQLITE_ERROR and puts SQLite's
+// extended result code in `errcode`; better-sqlite3 names it in `code`.
+const NODE_CONSTRAINT_CODES = { 2067: '23505', 1555: '23505', 787: '23503', 275: '23514', 1299: '23502' };
+
 function wrapError(error) {
-  const code = CONSTRAINT_CODES[error.code];
+  const code = CONSTRAINT_CODES[error.code] || NODE_CONSTRAINT_CODES[error.errcode];
   if (code) error.code = code;
   return error;
 }

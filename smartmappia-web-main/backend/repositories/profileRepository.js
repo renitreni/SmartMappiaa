@@ -35,7 +35,7 @@ async function getProfileByEmail(email) {
   return rows[0] || null;
 }
 
-async function upsertProfile(row) {
+async function upsertProfile(row, client = database) {
   const entries = columnsFor(row);
   const names = entries.map(([key]) => key);
   const values = entries.map(([, value]) => value);
@@ -50,7 +50,7 @@ async function upsertProfile(row) {
     placeholders.push(`$${values.length}`);
   }
   if (!updates.length) updates.push('updated_at = now()');
-  const { rows } = await database.query(
+  const { rows } = await client.query(
     `INSERT INTO public.profiles (${names.join(', ')}) VALUES (${placeholders.join(', ')})
      ON CONFLICT (id) DO UPDATE SET ${updates.join(', ')}, updated_at = now()
      RETURNING *`, values,

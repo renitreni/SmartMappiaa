@@ -1,6 +1,7 @@
 'use strict';
 
 const database = require('../lib/database/pool');
+const { isColumnName } = require('../lib/validate');
 
 async function bookingStats() {
   const result=await database.query(`SELECT booking_status,payment_status,count(*)::int AS count,
@@ -20,7 +21,8 @@ async function listDrivers({limit, offset, search, sortBy, sortOrder, filters}) 
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
+      if (!['driver_approved', 'driver_verification_status'].includes(key)) return;
       values.push(value);
       clauses.push(`${key} = $${values.length}`);
     });
@@ -42,7 +44,7 @@ async function listDrivers({limit, offset, search, sortBy, sortOrder, filters}) 
   
   values.push(limit, offset);
   const result = await database.query(`SELECT id,full_name,email,whatsapp_number,mobile_number,national_id,
-      vehicle_type,vehicle_plate,driver_approved,driver_verification_status,created_at FROM public.profiles
+      vehicle_type,vehicle_plate,driver_approved,driver_verification_status,cash_owed,created_at FROM public.profiles
     ${where} ORDER BY ${safeSortBy} ${safeSortOrder} LIMIT $${values.length-1} OFFSET $${values.length}`, values);
   
   return { rows: result.rows, total: count.rows[0].total };
@@ -83,14 +85,15 @@ async function latestProofId(bookingId) {
 }
 async function listBookings({limit,offset,bookingStatus,paymentStatus,search,sortBy,sortOrder,filters}) {
   const values=[]; const clauses=[];
+  if (filters?.active === true) clauses.push("booking_status IN ('driver_assigned','driver_on_the_way','arrived','in_progress')");
   if (bookingStatus) { values.push(bookingStatus); clauses.push(`booking_status=$${values.length}`); }
   if (paymentStatus) { values.push(paymentStatus); clauses.push(`payment_status=$${values.length}`); }
   
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
-      if (['bookingStatus', 'paymentStatus'].includes(key)) return; // Already handled
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
+      if (!['trip_type', 'payment_method', 'driver_ride_status'].includes(key)) return;
       values.push(value);
       clauses.push(`${key} = $${values.length}`);
     });

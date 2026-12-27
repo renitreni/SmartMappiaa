@@ -14,29 +14,42 @@
 // the seed scripts and the ADMIN_EMAILS allow-list.
 // ---------------------------------------------------------------------
 const { config } = require('./config');
-const profileRepository = require('../repositories/profileRepository');
+const owners = require('../repositories/merchantOwnerRepository');
+const { hashPassword } = require('./passwords');
+const { emailError, passwordError } = require('./validate');
 
 const STAFF_EMAIL_MESSAGE =
   'This email belongs to a Smart Mappia staff account and cannot be linked as a merchant owner.';
 
-// Look up the profile already registered under `email`, refusing staff accounts.
-// Returns either { error, status } — which the caller should send as-is — or
-// { profile }, where profile is the existing non-staff row or null when the
-// address is unused.
-async function resolveOwnerProfile(email) {
-  if (config.adminEmails.includes(email)) {
-    return { error: STAFF_EMAIL_MESSAGE, status: 403 };
-  }
+async function provisionOwner(vertical, businessId, body) {
+  const email = String(body.email || '').trim().toLowerCase();
+  const validation = emailError(email) || passwordError(body.password);
+  if (validation) return { status: 400, error: validation };
+  if (config.adminEmails.includes(email)) return { status: 403, error: STAFF_EMAIL_MESSAGE };
 
-  const profile = await profileRepository.getProfileByEmail(email);
-
-  // Belt-and-suspenders: an admin whose address was removed from ADMIN_EMAILS
-  // still carries role 'admin' on their profile row.
-  if (profile && profile.role === 'admin') {
-    return { error: STAFF_EMAIL_MESSAGE, status: 403 };
-  }
-
-  return { profile: profile || null };
+  return owners.withOwnerLink(vertical, businessId, email, async (profile) => {
+    if (profile?.role === 'admin' || profile?.is_super_admin) {
+      return { status: 403, error: STAFF_EMAIL_MESSAGE };
+    }
+    // Bind confirmation to the account found under this email, and check
+    // again under lock on resubmission before changing any credentials.
+    if (profile && body.confirm_owner_id !== profile.id) {
+      return {
+        status: 409,
+        failure_reason: 'owner_confirmation_required',
+        error: 'Confirm reuse of the existing account before resetting its password.',
+        details: { ownerId: profile.id },
+      };
+    }
+    if (!profile && body.confirm_owner_id) {
+      return { status: 409, error: 'The account changed. Check the email and try again.' };
+    }
+    return {
+      passwordHash: await hashPassword(body.password),
+      full_name: body.full_name || null,
+      phone: body.phone || null,
+    };
+  });
 }
 
-module.exports = { resolveOwnerProfile, STAFF_EMAIL_MESSAGE };
+module.exports = { provisionOwner, STAFF_EMAIL_MESSAGE };

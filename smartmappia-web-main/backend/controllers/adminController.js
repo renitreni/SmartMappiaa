@@ -86,6 +86,7 @@ async function getReports(req, res) {
     const to = new Date();
     const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
+    if (range === 'day') from.setTime(new Date(to).setHours(0, 0, 0, 0));
     const rows = await adminRepository.reportBookings(from);
     const byMonth = days > 90; // bucket by month for long ranges, else by day
     const series = {};
@@ -192,7 +193,7 @@ async function setDriverApproval(req, res) {
 }
 
 // --- GET /api/admin/drivers/cash -------------------------------------
-// Drivers who hold SmartMappia's money from cash pick & drop rides: how
+// Drivers who hold Smart Mappia's money from cash pick & drop rides: how
 // much each owes, whether they've hit the cap (blocked from new cash
 // rides), and their most recent settlement. Owing drivers first.
 async function listDriverCash(req, res) {
@@ -215,7 +216,7 @@ async function listDriverCash(req, res) {
 }
 
 // --- POST /api/admin/drivers/:driverId/settle-cash -------------------
-// Record that a driver paid SmartMappia toward what they owe (weekly
+// Record that a driver paid Smart Mappia toward what they owe (weekly
 // settlement). Reduces cash_owed and writes a 'settlement' ledger row;
 // dropping back under the cap lifts their cash-ride block automatically.
 async function settleDriverCash(req, res) {

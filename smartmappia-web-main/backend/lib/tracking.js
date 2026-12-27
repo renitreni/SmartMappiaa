@@ -40,7 +40,7 @@ async function addTrackingEvent(bookingId, { eventType, title, message, createdB
 async function latestDriverFix(driverId) {
   if (!driverId) return null;
   const { rows } = await database.query(
-    `SELECT lat,lng,recorded_at,heading,speed_kmh FROM public.driver_locations
+    `SELECT lat,lng,recorded_at,accuracy_meters,heading,speed_kmh FROM public.driver_locations
      WHERE driver_id=$1 ORDER BY recorded_at DESC LIMIT 1`, [driverId],
   );
   const data=rows[0];
@@ -53,6 +53,7 @@ async function latestDriverFix(driverId) {
     lat: data.lat,
     lng: data.lng,
     at: data.recorded_at,
+    accuracy: data.accuracy_meters,
     heading: data.heading,
     speedKmh: data.speed_kmh,
   };

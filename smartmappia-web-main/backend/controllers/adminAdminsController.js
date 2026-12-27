@@ -22,13 +22,14 @@
 //
 // Deactivation updates app_users and profiles and revokes existing sessions.
 // ---------------------------------------------------------------------
+const crypto = require('node:crypto');
 const database = require('../lib/database/pool');
 const authRepository = require('../repositories/authRepository');
 const profileRepository = require('../repositories/profileRepository');
 const { hashPassword } = require('../lib/passwords');
 const { config } = require('../lib/config');
 const { logAudit } = require('../lib/audit');
-const { passwordError } = require('../lib/validate');
+const { passwordError, isColumnName } = require('../lib/validate');
 const {
   getMaxDistanceKm,
   setMaxDistanceKm,
@@ -91,7 +92,7 @@ async function listAdmins(req, res) {
 
     // Additional filters from filters object
     Object.entries(filtersObj).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
       values.push(value);
       whereClauses.push(`p.${key} = $${values.length}`);
     });
@@ -183,7 +184,7 @@ async function listAllUsers(req, res) {
 
     // Additional filters from filters object
     Object.entries(filtersObj).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
       if (['role', 'status'].includes(key)) return; // Already handled
       
       values.push(value);
@@ -571,7 +572,7 @@ async function listLoginEvents(req, res) {
 
     // Additional filters from filters object
     Object.entries(filtersObj).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
       if (['profile_id', 'since'].includes(key)) return; // Already handled
       
       values.push(value);
@@ -813,12 +814,12 @@ async function resetUserPassword(req, res) {
       return res.status(403).json({ error: 'Cannot reset password for environment-managed admin accounts' });
     }
 
-    const password = strongPassword();
+    const password = crypto.randomBytes(12).toString('base64url');
     const passwordHash = await hashPassword(password);
 
     await authRepository.updatePassword(id, passwordHash);
 
-    await logAudit(req.user?.id, 'RESET_USER_PASSWORD', { target_user_id: id, email: profile.email });
+    await logAudit({ actorId: req.adminId, action: 'user.password_reset', resourceType: 'profile', resourceId: id });
 
     return res.json({ password, email: profile.email });
   } catch (err) {

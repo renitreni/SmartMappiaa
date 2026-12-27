@@ -110,3 +110,25 @@ test('replenishMerchantCredit is a compare-and-swap against the stored balance',
   assert.match(sql, /WHERE id=\$1 AND credit_used=\$4/);
   assert.deepEqual(values, ['m-1', 10, 'active', 300]);
 });
+
+test('payment review count and list require a submitted proof on an open order', async t => {
+  const query = t.mock.method(database, 'query', async sql =>
+    ({ rows: sql.startsWith('SELECT count(*)') ? [{ total: 1 }] : [] }));
+  const result = await repository.listOrders({ filters: { review: true }, limit: 10, offset: 0 });
+  assert.equal(result.total, 1);
+  for (const call of query.mock.calls) {
+    assert.match(call.arguments[0], /o.payment_status='awaiting'/);
+    assert.match(call.arguments[0], /proof_path.*IS NOT NULL/);
+    assert.match(call.arguments[0], /NOT IN \('cancelled','rejected','delivered'\)/);
+  }
+});
+
+test('live orders are filtered before pagination', async t => {
+  const query = t.mock.method(database, 'query', async sql =>
+    ({ rows: sql.startsWith('SELECT count(*)') ? [{ total: 206 }] : [] }));
+  const result = await repository.listOrders({ filters: { live: true }, limit: 200, offset: 200 });
+  assert.equal(result.total, 206);
+  for (const call of query.mock.calls) {
+    assert.match(call.arguments[0], /o.status IN \('pending','accepted','preparing','ready','out_for_delivery'\)/);
+  }
+});

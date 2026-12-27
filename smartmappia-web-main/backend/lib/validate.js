@@ -216,7 +216,15 @@ function validateBody(schema) {
   };
 }
 
+// Admin list filters arrive as { column: value } JSON. The value is bound as a
+// parameter but the column name goes into the SQL text, so only accept a plain
+// identifier there.
+function isColumnName(key) {
+  return /^[a-z][a-zA-Z_]*$/.test(key);
+}
+
 module.exports = {
+  isColumnName,
   validateBody,
   passwordError,
   MIN_PASSWORD_LENGTH,

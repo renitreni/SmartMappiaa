@@ -122,6 +122,22 @@ async function loadOwnCart(userId, merchantId) {
   return rows[0] || null;
 }
 
+async function listCarts(req, res) {
+  try {
+    const { rows } = await database.query(
+      `SELECT c.merchant_id, m.name AS merchant_name, i.quantity, p.name AS item_name
+       FROM public.shop_carts c
+       JOIN public.shop_cart_items i ON i.cart_id=c.id
+       JOIN public.merchants m ON m.id=c.merchant_id
+       LEFT JOIN public.products p ON p.id=i.product_id
+       WHERE c.customer_id=$1 ORDER BY m.name, i.created_at`, [req.userId]);
+    return res.json(rows);
+  } catch (err) {
+    console.error('listCarts error:', err);
+    return res.status(500).json({ error: 'Could not load carts' });
+  }
+}
+
 async function getCart(req, res) {
   try {
     const merchantId = (req.query.merchant_id || '').toString();
@@ -306,4 +322,4 @@ async function removeCartItem(req, res) {
   }
 }
 
-module.exports = { getCart, addCartItem, updateCartItem, removeCartItem, buildCartSummary, CART_LINE_SELECT };
+module.exports = { listCarts, getCart, addCartItem, updateCartItem, removeCartItem, buildCartSummary, CART_LINE_SELECT };

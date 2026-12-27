@@ -13,6 +13,7 @@ const {
 } = require('../middleware/rateLimiters');
 const { listRestaurants, getRestaurant } = require('../controllers/food/restaurantsController');
 const {
+  listCarts,
   getCart,
   addCartItem,
   updateCartItem,
@@ -36,6 +37,7 @@ router.get('/restaurants', foodSearchLimiter, optionalAuth, listRestaurants);
 router.get('/restaurants/:id', foodSearchLimiter, optionalAuth, getRestaurant);
 
 // --- Cart (signed-in customers; server reads all prices itself) ---
+router.get('/carts', requireAuth, listCarts);
 router.get('/cart', requireAuth, getCart);
 router.post(
   '/cart/items',

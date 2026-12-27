@@ -31,6 +31,9 @@ const ACCEPTING_BODY = { accepting_orders: { type: 'boolean', required: true } }
 
 // Every admin route requires an authenticated admin (Supabase JWT, role admin).
 router.use(requireAdmin);
+require('./ownerDetails').registerOwnerRoutes(
+  router, require('../lib/database/pool'), require('../lib/audit').logAudit, require('../lib/config').config,
+);
 
 router.get('/stats', getStats);
 router.get('/reports', getReports);
@@ -132,7 +135,7 @@ router.post('/users/:id/reactivate', supers.reactivateUser);
 router.post('/users/:id/password', supers.resetUserPassword);
 
 // --- Food Delivery oversight (PRD: merchant credit + reconciliation) ---
-// Restaurants are onboarded by ADMINS: they contact SmartMappia, an admin
+// Restaurants are onboarded by ADMINS: they contact Smart Mappia, an admin
 // creates the restaurant, imports the menu/prices/photos, links the owner's
 // account, and finally lists it (is_active = true).
 const ADMIN_MERCHANT_FIELDS = {
@@ -217,6 +220,7 @@ router.post(
 router.post(
   '/food/merchants/:id/owner',
   validateBody({
+    confirm_owner_id: { type: 'string', maxLength: 36 },
     email: { type: 'string', required: true, maxLength: 200 },
     password: { type: 'string', required: true, maxLength: 128 },
     full_name: { type: 'string', maxLength: 120, nullable: true },
@@ -398,6 +402,7 @@ router.post(
 router.post(
   '/shop/stores/:id/owner',
   validateBody({
+    confirm_owner_id: { type: 'string', maxLength: 36 },
     email: { type: 'string', required: true, maxLength: 200 },
     password: { type: 'string', required: true, maxLength: 128 },
     full_name: { type: 'string', maxLength: 160, nullable: true },

@@ -8,15 +8,19 @@ const repository = require('../repositories/adminShopRepository');
 
 test('overview aggregates orders, stores, payment and stock counts in parallel', async (t) => {
   const query = t.mock.method(database, 'query', async (sql) => {
-    if (sql.includes('FROM public.shop_orders ORDER BY')) return { rows: [{ id: 'o-1', status: 'delivered', total: 100, platform_margin_total: 10, payment_status: 'paid', created_at: new Date().toISOString() }] };
+    if (sql.includes('AS live')) {
+      assert.doesNotMatch(sql, /LIMIT/i);
+      return { rows: [{ total: 2105, today: 23, live: 4, revenue: '325.90' }] };
+    }
     if (sql.includes("vertical='shop'")) return { rows: [{ status: 'active', credit_used: 0, credit_limit: 500 }] };
     if (sql.includes("payment_status='awaiting'")) return { rows: [{ count: 2 }] };
     if (sql.includes('cancelled') && sql.includes('refunded') === false) return { rows: [{ count: 1 }] };
     if (sql.includes('track_stock')) return { rows: [{ count: 3 }] };
     return { rows: [] };
   });
-  const result = await repository.overview();
-  assert.equal(result.orders.length, 1);
+  const result = await repository.overview('2026-10-15T00:00:00.000Z');
+  assert.deepEqual(result.orders, { total: 2105, today: 23, live: 4, revenue: '325.90' });
+  assert.deepEqual(query.mock.calls[0].arguments[1], ['2026-10-15T00:00:00.000Z']);
   assert.equal(result.stores.length, 1);
   assert.equal(result.awaitingPayments, 2);
   assert.equal(query.mock.calls.length, 5);
@@ -97,4 +101,26 @@ test('settlementPage pages the report window with an inclusive upper bound', asy
   assert.match(sql, /LIMIT \$3 OFFSET \$4/);
   assert.deepEqual(values, ['2026-01-01T00:00:00.000Z', '2026-01-31T00:00:00.000Z', 1000, 0]);
   assert.deepEqual(rows[0].merchants, { name: 'Corner Shop' });
+});
+
+test('payment review count and list require a submitted proof on an open order', async t => {
+  const query = t.mock.method(database, 'query', async sql =>
+    ({ rows: sql.startsWith('SELECT count(*)') ? [{ total: 1 }] : [] }));
+  const result = await repository.listOrders({ filters: { review: true }, limit: 10, offset: 0 });
+  assert.equal(result.total, 1);
+  for (const call of query.mock.calls) {
+    assert.match(call.arguments[0], /o.payment_status='awaiting'/);
+    assert.match(call.arguments[0], /proof_path.*IS NOT NULL/);
+    assert.match(call.arguments[0], /NOT IN \('cancelled','rejected','delivered'\)/);
+  }
+});
+
+test('live orders are filtered before pagination', async t => {
+  const query = t.mock.method(database, 'query', async sql =>
+    ({ rows: sql.startsWith('SELECT count(*)') ? [{ total: 206 }] : [] }));
+  const result = await repository.listOrders({ filters: { live: true }, limit: 200, offset: 200 });
+  assert.equal(result.total, 206);
+  for (const call of query.mock.calls) {
+    assert.match(call.arguments[0], /o.status IN \('pending','accepted','packing','ready','out_for_delivery'\)/);
+  }
 });

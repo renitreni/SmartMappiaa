@@ -456,8 +456,18 @@ async function getPaymentInfo(req, res) {
     }
 
     const stcPayAvailable = await getStcPayEnabled();
+    let proofSubmitted = false;
+    if (order.payment_method === 'stcpay' && order.payment_status === 'awaiting') {
+      const { rows } = await database.query(
+        `SELECT 1 FROM public.order_payments
+          WHERE order_id=$1 AND status='awaiting' AND provider='stcpay'
+            AND COALESCE(proof_path, gateway_raw->>'proof_path') IS NOT NULL
+          LIMIT 1`, [order.id]);
+      proofSubmitted = rows.length > 0;
+    }
 
     return res.json({
+      proofSubmitted,
       orderCode: order.order_code,
       paymentStatus: order.payment_status,
       paymentMethod: order.payment_method,

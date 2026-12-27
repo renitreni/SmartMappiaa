@@ -13,9 +13,9 @@
 // Food Delivery, and without the filter the Shop tab would list, suspend or
 // credit restaurants.
 // ---------------------------------------------------------------------
+const { canEditOwner } = require('../../routes/ownerDetails');
 const shopRepository = require('../../repositories/adminShopRepository');
 const authRepository = require('../../repositories/authRepository');
-const profileRepository = require('../../repositories/profileRepository');
 const { hashPassword } = require('../../lib/passwords');
 const { config } = require('../../lib/config');
 const { round2 } = require('../../lib/foodMoney');
@@ -39,27 +39,21 @@ const {
   createProofDownloadUrl,
 } = require('../../lib/storage');
 const { passwordError } = require('../../lib/validate');
-const { resolveOwnerProfile } = require('../../lib/merchantOwner');
+const { provisionOwner } = require('../../lib/merchantOwner');
 
 // --- Overview ---------------------------------------------------------
 async function getOverview(req, res) {
   try {
-    const { orders, stores, awaitingPayments, refundsOwed, outOfStock } =
-      await shopRepository.overview();
-
-    const rows = orders || [];
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
-
-    // Platform revenue = the markup on orders that actually completed.
-    const revenue = rows
-      .filter((o) => o.status === 'delivered')
-      .reduce((s, o) => s + Number(o.platform_margin_total || 0), 0);
+    const { orders, stores, awaitingPayments, refundsOwed, outOfStock } =
+      await shopRepository.overview(startOfToday.toISOString());
 
     return res.json({
-      ordersToday: rows.filter((o) => new Date(o.created_at) >= startOfToday).length,
-      totalOrders: rows.length,
-      platformRevenue: round2(revenue),
+      ordersToday: orders.today,
+      totalOrders: orders.total,
+      liveOrders: orders.live,
+      platformRevenue: round2(Number(orders.revenue)),
       stores: (stores || []).length,
       suspended: (stores || []).filter((s) => s.status === 'suspended').length,
       paymentsToVerify: awaitingPayments || 0,
@@ -106,6 +100,7 @@ async function listStores(req, res) {
 
     const stores = (rows || []).map((m) => ({
       ...m,
+      canEditOwner: Boolean(m.owner_id) && canEditOwner(req),
       ownerEmail: m.owner_id ? emails.get(m.owner_id) || null : null,
       credit: creditView(m),
     }));
@@ -327,67 +322,25 @@ async function createStoreImageUploadUrl(req, res) {
 // admin-chosen permanent password (see setMerchantOwner for the rationale).
 async function setStoreOwner(req, res) {
   try {
-    const email = String(req.body.email || '').trim().toLowerCase();
-    if (!email) return res.status(400).json({ error: 'email is required' });
-
-    const password = String(req.body.password || '');
-    const pwError = passwordError(password);
-    if (pwError) return res.status(400).json({ error: pwError });
-
-    const store = await shopRepository.loadStore(req.params.id);
-    if (!store) return res.status(404).json({ error: 'Store not found' });
-    if (store.owner_id) {
-      return res.status(409).json({
-        error: 'This store already has an owner account linked. Unlink it first to change it.',
-      });
+    const result = await provisionOwner('shop', req.params.id, req.body);
+    if (result.error) {
+      const { status, ...failure } = result;
+      return res.status(status).json(failure);
     }
+    const { ownerId, email, reusedExistingAccount } = result;
 
-    // Never point this flow at a staff account — see lib/merchantOwner.js.
-    const { error: guardErr, status: guardStatus, profile: existingProfile } =
-      await resolveOwnerProfile(email);
-    if (guardErr) return res.status(guardStatus).json({ error: guardErr });
-
-    let ownerId = null;
-    let reusedExistingAccount = false;
-    if (existingProfile) {
-      const existingUser = await authRepository.getUserById(existingProfile.id);
-      if (!existingUser) return res.status(409).json({ error: 'Account is not available for linking.' });
-      ownerId = existingProfile.id;
-      reusedExistingAccount = true;
-      await authRepository.updatePassword(ownerId, await hashPassword(password));
-      await authRepository.setDisabled(ownerId, false);
-    } else {
-      if (await authRepository.getUserByEmail(email)) {
-        return res.status(409).json({ error: 'An account with this email exists but could not be linked. Please check the address.' });
-      }
-      const created = await authRepository.createUser({ email, passwordHash: await hashPassword(password) });
-      ownerId = created.id;
-    }
-
-    // The merchant role is granted ONLY here and in its food twin — it is not
-    // self-selectable at signup (handbook §13.3.4).
-    await profileRepository.upsertProfile({
-      id: ownerId,
-      role: 'merchant',
-      email,
-      full_name: req.body.full_name || null,
-      mobile_number: req.body.phone || null,
-    });
-    await shopRepository.linkStoreOwner(store.id, ownerId);
-
-    // Audit meta carries WHO was linked, never the password.
     logAudit({
       actorId: req.adminId,
       action: 'admin_shop_owner_linked',
       resourceType: 'merchant',
-      resourceId: store.id,
+      resourceId: req.params.id,
       meta: { owner_id: ownerId, email, reused_existing_account: reusedExistingAccount },
     });
 
     return res.status(201).json({
       ownerId,
       email,
-      storeId: store.id,
+      storeId: req.params.id,
       reusedExistingAccount,
     });
   } catch (err) {
@@ -670,7 +623,7 @@ async function listOrders(req, res) {
     const merchantId = filtersObj.merchant_id || req.query.merchant_id;
 
     const result = await shopRepository.listOrders({
-      page,
+      offset,
       limit,
       sortBy,
       sortOrder,
@@ -680,15 +633,23 @@ async function listOrders(req, res) {
       filters: filtersObj,
     });
 
-    const rows = result.data;
+    const rows = result.rows;
 
     // Transform to match the expected format
-    const orders = (rows || []).map((o) => {
-      const delivery = Array.isArray(o.deliveries) ? o.deliveries[0] : o.deliveries;
+    const orders = await Promise.all(rows.map(async o => {
+      let proofUrl = null;
+      if (o.receipt_path?.startsWith(o.order_code + '/')) {
+        try {
+          proofUrl = await createProofDownloadUrl(o.receipt_path);
+        } catch {
+          console.warn('Could not prepare shop receipt preview');
+        }
+      }
       const subtotal = round2(Number(o.subtotal));
       const markup = round2(Number(o.platform_margin_total));
       return {
         orderCode: o.order_code,
+        proofUrl,
         date: o.created_at,
         store: o.merchants ? o.merchants.name : null,
         subtotal,
@@ -703,16 +664,17 @@ async function listOrders(req, res) {
         paymentStatus: o.payment_status,
         collectedBy: o.payment_method === 'cash' ? 'cash_rider' : 'platform_online',
         status: o.status,
-        merchantId: o.merchant_id,
+        driverId: o.shop_deliveries?.driver_id,
+        merchantId: o.merchants?.id,
         customerName: o.profiles ? o.profiles.full_name : null,
-        items: o.order_items || [],
+        items: o.shop_order_items || [],
         createdAt: o.created_at,
       };
-    });
+    }));
 
     return res.json({
       data: orders,
-      pagination: result.pagination,
+      pagination: { total: result.total, page, limit, totalPages: Math.ceil(result.total / limit) },
       sort: { sortBy, sortOrder },
       filters: filtersObj,
     });
@@ -980,6 +942,8 @@ async function getSettlement(req, res) {
     if (!from || !to || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
       return res.status(400).json({ error: 'from and to dates are required' });
     }
+    if (to < from) return res.status(400).json({ error: 'Invalid settlement range' });
+    if (/^\d{4}-\d{2}-\d{2}$/.test(req.query.to)) to.setUTCHours(23, 59, 59, 999);
     if ((to - from) / 86400000 > 400) {
       return res.status(422).json({ error: 'Please choose a range of 400 days or less' });
     }
@@ -1020,6 +984,7 @@ async function getSettlement(req, res) {
           acc.refundedAmount = round2(acc.refundedAmount + o.total);
           return acc;
         }
+        if (o.paymentStatus !== 'paid') return acc;
         if (o.collectedBy === 'cash_rider') {
           acc.cashCollectedByRider = round2(acc.cashCollectedByRider + o.total);
           acc.cashStorePayout = round2(acc.cashStorePayout + o.storePayout);
