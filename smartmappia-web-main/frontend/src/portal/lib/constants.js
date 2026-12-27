@@ -34,9 +34,9 @@ export function vatLabel(rate) {
 }
 
 // Fare model (mirrors backend lib/fare.js): flat base + 3.75% service fee,
-// then 15% VAT on top. `fareTotal` is the ex-VAT fare that gets stored as
+// then 12% VAT on top. `fareTotal` is the ex-VAT fare that gets stored as
 // bookings.fare_amount; `total` is what the passenger pays.
-export const FARE_BASE = 100;
+export const FARE_BASE = 1709;
 export const SERVICE_FEE_RATE = 0.0375;
 
 export function fareBreakdown() {
@@ -182,11 +182,11 @@ export const CANCELLABLE = [
 
 // Business rules mirrored from backend lib/foodMoney.js for DISPLAY ONLY —
 // the server re-validates all of them at checkout/accept.
-export const FOOD_MIN_ORDER = 30;
-export const FOOD_DELIVERY_FEE = 10;
+export const FOOD_MIN_ORDER = 513;
+export const FOOD_DELIVERY_FEE = 171;
 export const FOOD_RADIUS_KM = 15;
-export const MERCHANT_CREDIT_LIMIT = 300;
-export const MERCHANT_CREDIT_ALERT = 240; // 80% of the 300 PHP limit
+export const MERCHANT_CREDIT_LIMIT = 5127;
+export const MERCHANT_CREDIT_ALERT = 4101.6; // 80% of the 5,127 PHP limit
 
 // Currency shown as `₱30.00` consistently across the food screens.
 export function fmtSAR(amount) {
@@ -335,8 +335,8 @@ export const FOOD_PAYMENT_METHODS = {
 // Business rules mirrored from backend lib/shopMoney.js for DISPLAY ONLY —
 // the server re-validates all of them at checkout/accept. The credit limit
 // is shared with food (one credit model, one set of columns).
-export const SHOP_MIN_ORDER = 50;
-export const SHOP_DELIVERY_FEE = 15;
+export const SHOP_MIN_ORDER = 855;
+export const SHOP_DELIVERY_FEE = 256;
 export const SHOP_RADIUS_KM = 15;
 
 export const SHOP_ORDER_STATUS = {
@@ -434,4 +434,12 @@ export const AVAILABILITY = {
 
 export function availabilityMeta(band) {
   return AVAILABILITY[band] || AVAILABILITY.in_stock;
+}
+
+export function isWorkOnlyRole(role) {
+  return role === 'driver' || role === 'merchant' || role === 'admin';
+}
+
+export function isCartFlow(pathname) {
+  return /^\/(food|shop)\/(cart|checkout)\/?$/i.test(pathname);
 }

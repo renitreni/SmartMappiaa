@@ -1,14 +1,14 @@
 // ---------------------------------------------------------------------
 // MVP fare model:
-//   Airport Pick & Drop — flat SAR 100 base, plus a 3.75% service fee,
-//   plus a distance surcharge past the free radius, plus 15% KSA VAT.
+//   Airport Pick & Drop — flat PHP 1,709 base, plus a 3.75% service fee,
+//   plus a distance surcharge past the free radius, plus 12% VAT.
 //
-//     base        = SAR 100.00
-//     service fee = 3.75% of base = SAR 3.75
-//     amount      = SAR 103.75   <- fare snapshot (bookings.fare_amount)
-//     surcharge   = SAR   1.25   <- e.g. a 20 km trip (bookings.distance_surcharge)
-//     VAT (15%)   = SAR  15.75
-//     totalAmount = SAR 120.75   <- what the passenger pays
+//     base        = PHP 1,709.00
+//     service fee = 3.75% of base = PHP 64.09
+//     amount      = PHP 1,773.09   <- fare snapshot (bookings.fare_amount)
+//     surcharge   = PHP    21.35   <- e.g. a 20 km trip (bookings.distance_surcharge)
+//     VAT (12%)   = PHP   215.33
+//     totalAmount = PHP 2,009.77   <- what the passenger pays
 //
 // `amount` is the EX-VAT fare and stays the commission base: lib/ledger.js
 // computeLedger() splits it between driver and platform. VAT is the
@@ -34,7 +34,7 @@
 const { vatFor } = require('./vat');
 const { surchargeFor } = require('./deliveryPricing');
 
-const FARE_BASE = 100;
+const FARE_BASE = 1709;
 const SERVICE_FEE_RATE = 0.0375; // 3.75%
 const CURRENCY = 'PHP';
 

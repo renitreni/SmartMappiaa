@@ -22,6 +22,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState(null);
+  const [signingIn, setSigningIn] = useState(false);
   const [loading, setLoading] = useState(true);
   const syncedFor = useRef(null);
   const navigate = useNavigate();
@@ -125,6 +126,7 @@ export function AuthProvider({ children }) {
     isSuperAdmin: !!profile?.isSuperAdmin,
     driverApproved: !!profile?.driverApproved,
     loading,
+    signingIn,
 
     async signUp(email, password, details) {
       // Create the account server-side (email pre-confirmed) so there's no
@@ -143,12 +145,17 @@ export function AuthProvider({ children }) {
     },
 
     async signIn(email, password) {
-      const data = await api.authLogin({ email, password });
-      // Only past the throws: a failed attempt is not a sign-in, and
-      // recording one would put a login in the log that never happened.
-      pendingLoginRecord.current = true;
-      setSessionToken(data.token);
-      setSession({ user: data.user });
+      setSigningIn(true);
+      try {
+        const data = await api.authLogin({ email, password });
+        // Only past the throws: a failed attempt is not a sign-in, and
+        // recording one would put a login in the log that never happened.
+        pendingLoginRecord.current = true;
+        setSessionToken(data.token);
+        setSession({ user: data.user });
+      } finally {
+        setSigningIn(false);
+      }
     },
 
     async signOut() {

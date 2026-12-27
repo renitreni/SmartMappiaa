@@ -1,3 +1,5 @@
+import MinimumProgress from '../components/MinimumProgress';
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Ecommerce — cart: /shop/cart?s=<storeId>
 //
@@ -6,11 +8,11 @@
 // totals on screen are always the server's, never arithmetic done here.
 // ---------------------------------------------------------------------
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag, AlertTriangle } from 'lucide-react';
 import { api } from '../lib/api';
 import { fmtSAR, availabilityMeta, TONE_CLASSES } from '../lib/constants';
-import { PortalShell, Card, Spinner, btnPrimary } from '../components/ui';
+import { PortalShell, Card, btnPrimary } from '../components/ui';
 
 const MAX_QTY = 50;
 
@@ -64,9 +66,15 @@ export default function ShopCartPage() {
   const [params] = useSearchParams();
   const storeId = params.get('s') || '';
   const navigate = useNavigate();
+  const { state } = useLocation();
+  function goBack() {
+    if (state?.fromCartMenu) navigate(-1);
+    else navigate('/home', { replace: true });
+  }
   const [cart, setCart] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const waiting = useLoadingGate(loading && !error) && !error;
   const [busyId, setBusyId] = useState(null);
 
   const load = useCallback(() => {
@@ -74,14 +82,15 @@ export default function ShopCartPage() {
       setLoading(false);
       return;
     }
-    api
-      .shopCart(storeId)
-      .then((c) => {
-        setCart(c);
-        setError(null);
-      })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
+    let active = true;
+    setError(null);
+    setLoading(true);
+    api.shopCart(storeId).catch(() => null).then(data => {
+      if (!active) return;
+      setCart(data ?? { items: [] });
+      setLoading(false);
+    });
+    return () => { active = false; };
   }, [storeId]);
 
   useEffect(load, [load]);
@@ -110,12 +119,10 @@ export default function ShopCartPage() {
     }
   }
 
-  if (loading) {
+  if (waiting || loading) {
     return (
       <PortalShell title="Your cart">
-        <div className="flex justify-center py-16">
-          <Spinner className="!w-8 !h-8" />
-        </div>
+        <ScreenSkeleton kind="cart" />
       </PortalShell>
     );
   }
@@ -124,7 +131,7 @@ export default function ShopCartPage() {
 
   if (!storeId || items.length === 0) {
     return (
-      <PortalShell title="Your cart" onBack={() => navigate('/shop')}>
+      <PortalShell title="Your cart" onBack={goBack}>
         <Card className="p-8 text-center">
           <ShoppingBag className="w-8 h-8 text-brand-grey/40 mx-auto mb-3" />
           <p className="font-bold text-brand-black">Your cart is empty</p>
@@ -138,13 +145,14 @@ export default function ShopCartPage() {
   }
 
   return (
-    <PortalShell title="Your cart" onBack={() => navigate(`/shop/s/${storeId}`)}>
+    <PortalShell title="Your cart" onBack={goBack}>
       {error && (
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
           {error}
         </div>
       )}
 
+      <div className="checkout-grid">
       <div className="space-y-3 mb-5">
         {items.map((line) => {
           const meta = availabilityMeta(line.availability);
@@ -164,7 +172,7 @@ export default function ShopCartPage() {
                   <p className="text-xs text-brand-grey mt-0.5">
                     {[line.variantLabel, line.brand, line.unit].filter(Boolean).join(' · ')}
                   </p>
-                  <div className="flex items-center justify-between mt-2 gap-2">
+                  <div className="flex flex-wrap items-center justify-between mt-2 gap-2">
                     <QtyControl
                       value={line.quantity}
                       onChange={(q) => changeQty(line, q)}
@@ -205,27 +213,29 @@ export default function ShopCartPage() {
         })}
       </div>
 
+      <aside>
       <Card className="p-4 space-y-2 text-sm">
         <div className="flex justify-between">
           <span className="text-brand-grey">Subtotal</span>
-          <span className="font-bold">{fmtSAR(cart.subtotal)}</span>
+          <span className="font-bold"><span className="inline-block price-change" key={cart.subtotal}>{fmtSAR(cart.subtotal)}</span></span>
         </div>
         <div className="flex justify-between">
           <span className="text-brand-grey">Delivery</span>
-          <span className="font-bold">{fmtSAR(cart.deliveryFee)}</span>
+          <span className="font-bold"><span className="inline-block price-change" key={cart.deliveryFee}>{fmtSAR(cart.deliveryFee)}</span></span>
         </div>
         {cart.vatAmount != null && (
           <div className="flex justify-between">
             <span className="text-brand-grey">VAT ({Math.round((cart.vatRate || 0) * 100)}%)</span>
-            <span className="font-bold">{fmtSAR(cart.vatAmount)}</span>
+            <span className="font-bold"><span className="inline-block price-change" key={cart.vatAmount}>{fmtSAR(cart.vatAmount)}</span></span>
           </div>
         )}
         <div className="flex justify-between pt-2 border-t border-brand-border">
           <span className="font-black text-brand-black">Total</span>
-          <span className="font-black text-brand-orange">{fmtSAR(cart.total)}</span>
+          <span className="font-black text-brand-orange"><span className="inline-block price-change" key={cart.total}>{fmtSAR(cart.total)}</span></span>
         </div>
       </Card>
 
+      <MinimumProgress cart={cart} />
       {!cart.meetsMinimum && (
         <p className="mt-3 text-sm text-amber-700 font-medium text-center">
           Add {fmtSAR(cart.shortfall)} more to reach the {fmtSAR(cart.minOrder)} minimum.
@@ -233,12 +243,14 @@ export default function ShopCartPage() {
       )}
 
       <button
-        onClick={() => navigate(`/shop/checkout?s=${storeId}`)}
+        onClick={() => navigate(`/shop/checkout?s=${storeId}`, { state: { fromCart: true } })}
         disabled={!cart.meetsMinimum || cart.hasBlockingLine}
         className={btnPrimary + ' w-full mt-4 disabled:opacity-50'}
       >
         Go to checkout
       </button>
+      </aside>
+      </div>
     </PortalShell>
   );
 }

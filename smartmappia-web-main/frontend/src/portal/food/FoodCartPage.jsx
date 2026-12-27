@@ -1,12 +1,14 @@
+import MinimumProgress from '../components/MinimumProgress';
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Food Delivery — cart: /food/cart?m=<merchantId>
-// Quantity steppers + totals, and THE 30 SAR minimum gate: below the
+// Quantity steppers + totals, and THE ₱513 minimum gate: below the
 // minimum the checkout button is disabled and an inline message shows
 // exactly how much more to add. (The backend re-enforces this at
 // checkout — this is the friendly first line.)
 // ---------------------------------------------------------------------
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingCart, AlertCircle, ArrowRight } from 'lucide-react';
 import { api } from '../lib/api';
 import { fmtSAR, vatLabel } from '../lib/constants';
@@ -81,15 +83,27 @@ function QtyControl({ line, busy, onChange }) {
 
 export default function FoodCartPage() {
   const navigate = useNavigate();
+  const { state } = useLocation();
+  function goBack() {
+    if (state?.fromCartMenu) navigate(-1);
+    else navigate('/home', { replace: true });
+  }
   const [params] = useSearchParams();
   const merchantId = params.get('m');
   const [cart, setCart] = useState(null);
   const [error, setError] = useState(null);
+  const waiting = useLoadingGate(!cart && !error) && !error;
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
     if (!merchantId) return;
-    api.foodCart(merchantId).then(setCart).catch((e) => setError(e.message));
+    let active = true;
+    setError(null);
+    setCart(null);
+    api.foodCart(merchantId).catch(() => null).then(data => {
+      if (active) setCart(data ?? { items: [] });
+    });
+    return () => { active = false; };
   }, [merchantId]);
 
   async function changeQty(line, quantity) {
@@ -119,7 +133,7 @@ export default function FoodCartPage() {
   // No merchant in the URL -> nothing to show but a path back to browsing.
   if (!merchantId) {
     return (
-      <PortalShell title="Your cart" onBack={() => navigate('/food')}>
+      <PortalShell title="Your cart" onBack={goBack}>
         <Card className="p-10 text-center max-w-md mx-auto">
           <ShoppingCart className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
           <p className="font-bold text-brand-dark">Your cart is empty</p>
@@ -135,19 +149,19 @@ export default function FoodCartPage() {
   const meetsMin = !!cart?.meetsMinimum;
 
   return (
-    <PortalShell title="Your cart" onBack={() => navigate(`/food/r/${merchantId}`)}>
-      <div className="max-w-2xl mx-auto pb-28">
+    <PortalShell title="Your cart" onBack={goBack}>
+      <div className="food-basket mx-auto pb-28">
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
             {error}
           </div>
         )}
 
-        {!cart && !error && (
-          <div className="flex justify-center py-20"><Spinner className="!w-8 !h-8" /></div>
+        {waiting && (
+          <ScreenSkeleton kind="cart" />
         )}
 
-        {cart && items.length === 0 && (
+        {!waiting && cart && items.length === 0 && (
           <Card className="p-10 text-center">
             <ShoppingCart className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
             <p className="font-bold text-brand-dark">Your cart is empty</p>
@@ -156,8 +170,9 @@ export default function FoodCartPage() {
           </Card>
         )}
 
-        {cart && items.length > 0 && (
-          <>
+        {!waiting && cart && items.length > 0 && (
+          <div className="checkout-grid">
+            <div>
             <Card className="divide-y divide-brand-border mb-4">
               {items.map((line) => (
                 <div key={line.id} className="p-4 flex flex-wrap sm:flex-nowrap items-center gap-3">
@@ -199,10 +214,12 @@ export default function FoodCartPage() {
               </div>
             )}
 
-            <Card className="p-5 space-y-2 text-sm">
+            </div>
+            <aside>
+            <div className="sm-peach p-5 space-y-2 text-sm">
               <div className="flex justify-between">
                 <span className="text-brand-grey">Subtotal</span>
-                <span className="font-bold tabular-nums">{fmtSAR(cart.subtotal)}</span>
+                <span className="font-mono font-bold tabular-nums"><span className="inline-block price-change" key={cart.subtotal}>{fmtSAR(cart.subtotal)}</span></span>
               </div>
               <div className="flex justify-between">
                 <span className="text-brand-grey">Delivery charge</span>
@@ -210,7 +227,7 @@ export default function FoodCartPage() {
               </div>
               <div className="flex justify-between">
                 <span className="text-brand-grey">{vatLabel(cart.vatRate)}</span>
-                <span className="font-bold tabular-nums">{fmtSAR(cart.vatAmount)}</span>
+                <span className="font-mono font-bold tabular-nums"><span className="inline-block price-change" key={cart.vatAmount}>{fmtSAR(cart.vatAmount)}</span></span>
               </div>
               <div className="flex justify-between pt-2 border-t border-brand-border">
                 <span className="font-bold text-brand-dark">Total</span>
@@ -218,9 +235,9 @@ export default function FoodCartPage() {
                   {fmtSAR(cart.total)}
                 </span>
               </div>
-            </Card>
+            </div>
 
-            {/* THE 30 SAR minimum gate */}
+            {/* THE ₱513 minimum gate */}
             {!meetsMin && (
               <div className="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
@@ -234,7 +251,8 @@ export default function FoodCartPage() {
                 </div>
               </div>
             )}
-          </>
+          </aside>
+          </div>
         )}
       </div>
 
@@ -248,12 +266,12 @@ export default function FoodCartPage() {
             <button
               type="button"
               disabled={!meetsMin || hasUnavailable}
-              onClick={() => navigate(`/food/checkout?m=${merchantId}`)}
+              onClick={() => navigate(`/food/checkout?m=${merchantId}`, { state: { fromCart: true } })}
               className={btnPrimary + ' flex-1'}
               title={!meetsMin ? `Minimum order is ${fmtSAR(cart.minOrder)}` : undefined}
             >
               {meetsMin ? (
-                <>Checkout · {fmtSAR(cart.total)} <ArrowRight className="w-4 h-4" /></>
+                <>Checkout · <span className="inline-block price-change" key={cart.total}>{fmtSAR(cart.total)}</span> <ArrowRight className="w-4 h-4" /></>
               ) : (
                 <>Add {fmtSAR(cart.shortfall)} more to checkout</>
               )}

@@ -1,3 +1,5 @@
+import { SheetHandle, confirmAddition } from '../components/OrderMotion';
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Food Delivery — restaurant menu: /food/r/:id
 // A branded storefront: the page dresses itself in the restaurant's own
@@ -94,7 +96,7 @@ function CategoryScroller({ categories, activeCat, onSelect, brand }) {
   }, [activeCat]);
 
   return (
-    <div className="sticky top-14 sm:top-16 z-20 -mx-3 sm:-mx-4 md:-mx-6 mb-4 sm:mb-5 py-2 bg-brand-muted/95 backdrop-blur-md border-b border-brand-border/60">
+    <div className="md:sticky md:top-16 z-20 -mx-3 sm:-mx-4 md:-mx-6 mb-4 sm:mb-5 py-2 bg-brand-muted/95 backdrop-blur-md border-b border-brand-border/60">
       <div className="px-3 sm:px-4 md:px-6 flex items-center gap-2">
         <div
           ref={scrollerRef}
@@ -260,11 +262,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
   const unitPrice = hasSizes ? Number(selected?.price ?? sizes[0]?.price) : Number(item.price);
   const total = unitPrice * qty;
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+
 
   return (
     <motion.div
@@ -495,6 +493,7 @@ export default function RestaurantPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [cart, setCart] = useState(null);
+  const waiting = useLoadingGate(!data && !error) && !error;
   const [activeCat, setActiveCat] = useState('all');
   const [addingId, setAddingId] = useState(null);
   const [addError, setAddError] = useState(null);
@@ -546,7 +545,7 @@ export default function RestaurantPage() {
     api.foodCart(id).then(setCart).catch(() => {});
   }, [id, session]);
 
-  async function addToCart(item, { size = null, quantity = 1 } = {}) {
+  async function addToCart(item, { origin, size = null, quantity = 1 } = {}) {
     if (!session) {
       navigate(`/login?next=${encodeURIComponent(`/food/r/${id}`)}`);
       return;
@@ -558,6 +557,7 @@ export default function RestaurantPage() {
     try {
       setCart(await api.foodCartAdd({ menu_item_id: item.id, quantity, ...(size ? { size } : {}) }));
       setToast({ id: Date.now(), name: item.name });
+      confirmAddition(origin, item.image_url);
       setDetailItem(null);
     } catch (err) {
       setAddError(err.message);
@@ -613,10 +613,8 @@ export default function RestaurantPage() {
         </div>
       )}
 
-      {!data && !error && (
-        <div className="flex justify-center py-20">
-          <Spinner className="!w-8 !h-8" />
-        </div>
+      {waiting && (
+        <ScreenSkeleton kind="menu" />
       )}
 
       {data && !error && (

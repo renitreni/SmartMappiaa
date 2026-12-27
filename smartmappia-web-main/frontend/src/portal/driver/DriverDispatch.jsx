@@ -45,12 +45,12 @@ function OfferCard({ offer, busy, onAccept, onDecline }) {
   const job = offer.food || offer.shop;
   const pickupNoun = offer.kind === 'shop' ? 'Store' : 'Restaurant';
   return (
-    <Card className="p-4 border-2 border-brand-orange/60 shadow-lg shadow-brand-orange/10 mb-4">
+    <div className="sm-peach p-4 mb-4 shadow-[0_6px_24px_rgba(17,24,39,0.07)]">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <Badge tone="amber">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold rounded-full px-3 py-1 bg-brand-peach2 text-brand-rust">
           {isDelivery ? <Bike className="w-3.5 h-3.5" /> : null}
           {isDelivery ? 'New delivery offer' : 'New ride offer'}
-        </Badge>
+        </span>
         <Countdown expiresAt={offer.expiresAt} />
       </div>
 
@@ -92,19 +92,19 @@ function OfferCard({ offer, busy, onAccept, onDecline }) {
       )}
 
       <div className="flex gap-2 mt-4">
-        <button type="button" disabled={busy} onClick={() => onAccept(offer)} className={btnPrimary + ' flex-1 !py-3'}>
-          {busy ? <Spinner className="!border-white/40 !border-t-white" /> : <><Check className="w-4 h-4" /> Accept</>}
-        </button>
         <button
           type="button"
           disabled={busy}
           onClick={() => onDecline(offer)}
-          className={btnGhost + ' !py-3 !text-red-600 !border-red-200 hover:!bg-red-50'}
+          className={btnGhost + ' flex-1 !py-3 !border-0'}
         >
-          <X className="w-4 h-4" /> Pass
+          <X className="w-4 h-4" /> Decline
+        </button>
+        <button type="button" disabled={busy} onClick={() => onAccept(offer)} className={btnPrimary + ' flex-[1.3] !py-3'}>
+          {busy ? <Spinner className="!border-white/40 !border-t-white" /> : <><Check className="w-4 h-4" /> Accept</>}
         </button>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -126,8 +126,8 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
 
   return (
     <Card className="p-4 mb-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="font-mono font-bold text-brand-dark">{delivery.orderCode}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="min-w-0 font-mono text-sm font-bold text-brand-dark break-all">{delivery.orderCode}</p>
         <Badge tone={enRoute ? 'blue' : 'amber'}>
           {enRoute ? 'Delivering' : `Waiting at ${pickupNoun}`}
         </Badge>

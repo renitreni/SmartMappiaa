@@ -46,6 +46,7 @@ const BADGE_OPTIONS = [
 
 export default function MerchantForm({
   initial,
+  onboarding = false,
   onSave,
   onCancel,
   busy,
@@ -92,6 +93,7 @@ export default function MerchantForm({
     <form onSubmit={submit} className="space-y-3">
       <Field label={`${noun} name`}>
         <input
+          maxLength={noun === "Store" ? 160 : 120}
           value={form.name}
           onChange={set('name')}
           className={inputClass}
@@ -109,17 +111,16 @@ export default function MerchantForm({
             placeholder={categoryPlaceholder}
           />
         </Field>
-        <Field label="Logo / photo">
-          {renderLogo
-            ? renderLogo(form.logo_url || '', (url) =>
-                setForm((f) => ({ ...f, logo_url: url || '' }))
-              )
-            : null}
-        </Field>
+        {renderLogo && (
+          <Field label="Logo / photo">
+            {renderLogo(form.logo_url || '', (url) => setForm((f) => ({ ...f, logo_url: url || '' })))}
+          </Field>
+        )}
       </div>
 
       <div>
         <LocationPicker
+          mapSearch
           label={`${noun} location (pickup point for riders)`}
           placeholder={`Search the ${lower}'s street, district, or name`}
           address={form.address || ''}
@@ -168,30 +169,33 @@ export default function MerchantForm({
         </select>
       </Field>
 
-      <label className="flex items-center gap-2 text-sm font-bold text-brand-dark cursor-pointer">
-        <input
-          type="checkbox"
-          checked={!!form.is_active}
-          onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
-          className="w-4 h-4 accent-[#FF7E21]"
-        />
-        Listed (visible to customers) — keep off until the catalogue is imported
-      </label>
-      <label className="flex items-center gap-2 text-sm font-bold text-brand-dark cursor-pointer">
-        <input
-          type="checkbox"
-          checked={!!form.is_featured}
-          onChange={(e) => setForm((f) => ({ ...f, is_featured: e.target.checked }))}
-          className="w-4 h-4 accent-[#FF7E21]"
-        />
-        Feature on the homepage — needs a logo, a map pin, and Listed on
-      </label>
-
+      {!onboarding && (
+        <>
+          <label className="flex items-center gap-2 text-sm font-bold text-brand-dark cursor-pointer">
+            <input
+              type="checkbox"
+              checked={!!form.is_active}
+              onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
+              className="w-4 h-4 accent-[#FF7E21]"
+            />
+            Listed (visible to customers) — keep off until the catalogue is imported
+          </label>
+          <label className="flex items-center gap-2 text-sm font-bold text-brand-dark cursor-pointer">
+            <input
+              type="checkbox"
+              checked={!!form.is_featured}
+              onChange={(e) => setForm((f) => ({ ...f, is_featured: e.target.checked }))}
+              className="w-4 h-4 accent-[#FF7E21]"
+            />
+            Feature on the homepage — needs a logo, a map pin, and Listed on
+          </label>
+        </>
+      )}
       <div className="flex gap-2 pt-1">
         <button type="submit" disabled={busy} className={btnPrimary + ' flex-1'}>
           {busy ? <Spinner className="!border-white/40 !border-t-white" /> : `Save ${lower}`}
         </button>
-        <button type="button" onClick={onCancel} className={btnGhost}>
+        <button type="button" disabled={busy} onClick={onCancel} className={btnGhost}>
           Cancel
         </button>
       </div>

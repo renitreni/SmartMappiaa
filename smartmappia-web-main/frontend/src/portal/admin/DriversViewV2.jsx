@@ -170,7 +170,7 @@ function DriverDocsPanel({ driverId, onReviewed }) {
     <div className="space-y-2 mt-4 p-4 bg-brand-muted rounded-xl">
       <p className="font-bold text-brand-black mb-2">Documents</p>
       {docs.map((doc) => {
-        const Icon = DOC_ICONS[doc.doc_type];
+        const Icon = DOC_ICONS[doc.doc_type] || FileText;
         return (
           <div key={doc.id} className="flex items-center justify-between p-3 bg-white rounded-lg border">
             <div className="flex items-center gap-3">
@@ -182,8 +182,8 @@ function DriverDocsPanel({ driverId, onReviewed }) {
           </div>
           <div className="flex items-center gap-2">
             <Pill tone={docStatus(doc.status).tone}>{docStatus(doc.status).label}</Pill>
-            {doc.downloadUrl && (
-              <a href={doc.downloadUrl} target="_blank" rel="noreferrer" className="text-xs text-brand-orange hover:underline">View</a>
+            {(doc.url || doc.downloadUrl) && (
+              <a href={(doc.url || doc.downloadUrl)} target="_blank" rel="noreferrer" className="text-xs text-brand-orange hover:underline">View</a>
             )}
             {doc.status !== 'verified' && (
               <button onClick={() => handleReview(doc.id, 'verified')} className="px-3 py-1 text-xs font-bold bg-emerald-100 text-emerald-700 rounded hover:bg-emerald-200">Verify</button>
@@ -199,10 +199,22 @@ function DriverDocsPanel({ driverId, onReviewed }) {
   );
 }
 
-export default function DriversViewV2() {
-  const [filter, setFilter] = useState('pending');
+export default function DriversViewV2({ scope, setScope }) {
+  const filter = FILTERS.some(item => item.id === scope) ? scope : 'pending';
   const [expandedId, setExpandedId] = useState(null);
   const [busyId, setBusyId] = useState(null);
+
+  const [revision, setRevision] = useState(0);
+  const [stats, setStats] = useState(null);
+  const [cash, setCash] = useState(null);
+  useEffect(() => {
+    let active = true;
+    api.adminStats().then(res => { if (active) setStats(res.drivers); })
+      .catch(() => { if (active) setStats(null); });
+    api.adminDriverCash().then(res => { if (active) setCash(res.totalOwed); })
+      .catch(() => { if (active) setCash(null); });
+    return () => { active = false; };
+  }, [revision]);
 
   const columns = useMemo(() => [
     createColumn('id', { header: 'ID', width: '80px', sticky: 'left', className: 'font-mono text-xs' }),
@@ -250,7 +262,7 @@ export default function DriversViewV2() {
         {
           label: 'View Documents',
           icon: FileText,
-          onClick: (row) => setExpandedId(expandedId === row.id ? null : row.id),
+          onClick: (row) => setExpandedId(current => current === row.id ? null : row.id),
         },
       ],
     }),
@@ -279,7 +291,9 @@ export default function DriversViewV2() {
     
     const res = await api.adminDrivers(queryParams);
     return {
-      data: res.data || [],
+      data: res.data.map(row => ({
+        ...row, phone: row.mobile_number || row.whatsapp_number,
+      })),
       pagination: res.pagination,
       sort: res.sort,
       filters: res.filters,
@@ -290,6 +304,7 @@ export default function DriversViewV2() {
     setBusyId(driverId);
     try {
       await api.adminApproveDriver(driverId, approved);
+      setRevision(n => n + 1);
       notifySuccess(approved ? 'Driver approved' : 'Driver approval revoked');
     } catch {
       notifyError('Failed to update approval');
@@ -307,9 +322,9 @@ export default function DriversViewV2() {
     <div className="space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <StatCard icon={UserPlus} label="Waiting" value={0} hint="Need review" accent="amber" />
-        <StatCard icon={UserCheck} label="Approved" value={0} hint="Can take rides" accent="green" />
-        <StatCard icon={Wallet} label="Cash Owed" value={money(0)} hint="To collect" accent="orange" />
+        <StatCard icon={UserPlus} label="Waiting" value={stats?.pending ?? '\u2014'} hint="Need review" accent="amber" />
+        <StatCard icon={UserCheck} label="Approved" value={stats?.approved ?? '\u2014'} hint="Can take rides" accent="green" />
+        <StatCard icon={Wallet} label="Cash Owed" value={cash == null ? '\u2014' : money(cash)} hint="To collect" accent="orange" />
       </div>
 
       {/* Filter Tabs */}
@@ -318,7 +333,7 @@ export default function DriversViewV2() {
           <button
             key={filterTab.id}
             type="button"
-            onClick={() => setFilter(filterTab.id)}
+            onClick={() => setScope(filterTab.id)}
             className={`snap-start shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${filter === filterTab.id ? 'bg-brand-black text-white border-brand-black' : 'bg-white text-brand-grey border-brand-border'}`}
           >
             <filterTab.icon className="w-4 h-4" />
@@ -331,6 +346,9 @@ export default function DriversViewV2() {
       {/* DataTable */}
       <DataTable
         columns={columns}
+        key={filter}
+        refreshKey={revision}
+        onRowClick={handleRowClick}
         fetchFn={fetchDrivers}
         rowKey="id"
         serverSide={true}
@@ -341,14 +359,16 @@ export default function DriversViewV2() {
         initialFilters={{}}
         showExport={true}
         exportFilename="drivers"
-        filterFields={filterFields}
+        filterFields={filter === 'all' ? filterFields : filterFields.slice(1)}
         maxHeight="70vh"
         emptyMessage={EMPTY[filter].title}
         emptyIcon={EMPTY[filter].icon}
         expandable={true}
         expandedRows={expandedId ? new Set([expandedId]) : new Set()}
         onToggleExpand={(id) => setExpandedId(expandedId === id ? null : id)}
-        renderExpanded={(row) => <DriverDocsPanel driverId={row.id} onReviewed={() => {}} />}
+        renderExpanded={(row) => <div className="p-3"><button className="rounded-lg bg-brand-orange px-4 py-2 font-bold" disabled={busyId !== null} onClick={async () => {
+          if (await confirmAction({ title: row.driver_approved ? 'Revoke driver approval?' : 'Approve driver?', text: row.full_name || row.email })) handleApproval(row.id, !row.driver_approved);
+        }}>{row.driver_approved ? 'Revoke approval' : 'Approve driver'}</button><DriverDocsPanel key={revision} driverId={row.id} onReviewed={() => setRevision(n => n + 1)} /></div>}
       />
     </div>
   );

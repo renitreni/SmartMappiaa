@@ -16,10 +16,10 @@ test('admin dashboard uses grouped PostgreSQL counts and driver aggregates',asyn
 });
 
 test('admin booking pagination uses parameterized optional filters and separate exact count',async(t)=>{
-  const query=t.mock.method(database,'query',async(sql)=>sql.includes('count(*)')?{rows:[{total:11}]}:{rows:[{booking_code:'SM-1'}]});
+  const query=t.mock.method(database,'query',async(sql)=>sql.includes('count(*)')?{rows:[{total:11}]}:{rows:[{booking_code:'AL-1'}]});
   const result=await repository.listBookings({limit:5,offset:10,bookingStatus:'confirmed',paymentStatus:'verified'});
   assert.equal(result.total,11);
-  assert.deepEqual(result.rows,[{booking_code:'SM-1'}]);
+  assert.deepEqual(result.rows,[{booking_code:'AL-1'}]);
   assert.deepEqual(query.mock.calls[0].arguments[1],['confirmed','verified']);
   assert.deepEqual(query.mock.calls[1].arguments[1],['confirmed','verified',5,10]);
   assert.match(query.mock.calls[1].arguments[0],/LIMIT \$3 OFFSET \$4/);
@@ -38,4 +38,23 @@ test('document review updates the document and driver standing in a transaction'
   assert.equal(result.driverApproved,true);
   assert.equal(result.verificationStatus,'approved');
   assert.match(calls[2],/UPDATE public\.profiles SET driver_verification_status/);
+});
+
+test('active ride filter covers the same stages in the count and page queries', async t => {
+  const query = t.mock.method(database, 'query', async sql =>
+    ({ rows: sql.includes('count(*)') ? [{ total: 47 }] : [] }));
+  const result = await repository.listBookings({ filters: { active: true }, limit: 25, offset: 25 });
+  assert.equal(result.total, 47);
+  for (const call of query.mock.calls) {
+    assert.match(call.arguments[0], /booking_status IN \('driver_assigned','driver_on_the_way','arrived','in_progress'\)/);
+  }
+});
+
+test('waiting driver pages retain the false approval filter and cash balance', async t => {
+  const query = t.mock.method(database, 'query', async sql =>
+    ({ rows: sql.includes('count(*)') ? [{ total: 2 }] : [{ cash_owed: '39.40' }] }));
+  const result = await repository.listDrivers({ filters: { driver_approved: false }, limit: 25, offset: 0 });
+  assert.equal(result.total, 2);
+  assert.deepEqual(query.mock.calls[0].arguments[1], [false]);
+  assert.match(query.mock.calls[1].arguments[0], /cash_owed/);
 });

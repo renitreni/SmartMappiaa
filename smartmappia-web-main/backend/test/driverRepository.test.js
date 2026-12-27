@@ -15,7 +15,7 @@ test('available rides are payable, confirmed, and remain unassigned', async (t) 
 });
 
 test('ride claim and status updates are compare-and-swap writes', async (t) => {
-  const query=t.mock.method(database,'query',async()=>({rows:[{booking_code:'SM-1'}]}));
+  const query=t.mock.method(database,'query',async()=>({rows:[{booking_code:'AL-1'}]}));
   await repository.claimRide('ride-1','driver-1');
   await repository.updateRideStatus({booking:{id:'ride-1',driver_ride_status:'accepted'},driverId:'driver-1',status:'on_the_way',bookingStatus:'driver_on_the_way'});
   assert.match(query.mock.calls[0].arguments[0],/assigned_driver_id IS NULL AND booking_status='confirmed'/);

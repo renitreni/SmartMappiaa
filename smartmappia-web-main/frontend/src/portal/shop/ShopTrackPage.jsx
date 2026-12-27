@@ -1,3 +1,4 @@
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Ecommerce — live order tracking: /shop/track/:code
 //
@@ -23,7 +24,9 @@ import {
   SHOP_PAYMENT_METHODS,
   TONE_CLASSES,
 } from '../lib/constants';
-import { PortalShell, Card, Spinner, btnGhost } from '../components/ui';
+import { PortalShell, Card, btnGhost } from '../components/ui';
+import RiderPosition from '../components/RiderPosition';
+import { latestPosition } from '../lib/riderPosition';
 import RoutedRideMap from '../components/RoutedRideMap';
 import EditableContact from '../components/EditableContact';
 import RateDriver from '../components/RateDriver';
@@ -68,6 +71,7 @@ export default function ShopTrackPage() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const waiting = useLoadingGate(!data && !error) && !error;
   // Live rider position. Shop tracking previously drew only the store and the
   // delivery address, so the map was static for the entire delivery even
   // though a rider was moving the whole time.
@@ -81,12 +85,7 @@ export default function ShopTrackPage() {
       .then((d) => {
         setData(d);
         if (d?.rider?.location) {
-          setRiderLive((prev) => {
-            const fresh = d.rider.location;
-            // Keep the newer of poll vs broadcast — they race.
-            if (prev && new Date(prev.at) > new Date(fresh.at)) return prev;
-            return { ...fresh, etaMinutes: d.rider.etaMinutes };
-          });
+          setRiderLive((prev) => latestPosition(prev, d.rider.location, d.rider.etaMinutes));
         }
         setError(null);
       })
@@ -102,7 +101,7 @@ export default function ShopTrackPage() {
   // Bearing derived from two consecutive fixes — the fallback for devices with
   // no compass. The chip's own reading is preferred at render (see `heading`).
   useEffect(() => {
-    if (!riderLive?.lat || !riderLive?.lng) return;
+    if (riderLive?.lat == null || riderLive?.lng == null) return;
     const prev = prevRiderRef.current;
     const cur = { lat: riderLive.lat, lng: riderLive.lng };
     if (prev && (prev.lat !== cur.lat || prev.lng !== cur.lng)) {
@@ -144,7 +143,7 @@ export default function ShopTrackPage() {
     {
       status: (payload) => {
         if (payload && payload.riderLocation) {
-          setRiderLive({ ...payload.riderLocation, etaMinutes: payload.riderEtaMinutes ?? null });
+          setRiderLive((prev) => latestPosition(prev, payload.riderLocation, payload.riderEtaMinutes));
         } else {
           load();
         }
@@ -170,12 +169,10 @@ export default function ShopTrackPage() {
     );
   }
 
-  if (!data) {
+  if (waiting || !data) {
     return (
       <PortalShell title="Track order">
-        <div className="flex justify-center py-16">
-          <Spinner className="!w-8 !h-8" />
-        </div>
+        <ScreenSkeleton kind="track" />
       </PortalShell>
     );
   }
@@ -300,6 +297,7 @@ export default function ShopTrackPage() {
 
       {markers.length > 0 && (
         <Card className="p-0 overflow-hidden mb-4">
+          {realtimeEnabled && <RiderPosition fix={riderLive} />}
           <RoutedRideMap
             markers={markers}
             from={routeFrom}
@@ -318,7 +316,7 @@ export default function ShopTrackPage() {
       {rider && (
         <Card className="p-4 mb-4">
           <p className="text-xs text-brand-grey mb-2">Your rider</p>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-bold text-brand-black">{rider.name || 'Rider'}</p>
             {rider.phone && (
               <div className="flex gap-2">

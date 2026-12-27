@@ -6,7 +6,6 @@ import {
   Check,
   X,
   ExternalLink,
-  Search,
   Bike,
   ArrowLeft,
   FileCheck,
@@ -35,6 +34,7 @@ import { toCsv, downloadCsv } from '../lib/csv';
 
 const FILTERS = [
   { id: 'review', label: 'Needs review', short: 'Review', hint: 'Receipts waiting on you', icon: FileCheck },
+  { id: 'active', label: 'Active rides', icon: ClipboardList },
   { id: 'all', label: 'All', short: 'All', hint: 'Every ride request', icon: ClipboardList },
   { id: 'verified', label: 'Paid', short: 'Paid', hint: 'Payment already verified', icon: CircleCheck },
   { id: 'pending', label: 'Unpaid', short: 'Unpaid', hint: 'Passenger has not paid', icon: Hourglass },
@@ -42,6 +42,7 @@ const FILTERS = [
 
 const EMPTY = {
   review: { title: 'Nothing to review', desc: 'When a passenger uploads a payment receipt, it lands here for you to verify or reject.', icon: FileCheck },
+  active: { title: 'No active rides', icon: ClipboardList },
   all: { title: 'No bookings yet', desc: 'Ride requests will show up here as soon as passengers start booking.', icon: Inbox },
   verified: { title: 'No paid bookings', desc: 'Bookings you verify will appear in this list.', icon: CircleCheck },
   pending: { title: 'No unpaid bookings', desc: 'Passengers who have not sent payment yet will appear here.', icon: Hourglass },
@@ -150,17 +151,17 @@ function DetailPanel({ detail, onClose, onVerify, onReject, busy }) {
             <div><p className="text-xs text-brand-grey">Scheduled</p><p>{new Date(detail.booking.pickup_datetime).toLocaleString()}</p></div>
             <div><p className="text-xs text-brand-grey">Fare</p><p className="font-bold text-brand-orange">{money(detail.booking.fare_amount)}</p></div>
             <div><p className="text-xs text-brand-grey">Payment Method</p><p className="capitalize">{detail.booking.payment_method}</p></div>
-            <div><p className="text-xs text-brand-grey">Payment Status</p><Badge tone={ridePaymentMeta[detail.booking.payment_status]?.tone || 'grey'}>{ridePaymentMeta[detail.booking.payment_status]?.label || detail.booking.payment_status}</Badge></div>
-            <div><p className="text-xs text-brand-grey">Booking Status</p><Badge tone={statusMeta[detail.booking.booking_status]?.tone || 'grey'}>{statusMeta[detail.booking.booking_status]?.label || detail.booking.booking_status}</Badge></div>
+            <div><p className="text-xs text-brand-grey">Payment Status</p><Badge tone={ridePaymentMeta(detail.booking.payment_status, detail.booking.payment_method)?.tone || 'grey'}>{ridePaymentMeta(detail.booking.payment_status, detail.booking.payment_method)?.label || detail.booking.payment_status}</Badge></div>
+            <div><p className="text-xs text-brand-grey">Booking Status</p><Badge tone={statusMeta(detail.booking.booking_status)?.tone || 'grey'}>{statusMeta(detail.booking.booking_status)?.label || detail.booking.booking_status}</Badge></div>
           </div>
           
           <div className="mt-4 p-3 rounded-xl bg-brand-muted">
             <p className="font-bold mb-2">Driver Assignment</p>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-brand-orange/20 flex items-center justify-center">{initials(detail.booking.driver_name)}</div>
+              <div className="w-8 h-8 rounded-full bg-brand-orange/20 flex items-center justify-center">{initials(detail.driver?.full_name)}</div>
               <div>
-                <p className="font-bold">{detail.booking.driver_name || 'Unassigned'}</p>
-                <p className="text-xs text-brand-grey">{detail.booking.driver_phone}</p>
+                <p className="font-bold">{detail.driver?.full_name || 'Unassigned'}</p>
+                <p className="text-xs text-brand-grey">{detail.driver?.mobile_number || detail.driver?.whatsapp_number}</p>
               </div>
             </div>
           </div>
@@ -177,7 +178,7 @@ function DetailPanel({ detail, onClose, onVerify, onReject, busy }) {
           )}
 
           {detail.booking.payment_method === 'cash' ? (
-            <div className="mt-4 p-4 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-sm font-bold flex items-center gap-2">
+            <div className="mt-4 p-4 rounded-xl bg-brand-warm border border-brand-peach2 text-brand-rust text-sm font-bold flex items-center gap-2">
               <Banknote className="w-4 h-4" /> Cash booking — driver collects fare at pickup.
             </div>
           ) : detail.booking.payment_status !== 'verified' ? (
@@ -211,32 +212,34 @@ function FilterTabs({ active, onChange }) {
           className={`snap-start shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${active === filter.id ? 'bg-brand-black text-white border-brand-black' : 'bg-white text-brand-grey border-brand-border'}`}
         >
           <filter.icon className="w-4 h-4" />
-          <span className="sm:hidden">{filter.short}</span>
-          <span className="hidden sm:inline">{filter.label}</span>
+          <span>{filter.label}</span>
         </button>
       ))}
     </div>
   );
 }
 
-export default function BookingsViewV2() {
-  const [filter, setFilter] = useState('review');
+export default function BookingsViewV2({ scope, setScope }) {
+  const filter = FILTERS.some(item => item.id === scope) ? scope : 'review';
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [stats, setStats] = useState({ review: 0, verified: 0, pending: 0, all: 0 });
+  const [stats, setStats] = useState(null);
+  const [revision, setRevision] = useState(0);
+  const refresh = useCallback(() => setRevision(n => n + 1), []);
+  useBroadcast('admin-bookings', { changed: refresh }, realtimeEnabled);
 
-  // Real-time updates
-  useBroadcast('admin', () => setStats(s => ({ ...s, review: s.review + 1 })), realtimeEnabled);
-
-  // Load stats
   useEffect(() => {
-    api.adminStats().then(res => setStats({
-      review: res.totals.needsReview,
-      verified: res.totals.bookings - res.totals.needsReview - res.totals.awaitingPayment,
-      pending: res.totals.awaitingPayment,
-      all: res.totals.bookings,
-    })).catch(() => {});
-  }, []);
+    let active = true;
+    api.adminStats().then(res => {
+      if (active) setStats({
+        review: res.totals.needsReview,
+        verified: res.paymentsByStatus.verified ?? 0,
+        pending: res.totals.awaitingPayment,
+        all: res.totals.bookings,
+      });
+    }).catch(() => { if (active) setStats(null); });
+    return () => { active = false; };
+  }, [revision]);
 
   // Build columns
   const columns = useMemo(() => [
@@ -276,19 +279,13 @@ export default function BookingsViewV2() {
     }),
     createColumn('driver_ride_status', { header: 'Driver Status', width: '140px', render: v => v ? RIDE_STATUS_LABEL[v] || v : '—' }),
     createColumn('created_at', { header: 'Created', type: 'date', format: 'relative', width: '130px' }),
-    createColumn('actions', {
-      header: 'Actions',
-      type: 'actions',
-      width: '100px',
-      sticky: 'right',
-      actions: [], // Actions handled by row click
-    }),
   ], []);
 
   const filterFields = useMemo(() => [
     { key: 'booking_status', label: 'Booking Status', filterType: 'select', options: [
       { value: '', label: 'All' },
-      { value: 'assigned', label: 'Assigned' },
+      { value: 'pending_payment', label: 'Pending payment' },
+      { value: 'confirmed', label: 'Confirmed' },
       { value: 'driver_assigned', label: 'Driver Assigned' },
       { value: 'driver_on_the_way', label: 'On the Way' },
       { value: 'arrived', label: 'Arrived' },
@@ -303,7 +300,7 @@ export default function BookingsViewV2() {
       { value: 'verified', label: 'Verified' },
       { value: 'rejected', label: 'Rejected' },
       { value: 'pending', label: 'Pending' },
-      { value: 'failed', label: 'Failed' },
+      { value: 'rejected', label: 'Rejected' },
       { value: 'refunded', label: 'Refunded' },
     ]},
   ], []);
@@ -312,7 +309,9 @@ export default function BookingsViewV2() {
   const fetchBookings = useCallback(async (params) => {
     const queryParams = { ...params };
     // Apply filter tab as status filter
-    if (filter === 'review') {
+    if (filter === 'active') {
+      queryParams.filters = { ...queryParams.filters, active: true };
+    } else if (filter === 'review') {
       queryParams.filters = { ...queryParams.filters, payment_status: 'proof_uploaded' };
     } else if (filter === 'verified') {
       queryParams.filters = { ...queryParams.filters, payment_status: 'verified' };
@@ -334,7 +333,7 @@ export default function BookingsViewV2() {
     setBusy(true);
     try {
       const res = await api.adminDetail(row.booking_code);
-      setDetail(res.booking);
+      setDetail(res);
     } catch {
       notifyError('Failed to load booking details');
     } finally {
@@ -348,6 +347,7 @@ export default function BookingsViewV2() {
       await api.adminVerify(code);
       notifySuccess('Payment verified');
       setDetail(null);
+      refresh();
     } catch {
       notifyError('Failed to verify payment');
     } finally {
@@ -358,9 +358,10 @@ export default function BookingsViewV2() {
   const handleReject = async (code) => {
     setBusy(true);
     try {
-      await api.adminReject(code, { reason: 'Rejected by admin' });
+      await api.adminReject(code, 'Rejected by admin');
       notifySuccess('Payment rejected');
       setDetail(null);
+      refresh();
     } catch {
       notifyError('Failed to reject payment');
     } finally {
@@ -368,11 +369,7 @@ export default function BookingsViewV2() {
     }
   };
 
-  // Compute counts for filter tabs
-  const counts = useMemo(() => {
-    // These would ideally come from the API response
-    return { review: stats.review, verified: stats.verified, pending: stats.pending, all: stats.all };
-  }, [stats]);
+  const counts = stats ?? { review: '\u2014', verified: '\u2014', pending: '\u2014', all: '\u2014' };
 
   return (
     <div className="space-y-4">
@@ -386,16 +383,15 @@ export default function BookingsViewV2() {
 
       {/* Filter Tabs */}
       <div className="flex items-center gap-3">
-        <FilterTabs active={filter} onChange={setFilter} />
-        <div className="relative w-full xl:w-64 shrink-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey" />
-          {/* Search is handled by DataTable header */}
-        </div>
+        <FilterTabs active={filter} onChange={setScope} />
+
       </div>
 
       {/* DataTable */}
       <DataTable
         columns={columns}
+        key={filter}
+        refreshKey={revision}
         fetchFn={fetchBookings}
         rowKey="booking_code"
         serverSide={true}
@@ -406,7 +402,7 @@ export default function BookingsViewV2() {
         initialFilters={{}}
         showExport={true}
         exportFilename="bookings"
-        filterFields={filterFields}
+        filterFields={filter === 'all' || filter === 'active' ? filterFields : filterFields.slice(0, 1)}
         maxHeight="70vh"
         emptyMessage={EMPTY[filter].title}
         emptyIcon={EMPTY[filter].icon}

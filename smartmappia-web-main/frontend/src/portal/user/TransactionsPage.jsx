@@ -1,3 +1,4 @@
+import { useOrderStatus } from '../components/useOrderStatus';
 // ---------------------------------------------------------------------
 // Transaction Records hub: /transactions  (spec section 6)
 // A complete, unified history of every Food Delivery order and Pick & Drop
@@ -18,6 +19,8 @@ import {
 import { api } from '../lib/api';
 import { useAuth } from '../lib/AuthProvider';
 import {
+  FOOD_ORDER_STATUS,
+  BOOKING_STATUS,
   fmtSAR,
   foodStatusMeta,
   foodPaymentMeta,
@@ -65,6 +68,7 @@ export default function TransactionsPage() {
       return {
         key: `food-${o.order_code}`,
         service: 'food',
+        status: o.status,
         title: o.merchants?.name || 'Food order',
         code: o.order_code,
         date: o.delivered_at || o.created_at,
@@ -85,6 +89,7 @@ export default function TransactionsPage() {
       return {
         key: `ride-${b.booking_code}`,
         service: 'ride',
+        status: b.booking_status,
         title: b.trip_type === 'airport_to_house' ? 'Airport → Home transfer' : 'Home → Airport transfer',
         code: b.booking_code,
         date: b.pickup_datetime || b.created_at,
@@ -107,6 +112,13 @@ export default function TransactionsPage() {
     return tab === 'all' ? all : all.filter((r) => r.service === tab);
   }, [orders, bookings, tab]);
 
+  const statuses = tab === 'ride' ? BOOKING_STATUS : { ...FOOD_ORDER_STATUS };
+  if (tab === 'all') {
+    for (const row of rows) {
+      if (row.service === 'ride') statuses[row.status] = { label: row.statusLabel };
+    }
+  }
+  const { visible, navigation, reset } = useOrderStatus(rows, statuses);
   const loaded = orders != null && bookings != null;
 
   async function onDownload(row) {
@@ -161,20 +173,21 @@ export default function TransactionsPage() {
           </div>
         </Card>
 
-        <div className="flex gap-1 p-1 bg-brand-surface rounded-xl">
+        <div className="sm-seg" role="group" aria-label="Service">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
-              onClick={() => setTab(t.id)}
-              className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors cursor-pointer ${
-                tab === t.id ? 'bg-white text-brand-black shadow-sm' : 'text-brand-grey hover:text-brand-dark'
-              }`}
+              aria-pressed={tab === t.id}
+              onClick={() => { setTab(t.id); reset(); }}
+              className={`cursor-pointer ${tab === t.id ? 'is-on' : ''}`}
             >
               {t.label}
             </button>
           ))}
         </div>
+
+        {loaded && !error && rows.length > 0 && navigation}
 
         {error && (
           <Card className="p-6 text-center">
@@ -197,12 +210,12 @@ export default function TransactionsPage() {
             <ReceiptText className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
             <p className="font-bold text-brand-dark">No transactions yet</p>
             <p className="text-sm text-brand-grey mt-1">
-              Your food orders and airport trips will appear here.
+              Your transactions will appear here.
             </p>
           </Card>
         )}
 
-        {rows.map((row) => {
+        {visible.map((row) => {
           const Icon = row.service === 'food' ? UtensilsCrossed : Plane;
           return (
             <Card key={row.key} className="p-4">
@@ -212,7 +225,7 @@ export default function TransactionsPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-black text-brand-black truncate">{row.title}</p>
-                  <p className="text-xs text-brand-grey font-mono">{row.code}</p>
+                  <p className="text-xs text-brand-grey font-mono break-all">{row.code}</p>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="font-black text-brand-orange tabular-nums">

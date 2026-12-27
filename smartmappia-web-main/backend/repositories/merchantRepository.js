@@ -1,18 +1,19 @@
 'use strict';
 
 const database = require('../lib/database/pool');
+const { config } = require('../lib/config');
 
 async function upsertOwnerMerchant(payload) {
   const { rows } = await database.query(
-    `INSERT INTO public.merchants(owner_id,name,cuisine_type,description,logo_url,address,lat,lng,is_active)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+    `INSERT INTO public.merchants(owner_id,name,cuisine_type,description,logo_url,address,lat,lng,is_active,credit_limit)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
      ON CONFLICT (owner_id) DO UPDATE SET
        name=EXCLUDED.name,cuisine_type=EXCLUDED.cuisine_type,description=EXCLUDED.description,
        logo_url=EXCLUDED.logo_url,address=EXCLUDED.address,lat=EXCLUDED.lat,lng=EXCLUDED.lng,
        updated_at=now()
      RETURNING id,name,cuisine_type,description,logo_url,address,lat,lng,is_active,status`,
     [payload.owner_id,payload.name,payload.cuisine_type,payload.description,payload.logo_url,
-      payload.address,payload.lat,payload.lng,payload.is_active],
+      payload.address,payload.lat,payload.lng,payload.is_active,config.food.merchantCreditLimit],
   );
   return rows[0];
 }

@@ -74,6 +74,7 @@ export function DataTable({
   initialSortOrder = 'desc',
   initialFilters = {},
   initialSearch = '',
+  refreshKey,
   debounceMs = 300,
   onError,
   onRowClick,
@@ -88,6 +89,7 @@ export function DataTable({
     initialFilters,
     initialSearch,
     serverSide,
+    refreshKey,
     debounceMs,
     onError,
   });
@@ -261,7 +263,7 @@ export function DataTable({
   }
 
   return (
-    <div className={cn('rounded-xl overflow-hidden', containerClassName)}>
+    <div className={cn('ac-table rounded-xl overflow-hidden', containerClassName)}>
       {showHeader && (
         <DataTableHeader
           columns={columns}

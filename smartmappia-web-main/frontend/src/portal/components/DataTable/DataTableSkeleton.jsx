@@ -13,7 +13,7 @@ export function DataTableSkeleton({
   const colCount = visibleColumns.length + (hasSelection ? 1 : 0);
 
   return (
-    <div className={cn('animate-pulse', className)}>
+    <div role="status" aria-label="Loading" aria-busy="true" className={cn('loading-surface', className)}>
       <table className="w-full min-w-max" role="table">
         <thead>
           <tr className="bg-muted/50 border-b border-border">

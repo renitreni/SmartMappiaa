@@ -5,6 +5,8 @@
 // merchants is shared with the Ecommerce vertical (vertical = 'food' here).
 // ---------------------------------------------------------------------
 const database = require('../lib/database/pool');
+const { isColumnName } = require('../lib/validate');
+const { config } = require('../lib/config');
 
 const MERCHANT_SELECT = `id,name,cuisine_type,description,logo_url,address,street,building_number,lat,lng,
   is_active,status,accepting_orders,credit_limit,credit_used,is_featured,badge,owner_id,created_at`;
@@ -38,12 +40,19 @@ async function loadMerchant(id) {
   return result.rows[0] || null;
 }
 
+const PAYMENT_REVIEW = `o.payment_status='awaiting' AND o.payment_method='stcpay'
+        AND o.status NOT IN ('cancelled','rejected','delivered')
+        AND EXISTS (SELECT 1 FROM public.order_payments p WHERE p.order_id=o.id
+          AND p.provider='stcpay' AND p.status='awaiting'
+          AND COALESCE(p.proof_path,p.gateway_raw->>'proof_path') IS NOT NULL)`;
+
 async function overview({ todayStart }) {
   const [orders, todayOrders, merchants, pendingPayments, refundsOwed] = await Promise.all([
     database.query(`SELECT status,platform_margin_total,total FROM public.orders`),
     database.query(`SELECT count(*)::int AS count FROM public.orders WHERE created_at>=$1`, [todayStart]),
     database.query(`SELECT status,credit_used,credit_limit FROM public.merchants WHERE vertical='food'`),
-    database.query(`SELECT count(*)::int AS count FROM public.orders WHERE payment_status='awaiting'`),
+    database.query(`SELECT count(*)::int AS count FROM public.orders o
+      WHERE ${PAYMENT_REVIEW}`),
     database.query(`SELECT count(*)::int AS count FROM public.orders
       WHERE status IN ('cancelled','rejected') AND payment_status='paid'`),
   ]);
@@ -65,7 +74,7 @@ async function listRefunds({ page = 1, limit = 25, sortBy = 'cancelled_at', sort
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
       values.push(value);
       where += ` AND o.${key} = $${values.length}`;
     });
@@ -129,7 +138,7 @@ async function listMerchants({ limit = 100, offset = 0, search, sortBy, sortOrde
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
       values.push(value);
       where += ` AND m.${key} = $${values.length}`;
     });
@@ -153,7 +162,10 @@ async function listMerchants({ limit = 100, offset = 0, search, sortBy, sortOrde
   
   values.push(limit, offset);
   const result = await database.query(
-    `SELECT ${MERCHANT_SELECT} FROM public.merchants m ${where} ORDER BY m.${safeSortBy} ${safeSortOrder} LIMIT $${values.length-1} OFFSET $${values.length}`,
+    `SELECT ${MERCHANT_SELECT},
+       (SELECT count(*)::int FROM public.orders o WHERE o.merchant_id=m.id
+         AND o.created_at >= date_trunc('day', now())) AS today_orders
+     FROM public.merchants m ${where} ORDER BY m.${safeSortBy} ${safeSortOrder} LIMIT $${values.length-1} OFFSET $${values.length}`,
     values,
   );
   return { rows: result.rows, total };
@@ -166,7 +178,7 @@ async function emailsByIds(ids) {
 }
 
 async function insertMerchant(body) {
-  const fields = pickFields(body, MERCHANT_FIELDS);
+  const fields = { credit_limit: config.food.merchantCreditLimit, ...pickFields(body, MERCHANT_FIELDS) };
   const names = Object.keys(fields);
   const result = await database.query(
     `INSERT INTO public.merchants (vertical,${names.join(',')})
@@ -352,14 +364,18 @@ function nestOrder(row) {
 async function listOrders({ status, paymentStatus, limit = 100, offset = 0, search, sortBy, sortOrder, filters }) {
   const values = [];
   let where = '';
+  if (filters?.live === true) {
+    where += " AND o.status IN ('pending','accepted','preparing','ready','out_for_delivery')";
+  }
+  if (filters?.review === true) where += ` AND ${PAYMENT_REVIEW}`;
   if (status) { values.push(status); where += ` AND o.status=$${values.length}`; }
   if (paymentStatus) { values.push(paymentStatus); where += ` AND o.payment_status=$${values.length}`; }
   
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
-      if (['status', 'paymentStatus'].includes(key)) return; // Already handled
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
+      if (!['merchant_id', 'customer_id', 'payment_method'].includes(key)) return; // Status filters are handled above.
       values.push(value);
       where += ` AND o.${key}=$${values.length}`;
     });
@@ -368,7 +384,7 @@ async function listOrders({ status, paymentStatus, limit = 100, offset = 0, sear
   // Handle search
   if (search) {
     values.push(`%${search}%`);
-    where += ` AND (o.order_code ILIKE $${values.length} OR o.delivery_address ILIKE $${values.length} OR (o.profiles && o.profiles->>'full_name' ILIKE $${values.length}))`;
+    where += ` AND (o.order_code ILIKE $${values.length} OR o.delivery_address ILIKE $${values.length} OR c.full_name ILIKE $${values.length} OR m.name ILIKE $${values.length})`;
   }
   
   // Validate sort column
@@ -391,7 +407,7 @@ async function listOrders({ status, paymentStatus, limit = 100, offset = 0, sear
        LEFT JOIN public.profiles c ON c.id=o.customer_id
        LEFT JOIN public.deliveries d ON d.order_id=o.id
        LEFT JOIN public.profiles dp ON dp.id=d.driver_id
-     WHERE true${where} ORDER BY o.${safeSortBy} ${safeSortOrder} LIMIT $${values.length-1} OFFSET $${values.length}`,
+     WHERE true${where} ORDER BY o.${safeSortBy} ${safeSortOrder}, o.id LIMIT $${values.length-1} OFFSET $${values.length}`,
     values,
   );
   return { rows: result.rows.map(nestOrder), total };
@@ -400,7 +416,7 @@ async function listOrders({ status, paymentStatus, limit = 100, offset = 0, sear
 async function awaitingPaymentsForOrders(orderIds) {
   if (!orderIds.length) return [];
   const result = await database.query(
-    `SELECT order_id,gateway_transaction_id,gateway_raw,created_at
+    `SELECT order_id,gateway_transaction_id,proof_path,gateway_raw,created_at
        FROM public.order_payments WHERE order_id = ANY($1) AND status='awaiting'
       ORDER BY created_at DESC`,
     [orderIds],

@@ -1,3 +1,4 @@
+import { ScreenSkeleton } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Shared payment panel — STC Pay manual proof + card (Tap).
 //
@@ -49,10 +50,20 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
   const [loadErr, setLoadErr] = useState(null);
   const [error, setError] = useState(null);
   const [file, setFile] = useState(null);
+  const [submittedCode, setSubmittedCode] = useState(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    calls.paymentInfo(code).then(setInfo).catch((e) => setLoadErr(e.message));
+    let active = true;
+    setInfo(null);
+    setLoadErr(null);
+    setError(null);
+    setFile(null);
+    setSubmittedCode(null);
+    calls.paymentInfo(code)
+      .then((data) => { if (active) setInfo(data); })
+      .catch((e) => { if (active) setLoadErr(e.message); });
+    return () => { active = false; };
   }, [code, calls]);
 
   // STC Pay manual transfer is a super-admin switch (0044). Absent means
@@ -83,9 +94,11 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         mime_type: check.mimeType,
         size_bytes: file.size,
       });
+      setSubmittedCode(code);
+      setFile(null);
       onPaid?.(result);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Could not submit your proof. Please try again.');
     } finally {
       setBusy(false);
     }
@@ -99,7 +112,22 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
     );
   }
   if (!info) {
-    return <div className="flex justify-center py-10"><Spinner className="!w-7 !h-7" /></div>;
+    return <ScreenSkeleton kind="payment" />;
+  }
+
+  if (!chosenCard && (info.proofSubmitted || submittedCode === code)) {
+    return (
+      <Card className="p-5 sm:p-6">
+        <div role="status">
+          <p className="font-bold text-green-800">Payment proof received</p>
+          <p className="mt-1 text-sm text-brand-dark">
+            Your screenshot for order {code} was submitted. {info.testMode
+              ? 'Check the order status for payment confirmation.'
+              : 'We will update your order after an admin verifies the payment.'}
+          </p>
+        </div>
+      </Card>
+    );
   }
 
   return (
@@ -109,17 +137,13 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         Order <span className="font-mono font-bold text-brand-dark">{info.orderCode || code}</span>
       </p>
 
-      {error && (
-        <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
-          {error}
-        </div>
-      )}
       {info.paymentStatus === 'failed' && (
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
           Your previous payment was not verified. Please try again or contact support.
         </div>
       )}
 
+      {chosenCard && error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {chosenCard && (
         <div className="mb-4">
           <CardPaySection
@@ -153,15 +177,21 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         <Field label="Upload your STC Pay screenshot">
           <input
             type="file"
+            disabled={busy}
             accept={UPLOAD_ACCEPT}
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
+            onChange={(e) => { setError(null); setFile(e.target.files?.[0] || null); }}
             className={fileInputClass}
           />
         </Field>
         <p className="text-xs text-brand-grey mt-1.5">{UPLOAD_FORMATS_HINT}</p>
-        <button onClick={submitProof} disabled={busy} className={btnGhost + ' w-full mt-4'}>
-          {busy ? <Spinner /> : <><Upload className="w-4 h-4" /> Submit proof</>}
+        <button type="button" onClick={submitProof} disabled={busy} className={btnGhost + ' w-full mt-4'}>
+          {busy ? <><Spinner /> Submitting proof...</> : <><Upload className="w-4 h-4" /> Submit proof</>}
         </button>
+        {error && (
+          <div role="alert" className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+            {error}
+          </div>
+        )}
         {info.testMode && (
           <p className="text-xs text-amber-600 mt-2 text-center font-medium">
             Test mode is ON — your payment will auto-verify instantly.

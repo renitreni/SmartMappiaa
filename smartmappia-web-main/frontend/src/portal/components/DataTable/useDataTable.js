@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export function useDataTable({
   fetchFn,
+  refreshKey,
   initialPage = 1,
   initialLimit = 25,
   initialSortBy = 'created_at',
@@ -88,6 +89,7 @@ export function useDataTable({
       const nextTotalPages = Number(
         pagination.totalPages ?? Math.max(1, Math.ceil(nextTotal / Math.max(limit, 1)))
       );
+      if (page > Math.max(1, nextTotalPages)) setPage(Math.max(1, nextTotalPages));
       setTotal(nextTotal);
       setTotalPages(nextTotalPages || 1);
 
@@ -95,7 +97,7 @@ export function useDataTable({
       // backend echoes the request back for informational purposes only. Feeding them back
       // into state that re-triggers executeFetch causes an infinite fetch loop.
     } catch (err) {
-      if (!mountedRef.current || err.name === 'AbortError' || err.name === 'CancellationError') return;
+      if (!mountedRef.current || controller.signal.aborted || err.name === 'AbortError' || err.name === 'CancellationError') return;
       console.error('DataTable fetch error:', err);
       setError(err.message || 'Failed to fetch data');
       setData([]);
@@ -105,7 +107,7 @@ export function useDataTable({
         setLoading(false);
       }
     }
-  }, [buildParams, limit, onError]);
+  }, [buildParams, limit, onError, page]);
 
   useEffect(() => {
     executeFetchRef.current = executeFetch;
@@ -120,7 +122,7 @@ export function useDataTable({
     }, Math.max(0, debounceMs));
 
     return () => window.clearTimeout(timer);
-  }, [debounceMs, serverSide]);
+  }, [buildParams, debounceMs, serverSide, refreshKey]);
 
   const processedData = useMemo(() => {
     if (serverSide) return data;

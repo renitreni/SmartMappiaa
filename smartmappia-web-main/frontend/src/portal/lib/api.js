@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------------
 import { notifyError } from './notify';
 import { getSessionToken, setSessionToken } from './sessionStore';
-import { resolveApiBase } from './apiConfig';
+import { resolveApiBase, resolvePublicFiles } from './apiConfig';
 
 export const API_BASE = resolveApiBase();
 
@@ -69,7 +69,29 @@ async function request(path, { method = 'GET', body, headers = {}, silent = fals
   if (method !== 'GET' && path.startsWith('/api/merchant')) {
     window.dispatchEvent(new Event('sm-catalog-changed'));
   }
-  return data;
+  return resolvePublicFiles(data, API_BASE);
+}
+
+// Only bootstrap calls can be retried. Never replay signup data or switch
+// accounts while a gateway is recovering.
+async function bootstrap(path, options = {}) {
+  const token = getSessionToken();
+  const send = () => request(path, { ...options, silent: true });
+  try {
+    return await send();
+  } catch (err) {
+    if (![502, 504].includes(err.status)) throw err;
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    if (!token || getSessionToken() !== token) throw err;
+    return send();
+  }
+}
+
+// Notify mounted cart controls only after the server accepts a change.
+async function cartRequest(path, options) {
+  const result = await request(path, options);
+  window.dispatchEvent(new Event('sm:cart-changed'));
+  return result;
 }
 
 export const api = {
@@ -77,7 +99,7 @@ export const api = {
 
   // --- auth ---
   authLogin: (body) => request('/api/auth/login', { method: 'POST', body }),
-  authSession: () => request('/api/auth/session', { silent: true }),
+  authSession: () => bootstrap('/api/auth/session'),
   authLogout: () => request('/api/auth/logout', { method: 'POST', silent: true }),
   authSignup: (body) => request('/api/auth/signup', { method: 'POST', body }),
   changePassword: (password) => request('/api/auth/password', { method: 'POST', body: { password } }),
@@ -88,7 +110,9 @@ export const api = {
   // super admin can see who signed in and when. Silent because a failure
   // here must never surface as a popup on an otherwise successful login.
   recordLogin: () => request('/api/auth/login-event', { method: 'POST', silent: true }),
-  authSync: (body = {}) => request('/api/auth/sync', { method: 'POST', body, silent: true }),
+  authSync: (body = {}) => Object.keys(body).length
+    ? request('/api/auth/sync', { method: 'POST', body, silent: true })
+    : bootstrap('/api/auth/sync', { method: 'POST', body }),
   // Profile page: name / phones / address / avatar.
   updateProfile: (body) => request('/api/auth/profile', { method: 'PATCH', body }),
   avatarSignedUrl: (body) => request('/api/auth/avatar/signed-url', { method: 'POST', body }),
@@ -281,22 +305,25 @@ export const api = {
   // --- notifications ---
   // The signed-in user's own notification history (last 50), powering the bell.
   listNotifications: () => request('/api/notifications', { silent: true }),
-  notificationPushConfig: () => request('/api/notifications/push-config', { silent: true }),
+  notificationPushConfig: () => bootstrap('/api/notifications/push-config'),
   registerPushToken: (body) => request('/api/notifications/register', { method: 'POST', body, silent: true }),
   unregisterPushToken: (token) => request('/api/notifications/unregister', { method: 'POST', body: { token }, silent: true }),
   markNotificationsRead: () => request('/api/notifications/read', { method: 'PATCH', silent: true }),
 
   // --- food delivery: customer ---
   foodRestaurants: (params = '') => request(`/api/food/restaurants${params}`, { silent: true }),
+  foodDiscover: () => request('/api/food/discover', { silent: true }),
   foodRestaurant: (id) => request(`/api/food/restaurants/${id}`, { silent: true }),
+  listFoodCarts: () => request("/api/food/carts", { silent: true }),
+  listShopCarts: () => request("/api/shop/carts", { silent: true }),
   foodCart: (merchantId) => request(`/api/food/cart?merchant_id=${encodeURIComponent(merchantId)}`, { silent: true }),
-  foodCartAdd: (body) => request('/api/food/cart/items', { method: 'POST', body }),
-  foodCartUpdate: (id, quantity) => request(`/api/food/cart/items/${id}`, { method: 'PATCH', body: { quantity } }),
-  foodCartRemove: (id) => request(`/api/food/cart/items/${id}`, { method: 'DELETE' }),
+  foodCartAdd: (body) => cartRequest('/api/food/cart/items', { method: 'POST', body }),
+  foodCartUpdate: (id, quantity) => cartRequest(`/api/food/cart/items/${id}`, { method: 'PATCH', body: { quantity } }),
+  foodCartRemove: (id) => cartRequest(`/api/food/cart/items/${id}`, { method: 'DELETE' }),
   // Checkout: the backend recomputes all money and enforces the 30 SAR
   // minimum + 15 km radius; a 422 carries failure_reason for the UI.
   foodCheckout: (body, idempotencyKey) =>
-    request('/api/food/orders', { method: 'POST', body, headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}, silent: true }),
+    cartRequest('/api/food/orders', { method: 'POST', body, headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}, silent: true }),
   foodOrders: ({ silent } = {}) => request('/api/food/orders', { silent: !!silent }),
   foodOrder: (code) => request(`/api/food/orders/${code}`, { silent: true }), // polled on tracking
   foodOrderContact: (code, contact_phone) =>
@@ -322,19 +349,19 @@ export const api = {
   shopStores: (params = '') => request(`/api/shop/stores${params}`, { silent: true }),
   shopStore: (id) => request(`/api/shop/stores/${id}`, { silent: true }),
   shopCart: (merchantId) => request(`/api/shop/cart?merchant_id=${encodeURIComponent(merchantId)}`, { silent: true }),
-  shopCartAdd: (body) => request('/api/shop/cart/items', { method: 'POST', body }),
-  shopCartUpdate: (id, quantity) => request(`/api/shop/cart/items/${id}`, { method: 'PATCH', body: { quantity } }),
-  shopCartRemove: (id) => request(`/api/shop/cart/items/${id}`, { method: 'DELETE' }),
+  shopCartAdd: (body) => cartRequest('/api/shop/cart/items', { method: 'POST', body }),
+  shopCartUpdate: (id, quantity) => cartRequest(`/api/shop/cart/items/${id}`, { method: 'PATCH', body: { quantity } }),
+  shopCartRemove: (id) => cartRequest(`/api/shop/cart/items/${id}`, { method: 'DELETE' }),
   // Idempotency-Key stops a double-tap or a retry creating two orders — and,
   // because checkout reserves stock, two reservations.
   shopCheckout: (body, idempotencyKey) =>
-    request('/api/shop/orders', {
+    cartRequest('/api/shop/orders', {
       method: 'POST',
       body,
       headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {},
       silent: true,
     }),
-  shopOrders: () => request('/api/shop/orders'),
+  shopOrders: (options = {}) => request('/api/shop/orders', options),
   shopOrder: (code) => request(`/api/shop/orders/${code}`, { silent: true }), // polled on tracking
   shopOrderContact: (code, contact_phone) =>
     request(`/api/shop/orders/${code}/contact`, { method: 'PATCH', body: { contact_phone } }),
@@ -475,7 +502,7 @@ export const api = {
     const qs = query.toString();
     return request(`/api/admin/shop/stores${qs ? `?${qs}` : ''}`);
   },
-  adminShopCreateStore: (body) => request('/api/admin/shop/stores', { method: 'POST', body }),
+  adminShopCreateStore: (body) => request('/api/admin/shop/stores', { method: 'POST', body, silent: true }),
   adminShopUpdateStore: (id, body) => request(`/api/admin/shop/stores/${id}`, { method: 'PATCH', body }),
   adminShopDeleteStore: (id) => request(`/api/admin/shop/stores/${id}`, { method: 'DELETE' }),
   adminShopSuspend: (id, reason) =>
@@ -503,9 +530,9 @@ export const api = {
       method: 'PATCH',
       body: { accepting_orders: accepting },
     }),
-  adminShopSetOwner: (id, body) => request(`/api/admin/shop/stores/${id}/owner`, { method: 'POST', body }),
+  adminShopSetOwner: (id, body) => request(`/api/admin/shop/stores/${id}/owner`, { method: 'POST', body, silent: true }),
   adminShopSetOwnerPassword: (id, body) =>
-    request(`/api/admin/shop/stores/${id}/owner/password`, { method: 'POST', body }),
+    request(`/api/admin/shop/stores/${id}/owner/password`, { method: 'POST', body, silent: true }),
   adminShopCatalogue: (id, params = {}) => {
     const query = new URLSearchParams();
     if (params.page) query.set('page', params.page);
@@ -600,6 +627,8 @@ export const api = {
   // Settlement report: what we owe each restaurant vs. our markup, by date range.
   adminFoodSettlement: (from, to) =>
     request(`/api/admin/food/settlement?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
+  adminOwnerDetails: id => request(`/api/admin/merchants/${id}/owner-details`, { silent: true }),
+  adminUpdateOwnerDetails: (id, body) => request(`/api/admin/merchants/${id}/owner-details`, { method: 'PATCH', body, silent: true }),
   adminFoodMerchants: (params = {}) => {
     const query = new URLSearchParams();
     if (params.page) query.set('page', params.page);
@@ -611,7 +640,7 @@ export const api = {
     const qs = query.toString();
     return request(`/api/admin/food/merchants${qs ? `?${qs}` : ''}`);
   },
-  adminFoodCreateMerchant: (body) => request('/api/admin/food/merchants', { method: 'POST', body }),
+  adminFoodCreateMerchant: (body) => request('/api/admin/food/merchants', { method: 'POST', body, silent: true }),
   adminFoodUpdateMerchant: (id, body) => request(`/api/admin/food/merchants/${id}`, { method: 'PATCH', body }),
   adminFoodDeleteMerchant: (id) => request(`/api/admin/food/merchants/${id}`, { method: 'DELETE' }),
   adminFoodSuspend: (id, reason) => request(`/api/admin/food/merchants/${id}/suspend`, { method: 'POST', body: { reason } }),
@@ -663,9 +692,9 @@ export const api = {
   // Owner account provisioning (contract-signing step). The admin chooses the
   // password; the second call re-issues it if the owner loses it.
   adminFoodSetMerchantOwner: (id, body) =>
-    request(`/api/admin/food/merchants/${id}/owner`, { method: 'POST', body }),
+    request(`/api/admin/food/merchants/${id}/owner`, { method: 'POST', body, silent: true }),
   adminFoodSetOwnerPassword: (id, body) =>
-    request(`/api/admin/food/merchants/${id}/owner/password`, { method: 'POST', body }),
+    request(`/api/admin/food/merchants/${id}/owner/password`, { method: 'POST', body, silent: true }),
 
   // --- User Accounts (all roles) ---
   adminListUsers: async (params = {}) => {

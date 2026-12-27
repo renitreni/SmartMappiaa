@@ -79,7 +79,7 @@ async function acceptOffer({ id, driverId, now = new Date() }) {
 }
 async function orderById(kind,id) {
   const source=VERTICALS[kind];
-  const result=await database.query(`SELECT id,order_code,booking_code,status,merchant_id,customer_id,user_id,
+  const result=await database.query(`SELECT id,order_code,status,merchant_id,customer_id,
       payment_method,payment_status FROM public.${source.orders} WHERE id=$1`,[id]);
   return result.rows[0] || null;
 }

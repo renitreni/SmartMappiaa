@@ -1,64 +1,23 @@
 // ---------------------------------------------------------------------
-// Zero-key OpenStreetMap fallback renderer behind RideMap.
-// Uses mapbox-gl with standard OSM raster tiles (no Mapbox token needed)
-// so booking, location picking, and live driver tracking work out of the
-// box even when Google Maps / Mapbox keys are not configured.
+// Zero-key OpenStreetMap renderer behind RideMap, drawn with Leaflet.
+// Used when no Google/Mapbox key is set (the Android and iOS builds) and
+// when the keyed map fails to load. Leaflet needs neither a token nor
+// WebGL, so it also works on older phones.
 // ---------------------------------------------------------------------
-import { useEffect, useMemo, useRef } from 'react';
-import mapboxgl from 'mapbox-gl';
-import 'mapbox-gl/dist/mapbox-gl.css';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { MANILA_CENTER } from '../../lib/constants';
-import { haversineKm, pathMetrics, pointAlongPath, projectOnPath } from '../../lib/geo';
+import { pathMetrics, pointAlongPath, projectOnPath } from '../../lib/geo';
 import { buildPinEl, pinSignature, refreshPinEl, updateDriverHeading } from '../map/pinHtml';
 
-const EMPTY_FC = { type: 'FeatureCollection', features: [] };
 const DEFAULT_TWEEN_MS = 4000;
 const SNAP_TOLERANCE_M = 70;
 
-const OSM_STYLE = {
-  version: 8,
-  sources: {
-    osm: {
-      type: 'raster',
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      attribution: '© OpenStreetMap contributors',
-    },
-  },
-  layers: [
-    {
-      id: 'osm-tiles',
-      type: 'raster',
-      source: 'osm',
-      minzoom: 0,
-      maxzoom: 19,
-    },
-  ],
-};
-
-function addRouteLayers(map) {
-  if (map.getSource('sm-route')) return;
-  map.addSource('sm-route', { type: 'geojson', data: EMPTY_FC });
-  map.addLayer({
-    id: 'sm-route-casing',
-    type: 'line',
-    source: 'sm-route',
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#FFFFFF', 'line-width': 8, 'line-opacity': 0.85 },
-  });
-  map.addLayer({
-    id: 'sm-route-line',
-    type: 'line',
-    source: 'sm-route',
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: {
-      'line-color': '#FF7E21',
-      'line-width': 4,
-      'line-opacity': 0.95,
-      'line-dasharray': [2.5, 2],
-    },
-  });
-}
+const isPoint = (p) => p?.lat != null && p?.lng != null
+  && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng))
+  && Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180;
+const toLatLng = (p) => [Number(p.lat), Number(p.lng)];
 
 export default function OsmMap({
   markers = [],
@@ -67,271 +26,224 @@ export default function OsmMap({
   followTarget = null,
   interactive = false,
   onIdle = null,
+  onPick = null,
   initialCenter = null,
 }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
-  const readyRef = useRef(false);
   const markerStoreRef = useRef(new Map());
   const driverPosRef = useRef(null);
   const lastFixAtRef = useRef(null);
   const rafRef = useRef(null);
-  const didFollowFitRef = useRef(false);
+  const viewportRef = useRef('');
   const onIdleRef = useRef(onIdle);
+  const onPickRef = useRef(onPick);
+  const [tilesFailed, setTilesFailed] = useState(false);
 
   useEffect(() => {
     onIdleRef.current = onIdle;
-  }, [onIdle]);
+    onPickRef.current = onPick;
+  }, [onIdle, onPick]);
 
-  const valid = markers.filter((m) => m && m.lat != null && m.lng != null);
+  const valid = markers.filter(isPoint);
+  const path = (line || []).filter(isPoint);
   const driver = valid.find((m) => m.type === 'driver') || null;
-  const lineSig =
-    line && line.length >= 2 ? JSON.stringify(line.map((p) => [p.lat, p.lng])) : '';
+  const lineSig = path.length >= 2 ? JSON.stringify(path.map(toLatLng)) : '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const metrics = useMemo(() => (line && line.length >= 2 ? pathMetrics(line) : null), [lineSig]);
+  const metrics = useMemo(() => (path.length >= 2 ? pathMetrics(path) : null), [lineSig]);
 
   useEffect(() => {
-    let cancelled = false;
     const store = markerStoreRef.current;
-
-    const first = initialCenter || valid[0] || MANILA_CENTER;
-    const map = new mapboxgl.Map({
-      container: containerRef.current,
-      style: OSM_STYLE,
-      center: [first.lng, first.lat],
-      zoom: initialCenter ? 15 : 12,
-      attributionControl: false,
-    });
-    map.addControl(new mapboxgl.AttributionControl({ compact: true }));
-    map.addControl(new mapboxgl.NavigationControl({ showZoom: true, showCompass: true }), 'top-right');
+    const seed = isPoint(initialCenter) ? initialCenter : null;
+    const map = L.map(containerRef.current, {
+      scrollWheelZoom: interactive,
+      zoomControl: false,
+      worldCopyJump: true,
+    }).setView(toLatLng(seed || valid[0] || MANILA_CENTER), seed ? 16 : 12);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    map.attributionControl.setPrefix(false);
     mapRef.current = map;
 
-    const onLoad = () => {
-      if (cancelled) return;
-      addRouteLayers(map);
-      readyRef.current = true;
-      syncRoute(map, line);
-      syncMarkers(map, store, valid, driverPosRef);
-      if (interactive) {
-        const c = map.getCenter();
-        onIdleRef.current?.({ lat: c.lat, lng: c.lng });
-      }
-    };
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      maxZoom: 19,
+      updateWhenIdle: true,
+      // The tile server turns away requests that do not say where they are from.
+      referrerPolicy: 'strict-origin-when-cross-origin',
+    });
+    tiles.on('tileerror', () => setTilesFailed(true));
+    tiles.on('tileload', () => setTilesFailed(false));
+    tiles.addTo(map);
 
-    map.on('load', onLoad);
-    const handleMoveEnd = () => {
-      if (!interactive) return;
-      const c = map.getCenter();
-      onIdleRef.current?.({ lat: c.lat, lng: c.lng });
+    const report = () => {
+      const { lat, lng } = map.getCenter().wrap();
+      onIdleRef.current?.({ lat, lng });
     };
-    map.on('moveend', handleMoveEnd);
+    if (interactive) {
+      map.on('moveend', report);
+      report();
+    }
+    map.on('click', ({ latlng }) => {
+      const { lat, lng } = latlng.wrap();
+      onPickRef.current?.({ lat, lng });
+    });
+
+    // The map often opens inside a sheet or a tab that is still growing.
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(containerRef.current);
 
     return () => {
-      cancelled = true;
-      readyRef.current = false;
+      observer.disconnect();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      tiles.off('tileerror').off('tileload');
+      map.remove();
       store.clear();
+      mapRef.current = null;
       driverPosRef.current = null;
       lastFixAtRef.current = null;
-      mapRef.current = null;
-      map.remove();
+      viewportRef.current = '';
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Pins: update in place so a moving rider never flickers.
   useEffect(() => {
     const map = mapRef.current;
-    if (!readyRef.current || !map) return;
-    syncMarkers(map, markerStoreRef.current, valid, driverPosRef);
+    const store = markerStoreRef.current;
+    if (!map) return;
+    const wanted = new Set();
+    valid.forEach((marker, index) => {
+      const id = marker.key || `${marker.type}-${index}`;
+      wanted.add(id);
+      const signature = pinSignature(marker);
+      const existing = store.get(id);
+      if (existing) {
+        if (existing.signature !== signature) {
+          refreshPinEl(existing.el, marker);
+          existing.signature = signature;
+        }
+        if (existing.isDriver) updateDriverHeading(existing.el, marker.heading);
+        else existing.marker.setLatLng(toLatLng(marker));
+        return;
+      }
+      const { el, size, isDriver } = buildPinEl(marker);
+      const icon = L.divIcon({
+        html: el,
+        className: 'sm-leaflet-pin',
+        iconSize: [size, size],
+        iconAnchor: [size / 2, isDriver ? size / 2 : size + 8],
+      });
+      const pin = L.marker(toLatLng(marker), { icon, title: marker.label || '', alt: marker.label || 'Location' }).addTo(map);
+      if (marker.label) pin.bindTooltip(marker.label, { direction: 'top', offset: [0, -size] });
+      if (isDriver) driverPosRef.current = { lat: Number(marker.lat), lng: Number(marker.lng) };
+      store.set(id, { marker: pin, el, isDriver, signature });
+    });
+    for (const [id, entry] of store) {
+      if (wanted.has(id)) continue;
+      entry.marker.remove();
+      if (entry.isDriver) driverPosRef.current = null;
+      store.delete(id);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [markers]);
 
+  // Route: white casing under the orange line, as on the keyed maps.
   useEffect(() => {
     const map = mapRef.current;
-    if (!readyRef.current || !map) return;
-    syncRoute(map, line);
+    if (!map || path.length < 2) return undefined;
+    const points = path.map(toLatLng);
+    const group = L.layerGroup([
+      L.polyline(points, { color: '#FFFFFF', weight: 8, opacity: 0.85, interactive: false }),
+      L.polyline(points, { color: '#FF7E21', weight: 4, opacity: 0.95, interactive: false }),
+    ]).addTo(map);
+    return () => group.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lineSig]);
 
+  // Camera: fit once per set of places. While following, that means the first
+  // rider fix; afterwards only pan, so the customer's own zoom is kept.
   useEffect(() => {
-    if (!readyRef.current || !driver) return undefined;
-    let entry = null;
-    for (const candidate of markerStoreRef.current.values()) {
-      if (candidate.isDriver) {
-        entry = candidate;
-        break;
-      }
+    const map = mapRef.current;
+    if (!map || interactive) return;
+    const following = follow && driver;
+    const points = (following ? [driver, followTarget] : [...valid, ...path]).filter(isPoint);
+    if (!points.length) return;
+    // A chosen address matters more than the places around it.
+    const chosen = !following && valid.find((p) => p.type === 'home');
+    if (chosen) {
+      const spot = `home:${chosen.lat},${chosen.lng}`;
+      if (viewportRef.current !== spot) map.setView(toLatLng(chosen), 16, { animate: false });
+      viewportRef.current = spot;
+      return;
     }
+    const signature = following
+      ? `follow:${followTarget?.lat},${followTarget?.lng}`
+      : points.map((p) => `${p.lat},${p.lng}`).join('|');
+    if (viewportRef.current !== signature) {
+      viewportRef.current = signature;
+      map.fitBounds(points.map(toLatLng), { padding: [42, 48], maxZoom: 16, animate: false });
+    } else if (following) {
+      map.panTo(toLatLng(driver), { animate: true, duration: 0.8 });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markers, lineSig, follow, followTarget?.lat, followTarget?.lng, interactive]);
+
+  // Glide the rider between GPS fixes, along the road when both are near it.
+  useEffect(() => {
+    if (!driver) return undefined;
+    const entry = [...markerStoreRef.current.values()].find((item) => item.isDriver);
     if (!entry) return undefined;
 
-    const from = driverPosRef.current || { lat: driver.lat, lng: driver.lng };
-    const to = { lat: driver.lat, lng: driver.lng };
+    const to = { lat: Number(driver.lat), lng: Number(driver.lng) };
+    const from = driverPosRef.current || to;
     const jump = Math.abs(to.lat - from.lat) + Math.abs(to.lng - from.lng);
+    const start = performance.now();
+    const gap = lastFixAtRef.current ? start - lastFixAtRef.current : DEFAULT_TWEEN_MS;
+    lastFixAtRef.current = start;
     if (jump === 0 || jump > 0.5) {
-      entry.marker.setLngLat([to.lng, to.lat]);
+      entry.marker.setLatLng(toLatLng(to));
       driverPosRef.current = to;
-      lastFixAtRef.current = performance.now();
       return undefined;
     }
 
-    const start = performance.now();
-    const gap = lastFixAtRef.current ? start - lastFixAtRef.current : DEFAULT_TWEEN_MS;
-    const duration = Math.min(9000, Math.max(1000, gap));
-    lastFixAtRef.current = start;
-
     let snap = null;
     if (metrics) {
-      const fProj = projectOnPath(metrics, from);
-      const tProj = projectOnPath(metrics, to);
-      if (fProj && tProj && fProj.offsetM <= SNAP_TOLERANCE_M && tProj.offsetM <= SNAP_TOLERANCE_M) {
-        snap = { fromD: fProj.distAlong, toD: tProj.distAlong };
+      const a = projectOnPath(metrics, from);
+      const b = projectOnPath(metrics, to);
+      if (a && b && a.offsetM <= SNAP_TOLERANCE_M && b.offsetM <= SNAP_TOLERANCE_M) {
+        snap = { fromD: a.distAlong, toD: b.distAlong };
       }
     }
-
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const duration = Math.min(9000, Math.max(1000, gap));
     const step = (now) => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - (1 - t) * (1 - t);
       let pos;
-      if (snap) {
-        const d = snap.fromD + (snap.toD - snap.fromD) * eased;
-        pos = pointAlongPath(metrics, d);
-        if (pos.heading != null && Math.abs(snap.toD - snap.fromD) > 3) {
-          updateDriverHeading(entry.el, pos.heading);
-        }
+      if (t >= 1) {
+        pos = to; // always finish on the real GPS fix
+      } else if (snap) {
+        pos = pointAlongPath(metrics, snap.fromD + (snap.toD - snap.fromD) * eased);
+        if (pos.heading != null && Math.abs(snap.toD - snap.fromD) > 3) updateDriverHeading(entry.el, pos.heading);
       } else {
-        pos = {
-          lat: from.lat + (to.lat - from.lat) * eased,
-          lng: from.lng + (to.lng - from.lng) * eased,
-        };
+        pos = { lat: from.lat + (to.lat - from.lat) * eased, lng: from.lng + (to.lng - from.lng) * eased };
       }
-      entry.marker.setLngLat([pos.lng, pos.lat]);
+      entry.marker.setLatLng(toLatLng(pos));
       driverPosRef.current = { lat: pos.lat, lng: pos.lng };
       if (t < 1) rafRef.current = requestAnimationFrame(step);
     };
     rafRef.current = requestAnimationFrame(step);
-    return undefined;
+    return () => cancelAnimationFrame(rafRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [driver?.lat, driver?.lng, lineSig]);
 
-  const pointsSig = JSON.stringify(valid.map((p) => [p.lat, p.lng]));
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!readyRef.current || !map || interactive || (follow && driver) || valid.length === 0) return;
-    if (valid.length === 1) {
-      map.easeTo({ center: [valid[0].lng, valid[0].lat], zoom: 14 });
-      return;
-    }
-    const bounds = valid.reduce(
-      (b, p) => b.extend([p.lng, p.lat]),
-      new mapboxgl.LngLatBounds([valid[0].lng, valid[0].lat], [valid[0].lng, valid[0].lat])
-    );
-    map.fitBounds(bounds, { padding: 48, maxZoom: 15 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pointsSig, follow, !!driver, interactive]);
-
-  useEffect(() => {
-    if (!follow) didFollowFitRef.current = false;
-  }, [follow]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!readyRef.current || !map || !follow || !driver || interactive) return;
-    const hasTarget = followTarget && followTarget.lat != null && followTarget.lng != null;
-    if (hasTarget) {
-      const dist = haversineKm(driver, followTarget);
-      if (dist != null && dist > 80) {
-        map.easeTo({ center: [driver.lng, driver.lat], zoom: 14, duration: 1200 });
-        return;
-      }
-    }
-    if (!didFollowFitRef.current) {
-      didFollowFitRef.current = true;
-      if (hasTarget) {
-        const bounds = new mapboxgl.LngLatBounds(
-          [driver.lng, driver.lat],
-          [driver.lng, driver.lat]
-        ).extend([followTarget.lng, followTarget.lat]);
-        map.fitBounds(bounds, { padding: 72, maxZoom: 15 });
-      } else {
-        map.easeTo({ center: [driver.lng, driver.lat], zoom: Math.max(map.getZoom(), 14) });
-      }
-      return;
-    }
-    map.easeTo({ center: [driver.lng, driver.lat], zoom: map.getZoom(), duration: 1200 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [follow, driver?.lat, driver?.lng, followTarget?.lat, followTarget?.lng, interactive]);
-
   return (
-    <div
-      ref={containerRef}
-      className="sm-ride-map"
-      style={{ height: '100%', width: '100%', background: 'var(--color-brand-surface)' }}
-    />
+    <div className="relative isolate w-full h-full">
+      <div ref={containerRef} className="sm-leaflet w-full h-full" aria-label="Location map" />
+      {tilesFailed && (
+        <p role="status" className="absolute bottom-6 left-2 z-[1001] rounded-lg bg-white px-2 py-1 text-xs font-bold text-brand-dark">
+          Map pictures are not loading. Check your connection.
+        </p>
+      )}
+    </div>
   );
-}
-
-function syncRoute(map, line) {
-  const source = map.getSource('sm-route');
-  if (!source) return;
-  source.setData(
-    line && line.length >= 2
-      ? {
-          type: 'Feature',
-          properties: {},
-          geometry: {
-            type: 'LineString',
-            coordinates: line.map((p) => [p.lng, p.lat]),
-          },
-        }
-      : EMPTY_FC
-  );
-}
-
-function syncMarkers(map, store, valid, driverPosRef) {
-  const seen = new Set();
-  valid.forEach((markerData, index) => {
-    const id = String(markerData.key ?? `${markerData.type || 'pin'}:${index}`);
-    seen.add(id);
-    const sig = pinSignature(markerData);
-    let entry = store.get(id);
-
-    if (!entry) {
-      const { el, size, isDriver } = buildPinEl(markerData);
-      if (isDriver) el.style.zIndex = '1000';
-      const marker = new mapboxgl.Marker({ element: el, anchor: 'bottom', offset: [0, 2] })
-        .setLngLat([markerData.lng, markerData.lat])
-        .addTo(map);
-      entry = { marker, el, sig, isDriver, label: null };
-      if (!isDriver && markerData.label) {
-        const span = document.createElement('span');
-        span.className = 'sm-map-popup-label';
-        span.textContent = markerData.label;
-        marker.setPopup(
-          new mapboxgl.Popup({ offset: size + 4, closeButton: false }).setDOMContent(span)
-        );
-        entry.label = markerData.label;
-      }
-      store.set(id, entry);
-      if (isDriver) driverPosRef.current = { lat: markerData.lat, lng: markerData.lng };
-      return;
-    }
-
-    if (entry.sig !== sig) {
-      refreshPinEl(entry.el, markerData);
-      entry.sig = sig;
-    }
-    if (entry.isDriver) {
-      updateDriverHeading(entry.el, markerData.heading);
-    } else {
-      entry.marker.setLngLat([markerData.lng, markerData.lat]);
-    }
-  });
-
-  for (const [id, entry] of store) {
-    if (!seen.has(id)) {
-      entry.marker.remove();
-      store.delete(id);
-    }
-  }
 }

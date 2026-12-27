@@ -160,7 +160,7 @@ export default function ListingRow({
 
 export function ListingRowSkeleton() {
   return (
-    <div className="rounded-2xl border border-brand-border bg-white p-3 animate-pulse">
+    <div role="status" aria-label="Loading" aria-busy="true" className="rounded-2xl border border-brand-border bg-white p-3 loading-surface">
       <div className="flex gap-3">
         <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl bg-brand-surface" />
         <div className="flex-1 space-y-2 py-1">

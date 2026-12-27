@@ -1,3 +1,5 @@
+import { useOrderStatus } from '../components/useOrderStatus';
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Ecommerce — order history: /shop/orders
 // ---------------------------------------------------------------------
@@ -5,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, ChevronRight } from 'lucide-react';
 import { api } from '../lib/api';
-import { fmtSAR, shopStatusMeta, shopPaymentMeta, TONE_CLASSES } from '../lib/constants';
-import { PortalShell, Card, Spinner, btnPrimary } from '../components/ui';
+import { SHOP_ORDER_STATUS, fmtSAR, shopStatusMeta, shopPaymentMeta, TONE_CLASSES } from '../lib/constants';
+import { PortalShell, Card, btnPrimary } from '../components/ui';
 
 function Pill({ tone, children }) {
   return (
@@ -20,6 +22,8 @@ export default function ShopOrdersPage() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState(null);
+  const { visible, navigation } = useOrderStatus(orders, SHOP_ORDER_STATUS);
+  const waiting = useLoadingGate(!orders && !error) && !error;
 
   useEffect(() => {
     api
@@ -28,12 +32,10 @@ export default function ShopOrdersPage() {
       .catch((e) => setError(e.message));
   }, []);
 
-  if (!orders && !error) {
+  if (waiting) {
     return (
       <PortalShell title="My shop orders">
-        <div className="flex justify-center py-16">
-          <Spinner className="!w-8 !h-8" />
-        </div>
+        <ScreenSkeleton kind="orders" />
       </PortalShell>
     );
   }
@@ -56,20 +58,21 @@ export default function ShopOrdersPage() {
         </Card>
       )}
 
-      <div className="space-y-3">
-        {(orders || []).map((o) => {
+      {!waiting && !error && orders?.length > 0 && navigation}
+      <div className="orders-grid">
+        {visible.map((o) => {
           const status = shopStatusMeta(o.status);
           const payment = shopPaymentMeta(o.payment_status);
           return (
             <Link key={o.order_code} to={`/shop/track/${o.order_code}`} className="block">
               <Card className="p-4 hover:border-brand-orange/40 transition-colors">
-                <div className="flex items-start justify-between gap-3">
+                <div className="order-summary flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-bold text-brand-black truncate">
                       {o.merchants?.name || 'Store'}
                     </p>
-                    <p className="text-xs font-mono text-brand-grey mt-0.5">{o.order_code}</p>
-                    <div className="flex flex-wrap gap-1.5 mt-2">
+                    <p className="text-xs font-mono wrap-anywhere text-brand-grey mt-0.5">{o.order_code}</p>
+                    <div className="flex flex-wrap gap-1.5 mt-2 max-md:col-span-full max-md:gap-2">
                       <Pill tone={status.tone}>{status.label}</Pill>
                       <Pill tone={payment.tone}>{payment.label}</Pill>
                     </div>

@@ -18,8 +18,8 @@ async function deleteAccount(userId) {
   });
 }
 
-async function createUser({ email, passwordHash }) {
-  const { rows } = await database.query(
+async function createUser({ email, passwordHash }, client = database) {
+  const { rows } = await client.query(
     `INSERT INTO public.app_users(email, password_hash, email_verified_at)
      VALUES ($1, $2, now())
      RETURNING id, email, disabled_at, created_at`,

@@ -12,6 +12,7 @@ const { AsyncLocalStorage } = require('node:async_hooks');
 const { openDatabase } = require('./sqliteDriver');
 const { translate } = require('./translate');
 const functions = require('./functions');
+const { round2 } = require('../money');
 
 const CONSTRAINT_CODES = {
   SQLITE_CONSTRAINT_UNIQUE: '23505',
@@ -109,6 +110,7 @@ function decoderFor(stmt, aliases) {
   const plan = cols.map((c) => {
     const declared = (c.type || '').toLowerCase();
     let kind = ['text_ts', 'text_json', 'text_arr', 'integer_bool'].includes(declared) ? declared : null;
+    if (declared === 'numeric(14,2)') kind = 'money';
     if (!kind && aliases.has(c.name)) kind = 'text_json';
     if (!kind && schema.byName.has(c.name) && !c.column) kind = schema.byName.get(c.name);
     return { name: c.name, kind };
@@ -118,6 +120,7 @@ function decoderFor(stmt, aliases) {
       const v = row[name];
       if (v === null || v === undefined) continue;
       if (kind === 'text_ts') row[name] = typeof v === 'string' ? new Date(v) : v;
+      else if (kind === 'money') row[name] = typeof v === 'number' ? round2(v) : v;
       else if (kind === 'integer_bool') row[name] = v === 1 || v === true;
       else if (typeof v === 'string') {
         try { row[name] = normaliseJson(JSON.parse(v), schema.boolNames); } catch { /* keep raw text */ }
@@ -127,8 +130,12 @@ function decoderFor(stmt, aliases) {
   };
 }
 
+// node:sqlite reports every failure as ERR_SQLITE_ERROR and puts SQLite's
+// extended result code in `errcode`; better-sqlite3 names it in `code`.
+const NODE_CONSTRAINT_CODES = { 2067: '23505', 1555: '23505', 787: '23503', 275: '23514', 1299: '23502' };
+
 function wrapError(error) {
-  const code = CONSTRAINT_CODES[error.code];
+  const code = CONSTRAINT_CODES[error.code] || NODE_CONSTRAINT_CODES[error.errcode];
   if (code) error.code = code;
   return error;
 }

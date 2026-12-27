@@ -9,7 +9,6 @@
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
-const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
@@ -33,6 +32,9 @@ const eventRoutes = require('./routes/events');
 const { config } = require('./lib/config');
 const { requestContext } = require('./lib/requestContext');
 const { reportFatal } = require('./lib/errorLog');
+const seo = require('./lib/seo');
+const createCors = require('./lib/cors');
+const storefrontRepository = require('./repositories/storefrontRepository');
 
 const app = express();
 
@@ -53,32 +55,8 @@ app.use(
   })
 );
 
-// CORS: an allow-list from CORS_ORIGINS (comma-separated). Requests with no
-// Origin header (native app webview, curl, server-to-server, same-origin) are
-// always allowed. When the allow-list is set it is enforced strictly (fail
-// closed for any other browser origin). When it is empty we log a loud warning
-// and preserve the permissive pilot behavior — auth here is Bearer-token based
-// (no cookies), so a reflected origin still cannot read a victim's token, but
-// the list MUST be set before launch.
-const corsOrigins = (process.env.CORS_ORIGINS || '')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
-if (!corsOrigins.length) {
-  console.warn(
-    '[cors] CORS_ORIGINS is not set — every browser origin is currently allowed. ' +
-      'Set CORS_ORIGINS to your production web + app origins before launch.'
-  );
-}
-app.use(
-  cors({
-    origin(origin, cb) {
-      if (!origin) return cb(null, true); // non-browser / same-origin caller
-      if (!corsOrigins.length) return cb(null, true); // pilot fallback (warned above)
-      return cb(null, corsOrigins.includes(origin)); // enforce the allow-list
-    },
-  })
-);
+// CORS allow-list from CORS_ORIGINS, plus the phone apps. See lib/cors.js.
+app.use(createCors(process.env.CORS_ORIGINS));
 
 // Per-request context that lib/errorLog.js reads when it captures a
 // console.error. Before the rate limiters and the body parser so a 429 or a
@@ -121,6 +99,12 @@ const authLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  // Restoring a session happens on every page load and already needs a valid
+  // token, so it is not a guessing target. Counting it here locked out people
+  // who share one address, as customers on mobile data usually do. It still
+  // counts towards the general limit above.
+  skip: (req) => (req.method === 'GET' && req.path === '/session')
+    || (req.method === 'POST' && req.path === '/sync'),
   message: { error: 'Too many sign-in attempts. Please wait a minute and try again.' },
 });
 app.use('/api/', generalLimiter);
@@ -188,9 +172,35 @@ app.use('/api', (req, res) => {
 const frontendDist = config.frontendDistDir && path.resolve(config.frontendDistDir);
 if (frontendDist && fs.existsSync(path.join(frontendDist, 'index.html'))) {
   // Single-origin deployment: serve the built SPA from this app (frontend built with VITE_API_BASE=/).
+  const siteUrl = (config.publicUrls.web || 'https://www.smartmappia.com').replace(/\/+$/, '');
+  const shopEnabled = config.shop.enabled;
+  app.get('/robots.txt', (req, res) => res.type('text/plain').send(seo.robotsTxt(siteUrl)));
+  app.get('/sitemap.xml', async (req, res) => {
+    let restaurants = [];
+    try {
+      restaurants = await storefrontRepository.listMerchants('food', { limit: 1000 });
+    } catch (err) {
+      console.error('sitemap restaurants failed:', err.message);
+    }
+    res.type('application/xml').send(seo.sitemapXml(siteUrl, { shopEnabled, restaurants }));
+  });
   app.use(express.static(frontendDist, { index: false, maxAge: '1h' }));
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(frontendDist, 'index.html'));
+  app.get('*', async (req, res, next) => {
+    try {
+      const page = await seo.describePage(req.path, {
+        baseUrl: siteUrl,
+        shopEnabled,
+        loadRestaurant: async (id) => {
+          const merchant = await storefrontRepository.merchantById('food', id);
+          return merchant && merchant.is_active && merchant.status === 'active' ? merchant : null;
+        },
+      });
+      const html = await fs.promises.readFile(path.join(frontendDist, 'index.html'), 'utf8');
+      // no-cache: a new release must not leave browsers on a shell whose assets are gone.
+      res.status(page.status).set('Cache-Control', 'no-cache').type('html').send(seo.renderPage(html, page, siteUrl));
+    } catch (err) {
+      next(err);
+    }
   });
 } else {
   // Friendly root

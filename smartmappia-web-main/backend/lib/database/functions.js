@@ -1,5 +1,7 @@
 'use strict';
 
+const { checkedTotal, checkedLine } = require('../money');
+
 // JavaScript ports of the PL/pgSQL functions in migrations/postgres/0003_functions.sql.
 // Each runs synchronously against the single better-sqlite3 handle, inside the
 // caller's transaction (or its own when called standalone), so the original
@@ -26,6 +28,9 @@ function num(value) {
 }
 
 const nowIso = () => new Date().toISOString();
+// The rounded amount from the caller, in the exact form the CHECK recomputes.
+// A total that is really wrong is passed through, so the CHECK still refuses it.
+const asChecked = (given, exact) => (given !== null && sameMoney(given, exact) ? exact : given);
 const sameMoney = (a, b) => Math.abs(Number(a) - Number(b)) < 0.0005;
 
 function shopPlaceOrder(db, pOrder, pLines) {
@@ -110,7 +115,8 @@ function shopPlaceOrder(db, pOrder, pLines) {
     RETURNING id,order_code,subtotal,delivery_fee,vat_amount,platform_margin_total,total`).get(
     customer, merchant, num(order.subtotal), num(order.delivery_fee),
     num(order.delivery_surcharge) ?? 0, num(order.driver_fee) ?? 0, num(order.driver_fee_rate) ?? 0.9,
-    num(order.platform_margin_total), num(order.vat_amount), num(order.vat_rate), num(order.total),
+    num(order.platform_margin_total), num(order.vat_amount), num(order.vat_rate),
+    asChecked(num(order.total), checkedTotal(order.subtotal, order.delivery_fee, order.vat_amount)),
     num(order.distance_km), order.delivery_address ?? null, num(order.delivery_lat),
     num(order.delivery_lng), blank(order.delivery_street), blank(order.delivery_building),
     blank(order.contact_phone), order.payment_method ?? null, nowIso(),
@@ -125,7 +131,8 @@ function shopPlaceOrder(db, pOrder, pLines) {
     const reserved = trackStock.get(line.product_id)?.track_stock ? qty : 0;
     insertItem.run(created.id, line.product_id, blank(line.variant_id), line.name_snapshot ?? null,
       blank(line.variant_label_snapshot), blank(line.sku_snapshot), num(line.unit_price), qty, reserved,
-      num(line.line_total), num(line.margin_per_item), num(line.margin_total));
+      asChecked(num(line.line_total), checkedLine(line.unit_price, qty)), num(line.margin_per_item),
+      asChecked(num(line.margin_total), checkedLine(line.margin_per_item, qty)));
   }
   const sums = db.prepare(`SELECT sum(line_total) AS lt, sum(margin_total) AS mt
     FROM shop_order_items WHERE order_id=?`).get(created.id);

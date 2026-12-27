@@ -1,3 +1,4 @@
+import PaymentProof from './PaymentProof';
 // ---------------------------------------------------------------------
 // Admin — the Ecommerce (shop) vertical (V2 using DataTable).
 // ---------------------------------------------------------------------
@@ -5,21 +6,22 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Store, Package, ClipboardList, Boxes, Receipt, Pencil, Trash2, Check, X,
   UserPlus, RefreshCw, ShieldX, ShieldCheck, Wallet, Banknote, Inbox,
-  Sparkles, Undo2, AlertTriangle, CreditCard, User, DollarSign, FileText,
-  Lock, Package as PackageIcon, RotateCcw, Coins, Clock, Bike,
+  Sparkles, Undo2, AlertTriangle, CreditCard, User, DollarSign,
+  Package as PackageIcon, RotateCcw, Coins, Clock, Bike,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { formatAddressDetail } from '../lib/address';
 import { fmtSAR, shopStatusMeta, shopPaymentMeta, TONE_CLASSES } from '../lib/constants';
 import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
 import { Card, Badge, Field, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
-import PasswordInput from '../components/PasswordInput';
 import StoreHoursEditor from '../components/StoreHoursEditor';
+import { AdminActionDialog, AssignDriverDialog } from './AdminActionDialog';
 import CustomDropdown from '../../components/CustomDropdown';
-import MerchantForm from './MerchantForm';
+import OwnerDetailsDialog from './OwnerDetailsDialog.jsx';
+import MerchantOnboarding from './MerchantOnboarding.jsx';
+import { businessRow } from './merchantOnboarding.js';
 import { DataTable, createColumn } from '../components/DataTable';
 
-const MIN_OWNER_PASSWORD = 8;
 const SECTIONS = [
   { id: 'stores', label: 'Stores', icon: Store },
   { id: 'catalogue', label: 'Catalogue', icon: Package },
@@ -64,7 +66,7 @@ function StatusBadge({ status }) {
 }
 
 function PaymentBadge({ status }) {
-  const meta = shopPaymentMeta[status] || { label: status, tone: 'muted' };
+  const meta = shopPaymentMeta(status);
   return <Badge variant={meta.tone} className="gap-1">{meta.icon && <meta.icon className="w-3 h-3" />}{meta.label}</Badge>;
 }
 
@@ -81,36 +83,32 @@ function EmptyState({ icon: Icon, title, desc }) {
 }
 
 // --- Settlement (date-range report) ----------------------------------------
-function SettlementTab({ onRefresh }) {
+function SettlementTab() {
   const [from, setFrom] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() - 30);
     return d.toISOString().split('T')[0];
   });
   const [to, setTo] = useState(() => new Date().toISOString().split('T')[0]);
-  const [report, setReport] = useState(null);
-  const [loading, setLoading] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await api.adminShopSettlement(from, to);
-      setReport(data);
-    } catch {
-      notifyError('Failed to load settlement report');
-    } finally {
-      setLoading(false);
-    }
-  }, [from, to]);
-
-  useEffect(() => { load(); }, [load]);
-
-  if (!report) return <Spinner className="mx-auto my-8" />;
+  const [revision, setRevision] = useState(0);
+  const [result, setResult] = useState(null);
+  const range = [from, to, revision].join('/');
+  const valid = from && to && from <= to;
+  const loading = valid && result?.range !== range;
+  const report = valid && !loading ? result?.data : null;
+  useEffect(() => {
+    if (!valid) return;
+    let current = true;
+    api.adminShopSettlement(from, to)
+      .then(data => { if (current) setResult({ range, data }); })
+      .catch(() => { if (current) setResult({ range, data: null }); });
+    return () => { current = false; };
+  }, [from, to, range, valid]);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <label className="flex items-center gap-2 text-sm font-medium">
             From
             <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={inputClass + ' w-40' } />
@@ -119,10 +117,13 @@ function SettlementTab({ onRefresh }) {
             To
             <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={inputClass + ' w-40' } />
           </label>
-          <button onClick={load} disabled={loading} className={btnPrimary}><RefreshCw className="w-4 h-4" /> Load</button>
+          <button onClick={() => setRevision(n => n + 1)} disabled={loading || !valid} className={btnPrimary}><RefreshCw className="w-4 h-4" /> Load</button>
         </div>
       </div>
 
+      {!valid ? <p>Choose a valid date range.</p> : loading ? <Spinner /> : !report ?
+        <p role="alert">Could not load settlement. Try loading again.</p> : <>
+      <p>{report.orders.length} orders</p>
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -135,18 +136,18 @@ function SettlementTab({ onRefresh }) {
             </thead>
             <tbody>
               {report.orders.map((o) => (
-                <tr key={o.order_code} className="border-b border-brand-border/50 hover:bg-brand-surface/30">
-                  <td className="p-3 font-mono">{o.order_code}</td>
-                  <td className="p-3">{new Date(o.created_at).toLocaleDateString()}</td>
-                  <td className="p-3">{o.merchants?.name || '—'}</td>
+                <tr key={o.orderCode} className="border-b border-brand-border/50 hover:bg-brand-surface/30">
+                  <td className="p-3 font-mono">{o.orderCode}</td>
+                  <td className="p-3">{new Date(o.date).toLocaleDateString()}</td>
+                  <td className="p-3">{o.store || '—'}</td>
                   <td className="p-3 tabular-nums">{fmtSAR(o.subtotal)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.delivery_fee)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.driver_fee)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.platform_margin_total)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.vat_amount)}</td>
+                  <td className="p-3 tabular-nums">{fmtSAR(o.deliveryCharge)}</td>
+                  <td className="p-3 tabular-nums">{fmtSAR(o.driverFee)}</td>
+                  <td className="p-3 tabular-nums">{fmtSAR(o.platformMarkup)}</td>
+                  <td className="p-3 tabular-nums">{fmtSAR(o.vat)}</td>
                   <td className="p-3 tabular-nums font-bold">{fmtSAR(o.total)}</td>
-                  <td className="p-3">{o.payment_method}</td>
-                  <td className="p-3"><PaymentBadge status={o.payment_status} /></td>
+                  <td className="p-3">{o.paymentMethod}</td>
+                  <td className="p-3"><PaymentBadge status={o.paymentStatus} /></td>
                 </tr>
               ))}
             </tbody>
@@ -164,6 +165,7 @@ function SettlementTab({ onRefresh }) {
           <Stat key={s.label} label={s.label} value={s.value} icon={DollarSign} />
         ))}
       </div>
+      </>}
     </div>
   );
 }
@@ -171,24 +173,54 @@ function SettlementTab({ onRefresh }) {
 export default function ShopAdmin() {
   const [activeTab, setActiveTab] = useState('stores');
   const [tick, setTick] = useState(0);
+  const [scope, setScope] = useState('');
+  function showList(tab, filter = '') {
+    setScope(filter);
+    setActiveTab(tab);
+    setExpandedCode(null);
+  }
   const [editingStore, setEditingStore] = useState(null);
   const [storeForm, setStoreForm] = useState({});
   const [storeFormBusy, setStoreFormBusy] = useState(false);
-  const [viewingCatalogue, setViewingCatalogue] = useState(null);
+  const [hoursStore, setHoursStore] = useState(null);
+  const [product, setProduct] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const saveProduct = useCallback(async (id, fields) => {
+    setSaving(true);
+    try {
+      await api.adminShopUpdateProduct(id, fields);
+      setProduct(null);
+      notifySuccess('Product updated');
+    } catch (error) {
+      notifyError(error.message);
+    } finally {
+      setSaving(false);
+      setTick(n => n + 1);
+    }
+  }, []);
   const [catalogueStore, setCatalogueStore] = useState(null);
   const [viewingOrder, setViewingOrder] = useState(null);
-  const [ownerFor, setOwnerFor] = useState(null);
-  const [ownerForm, setOwnerForm] = useState({ email: '', password: '', full_name: '', phone: '' });
-  const [ownerPassword, setOwnerPassword] = useState('');
+  const [editingOwner, setEditingOwner] = useState(null);
+  const [onboarding, setOnboarding] = useState(null);
   const [busyId, setBusyId] = useState(null);
-  const [stcPayLightbox, setStcPayLightbox] = useState(null);
+  const [expandedCode, setExpandedCode] = useState(null);
+  const toggleOrder = useCallback(code => setExpandedCode(current => current === code ? null : code), []);
+  const [overview, setOverview] = useState(null);
+  useEffect(() => {
+    let active = true;
+    api.adminShopOverview()
+      .then(data => { if (active) setOverview(data); })
+      .catch(() => { if (active) setOverview(null); });
+    return () => { active = false; };
+  }, [tick, activeTab]);
 
   const storeColumns = useMemo(() => [
     createColumn({ key: 'name', header: 'Name', cell: (s) => <strong>{s.name}</strong> }),
     createColumn({ key: 'cuisine_type', header: 'Category', cell: (s) => s.cuisine_type || '—' }),
     createColumn({ key: 'status', header: 'Status', cell: (s) => (
       <Badge variant={s.status === 'suspended' ? 'destructive' : s.is_active ? 'success' : 'secondary'}>
-        {s.status || (s.is_active ? 'Active' : 'Inactive')}
+        {s.status === 'suspended' ? 'Suspended' : s.is_active ? 'Active' : 'Inactive'}
       </Badge>
     )}),
     createColumn({ key: 'credit', header: 'Credit', cell: (s) => (
@@ -203,26 +235,32 @@ export default function ShopAdmin() {
         )}
       </div>
     )}),
-    createColumn({ key: 'products_count', header: 'Products', cell: (s) => s.products_count || 0 }),
-    createColumn({ key: 'categories_count', header: 'Categories', cell: (s) => s.categories_count || 0 }),
+    createColumn({ key: 'products_count', header: 'Products', cell: (s) => s.products_count ?? '\u2014' }),
+    createColumn({ key: 'categories_count', header: 'Categories', cell: (s) => s.categories_count ?? '\u2014' }),
     createColumn({ key: 'owner', header: 'Owner', cell: (s) => s.owner ? (
       <div>
-        <p className="font-medium">{s.owner.full_name || s.owner.email}</p>
-        <p className="text-xs text-brand-grey">{s.owner.email}</p>
+        {s.owner.full_name && <p className="font-medium">{s.owner.full_name}</p>}
+        <p className="text-sm">{s.owner.email}</p>
+        {s.canEditOwner === true && s.ownerId && (
+          <button type="button" className="mt-1 text-xs font-bold text-brand-orange-deep hover:underline"
+            onClick={event => { event.stopPropagation(); setEditingOwner(s); }}>
+            Edit owner details
+          </button>
+        )}
       </div>
     ) : (
-      <span className="text-brand-grey">—</span>
+      <button className={btnGhost} onClick={() => setOnboarding({ business: s })}>Set up owner</button>
     )}),
     createColumn({ key: 'actions', header: 'Actions', cell: (s) => (
       <div className="flex gap-1">
         <button onClick={() => { setEditingStore(s); setStoreForm({ name: s.name, cuisine_type: s.cuisine_type || '', description: s.description || '', address: s.address || '', street: s.street || '', building_number: s.building_number || '', lat: s.lat, lng: s.lng, is_active: s.is_active, is_featured: s.is_featured, badge: s.badge || '', credit_limit: s.credit_limit }); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Edit"><Pencil className="w-3.5 h-3.5" /></button>
-        <button onClick={async () => { if (await confirmAction({ title: s.status === 'suspended' ? 'Reactivate Store' : 'Suspend Store', text: s.status === 'suspended' ? `Reactivate ${s.name}?` : `Suspend ${s.name}? They cannot accept new orders.`, confirmText: s.status === 'suspended' ? 'Reactivate' : 'Suspend', variant: s.status === 'suspended' ? 'default' : 'destructive' })) { setBusyId(s.id); try { await (s.status === 'suspended' ? api.adminShopReactivate(s.id) : api.adminShopSuspend(s.id, { reason: 'Suspended by admin' })); notifySuccess(s.status === 'suspended' ? 'Store reactivated' : 'Store suspended'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === s.id} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={s.status === 'suspended' ? 'Reactivate' : 'Suspend'}>
+        <button onClick={async () => { if (await confirmAction({ title: s.status === 'suspended' ? 'Reactivate Store' : 'Suspend Store', text: s.status === 'suspended' ? `Reactivate ${s.name}?` : `Suspend ${s.name}? They cannot accept new orders.`, confirmText: s.status === 'suspended' ? 'Reactivate' : 'Suspend', variant: s.status === 'suspended' ? 'default' : 'destructive' })) { setBusyId(s.id); try { await (s.status === 'suspended' ? api.adminShopReactivate(s.id) : api.adminShopSuspend(s.id, 'Suspended by admin')); notifySuccess(s.status === 'suspended' ? 'Store reactivated' : 'Store suspended'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === s.id} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={s.status === 'suspended' ? 'Reactivate' : 'Suspend'}>
           {s.status === 'suspended' ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldX className="w-3.5 h-3.5" />}
         </button>
-        <button onClick={() => { setCatalogueStore(s); setViewingCatalogue(s); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Catalogue"><PackageIcon className="w-3.5 h-3.5" /></button>
-        <button onClick={() => { setOwnerFor(s); setOwnerForm({ email: s.owner?.email || '', full_name: s.owner?.full_name || '', phone: s.owner?.mobile_number || '' }); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Owner"><User className="w-3.5 h-3.5" /></button>
+        <button onClick={() => { setCatalogueStore(s); setActiveTab('catalogue'); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Catalogue"><PackageIcon className="w-3.5 h-3.5" /></button>
+        <button onClick={() => setOnboarding({ business: s })} className={btnGhost + " !py-1.5 !px-2.5 !text-xs"} title="Owner" aria-label="Manage owner"><User className="w-3.5 h-3.5" /></button>
         <button onClick={async () => { if (await confirmAction({ title: 'Replenish Credit', text: `Add credit to ${s.name}?`, confirmText: 'Replenish' })) { setBusyId(s.id); try { await api.adminShopCredit(s.id, { amount: 300 }); notifySuccess('Credit replenished'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Credit"><Coins className="w-3.5 h-3.5" /></button>
-        <button onClick={() => { }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Hours"><Clock className="w-3.5 h-3.5" /></button>
+        <button onClick={() => setHoursStore(s)} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Hours"><Clock className="w-3.5 h-3.5" /></button>
       </div>
     )}),
   ], []);
@@ -231,9 +269,9 @@ export default function ShopAdmin() {
     const res = await api.adminShopStores(params);
     return {
       data: (res.stores || res.data || []).map(s => ({
-        ...s,
-        products_count: s.products_count || 0,
-        categories_count: s.categories_count || 0,
+        ...businessRow(s),
+        products_count: s.products_count ?? '\u2014',
+        categories_count: s.categories_count ?? '\u2014',
       })),
       pagination: res.pagination || { total: res.total || 0, totalPages: res.totalPages || 1, page: res.page || 1, limit: res.limit || 25 },
     };
@@ -247,9 +285,16 @@ export default function ShopAdmin() {
       <input
         type="number"
         step="0.01"
-        value={p.net_price || ''}
-        onChange={(e) => { p.net_price = Number(e.target.value); }}
-        onBlur={async () => { try { await api.adminShopUpdateProduct(p.id, { net_price: p.net_price }); notifySuccess('Net price updated'); } catch { notifyError('Failed to update net price'); } }}
+        defaultValue={p.net_price ?? ''}
+        key={String(p.net_price) + '-' + tick}
+        min="0.01" max="1000000" aria-label={'Net price for ' + p.name}
+        disabled={saving}
+        onBlur={event => {
+          const input = event.currentTarget;
+          if (!input.reportValidity()) return;
+          const price = input.value === '' ? null : input.valueAsNumber;
+          if (price !== (p.net_price == null ? null : Number(p.net_price))) saveProduct(p.id, { net_price: price });
+        }}
         className={inputClass + ' w-24 text-right'}
         placeholder="—"
       />
@@ -271,8 +316,8 @@ export default function ShopAdmin() {
         <input
           type="checkbox"
           checked={p.track_stock}
-          onChange={(e) => { p.track_stock = e.target.checked; }}
-          onBlur={async () => { try { await api.adminShopUpdateProduct(p.id, { track_stock: p.track_stock }); } catch { notifyError('Failed to update'); } }}
+          disabled={saving}
+          onChange={e => saveProduct(p.id, { track_stock: e.target.checked })}
         />
       </label>
     )}),
@@ -281,21 +326,21 @@ export default function ShopAdmin() {
         <input
           type="checkbox"
           checked={p.is_available}
-          onChange={(e) => { p.is_available = e.target.checked; }}
-          onBlur={async () => { try { await api.adminShopUpdateProduct(p.id, { is_available: p.is_available }); } catch { notifyError('Failed to update'); } }}
+          disabled={saving}
+          onChange={e => saveProduct(p.id, { is_available: e.target.checked })}
         />
       </label>
     )}),
     createColumn({ key: 'actions', header: 'Actions', cell: (p) => (
       <div className="flex gap-1">
-        <button onClick={() => { }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Edit"><Pencil className="w-3.5 h-3.5" /></button>
+        <button onClick={() => setProduct(p)} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Edit"><Pencil className="w-3.5 h-3.5" /></button>
         <button onClick={async () => { if (await confirmAction({ title: 'Delete Product', text: `Delete ${p.name}? This cannot be undone.`, confirmText: 'Delete', variant: 'destructive' })) { try { await api.adminShopDeleteProduct(p.id); notifySuccess('Product deleted'); setTick(t => t + 1); } catch {} }}} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs text-red-600 hover:bg-red-50'} title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
       </div>
     )}),
-  ], []);
+  ], [saveProduct, saving, tick]);
 
   const catalogueFilterFields = useMemo(() => [
-    { key: 'category_id', label: 'Category', filterType: 'select', options: [] },
+    { key: 'category_id', label: 'Category', filterType: 'select', options: [{ value: '', label: 'All' }, ...categories.map(c => ({ value: c.id, label: c.name }))] },
     { key: 'is_available', label: 'Availability', filterType: 'select', options: [
       { value: '', label: 'All' },
       { value: 'true', label: 'Available' },
@@ -306,34 +351,48 @@ export default function ShopAdmin() {
       { value: 'true', label: 'Yes' },
       { value: 'false', label: 'No' },
     ]},
-  ], []);
+  ], [categories]);
 
   const fetchCatalogue = useCallback(async (params) => {
     if (!catalogueStore) return { data: { categories: [], products: [] }, pagination: { total: 0, totalPages: 1, page: 1, limit: 50 } };
     const res = await api.adminShopCatalogue(catalogueStore.id, params);
+    setCategories(res.categories ?? []);
     return {
-      data: res.data.products || [],
+      data: (res.products ?? res.data?.products ?? []).map(product => ({
+        ...product, category: product.category ?? res.categories?.find(c => c.id === product.category_id),
+      })),
       pagination: res.pagination || { total: res.total || 0, totalPages: res.totalPages || 1, page: res.page || 1, limit: res.limit || 50 },
     };
   }, [catalogueStore]);
 
   const orderColumns = useMemo(() => [
+    createColumn({ key: 'details', header: 'Order', sortable: false, cell: o => (
+      <button type="button" aria-expanded={expandedCode === o.order_code}
+        className="font-bold underline" onClick={() => toggleOrder(o.order_code)}>
+        {expandedCode === o.order_code ? 'Hide' : 'Details'}
+      </button>
+    ) }),
     createColumn({ key: 'orderCode', header: 'Code', cell: (o) => <code className="font-mono text-xs">{o.order_code}</code> }),
     createColumn({ key: 'merchant', header: 'Store', cell: (o) => o.merchant?.name || '—' }),
     createColumn({ key: 'customer', header: 'Customer', cell: (o) => o.customer?.name || '—' }),
     createColumn({ key: 'status', header: 'Status', cell: (o) => <StatusBadge status={o.status} /> }),
-    createColumn({ key: 'paymentStatus', header: 'Payment', cell: (o) => <PaymentBadge status={o.payment_status} /> }),
-    createColumn({ key: 'itemsCount', header: 'Items', cell: (o) => o.items?.length || 0 }),
+    createColumn({ key: 'paymentStatus', header: 'Payment', cell: (o) => (
+      <div className="flex flex-wrap items-center gap-2">
+        {o.proofUrl ? <span className="text-xs font-bold text-amber-800">Proof submitted</span> : <PaymentBadge status={o.payment_status} />}
+        <PaymentProof order={o} />
+      </div>
+    ) }),
+    createColumn({ key: 'itemsCount', header: 'Items', cell: (o) => o.items?.reduce((sum, item) => sum + Number(item.quantity ?? item.qty ?? 1), 0) ?? 0 }),
     createColumn({ key: 'total', header: 'Total', cell: (o) => <span className="tabular-nums font-medium">{fmtSAR(o.total)}</span> }),
     createColumn({ key: 'createdAt', header: 'Created', cell: (o) => new Date(o.created_at).toLocaleString() }),
-  ], []);
+  ], [expandedCode, toggleOrder]);
 
   const orderFilterFields = useMemo(() => [
     { key: 'status', label: 'Status', filterType: 'select', options: [
       { value: '', label: 'All' },
       { value: 'pending', label: 'Pending' },
       { value: 'accepted', label: 'Accepted' },
-      { value: 'preparing', label: 'Preparing' },
+      { value: 'packing', label: 'Packing' },
       { value: 'ready', label: 'Ready' },
       { value: 'out_for_delivery', label: 'Out for delivery' },
       { value: 'delivered', label: 'Delivered' },
@@ -354,9 +413,14 @@ export default function ShopAdmin() {
     return {
       data: (res.orders || res.data || []).map(o => ({
         ...o,
-        orderCode: o.order_code,
-        merchant: o.merchants ? { name: o.merchants.name } : null,
-        customer: o.customer ? { name: o.customer.name } : null,
+        orderCode: o.orderCode ?? o.order_code,
+        order_code: o.orderCode ?? o.order_code,
+        payment_status: o.paymentStatus ?? o.payment_status,
+        payment_method: o.paymentMethod ?? o.payment_method,
+        created_at: o.createdAt ?? o.created_at,
+        driver: o.driverId ? { name: o.riderName || 'Assigned' } : o.driver,
+        merchant: o.store ? { name: o.store } : o.merchants,
+        customer: o.customer ?? { name: o.customerName },
       })),
       pagination: res.pagination || { total: res.total || 0, totalPages: res.totalPages || 1, page: res.page || 1, limit: res.limit || 25 },
     };
@@ -377,19 +441,36 @@ export default function ShopAdmin() {
     createColumn({ key: 'netPrice', header: 'Net Price', cell: (p) => p.netPrice ? fmtSAR(p.netPrice) : '—' }),
   ], []);
 
+  const [stores, setStores] = useState([]);
+  useEffect(() => {
+    if (activeTab !== 'inventory' && activeTab !== 'catalogue') return;
+    let active = true;
+    async function loadStores() {
+      const all = [];
+      for (let page = 1; active; page++) {
+        const res = await api.adminShopStores({ page, limit: 200, sortBy: 'name', sortOrder: 'asc' });
+        all.push(...res.data);
+        if (page >= res.pagination.totalPages) break;
+      }
+      if (active) setStores(all);
+    }
+    loadStores().catch(() => { if (active) notifyError('Could not load the store list'); });
+    return () => { active = false; };
+  }, [activeTab]);
+
   const inventoryFilterFields = useMemo(() => [
-    { key: 'merchantId', label: 'Store', filterType: 'select', options: [] },
+    { key: 'merchantId', label: 'Store', filterType: 'select', options: [{ value: '', label: 'All' }, ...stores.map(s => ({ value: s.id, label: s.name }))] },
     { key: 'lowStockOnly', label: 'Low Stock Only', filterType: 'select', options: [
       { value: '', label: 'All' },
       { value: 'true', label: 'Yes' },
       { value: 'false', label: 'No' },
     ]},
-  ], []);
+  ], [stores]);
 
   const fetchInventory = useCallback(async (params) => {
     const res = await api.adminShopInventory(params);
     return {
-      data: res.data || [],
+      data: res.products ?? res.data ?? [],
       pagination: res.pagination || { total: res.total || 0, totalPages: res.totalPages || 1, page: res.page || 1, limit: res.limit || 50 },
     };
   }, []);
@@ -464,31 +545,29 @@ export default function ShopAdmin() {
         <div><p className="text-xs text-brand-grey uppercase tracking-wider">Driver</p><p>{row.driver?.name || 'Unassigned'}</p></div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {row.payment_status === 'awaiting' && row.payment_method === 'stc_pay' && (
-          <button onClick={() => setStcPayLightbox(row)} className={btnGhost + ' !text-xs'}><FileText className="w-3.5 h-3.5 mr-1" /> View STC Pay Screenshot</button>
-        )}
-        {row.status === 'pending' && row.merchant?.credit_remaining >= 300 && (
+        <PaymentProof order={row} />
+        {row.status === 'pending' && (row.payment_method === 'cash' || row.payment_status === 'paid') && (
           <button onClick={async () => { if (await confirmAction({ title: 'Accept Order', text: 'Accept this order on behalf of the store?', confirmText: 'Accept' })) { setBusyId(row.order_code); try { await api.adminShopAcceptOrder(row.order_code); notifySuccess('Order accepted'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><Check className="w-3.5 h-3.5 mr-1" /> Accept</button>
         )}
         {row.status === 'pending' && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Reject Order', text: 'Reject this order? The customer will be notified.', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRejectOrder(row.order_code, { reason: 'Rejected by admin' }); notifySuccess('Order rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><X className="w-3.5 h-3.5 mr-1" /> Reject</button>
+          <button onClick={async () => { if (await confirmAction({ title: 'Reject Order', text: 'Reject this order? The customer will be notified.', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRejectOrder(row.order_code, 'Rejected by admin'); notifySuccess('Order rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><X className="w-3.5 h-3.5 mr-1" /> Reject</button>
         )}
         {row.payment_status === 'awaiting' && row.payment_method !== 'cash' && (
           <button onClick={async () => { if (await confirmAction({ title: 'Verify Payment', text: 'Mark payment as verified?', confirmText: 'Verify' })) { setBusyId(row.order_code); try { await api.adminShopVerifyPayment(row.order_code); notifySuccess('Payment verified'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><ShieldCheck className="w-3.5 h-3.5 mr-1" /> Verify</button>
         )}
-        {row.payment_status === 'awaiting' && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Reject Payment', text: 'Reject this payment proof?', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRejectPayment(row.order_code, { reason: 'Rejected by admin' }); notifySuccess('Payment rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><ShieldX className="w-3.5 h-3.5 mr-1" /> Reject Payment</button>
+        {row.payment_status === 'awaiting' && row.payment_method !== 'cash' && (
+          <button onClick={async () => { if (await confirmAction({ title: 'Reject Payment', text: 'Reject this payment proof?', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRejectPayment(row.order_code, 'Rejected by admin'); notifySuccess('Payment rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><ShieldX className="w-3.5 h-3.5 mr-1" /> Reject Payment</button>
         )}
-        {['accepted', 'preparing', 'ready'].includes(row.status) && !row.driver && (
+        {['accepted', 'packing', 'ready'].includes(row.status) && !row.driver && (
           <button onClick={() => setViewingOrder(row)} className={btnGhost + ' !text-xs'}><Bike className="w-3.5 h-3.5 mr-1" /> Assign Driver</button>
         )}
-        {['accepted', 'preparing', 'ready', 'out_for_delivery'].includes(row.status) && (
-          <button onClick={async () => { const next = { accepted: 'preparing', preparing: 'ready', ready: 'out_for_delivery', out_for_delivery: 'delivered' }[row.status]; if (next) { setBusyId(row.order_code); try { await api.adminShopOrderStatus(row.order_code, next); notifySuccess(`Order status updated to ${next}`); setTick(t => t + 1); } catch {} finally { setBusyId(null); } } }} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><RotateCcw className="w-3.5 h-3.5 mr-1" /> Advance</button>
+        {['accepted', 'packing', 'ready', 'out_for_delivery'].includes(row.status) && (
+          <button onClick={async () => { const next = { accepted: 'packing', packing: 'ready', ready: 'out_for_delivery', out_for_delivery: 'delivered' }[row.status]; if (next) { setBusyId(row.order_code); try { await api.adminShopOrderStatus(row.order_code, next); notifySuccess(`Order status updated to ${next}`); setTick(t => t + 1); } catch {} finally { setBusyId(null); } } }} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><RotateCcw className="w-3.5 h-3.5 mr-1" /> Advance</button>
         )}
-        {['pending', 'accepted', 'preparing', 'ready'].includes(row.status) && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Cancel Order', text: 'Cancel this order? This will refund the customer if paid.', confirmText: 'Cancel', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopCancelOrder(row.order_code, { reason: 'Cancelled by admin' }); notifySuccess('Order cancelled'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Trash2 className="w-3.5 h-3.5 mr-1" /> Cancel</button>
+        {['pending', 'accepted', 'packing', 'ready'].includes(row.status) && (
+          <button onClick={async () => { if (await confirmAction({ title: 'Cancel Order', text: 'Cancel this order? This will refund the customer if paid.', confirmText: 'Cancel', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopCancelOrder(row.order_code, 'Cancelled by admin'); notifySuccess('Order cancelled'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Trash2 className="w-3.5 h-3.5 mr-1" /> Cancel</button>
         )}
-        {row.status === 'delivered' && row.payment_status === 'paid' && (
+        {['cancelled', 'rejected'].includes(row.status) && row.payment_status === 'paid' && (
           <button onClick={async () => { if (await confirmAction({ title: 'Refund Order', text: `Refund ${fmtSAR(row.total)} to the customer?`, confirmText: 'Refund', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRefund(row.order_code); notifySuccess('Refund processed'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Undo2 className="w-3.5 h-3.5 mr-1" /> Refund</button>
         )}
       </div>
@@ -497,12 +576,34 @@ export default function ShopAdmin() {
 
   return (
     <div className="space-y-4">
+      {hoursStore && <AdminActionDialog title={'Store hours for ' + hoursStore.name} close={() => { setHoursStore(null); setTick(n => n + 1); }}>
+        <StoreHoursEditor load={() => api.adminShopHours(hoursStore.id)}
+          save={hours => api.adminShopSetHours(hoursStore.id, hours)}
+          setAccepting={accepting => api.adminShopSetAccepting(hoursStore.id, accepting)} />
+      </AdminActionDialog>}
+      {product && <AdminActionDialog title="Edit product" close={() => setProduct(null)}>
+        <form className="space-y-3" onSubmit={event => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const changes = { name: form.get('name').trim(), price: Number(form.get('price')) };
+          if (product.track_stock) changes.stock_quantity = Number(form.get('stock'));
+          saveProduct(product.id, changes);
+        }}>
+          <label className="block">Name<input className={inputClass} name="name" required maxLength={200} defaultValue={product.name} /></label>
+          <label className="block">Price (₱)<input className={inputClass} name="price" type="number" required min="0.01" step="0.01" defaultValue={product.price} /></label>
+          {product.track_stock && <label className="block">Stock<input className={inputClass} name="stock" type="number" required min="0" defaultValue={product.stock_quantity} /></label>}
+          <button className={btnPrimary} disabled={saving}>Save product</button>
+        </form>
+      </AdminActionDialog>}
+      {viewingOrder && <AssignDriverDialog code={viewingOrder.order_code}
+        assign={api.adminShopAssignDriver} close={() => setViewingOrder(null)}
+        saved={() => { setViewingOrder(null); setTick(n => n + 1); }} />}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-tick={tick}>
-        <Stat label="Stores" value={0} icon={Store} />
-        <Stat label="Live Orders" value={0} tone="orange" accent icon={ClipboardList} />
-        <Stat label="Payments to Verify" value={0} icon={ShieldCheck} />
-        <Stat label="Refunds Owed" value={0} tone="red" icon={Undo2} />
-        <Stat label="Out of Stock" value={0} tone="red" icon={AlertTriangle} />
+        <Stat label="Stores" value={overview?.stores ?? "—"} icon={Store} />
+        <Stat label="Live Orders" value={overview?.liveOrders ?? "—"} onClick={() => showList('orders', 'live')} tone="orange" accent icon={ClipboardList} />
+        <Stat label="Payments to Verify" value={overview?.paymentsToVerify ?? "—"} onClick={() => showList('orders', 'review')} icon={ShieldCheck} />
+        <Stat label="Refunds Owed" onClick={() => showList('refunds')} value={overview?.refundsOwed ?? "—"} tone="red" icon={Undo2} />
+        <Stat onClick={() => showList('inventory', 'outOfStock')} label="Out of Stock" value={overview?.outOfStockProducts ?? "—"} tone="red" icon={AlertTriangle} />
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-3 px-3 sm:-mx-5 sm:px-5 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 xl:mx-0 xl:px-0 no-scrollbar">
@@ -510,7 +611,7 @@ export default function ShopAdmin() {
           <button
             key={t.id}
             type="button"
-            onClick={() => setActiveTab(t.id)}
+            onClick={() => showList(t.id)}
             className={`snap-start shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${activeTab === t.id ? 'bg-brand-black text-white border-brand-black' : 'bg-white text-brand-grey border-brand-border'}`}
           >
             <t.icon className="w-4 h-4" />
@@ -520,7 +621,13 @@ export default function ShopAdmin() {
       </div>
 
       {activeTab === 'stores' && (
+        <div className="flex justify-end">
+          <button type="button" className={btnPrimary} onClick={() => setOnboarding({ business: null })}>Add store</button>
+        </div>
+      )}
+      {activeTab === 'stores' && (
         <DataTable
+          key={`stores-${tick}`}
           columns={storeColumns}
           fetchFn={fetchStores}
           rowKey="id"
@@ -542,6 +649,11 @@ export default function ShopAdmin() {
 
       {activeTab === 'catalogue' && (
         <div className="space-y-3">
+          <select aria-label="Select a store" className={inputClass} value={catalogueStore?.id ?? ''}
+            onChange={event => setCatalogueStore(stores.find(s => s.id === event.target.value) ?? null)}>
+            <option value="">Select a store</option>
+            {stores.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
           {catalogueStore && (
             <div className="flex items-center gap-3 p-3 bg-brand-surface/50 rounded-xl">
               <PackageIcon className="w-5 h-5 text-brand-orange" />
@@ -549,12 +661,14 @@ export default function ShopAdmin() {
                 <p className="font-semibold">{catalogueStore.name}</p>
                 <p className="text-sm text-brand-grey">Managing products and net prices</p>
               </div>
-              <button onClick={() => { setViewingCatalogue(null); setCatalogueStore(null); }} className={btnGhost + ' !text-xs'}><X className="w-3.5 h-3.5" /> Close</button>
+              <button onClick={() => { setActiveTab('stores'); setCatalogueStore(null); }} className={btnGhost + ' !text-xs'}><X className="w-3.5 h-3.5" /> Close</button>
             </div>
           )}
           {catalogueStore ? (
             <DataTable
               columns={catalogueColumns}
+              key={catalogueStore.id}
+              refreshKey={tick}
               fetchFn={fetchCatalogue}
               rowKey="id"
               serverSide={true}
@@ -574,15 +688,23 @@ export default function ShopAdmin() {
             <EmptyState
               icon={PackageIcon}
               title="Select a store"
-              desc="Click the catalogue button on a store row to manage its products and net prices."
+              desc="Choose a store above to manage its products and net prices."
             />
           )}
         </div>
       )}
 
+      {scope && <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-peach px-4 py-2">
+        <strong>{{ live: 'Live orders', review: 'Payments to verify', outOfStock: 'Out of stock' }[scope]}</strong>
+        <button className={btnGhost} onClick={() => setScope('')}>Show all</button>
+      </div>}
       {activeTab === 'orders' && (
         <DataTable
+          key={`orders-${scope}-${tick}`}
           columns={orderColumns}
+          expandedRows={new Set([expandedCode])}
+          onToggleExpand={toggleOrder}
+          onRowClick={row => toggleOrder(row.order_code)}
           fetchFn={fetchOrders}
           rowKey="order_code"
           serverSide={true}
@@ -590,7 +712,7 @@ export default function ShopAdmin() {
           initialLimit={25}
           initialSortBy="created_at"
           initialSortOrder="desc"
-          initialFilters={{ status: '', payment_status: '' }}
+          initialFilters={scope ? { [scope]: true } : {}}
           showExport={true}
           exportFilename="shop-orders"
           filterFields={orderFilterFields}
@@ -605,6 +727,7 @@ export default function ShopAdmin() {
       {activeTab === 'inventory' && (
         <DataTable
           columns={inventoryColumns}
+          key={scope}
           fetchFn={fetchInventory}
           rowKey="id"
           serverSide={true}
@@ -612,7 +735,7 @@ export default function ShopAdmin() {
           initialLimit={50}
           initialSortBy="stock_quantity"
           initialSortOrder="asc"
-          initialFilters={{}}
+          initialFilters={scope ? { [scope]: true } : {}}
           showExport={true}
           exportFilename="inventory"
           filterFields={inventoryFilterFields}
@@ -625,6 +748,7 @@ export default function ShopAdmin() {
       {activeTab === 'refunds' && (
         <DataTable
           columns={refundColumns}
+          refreshKey={tick}
           fetchFn={fetchRefunds}
           rowKey="orderCode"
           serverSide={true}
@@ -676,35 +800,15 @@ export default function ShopAdmin() {
         </div>
       )}
 
-      {stcPayLightbox && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setStcPayLightbox(null)}>
-          <img src={stcPayLightbox.stc_pay_screenshot_url} alt="STC Pay screenshot" className="max-w-full max-h-full rounded-xl shadow-2xl" onClick={(e) => e.stopPropagation()} />
-        </div>
+
+      {editingOwner && (
+        <OwnerDetailsDialog business={editingOwner} onClose={() => setEditingOwner(null)}
+          onSaved={() => { setEditingOwner(null); setTick(t => t + 1); }} />
       )}
 
-      {ownerFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 animate-in fade-in zoom-in-95">
-            <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0"><Lock className="w-5 h-5 text-amber-600" /></div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">Owner Account for {ownerFor.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">Create or reset the owner's password. Give it to them in person.</p>
-              </div>
-            </div>
-            {!ownerFor.ownerId ? (
-              <form onSubmit={async (e) => { e.preventDefault(); if (ownerForm.password.length < MIN_OWNER_PASSWORD) return notifyError(`Password must be at least ${MIN_OWNER_PASSWORD} characters.`); setBusyId(ownerFor.id); try { await api.adminShopSetOwner(ownerFor.id, ownerForm); notifySuccess('Owner account created and linked'); setOwnerFor(null); setOwnerForm({ email: '', password: '', full_name: '', phone: '' }); setTick(t => t + 1); } catch {} finally { setBusyId(null); }}} className="space-y-3">
-                <PasswordInput required value={ownerForm.password} onChange={(e) => setOwnerForm(f => ({ ...f, password: e.target.value }))} autoComplete="new-password" placeholder={`Password (min ${MIN_OWNER_PASSWORD} chars)`} />
-                <div className="flex gap-2"><button type="submit" disabled={busyId === ownerFor.id} className={btnPrimary + ' flex-1'}>Create & Link Account</button><button type="button" onClick={() => setOwnerFor(null)} className={btnGhost + ' flex-1'}>Cancel</button></div>
-              </form>
-            ) : (
-              <form onSubmit={async (e) => { e.preventDefault(); if (ownerPassword.length < MIN_OWNER_PASSWORD) return notifyError(`Password must be at least ${MIN_OWNER_PASSWORD} characters.`); setBusyId(ownerFor.id); try { await api.adminShopSetOwnerPassword(ownerFor.id, { password: ownerPassword }); notifySuccess('Owner password updated'); setOwnerFor(null); setOwnerPassword(''); setTick(t => t + 1); } catch {} finally { setBusyId(null); }}} className="space-y-3">
-                <PasswordInput required value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)} autoComplete="new-password" placeholder={`New password (min ${MIN_OWNER_PASSWORD} chars)`} />
-                <div className="flex gap-2"><button type="submit" disabled={busyId === ownerFor.id} className={btnPrimary + ' flex-1'}>Set New Password</button><button type="button" onClick={() => setOwnerFor(null)} className={btnGhost + ' flex-1'}>Close</button></div>
-              </form>
-            )}
-          </div>
-        </div>
+      {onboarding && (
+        <MerchantOnboarding vertical="shop" initial={onboarding.business}
+          onClose={() => setOnboarding(null)} onRefresh={() => setTick(t => t + 1)} />
       )}
     </div>
   );

@@ -101,7 +101,7 @@ export function useNotifications() {
   useEffect(() => {
     if (!userId || !('serviceWorker' in navigator)) return undefined;
     const onMessage = (event) => {
-      if (event.data?.type === 'SMART_MAPPIA_NOTIFICATION') receive(event.data.payload);
+      if (event.data?.type === 'SMARTMAPPIA_NOTIFICATION') receive(event.data.payload);
     };
     const onEnabled = () => setConnected(true);
     navigator.serviceWorker.addEventListener('message', onMessage);

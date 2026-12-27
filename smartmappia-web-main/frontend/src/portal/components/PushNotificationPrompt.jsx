@@ -55,7 +55,7 @@ export default function PushNotificationPrompt() {
   if (!user || state === 'hidden') return null;
 
   return (
-    <aside className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:w-96 z-[100] rounded-2xl border border-brand-orange/25 bg-white p-4 shadow-2xl shadow-black/15">
+    <aside className="notification-prompt fixed bottom-4 left-4 right-4 overflow-y-auto overscroll-contain wrap-anywhere sm:left-auto sm:right-5 sm:w-96 z-[100] rounded-2xl border border-brand-orange/25 bg-white p-4 shadow-2xl shadow-black/15">
       <button
         type="button"
         onClick={dismiss}
@@ -71,7 +71,7 @@ export default function PushNotificationPrompt() {
         <div>
           <p className="font-black text-brand-black">Get phone notifications</p>
           <p className="mt-1 text-sm leading-relaxed text-brand-grey">
-            Receive ride and order updates even when Smart Mappia is in the background.
+            Receive delivery updates even when Smart Mappia is in the background.
           </p>
         </div>
       </div>

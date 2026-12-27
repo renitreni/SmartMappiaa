@@ -29,9 +29,9 @@ test('insertMerchant pins the food vertical and whitelists body fields', async (
   const row = await repository.insertMerchant({ name: 'Bistro', lat: 24.7, lng: 46.7, owner_id: 'nope' });
   assert.equal(row.id, 'm-1');
   const [sql, values] = query.mock.calls[0].arguments;
-  assert.match(sql, /INSERT INTO public\.merchants \(vertical,name,lat,lng\)/);
-  assert.match(sql, /VALUES \('food',\$1,\$2,\$3\)/);
-  assert.deepEqual(values, ['Bistro', 24.7, 46.7]);
+  assert.match(sql, /INSERT INTO public\.merchants \(vertical,credit_limit,name,lat,lng\)/);
+  assert.match(sql, /VALUES \('food',\$1,\$2,\$3,\$4\)/);
+  assert.deepEqual(values, [5127, 'Bistro', 24.7, 46.7]);
 });
 
 test('insertItem JSON-encodes size_options for the jsonb column', async (t) => {
@@ -109,4 +109,26 @@ test('replenishMerchantCredit is a compare-and-swap against the stored balance',
   const [sql, values] = query.mock.calls[0].arguments;
   assert.match(sql, /WHERE id=\$1 AND credit_used=\$4/);
   assert.deepEqual(values, ['m-1', 10, 'active', 300]);
+});
+
+test('payment review count and list require a submitted proof on an open order', async t => {
+  const query = t.mock.method(database, 'query', async sql =>
+    ({ rows: sql.startsWith('SELECT count(*)') ? [{ total: 1 }] : [] }));
+  const result = await repository.listOrders({ filters: { review: true }, limit: 10, offset: 0 });
+  assert.equal(result.total, 1);
+  for (const call of query.mock.calls) {
+    assert.match(call.arguments[0], /o.payment_status='awaiting'/);
+    assert.match(call.arguments[0], /proof_path.*IS NOT NULL/);
+    assert.match(call.arguments[0], /NOT IN \('cancelled','rejected','delivered'\)/);
+  }
+});
+
+test('live orders are filtered before pagination', async t => {
+  const query = t.mock.method(database, 'query', async sql =>
+    ({ rows: sql.startsWith('SELECT count(*)') ? [{ total: 206 }] : [] }));
+  const result = await repository.listOrders({ filters: { live: true }, limit: 200, offset: 200 });
+  assert.equal(result.total, 206);
+  for (const call of query.mock.calls) {
+    assert.match(call.arguments[0], /o.status IN \('pending','accepted','preparing','ready','out_for_delivery'\)/);
+  }
 });

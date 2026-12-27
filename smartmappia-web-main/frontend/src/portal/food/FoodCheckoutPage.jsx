@@ -1,18 +1,19 @@
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Food Delivery — checkout: /food/checkout?m=<merchantId>
 // Step 1: delivery address (with device location for the 15 km rule) +
 //         order summary. Placing the order calls the backend, which
-//         recomputes all money and enforces the 30 SAR minimum (422).
+//         recomputes all money and enforces the ₱513 minimum (422).
 // Step 2: payment (shared PaymentPanel) -> /food/track/:code.
 // ---------------------------------------------------------------------
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { MapPin, AlertCircle, ArrowRight, Smartphone, Phone, CreditCard } from 'lucide-react';
 import useCardAvailable from '../lib/useCardAvailable';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/AuthProvider';
 import { fmtSAR, vatLabel, FOOD_RADIUS_KM } from '../lib/constants';
-import { PortalShell, Card, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
+import { PortalShell, Card, inputClass, btnPrimary, btnGhost } from '../components/ui';
 import LocationPicker from '../components/LocationPicker';
 import PaymentPanel from './PaymentPanel';
 
@@ -41,12 +42,18 @@ export default function FoodCheckoutPage() {
   const cardOn = useCardAvailable();
   const payMethods = cardOn ? [...PAY_METHODS, CARD_METHOD] : PAY_METHODS;
   const navigate = useNavigate();
+  const { state } = useLocation();
+  function returnToCart() {
+    if (state?.fromCart) navigate(-1);
+    else navigate(`/food/cart?m=${merchantId}`, { replace: true });
+  }
   const [params] = useSearchParams();
   const merchantId = params.get('m');
   const { profile } = useAuth();
 
   const [cart, setCart] = useState(null);
   const [loadErr, setLoadErr] = useState(null);
+  const waiting = useLoadingGate(!cart && !loadErr) && !loadErr;
   const [address, setAddress] = useState('');
   const [coords, setCoords] = useState(null); // { lat, lng }
   const [street, setStreet] = useState('');
@@ -135,16 +142,16 @@ export default function FoodCheckoutPage() {
   const items = cart?.items || [];
 
   return (
-    <PortalShell title="Checkout" onBack={() => navigate(`/food/cart?m=${merchantId}`)}>
-      <div className="max-w-xl mx-auto space-y-4">
+    <PortalShell title="Checkout" onBack={returnToCart}>
+      <div className="checkout-wrap mx-auto space-y-4">
         {loadErr && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">{loadErr}</div>
         )}
-        {!cart && !loadErr && (
-          <div className="flex justify-center py-20"><Spinner className="!w-8 !h-8" /></div>
+        {waiting && (
+          <ScreenSkeleton kind="checkout" />
         )}
 
-        {cart && items.length === 0 && (
+        {!waiting && cart && items.length === 0 && (
           <Card className="p-10 text-center">
             <p className="font-bold text-brand-dark">Your cart is empty</p>
             <p className="text-sm text-brand-grey mt-1 mb-4">Add items before checking out.</p>
@@ -152,8 +159,9 @@ export default function FoodCheckoutPage() {
           </Card>
         )}
 
-        {cart && items.length > 0 && (
-          <>
+        {!waiting && cart && items.length > 0 && (
+          <div className="checkout-grid">
+            <div className="space-y-4">
             {/* Guard rail: the cart page is the primary gate, but deep links land here too. */}
             {!cart.meetsMinimum && (
               <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3">
@@ -248,6 +256,8 @@ export default function FoodCheckoutPage() {
               </div>
             </Card>
 
+            </div>
+            <aside className="space-y-4">
             <Card className="p-5">
               <p className="font-extrabold text-brand-black mb-3">Order summary</p>
               <div className="space-y-1.5 text-sm">
@@ -279,12 +289,13 @@ export default function FoodCheckoutPage() {
               className={btnPrimary + ' w-full !py-4'}
             >
               {busy ? (
-                <Spinner className="!border-white/40 !border-t-white" />
+                <span role="status" className="pending-label">Placing your order&hellip;</span>
               ) : (
                 <>Place order & continue to payment <ArrowRight className="w-4 h-4" /></>
               )}
             </button>
-          </>
+            </aside>
+          </div>
         )}
       </div>
     </PortalShell>

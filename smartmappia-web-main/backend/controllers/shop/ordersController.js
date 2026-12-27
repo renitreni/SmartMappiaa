@@ -15,7 +15,7 @@
 // HARD RULES enforced here (never client-side):
 //   * money is recomputed from DB catalogue prices via lib/shopMoney.js —
 //     any client-sent totals are ignored (the schema doesn't accept them)
-//   * subtotal < 50 SAR         -> 422 { failure_reason: 'min_order' }
+//   * subtotal < 855 PHP        -> 422 { failure_reason: 'min_order' }
 //   * outside the 15 km radius  -> 422 { failure_reason: 'outside_radius' }
 //   * insufficient stock        -> 409 { failure_reason: 'out_of_stock' }
 //   * only the gateway token / transaction id is stored, never card data
@@ -34,6 +34,7 @@ const { travelEtaMinutes, deliveryEtaBand } = require('../../lib/eta');
 const { latestDriverFix } = require('../../lib/tracking');
 const { priceShopOrder, resolveUnitPricing } = require('../../lib/shopMoney');
 const { getMaxDistanceKm, getStcPayEnabled } = require('../../lib/settings');
+const { merchantOpenState, CLOSED_RESPONSE } = require('../../lib/storeHours');
 const { tapConfigured } = require('../../lib/tap');
 const { placeShopOrder } = require('../../lib/stock');
 const { logShopEvent } = require('../../lib/foodEvents');
@@ -459,8 +460,18 @@ async function getPaymentInfo(req, res) {
     }
 
     const stcPayAvailable = await getStcPayEnabled();
+    let proofSubmitted = false;
+    if (order.payment_method === 'stcpay' && order.payment_status === 'awaiting') {
+      const { rows } = await database.query(
+        `SELECT 1 FROM public.shop_order_payments
+          WHERE order_id=$1 AND status='awaiting' AND provider='stcpay'
+            AND proof_path IS NOT NULL
+          LIMIT 1`, [order.id]);
+      proofSubmitted = rows.length > 0;
+    }
 
     return res.json({
+      proofSubmitted,
       orderCode: order.order_code,
       paymentStatus: order.payment_status,
       paymentMethod: order.payment_method,

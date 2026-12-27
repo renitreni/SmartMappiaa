@@ -145,9 +145,9 @@ const config = {
     // Driver cash settlement (pick & drop cash rides): the driver collects
     // the fare and owes SmartMappia the commission. Past this running-owed
     // cap they cannot accept new cash rides until an admin records a
-    // settlement (weekly cadence). Keep cashOwedLimit in sync with the
-    // profiles.cash_owed_limit column default in migration 0022.
-    cashOwedLimit: toNumber(process.env.DRIVER_CASH_OWED_LIMIT, 500),
+    // settlement (weekly cadence). New profiles are created with this
+    // limit (repositories/profileRepository.js), not the old column default.
+    cashOwedLimit: toNumber(process.env.DRIVER_CASH_OWED_LIMIT, 8545),
     cashOwedAlertPct: toNumber(process.env.DRIVER_CASH_ALERT_PCT, 0.8),
   },
 
@@ -192,7 +192,7 @@ const config = {
   // of it: they drove the extra kilometres.
   delivery: {
     freeRadiusKm: toNumber(process.env.DELIVERY_FREE_RADIUS_KM, 15),
-    surchargePerKm: toNumber(process.env.DELIVERY_SURCHARGE_PER_KM, 0.25),
+    surchargePerKm: toNumber(process.env.DELIVERY_SURCHARGE_PER_KM, 4.27),
     maxRadiusKm: toNumber(process.env.DELIVERY_MAX_RADIUS_KM, 50),
 
     // Our cut of a food/shop delivery fee; the driver keeps the rest. A
@@ -218,19 +218,19 @@ const config = {
   // These are HARD rules enforced server-side in lib/foodMoney.js and the
   // merchant accept flow — never trust client-sent money.
   food: {
-    minOrderSar: toNumber(process.env.FOOD_MIN_ORDER, 30),
-    deliveryFeeSar: toNumber(process.env.FOOD_DELIVERY_FEE, 10), // promo: first 3 months
+    minOrderSar: toNumber(process.env.FOOD_MIN_ORDER, 513),
+    deliveryFeeSar: toNumber(process.env.FOOD_DELIVERY_FEE, 171), // promo: first 3 months
     // The FREE band, not the cut-off. Up to here the flat fee above is the
     // whole delivery charge; past it config.delivery.surchargePerKm applies
     // and config.delivery.maxRadiusKm is what actually refuses an order.
     radiusKm: toNumber(process.env.FOOD_RADIUS_KM, 15),
     // Per-item platform margin by menu_items.item_type.
     margins: {
-      meal_package: toNumber(process.env.FOOD_MARGIN_MEAL, 5),
-      drink_dessert_addon: toNumber(process.env.FOOD_MARGIN_DRINK, 3),
+      meal_package: toNumber(process.env.FOOD_MARGIN_MEAL, 85),
+      drink_dessert_addon: toNumber(process.env.FOOD_MARGIN_DRINK, 51),
     },
-    merchantCreditLimit: toNumber(process.env.MERCHANT_CREDIT_LIMIT, 300),
-    creditAlertPct: toNumber(process.env.CREDIT_ALERT_PCT, 0.8), // 80% => 240 SAR
+    merchantCreditLimit: toNumber(process.env.MERCHANT_CREDIT_LIMIT, 5127),
+    creditAlertPct: toNumber(process.env.CREDIT_ALERT_PCT, 0.8), // 80% => 4,101.60 PHP
     // An order stuck at 'pending' or 'accepted' means the kitchen never
     // tapped "Start preparing" and the customer is waiting on nothing.
     // lib/foodPreparingReminder.js re-notifies the restaurant, the admins
@@ -262,13 +262,13 @@ const config = {
     // the merchant portal, the admin queue and the rider claim endpoints
     // exist. Ungated routes are how a half-built vertical takes real money.
     enabled: toBool(process.env.SHOP_ENABLED, false),
-    minOrderSar: toNumber(process.env.SHOP_MIN_ORDER, 50),
-    deliveryFeeSar: toNumber(process.env.SHOP_DELIVERY_FEE, 15),
+    minOrderSar: toNumber(process.env.SHOP_MIN_ORDER, 855),
+    deliveryFeeSar: toNumber(process.env.SHOP_DELIVERY_FEE, 256),
     // The FREE band, not the cut-off — same as config.food.radiusKm above.
     radiusKm: toNumber(process.env.SHOP_RADIUS_KM, 15),
     // Fallback markup per unit when a product has no net_price. Food splits
     // this by item_type; retail has no equivalent axis, so it is one number.
-    defaultMargin: toNumber(process.env.SHOP_DEFAULT_MARGIN, 5),
+    defaultMargin: toNumber(process.env.SHOP_DEFAULT_MARGIN, 85),
     // Default "running low" line for new products. Keep in sync with the
     // products.low_stock_threshold column default in migration 0026.
     lowStockThreshold: toNumber(process.env.SHOP_LOW_STOCK, 5),

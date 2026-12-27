@@ -86,6 +86,8 @@ export default function GoogleMap({
   followTarget = null,
   interactive = false,
   onIdle = null,
+  onPick = null,
+  onFail = null,
   initialCenter = null,
 }) {
   const containerRef = useRef(null);
@@ -101,10 +103,24 @@ export default function GoogleMap({
   const onIdleRef = useRef(onIdle);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const onFailRef = useRef(onFail);
+  useEffect(() => { onFailRef.current = onFail; }, [onFail]);
+  useEffect(() => { if (failed) onFailRef.current?.(); }, [failed]);
 
   useEffect(() => {
     onIdleRef.current = onIdle;
   }, [onIdle]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !onPick) return undefined;
+    const listener = map.addListener('click', ({ latLng }) => {
+      if (!latLng) return;
+      if (interactive) map.setCenter(latLng);
+      onPick(latLng.toJSON());
+    });
+    return () => listener.remove();
+  }, [ready, interactive, onPick]);
 
   const valid = markers.filter((m) => m && m.lat != null && m.lng != null);
   const driver = valid.find((m) => m.type === 'driver') || null;
@@ -160,6 +176,9 @@ export default function GoogleMap({
         console.error('Google Maps failed to load:', err?.message || err);
         if (!cancelled) setFailed(true);
       });
+
+    // Google calls this itself when it rejects the key or the page's address.
+    window.gm_authFailure = () => { if (!cancelled) setFailed(true); };
 
     return () => {
       cancelled = true;
@@ -258,6 +277,7 @@ export default function GoogleMap({
     }
     if (!entry) return undefined;
 
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
     const from = driverPosRef.current || { lat: driver.lat, lng: driver.lng };
     const to = { lat: driver.lat, lng: driver.lng };
     const jump = Math.abs(to.lat - from.lat) + Math.abs(to.lng - from.lng);
@@ -289,11 +309,15 @@ export default function GoogleMap({
       const a = projectOnPath(metrics, from);
       const b = projectOnPath(metrics, to);
       if (a && b && a.offsetM <= SNAP_TOLERANCE_M && b.offsetM <= SNAP_TOLERANCE_M) {
-        snap = { fromD: a.distAlong, toD: b.distAlong };
+        snap = {
+          a: pointAlongPath(metrics, a.distAlong),
+          b: pointAlongPath(metrics, b.distAlong),
+          fromD: a.distAlong,
+          toD: b.distAlong,
+        };
       }
     }
 
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
     const step = (now) => {
       const t = Math.min(1, (now - start) / duration);
       // Ease out slightly: real vehicles decelerate into a stop, and a purely
@@ -303,7 +327,11 @@ export default function GoogleMap({
       if (snap) {
         const d = snap.fromD + (snap.toD - snap.fromD) * e;
         const onRoad = pointAlongPath(metrics, d);
-        pos = { lat: onRoad.lat, lng: onRoad.lng };
+        // Preserve the GPS endpoints even when the route runs beside them.
+        pos = {
+          lat: onRoad.lat + (from.lat - snap.a.lat) * (1 - e) + (to.lat - snap.b.lat) * e,
+          lng: onRoad.lng + (from.lng - snap.a.lng) * (1 - e) + (to.lng - snap.b.lng) * e,
+        };
         // Point the car along the road it is on. Only while genuinely moving:
         // at a standstill the tangent of a near-zero step is noise, and the
         // device's own heading (already applied by the reconciler) is better.

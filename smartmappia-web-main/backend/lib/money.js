@@ -30,4 +30,12 @@ function round2(n) {
   return (Math.sign(v) * Math.round(Math.abs(v) * 100 + 1e-9)) / 100 + 0;
 }
 
-module.exports = { round2 };
+// SQLite checks total = subtotal + delivery_fee + vat_amount (and line totals =
+// unit price x quantity) in floating point, exactly. A rounded total can differ
+// from that sum in the last bit, and the insert is then refused. These store the
+// very number the database recomputes; reads round it back to 2 decimals
+// (lib/database/sqlite.js), and PostgreSQL's numeric(14,2) rounds on write.
+const checkedTotal = (subtotal, deliveryFee, vatAmount) => Number(subtotal) + Number(deliveryFee) + Number(vatAmount);
+const checkedLine = (unit, quantity) => Number(unit) * Number(quantity);
+
+module.exports = { round2, checkedTotal, checkedLine };

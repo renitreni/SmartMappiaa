@@ -1,0 +1,98 @@
+/* Cart, checkout and loading surfaces shared by food and shop. */
+.checkout-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(16px,2.4vw,32px); align-items:start; max-width:1280px; margin-inline:auto }
+.checkout-grid > div { grid-column:span 7; min-width:0 }
+.checkout-grid > aside { grid-column:span 5; position:sticky; top:76px; min-width:0 }
+@media (max-width:1023px) {
+  .checkout-grid { display:block; max-width:640px }
+  .checkout-grid > aside { margin-top:16px; position:static }
+}
+.basket-item :is(input,button) { flex:none }
+@media (max-width:640px),(min-width:768px) and (max-width:1023px) {
+  .food-basket .basket-item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px }
+  .food-basket .basket-item > :nth-child(2) { grid-row:2; grid-column:1 }
+  .food-basket .basket-item > button { justify-self:end }
+  .food-basket .basket-item > :nth-child(3) { grid-column:2; grid-row:1 }
+}
+.minimum-progress { margin-block:16px; padding:16px; border-radius:16px; background:var(--color-brand-peach); color:var(--text-color-brand-rust) }
+.minimum-progress [role=progressbar] > div { transition:transform 260ms ease-out }
+.loading-surface { pointer-events:none }
+.placeholder-block { border-radius:12px; background:var(--color-brand-surface) }
+.progress-bar { display:inline-block; width:1.25rem; height:.375rem; vertical-align:middle; border-radius:999px; background:currentColor }
+.sheet-handle { display:grid; flex:none; place-items:center; height:32px; touch-action:none; cursor:grab }
+.sheet-handle::before { content:""; width:48px; height:4px; border-radius:8px; background:var(--color-brand-border) }
+.cart-flight { position:fixed; top:-20px; left:-20px; z-index:100; pointer-events:none; width:40px; height:40px; background:var(--color-brand-orange); border:2px solid white; border-radius:50%; overflow:hidden }
+.cart-flight img { width:100%; height:100%; object-fit:cover }
+.cart-count { display:inline-block }
+@keyframes soft-pulse { 50% { opacity:.56 } }
+@keyframes soft-enter { from { opacity:0; transform:translateY(6px) } }
+@keyframes cart-bounce { 0% { transform:scale(.75) } 40% { transform:translateY(-3px) scale(1.38) } 100% { transform:scale(1) } }
+@media (prefers-reduced-motion:no-preference) {
+  .loading-surface { animation:soft-pulse 1.4s ease-in-out infinite }
+  .progress-bar,.pending-label { animation:soft-pulse 1200ms ease-in-out infinite }
+  .cart-count { animation:cart-bounce 420ms ease-out }
+  .price-change { animation:soft-enter 160ms ease-out }
+}
+
+/* Free map (Leaflet), used without a Google or Mapbox key. */
+.sm-leaflet { background:var(--color-brand-surface); font-family:inherit }
+.sm-leaflet-pin { background:none; border:0 }
+.sm-leaflet .leaflet-bar a { background:var(--background-color-white); color:var(--color-brand-dark); border-color:var(--color-brand-border) }
+.sm-leaflet .leaflet-control-attribution { background:color-mix(in srgb,var(--background-color-white) 85%,transparent); color:var(--color-brand-grey); font-size:10px }
+.sm-leaflet .leaflet-control-attribution a { color:inherit }
+html.dark .sm-leaflet .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.88) }
+
+/* Home page food sections. */
+.home-title { margin-bottom:14px; font-size:clamp(1.15rem,2.2vw,1.9rem); font-weight:850; letter-spacing:-.035em; color:var(--color-brand-black) }
+.food-hero { display:grid; grid-template-columns:1.05fr 1fr; align-items:center; gap:clamp(12px,3vw,40px); overflow:hidden; border-radius:28px; padding:clamp(20px,4vw,52px); color:white; background:radial-gradient(ellipse at 100% 100%,#ff7e21,transparent 60%),linear-gradient(120deg,#6b2408,#9a3412 55%,#c2500f) }
+.food-hero-copy { min-width:0 }
+.food-hero-kicker { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:#ffd9b8 }
+.food-hero h1 { margin:8px 0 10px; font-size:clamp(1.6rem,4.4vw,3.6rem); font-weight:850; line-height:1.05; letter-spacing:-.05em }
+.food-hero h1 em { display:block; font-style:normal; color:#ffd58a }
+.food-hero-text { max-width:40ch; font-size:clamp(13px,1.3vw,16px); line-height:1.5; color:#fff1e2 }
+.food-hero-button { display:inline-flex; align-items:center; gap:8px; min-height:46px; margin-top:16px; padding:0 22px; border-radius:999px; background:white; color:#7a2a0a; font-size:14px; font-weight:800 }
+.food-hero-button:hover { background:#ffe1c7 }
+.food-hero-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px }
+.food-hero-chips a { display:inline-flex; align-items:center; min-height:34px; padding:0 13px; border:1px solid #ffffff59; border-radius:999px; background:#00000026; font-size:12px; font-weight:700; color:white }
+.food-hero-chips a:hover { background:#ffffff33 }
+.food-hero-photos { display:grid; grid-template-columns:1.4fr 1fr; grid-template-rows:1fr 1fr; gap:10px; aspect-ratio:1.45; max-height:340px }
+.food-hero-photos img { width:100%; height:100%; min-height:0; object-fit:cover; border-radius:18px; background:#ffffff1f; box-shadow:0 10px 26px #3a120040 }
+.food-hero-photos img:first-child { grid-row:1 / -1 }
+.food-hero-photos[data-count="1"] img { grid-column:1 / -1 }
+.food-hero-photos[data-count="2"] img { grid-row:1 / -1 }
+.craving-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:14px }
+.craving-grid a { position:relative; overflow:hidden; aspect-ratio:1.05; border-radius:20px; background:var(--color-brand-surface) }
+.craving-grid img,.dish-grid img { width:100%; object-fit:cover; background:var(--color-brand-surface); transition:transform .4s }
+.craving-grid img { height:100% }
+.craving-grid a:hover img { transform:scale(1.06) }
+.craving-grid span { position:absolute; inset:0; display:flex; align-items:flex-end; padding:12px; background:linear-gradient(transparent 40%,#1c0b03d9); color:white; font-size:15px; font-weight:800 }
+.dish-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px }
+.dish-grid a { display:flex; flex-direction:column; overflow:hidden; padding-bottom:12px; border:1px solid var(--color-brand-border); border-radius:18px; background:var(--background-color-white) }
+.dish-grid a:hover { border-color:var(--color-brand-orange) }
+.dish-grid img { aspect-ratio:1.5 }
+.dish-grid :is(strong,span,b) { margin-inline:12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.dish-grid strong { margin-top:10px; font-size:14px; color:var(--color-brand-black) }
+.dish-grid span { font-size:12px; color:var(--color-brand-grey) }
+.dish-grid b { margin-top:4px; font-size:14px; color:var(--text-color-brand-orange-deep) }
+@media (max-width:767px) {
+  .food-hero { grid-template-columns:1fr; border-radius:22px }
+  .food-hero-photos { order:-1; aspect-ratio:2.1; gap:8px }
+  .food-hero-photos img { border-radius:14px }
+  .craving-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+  .craving-grid a { border-radius:16px }
+  .craving-grid span { padding:9px; font-size:13px }
+  .dish-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+}
+@media (prefers-reduced-motion:reduce) { .craving-grid img { transition:none } }
+
+/* Tabs, order lists and summary panels. */
+.sm-seg { display:flex; gap:4px; padding:4px; border:1px solid var(--color-brand-border); border-radius:14px; background:var(--color-brand-surface) }
+.sm-seg button { flex:1; min-width:0; min-height:42px; padding:0 8px; border-radius:10px; font-size:13px; font-weight:700; color:var(--color-brand-grey) }
+.sm-seg button.is-on { background:var(--background-color-white); color:var(--color-brand-black); box-shadow:0 1px 4px #11182724 }
+.sm-peach { border:1px solid var(--color-brand-border); border-radius:20px; background:var(--color-brand-warm) }
+.driver-services { border:1px solid var(--color-brand-border); border-radius:20px }
+.checkout-wrap { max-width:72rem }
+.orders-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start }
+.orders-grid > :only-child { grid-column:1 / -1 }
+.listing-grid { overflow-wrap:anywhere }
+.listing-grid > * { min-width:0 }
+@media (min-width:1024px) { .orders-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px } }

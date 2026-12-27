@@ -7,6 +7,8 @@
 // with Food Delivery.
 // ---------------------------------------------------------------------
 const database = require('../lib/database/pool');
+const { isColumnName } = require('../lib/validate');
+const { config } = require('../lib/config');
 
 const STORE_SELECT = `id,name,vertical,cuisine_type,description,logo_url,address,street,building_number,
   lat,lng,is_active,status,accepting_orders,credit_limit,credit_used,is_featured,badge,owner_id,created_at`;
@@ -30,18 +32,28 @@ async function loadStore(id) {
   return result.rows[0] || null;
 }
 
-async function overview() {
+const PAYMENT_REVIEW = `o.payment_status='awaiting' AND o.payment_method='stcpay'
+        AND o.status NOT IN ('cancelled','rejected','delivered')
+        AND EXISTS (SELECT 1 FROM public.shop_order_payments p WHERE p.order_id=o.id
+          AND p.provider='stcpay' AND p.status='awaiting'
+          AND COALESCE(p.proof_path,p.gateway_raw->>'proof_path') IS NOT NULL)`;
+
+async function overview(todayStart) {
   const [orders, stores, awaitingPayments, refundsOwed, outOfStock] = await Promise.all([
-    database.query(`SELECT id,status,total,platform_margin_total,payment_status,created_at
-      FROM public.shop_orders ORDER BY created_at DESC LIMIT 2000`),
+    database.query(`SELECT count(*)::int AS total,
+      count(*) FILTER (WHERE created_at >= $1)::int AS today,
+      count(*) FILTER (WHERE status IN ('pending','accepted','packing','ready','out_for_delivery'))::int AS live,
+      coalesce(sum(platform_margin_total) FILTER (WHERE status='delivered'),0) AS revenue
+      FROM public.shop_orders`, [todayStart]),
     database.query(`SELECT status,credit_used,credit_limit FROM public.merchants WHERE vertical='shop'`),
-    database.query(`SELECT count(*)::int AS count FROM public.shop_orders WHERE payment_status='awaiting'`),
+    database.query(`SELECT count(*)::int AS count FROM public.shop_orders o
+      WHERE ${PAYMENT_REVIEW}`),
     database.query(`SELECT count(*)::int AS count FROM public.shop_orders
       WHERE status IN ('cancelled','rejected') AND payment_status='paid'`),
     database.query(`SELECT count(*)::int AS count FROM public.products WHERE track_stock=true AND stock_quantity<=0`),
   ]);
   return {
-    orders: orders.rows,
+    orders: orders.rows[0],
     stores: stores.rows,
     awaitingPayments: awaitingPayments.rows[0].count,
     refundsOwed: refundsOwed.rows[0].count,
@@ -56,7 +68,7 @@ async function listStores({ limit = 100, offset = 0, search, sortBy, sortOrder, 
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
       values.push(value);
       where += ` AND m.${key} = $${values.length}`;
     });
@@ -80,7 +92,10 @@ async function listStores({ limit = 100, offset = 0, search, sortBy, sortOrder, 
   
   values.push(limit, offset);
   const result = await database.query(
-    `SELECT ${STORE_SELECT} FROM public.merchants m ${where} ORDER BY m.${safeSortBy} ${safeSortOrder} LIMIT $${values.length-1} OFFSET $${values.length}`,
+    `SELECT ${STORE_SELECT},
+       (SELECT count(*)::int FROM public.products p WHERE p.merchant_id=m.id) AS products_count,
+       (SELECT count(*)::int FROM public.product_categories c WHERE c.merchant_id=m.id) AS categories_count
+     FROM public.merchants m ${where} ORDER BY m.${safeSortBy} ${safeSortOrder} LIMIT $${values.length-1} OFFSET $${values.length}`,
     values,
   );
   return { rows: result.rows, total };
@@ -99,7 +114,7 @@ function pickFields(body, allowed) {
 }
 
 async function insertStore(body) {
-  const fields = pickFields(body, STORE_FIELDS);
+  const fields = { credit_limit: config.food.merchantCreditLimit, ...pickFields(body, STORE_FIELDS) };
   const names = Object.keys(fields);
   const result = await database.query(
     `INSERT INTO public.merchants (vertical,${names.join(',')})
@@ -163,7 +178,8 @@ async function catalogue(storeId, { page = 1, limit = 50, sortBy = 'name', sortO
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
+      if (!['track_stock', 'is_available', 'category_id'].includes(key)) return;
       values.push(value);
       where += ` AND p.${key} = $${values.length}`;
     });
@@ -307,6 +323,10 @@ async function deleteVariant(variantId, productId) {
 const ORDER_SELECT = `o.id,o.order_code,o.status,o.subtotal,o.delivery_fee,o.platform_margin_total,o.vat_amount,o.vat_rate,
   o.total,o.distance_km,o.delivery_address,o.delivery_street,o.delivery_building,o.contact_phone,
   o.payment_status,o.payment_method,o.gateway_transaction_id,o.reject_reason,
+  (SELECT COALESCE(p.proof_path,p.gateway_raw->>'proof_path')
+     FROM public.shop_order_payments p WHERE p.order_id=o.id AND p.status='awaiting'
+       AND p.provider='stcpay' AND o.payment_status='awaiting'
+     ORDER BY p.created_at DESC LIMIT 1) AS receipt_path,
   o.stock_reserved_at,o.stock_released_at,o.created_at,o.accepted_at,o.packed_at,o.ready_at,o.delivered_at,
   m.id AS merchant_id,m.name AS merchant_name,
   c.full_name AS customer_full_name,c.mobile_number AS customer_mobile_number,
@@ -346,14 +366,16 @@ function nestOrder(row) {
 async function listOrders({ status, merchantId, limit = 100, offset = 0, search, sortBy, sortOrder, filters }) {
   const values = [];
   let where = '';
+  if (filters?.review === true) where += ` AND ${PAYMENT_REVIEW}`;
+  if (filters?.live === true) where += " AND o.status IN ('pending','accepted','packing','ready','out_for_delivery')";
   if (status) { values.push(status); where += ` AND o.status=$${values.length}`; }
   if (merchantId) { values.push(merchantId); where += ` AND o.merchant_id=$${values.length}`; }
   
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
-      if (['status', 'merchantId'].includes(key)) return; // Already handled
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
+      if (!['payment_status', 'payment_method', 'customer_id'].includes(key)) return;
       values.push(value);
       where += ` AND o.${key}=$${values.length}`;
     });
@@ -362,7 +384,7 @@ async function listOrders({ status, merchantId, limit = 100, offset = 0, search,
   // Handle search
   if (search) {
     values.push(`%${search}%`);
-    where += ` AND (o.order_code ILIKE $${values.length} OR o.delivery_address ILIKE $${values.length} OR (o.profiles && o.profiles->>'full_name' ILIKE $${values.length}))`;
+    where += ` AND (o.order_code ILIKE $${values.length} OR o.delivery_address ILIKE $${values.length} OR c.full_name ILIKE $${values.length} OR m.name ILIKE $${values.length})`;
   }
   
   // Validate sort column
@@ -399,7 +421,7 @@ async function listRefunds({ page = 1, limit = 25, sortBy = 'cancelled_at', sort
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
       values.push(value);
       where += ` AND o.${key} = $${values.length}`;
     });
@@ -527,18 +549,25 @@ async function getInventory({ page = 1, limit = 50, sortBy = 'stock_quantity', s
   // Handle filters object
   if (filters) {
     Object.entries(filters).forEach(([key, value]) => {
-      if (value === '' || value === null || value === undefined) return;
+      if (value === '' || value === null || value === undefined || !isColumnName(key)) return;
       if (key === 'merchantId') {
         values.push(value);
         where += ` AND p.merchant_id = $${values.length}`;
         return;
       }
+      if (key === 'outOfStock') {
+        if (value === true) where += ' AND p.stock_quantity <= 0';
+        return;
+      }
       if (key === 'lowStockOnly') {
         if (value === true || value === 'true') {
-          where += ` AND p.stock_quantity <= p.low_stock_threshold`;
+          where += ' AND p.stock_quantity <= p.low_stock_threshold';
+        } else if (value === false || value === 'false') {
+          where += ' AND p.stock_quantity > p.low_stock_threshold';
         }
         return;
       }
+      if (!['track_stock', 'is_available', 'category_id'].includes(key)) return;
       values.push(value);
       where += ` AND p.${key} = $${values.length}`;
     });

@@ -10,6 +10,7 @@ import SponsoredReel from "./sections/SponsoredReel";
 import FAQ from "./sections/FAQ";
 import Footer from "./sections/Footer";
 import PopularNearYou from "./sections/PopularNearYou";
+import { DesktopDiscoveries } from "./components/HomeDiscoveries";
 import MobileBottomNav from "./portal/components/MobileBottomNav";
 
 function App() {
@@ -22,6 +23,7 @@ function App() {
         {/* Storefront-only sections — the mobile storefront already covers
             these, so they stay desktop-only. */}
         <div className="hidden 2xl:block">
+          <DesktopDiscoveries />
           <PopularNearYou />
           <Services />
           <PromoBanners />

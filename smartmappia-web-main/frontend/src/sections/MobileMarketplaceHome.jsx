@@ -24,6 +24,8 @@ import FoodRestaurantCard, {
 } from '../pages/services/food/FoodRestaurantCard';
 import { useMarketingPartners, useMarketingStores } from '../lib/useMarketingPartners';
 import ShopHeroBanner from '../components/ShopHeroBanner';
+import HomeDiscoveries, { FoodHero } from '../components/HomeDiscoveries';
+import { useFoodDiscoveries } from '../lib/useFoodDiscoveries';
 
 const TABS = [
   { id: 'food', label: 'Food', Icon: UtensilsCrossed, to: '/services/food' },
@@ -338,6 +340,7 @@ export default function MobileMarketplaceHome() {
               loading={food.loading}
               failed={food.failed}
               listings={visibleRestaurants}
+              searching={!!query.trim()}
               onOpen={openRestaurant}
             />
           )}
@@ -477,10 +480,12 @@ function ShopPane({
   );
 }
 
-function FoodPane({ loading, failed, listings, onOpen }) {
+function FoodPane({ loading, failed, listings, searching, onOpen }) {
+  const found = useFoodDiscoveries();
   return (
-    <div className="px-4 space-y-5">
-      <ShopHeroBanner compact variant="food" />
+    <div className="px-4 space-y-7">
+      {!searching && <FoodHero dishes={found.dishes} cravings={found.cravings} />}
+      {!searching && <HomeDiscoveries cravings={found.cravings} />}
 
       <section id="popular-near-you" className="scroll-mt-24">
         <div className="flex items-end justify-between gap-3 mb-3">
@@ -507,7 +512,7 @@ function FoodPane({ loading, failed, listings, onOpen }) {
         )}
 
         {!loading && listings.length > 0 && (
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4">
             {listings.map((listing, index) => (
               <motion.div
                 key={listing.id}
@@ -526,6 +531,8 @@ function FoodPane({ loading, failed, listings, onOpen }) {
           </div>
         )}
       </section>
+
+      {!searching && <HomeDiscoveries dishes={found.dishes} />}
     </div>
   );
 }

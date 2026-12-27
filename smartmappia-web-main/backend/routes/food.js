@@ -11,8 +11,9 @@ const {
   foodEventsLimiter,
   cardChargeLimiter,
 } = require('../middleware/rateLimiters');
-const { listRestaurants, getRestaurant } = require('../controllers/food/restaurantsController');
+const { listRestaurants, getRestaurant, discover } = require('../controllers/food/restaurantsController');
 const {
+  listCarts,
   getCart,
   addCartItem,
   updateCartItem,
@@ -32,10 +33,12 @@ const { recordEvent } = require('../controllers/food/eventsController');
 const { rateFoodDriver } = require('../controllers/ratingsController');
 
 // --- Discovery (public; optionalAuth only tags analytics) ---
+router.get('/discover', foodSearchLimiter, discover);
 router.get('/restaurants', foodSearchLimiter, optionalAuth, listRestaurants);
 router.get('/restaurants/:id', foodSearchLimiter, optionalAuth, getRestaurant);
 
 // --- Cart (signed-in customers; server reads all prices itself) ---
+router.get('/carts', requireAuth, listCarts);
 router.get('/cart', requireAuth, getCart);
 router.post(
   '/cart/items',
@@ -56,7 +59,7 @@ router.patch(
 router.delete('/cart/items/:id', requireAuth, removeCartItem);
 
 // --- Checkout: the server recomputes ALL money from DB prices and
-//     enforces the 30 SAR minimum + 15 km radius (422 on failure). ---
+//     enforces the 513 PHP minimum + 15 km radius (422 on failure). ---
 router.post(
   '/orders',
   requireAuth,

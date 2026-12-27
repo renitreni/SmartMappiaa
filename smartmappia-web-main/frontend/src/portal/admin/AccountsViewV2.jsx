@@ -5,13 +5,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
   User,
-  UserCheck,
-  ShieldCheck,
   Lock,
   RotateCcw,
   UserX,
-  AlertCircle,
-  Download,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
@@ -31,22 +27,11 @@ const STATUS_OPTIONS = [
   { value: 'disabled', label: 'Disabled' },
 ];
 
-function StatusBadge({ status }) {
-  if (status === 'disabled') {
-    return (
-      <Badge variant="destructive" className="gap-1">
-        <UserX className="w-3 h-3" />
-        Disabled
-      </Badge>
-    );
-  }
-  return (
-    <Badge variant="success" className="gap-1">
-      <UserCheck className="w-3 h-3" />
-      Active
-    </Badge>
-  );
-}
+// Filter fields for the header
+const filterFields = [
+  { key: 'role', label: 'Role', filterType: 'select', options: ROLE_OPTIONS },
+  { key: 'status', label: 'Status', filterType: 'select', options: STATUS_OPTIONS },
+];
 
 function PasswordModal({ password, email, onClose }) {
   return (
@@ -91,16 +76,16 @@ function PasswordModal({ password, email, onClose }) {
   );
 }
 
-function RoleSelect({ user, onChange, disabled, savingRole }) {
+function RoleSelect({ user, onChange }) {
+  if (user.role === 'admin') return <Badge>Admin</Badge>;
   return (
     <select
       value={user.role}
       onChange={(event) => onChange(user.id, event.target.value)}
-      disabled={disabled || savingRole === user.id}
       className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-orange focus:border-brand-orange"
     >
       {ROLE_OPTIONS.map((opt) => (
-        <option key={opt.value} value={opt.value}>
+        <option disabled={opt.value === 'admin'} key={opt.value} value={opt.value}>
           {opt.label}
         </option>
       ))}
@@ -109,8 +94,8 @@ function RoleSelect({ user, onChange, disabled, savingRole }) {
 }
 
 export default function AccountsViewV2() {
+  const [revision, setRevision] = useState(0);
   const [passwordModal, setPasswordModal] = useState(null);
-  const [savingRole, setSavingRole] = useState(null);
 
   // Define columns using the new column system
   const columns = useMemo(() => [
@@ -130,7 +115,7 @@ export default function AccountsViewV2() {
       filterable: true,
       filterType: 'select',
       render: (value, row) => (
-        <RoleSelect user={row} onChange={handleRoleChange} disabled={false} savingRole={savingRole} />
+        <RoleSelect user={row} onChange={handleRoleChange} />
       ),
     }),
     createColumn('status', {
@@ -148,7 +133,7 @@ export default function AccountsViewV2() {
     createColumn('actions', {
       header: 'Actions',
       type: 'actions',
-      width: '160px',
+      width: '200px',
       sticky: 'right',
       actions: [
         {
@@ -177,12 +162,13 @@ export default function AccountsViewV2() {
             if (!confirmed) return;
             try {
               await api.adminDeactivateUser(row.id);
+              setRevision(n => n + 1);
               notifySuccess('Account deactivated');
             } catch {
               // Error already shown
             }
           },
-          disabled: (row) => row.env_managed || row.status === 'disabled',
+          disabled: (row) => row.env_managed || row.protected_super_admin || row.status === 'disabled',
         },
         {
           label: 'Reactivate',
@@ -196,6 +182,7 @@ export default function AccountsViewV2() {
             if (!confirmed) return;
             try {
               await api.adminReactivateUser(row.id);
+              setRevision(n => n + 1);
               notifySuccess('Account reactivated');
             } catch {
               // Error already shown
@@ -207,24 +194,20 @@ export default function AccountsViewV2() {
     }),
   ], []);
 
-  // Filter fields for the header
-  const filterFields = useMemo(() => [
-    { key: 'role', label: 'Role', filterType: 'select', options: ROLE_OPTIONS },
-    { key: 'status', label: 'Status', filterType: 'select', options: STATUS_OPTIONS },
-  ], []);
-
   // Fetch function for useDataTable
   const fetchUsers = useCallback(async (params) => {
     const queryParams = {
       page: params.page,
       limit: params.limit,
+      sortBy: params.sortBy,
+      sortOrder: params.sortOrder,
       search: params.search,
       role: params.filters?.role,
       status: params.filters?.status,
     };
     const res = await api.adminListUsers(queryParams);
     return {
-      data: (res.users || []).map(userData => ({
+      data: (res.data ?? res.users ?? []).map(userData => ({
         ...userData,
         status: userData.disabled_at ? 'disabled' : 'active',
         env_managed: userData.env_managed,
@@ -241,6 +224,7 @@ export default function AccountsViewV2() {
   const handleRoleChange = async (userId, newRole) => {
     try {
       await api.adminUpdateUserRole(userId, newRole);
+      setRevision(n => n + 1);
       notifySuccess(`Role updated to ${newRole}`);
     } catch {
       // Error already shown by api client
@@ -250,6 +234,7 @@ export default function AccountsViewV2() {
   return (
     <div className="space-y-4">
       <DataTable
+        refreshKey={revision}
         columns={columns}
         fetchFn={fetchUsers}
         rowKey="id"

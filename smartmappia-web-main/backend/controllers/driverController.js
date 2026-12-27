@@ -106,14 +106,14 @@ async function acceptRide(req, res) {
     if (booking.payment_status !== 'verified' && booking.payment_method !== 'cash') {
       return res.status(409).json({ error: 'Ride is not ready to be accepted yet' });
     }
-    // Hard block: a driver who owes SmartMappia at/over their cap cannot take
+    // Hard block: a driver who owes Smart Mappia at/over their cap cannot take
     // on more cash (they'd be holding even more of our money). STC rides are
     // unaffected — no cash changes hands.
     if (booking.payment_method === 'cash') {
       const drv = await driverRepository.cashProfile(req.driverId);
       if (drv && isBlockedFromCash(drv)) {
         return res.status(403).json({
-          error: 'Settle your outstanding cash with SmartMappia before taking new cash rides',
+          error: 'Settle your outstanding cash with Smart Mappia before taking new cash rides',
           failure_reason: 'cash_owed_limit_reached',
           cash: driverCashView(drv),
         });
@@ -233,6 +233,11 @@ async function updateDriverLocation(req, res) {
     }
 
     const here = { lat: Number(lat), lng: Number(lng) };
+    const numeric = (v) => (typeof v === 'number' || (typeof v === 'string' && v.trim())) && Number.isFinite(Number(v));
+    if (!numeric(lat) || !numeric(lng) || Math.abs(here.lat) > 90 || Math.abs(here.lng) > 180 ||
+        (accuracy != null && (!numeric(accuracy) || Number(accuracy) < 0))) {
+      return res.status(400).json({ error: 'Invalid GPS coordinates or accuracy' });
+    }
     const now = Date.now();
     const prev = lastPing.get(req.driverId) || {};
     pruneLastPing(now);
@@ -267,6 +272,7 @@ async function updateDriverLocation(req, res) {
     const fix = {
       ...here,
       at,
+      accuracy: accuracy != null ? Number(accuracy) : null,
       heading: heading != null ? Number(heading) : null,
       speedKmh: speedKmh != null ? Number(speedKmh) : null,
     };
@@ -394,7 +400,7 @@ async function updateRideStatus(req, res) {
       // — a failure here must not fail the (already applied) completion.
       // The ledger still models "platform holds fare, owes driver"; for cash
       // the driver is holding it, so we ALSO record the commission they now
-      // owe SmartMappia (driver cash settlement, migration 0022).
+      // owe Smart Mappia (driver cash settlement, migration 0022).
       if (booking.payment_method === 'cash' && booking.payment_status !== 'verified') {
         try {
           await database.query("UPDATE public.bookings SET payment_status='verified' WHERE id=$1", [booking.id]);
@@ -406,7 +412,7 @@ async function updateRideStatus(req, res) {
         } catch (payErr) { console.error('cash payment record error:', payErr); }
 
         // Charge the platform commission to the driver's cash-owed balance,
-        // PLUS the VAT they collected — that is SmartMappia's liability to
+        // PLUS the VAT they collected — that is Smart Mappia's liability to
         // the tax authority, so it has to come back off the driver rather
         // than stay in their pocket (migration 0025).
         // Only on a freshly-written ledger row (the completed-guard above
@@ -469,7 +475,7 @@ async function updateRideStatus(req, res) {
 }
 
 // --- GET /api/driver/cash ---------------------------------------------
-// What this driver currently owes SmartMappia from cash pick & drop rides,
+// What this driver currently owes Smart Mappia from cash pick & drop rides,
 // whether they're blocked from new cash rides, and their recent movements.
 async function getMyCash(req, res) {
   try {

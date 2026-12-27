@@ -135,4 +135,58 @@ async function getRestaurant(req, res) {
   }
 }
 
-module.exports = { listRestaurants, getRestaurant };
+// Search words customers use, matched against real dish names. A craving is
+// only offered when a restaurant that is taking orders actually serves it.
+const CRAVINGS = [
+  ['Chicken', 'chicken'], ['Halo-halo', 'halo'], ['Pancit', 'pancit'], ['Milk tea', 'milk tea'],
+  ['Siomai', 'siomai'], ['Spaghetti', 'spaghetti'], ['Burger', 'burger'], ['Sisig', 'sisig'],
+  ['Inasal', 'inasal'], ['Lomi', 'lomi'],
+];
+
+// Pure so it can be tested: picks tiles and a mixed row of dishes.
+function pickDiscoveries(rows, { cravings = 6, dishes = 8 } = {}) {
+  const used = new Set();
+  const tiles = [];
+  for (const [label, q] of CRAVINGS) {
+    if (tiles.length >= cravings) break;
+    const matches = rows.filter((row) => row.name.toLowerCase().includes(q));
+    const row = matches.find((item) => !used.has(item.image_url)) || matches[0];
+    if (!row) continue;
+    used.add(row.image_url);
+    tiles.push({ label, q, image: row.image_url });
+  }
+  // One dish from each restaurant in turn, so no single menu fills the row.
+  const queues = new Map();
+  for (const row of rows) {
+    if (used.has(row.image_url)) continue;
+    if (!queues.has(row.merchant_id)) queues.set(row.merchant_id, []);
+    queues.get(row.merchant_id).push(row);
+  }
+  const picked = [];
+  while (picked.length < dishes && queues.size) {
+    for (const [id, queue] of queues) {
+      const row = queue.shift();
+      if (!queue.length) queues.delete(id);
+      if (used.has(row.image_url)) continue;
+      used.add(row.image_url);
+      picked.push({
+        id: row.id, name: row.name, price: row.price, image: row.image_url,
+        merchantId: row.merchant_id, merchantName: row.merchant_name,
+      });
+      if (picked.length >= dishes) break;
+    }
+  }
+  return { cravings: tiles, dishes: picked };
+}
+
+async function discover(req, res) {
+  try {
+    res.set('Cache-Control', 'public, max-age=60');
+    return res.json(pickDiscoveries(await storefrontRepository.photoDishes()));
+  } catch (err) {
+    console.error('discover error:', err);
+    return res.status(500).json({ error: 'Unexpected server error' });
+  }
+}
+
+module.exports = { listRestaurants, getRestaurant, discover, pickDiscoveries };

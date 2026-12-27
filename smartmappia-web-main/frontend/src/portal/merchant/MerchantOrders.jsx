@@ -57,13 +57,9 @@ export default function MerchantOrders({ merchant, ping }) {
   const [busyCode, setBusyCode] = useState(null);
   const [error, setError] = useState(null);
 
-  const load = useCallback(async () => {
-    try {
-      setOrders((await api.merchantOrders()).orders || []);
-    } catch (err) {
-      setError(err.message);
-    }
-  }, []);
+  const load = useCallback(() => api.merchantOrders()
+    .then(data => setOrders(data.orders || []))
+    .catch(err => setError(err.message)), []);
 
   // `ping` is bumped by MerchantDashboard, which owns the broadcast
   // subscription. It has to live up there: this component is mounted only
@@ -100,11 +96,12 @@ export default function MerchantOrders({ merchant, ping }) {
   }
 
   const LIVE = ['accepted', 'preparing', 'ready', 'out_for_delivery'];
-  const filtered = (orders || []).filter((o) => {
-    if (filter === 'action') return o.status === 'pending';
-    if (filter === 'live') return LIVE.includes(o.status);
-    return true;
-  });
+  const lists = {
+    action: orders?.filter(o => o.status === 'pending'),
+    live: orders?.filter(o => LIVE.includes(o.status)),
+    all: orders,
+  };
+  const filtered = lists[filter] ?? [];
 
   return (
     <div className="space-y-3">
@@ -114,17 +111,17 @@ export default function MerchantOrders({ merchant, ping }) {
         </div>
       )}
 
-      <div className="flex gap-2 flex-wrap items-center">
+      <div className="rp-order-tabs" role="group" aria-label="Order status">
         {[
           { id: 'action', label: 'Needs action' },
           { id: 'live', label: 'Live' },
           { id: 'all', label: 'All' },
         ].map((f) => (
-          <button key={f.id} type="button" onClick={() => setFilter(f.id)}
+          <button key={f.id} aria-pressed={filter === f.id} type="button" onClick={() => setFilter(f.id)}
             className={`px-4 py-2 rounded-xl text-sm font-bold border transition-colors cursor-pointer ${
               filter === f.id ? 'bg-brand-black text-white border-brand-black' : 'bg-white text-brand-grey border-brand-border'
             }`}>
-            {f.label}
+            {f.label} {orders && <b>{lists[f.id].length}</b>}
           </button>
         ))}
       </div>
@@ -139,13 +136,14 @@ export default function MerchantOrders({ merchant, ping }) {
         </Card>
       )}
 
+      <div className="rp-tickets">
       {filtered.map((o) => {
         const status = foodStatusMeta(o.status);
         const pay = foodPaymentMeta(o.paymentStatus);
         const next = NEXT_STATUS[o.status];
         const busy = busyCode === o.orderCode;
         return (
-          <Card key={o.orderCode} className="p-4">
+          <Card key={o.orderCode} className="rp-ticket p-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="min-w-0">
                 {/* Pickup-verification code: compare against what the driver states. */}
@@ -163,9 +161,11 @@ export default function MerchantOrders({ merchant, ping }) {
             </div>
 
             {(o.items || []).length > 0 && (
-              <p className="text-xs text-brand-grey mt-2 truncate">
-                {o.items.map((i) => `${i.quantity} × ${i.name_snapshot}`).join(', ')}
-              </p>
+              <ul className="rp-dishes">
+                {o.items.map((item, index) => <li key={item.id ?? index}>
+                  <b>{item.quantity}x</b> {item.name_snapshot}
+                </li>)}
+              </ul>
             )}
             {o.riderName && (
               <p className="text-xs text-brand-grey mt-1 flex items-center gap-1">
@@ -235,6 +235,7 @@ export default function MerchantOrders({ merchant, ping }) {
           </Card>
         );
       })}
+      </div>
     </div>
   );
 }
