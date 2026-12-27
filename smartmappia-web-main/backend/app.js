@@ -9,7 +9,6 @@
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
-const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
@@ -34,6 +33,7 @@ const { config } = require('./lib/config');
 const { requestContext } = require('./lib/requestContext');
 const { reportFatal } = require('./lib/errorLog');
 const seo = require('./lib/seo');
+const createCors = require('./lib/cors');
 const storefrontRepository = require('./repositories/storefrontRepository');
 
 const app = express();
@@ -55,32 +55,8 @@ app.use(
   })
 );
 
-// CORS: an allow-list from CORS_ORIGINS (comma-separated). Requests with no
-// Origin header (native app webview, curl, server-to-server, same-origin) are
-// always allowed. When the allow-list is set it is enforced strictly (fail
-// closed for any other browser origin). When it is empty we log a loud warning
-// and preserve the permissive pilot behavior — auth here is Bearer-token based
-// (no cookies), so a reflected origin still cannot read a victim's token, but
-// the list MUST be set before launch.
-const corsOrigins = (process.env.CORS_ORIGINS || '')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
-if (!corsOrigins.length) {
-  console.warn(
-    '[cors] CORS_ORIGINS is not set — every browser origin is currently allowed. ' +
-      'Set CORS_ORIGINS to your production web + app origins before launch.'
-  );
-}
-app.use(
-  cors({
-    origin(origin, cb) {
-      if (!origin) return cb(null, true); // non-browser / same-origin caller
-      if (!corsOrigins.length) return cb(null, true); // pilot fallback (warned above)
-      return cb(null, corsOrigins.includes(origin)); // enforce the allow-list
-    },
-  })
-);
+// CORS allow-list from CORS_ORIGINS, plus the phone apps. See lib/cors.js.
+app.use(createCors(process.env.CORS_ORIGINS));
 
 // Per-request context that lib/errorLog.js reads when it captures a
 // console.error. Before the rate limiters and the body parser so a 429 or a

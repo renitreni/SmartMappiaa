@@ -120,11 +120,6 @@ function checkConfig() {
     warn('A5', 'CORS_ORIGINS is empty — every origin is allowed', 'Fine in local dev, must be set before launch.');
   } else {
     pass('A5', `CORS_ORIGINS has ${origins.length} entr${origins.length === 1 ? 'y' : 'ies'}`);
-    for (const [origin, platform] of [['https://localhost', 'Android app'], ['capacitor://localhost', 'iOS app']]) {
-      if (!origins.includes(origin)) {
-        warn('A5', `${origin} missing (${platform} WebView origin)`, `That platform's app cannot reach the API at all. Append it — do not reorder.`);
-      }
-    }
   }
 
   console.log('');
