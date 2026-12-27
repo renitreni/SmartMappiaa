@@ -1,4 +1,4 @@
-const VALID_PROVIDERS = new Set(['google', 'mapbox']);
+const VALID_PROVIDERS = new Set(['google', 'mapbox', 'osm']);
 
 export function resolveMapConfiguration(env = {}) {
   const rawProvider = String(env.VITE_MAP_PROVIDER || 'google').trim().toLowerCase();
@@ -6,9 +6,11 @@ export function resolveMapConfiguration(env = {}) {
   if (!VALID_PROVIDERS.has(rawProvider)) {
     return {
       provider: null,
-      error: `VITE_MAP_PROVIDER must be "google" or "mapbox" (received "${rawProvider}").`,
+      error: `VITE_MAP_PROVIDER must be "google", "mapbox" or "osm" (received "${rawProvider}").`,
     };
   }
+
+  if (rawProvider === 'osm') return { provider: rawProvider, error: null };
 
   if (rawProvider === 'google') {
     const missing = [];
@@ -33,4 +35,21 @@ export function resolveMapConfiguration(env = {}) {
   return { provider: rawProvider, error: null };
 }
 
-export const mapConfiguration = resolveMapConfiguration(import.meta.env || {});
+export function browserMapConfiguration(env = {}) {
+  const selected = resolveMapConfiguration(env);
+  if (selected.error && selected.provider && !env.VITE_GOOGLE_MAPS_BROWSER_KEY && !env.VITE_MAPBOX_ACCESS_TOKEN) {
+    return { provider: 'osm', error: null };
+  }
+  return selected;
+}
+
+// Allow a copied GPS pair even when autocomplete or map tiles are unavailable.
+export function parseCoordinatePair(value) {
+  const match = /^([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)$/.exec(value.trim());
+  if (!match) return null;
+  const lat = Number(match[1]);
+  const lng = Number(match[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}
+
+export const mapConfiguration = browserMapConfiguration(import.meta.env || {});

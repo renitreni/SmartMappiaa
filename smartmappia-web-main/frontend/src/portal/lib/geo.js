@@ -212,7 +212,7 @@ export function readMotion(coords) {
 
 // Watch (or one-shot) the device location.
 //   useGeolocation({ watch: true, enabled: isOnline })
-export function useGeolocation({ watch = false, enabled = true } = {}) {
+export function useGeolocation({ watch = false, enabled = true, retryKey = 0 } = {}) {
   const [coords, setCoords] = useState(null);
   const [error, setError] = useState(null);
   const idRef = useRef(null);
@@ -289,7 +289,7 @@ export function useGeolocation({ watch = false, enabled = true } = {}) {
     return () => {
       if (idRef.current != null) navigator.geolocation.clearWatch(idRef.current);
     };
-  }, [watch, enabled]);
+  }, [watch, enabled, retryKey]);
 
   return { coords, error };
 }
@@ -371,7 +371,7 @@ export async function ensureLocationPermission() {
     localStorage.setItem(GEO_PROMPT_KEY, '1');
     const ok = await confirmAction({
       title: 'Share your location?',
-      text: 'SmartMappia uses your location to show nearby places and match you with nearby drivers.',
+      text: 'Smart Mappia uses your location to show nearby places and match you with nearby drivers.',
       confirmText: 'Allow location',
       cancelText: 'Not now',
       icon: 'info',

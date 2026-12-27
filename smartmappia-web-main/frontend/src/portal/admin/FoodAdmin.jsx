@@ -1,3 +1,4 @@
+import PaymentProof from './PaymentProof';
 // ---------------------------------------------------------------------
 // Admin portal — Food Delivery tab (V2 using DataTable).
 // ---------------------------------------------------------------------
@@ -37,7 +38,6 @@ import {
   Settings,
   DollarSign,
   RefreshCw,
-  FileText,
   ExternalLink,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -48,15 +48,13 @@ import { fmtSAR, foodStatusMeta, foodPaymentMeta } from '../lib/constants';
 import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
 import { Card, Badge, Field, Spinner, btnPrimary, btnGhost, inputClass } from '../components/ui';
 import SharedImageUploadField from '../components/ImageUploadField';
-import StoreHoursEditor from '../components/StoreHoursEditor';
-import PasswordInput from '../components/PasswordInput';
+import { AssignDriverDialog } from './AdminActionDialog';
 import DatePicker from '../../components/DatePicker';
-import MerchantForm from './MerchantForm';
+import OwnerDetailsDialog from './OwnerDetailsDialog.jsx';
+import MerchantOnboarding from './MerchantOnboarding.jsx';
+import { businessRow } from './merchantOnboarding.js';
 import { DataTable, createColumn } from '../components/DataTable';
 
-// Owner passwords are chosen by the admin and handed over in person — keep this
-// in step with MIN_PASSWORD_LENGTH in backend/lib/validate.js.
-const MIN_OWNER_PASSWORD = 8;
 
 // Restaurant logo / menu photo upload. The shared field does the work; food
 // only supplies its own signed-URL endpoint.
@@ -174,7 +172,7 @@ function StatusBadge({ status }) {
 
 // --- Payment badge ----------------------------------------------------------
 function PaymentBadge({ status }) {
-  const meta = foodPaymentMeta[status] || { label: status, tone: 'muted', icon: CreditCard };
+  const meta = foodPaymentMeta(status);
   return (
     <Badge variant={meta.tone} className="gap-1">
       {meta.icon && <meta.icon className="w-3 h-3" />}
@@ -196,36 +194,32 @@ function EmptyState({ icon: Icon, title, desc }) {
 }
 
 // --- Settlement (date-range report) ----------------------------------------
-function SettlementTab({ onRefresh }) {
+function SettlementTab() {
   const [from, setFrom] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() - 30);
     return d.toISOString().split('T')[0];
   });
   const [to, setTo] = useState(() => new Date().toISOString().split('T')[0]);
-  const [report, setReport] = useState(null);
-  const [loading, setLoading] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const data = await api.adminFoodSettlement(from, to);
-      setReport(data);
-    } catch {
-      notifyError('Failed to load settlement report');
-    } finally {
-      setLoading(false);
-    }
-  }, [from, to]);
-
-  useEffect(() => { load(); }, [load]);
-
-  if (!report) return <Spinner className="mx-auto my-8" />;
+  const [revision, setRevision] = useState(0);
+  const [result, setResult] = useState(null);
+  const range = [from, to, revision].join('/');
+  const valid = from && to && from <= to;
+  const loading = valid && result?.range !== range;
+  const report = valid && !loading ? result?.data : null;
+  useEffect(() => {
+    if (!valid) return;
+    let current = true;
+    api.adminFoodSettlement(from, to)
+      .then(data => { if (current) setResult({ range, data }); })
+      .catch(() => { if (current) setResult({ range, data: null }); });
+    return () => { current = false; };
+  }, [from, to, range, valid]);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <label className="flex items-center gap-2 text-sm font-medium">
             From
             <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={inputClass + ' w-40' } />
@@ -234,10 +228,13 @@ function SettlementTab({ onRefresh }) {
             To
             <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={inputClass + ' w-40' } />
           </label>
-          <button onClick={load} disabled={loading} className={btnPrimary}><RefreshCw className="w-4 h-4" /> Load</button>
+          <button onClick={() => setRevision(n => n + 1)} disabled={loading || !valid} className={btnPrimary}><RefreshCw className="w-4 h-4" /> Load</button>
         </div>
       </div>
 
+      {!valid ? <p>Choose a valid date range.</p> : loading ? <Spinner /> : !report ?
+        <p role="alert">Could not load settlement. Try loading again.</p> : <>
+      <p>{report.rows.length} orders</p>
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -249,20 +246,20 @@ function SettlementTab({ onRefresh }) {
               </tr>
             </thead>
             <tbody>
-              {report.orders.map((o) => (
-                <tr key={o.order_code} className="border-b border-brand-border/50 hover:bg-brand-surface/30">
-                  <td className="p-3 font-mono">{o.order_code}</td>
-                  <td className="p-3">{new Date(o.created_at).toLocaleDateString()}</td>
-                  <td className="p-3">{o.merchants?.name || '—'}</td>
+              {report.rows.map((o) => (
+                <tr key={o.orderCode} className="border-b border-brand-border/50 hover:bg-brand-surface/30">
+                  <td className="p-3 font-mono">{o.orderCode}</td>
+                  <td className="p-3">{new Date(o.date).toLocaleDateString()}</td>
+                  <td className="p-3">{o.merchant || '—'}</td>
                   <td className="p-3"><StatusBadge status={o.status} /></td>
-                  <td className="p-3"><PaymentBadge status={o.payment_status} /></td>
+                  <td className="p-3"><PaymentBadge status={o.paymentStatus} /></td>
                   <td className="p-3 tabular-nums">{fmtSAR(o.subtotal)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.delivery_fee)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.driver_fee)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.platform_margin_total)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.vat_amount)}</td>
+                  <td className="p-3 tabular-nums">{fmtSAR(o.deliveryFee)}</td>
+                  <td className="p-3 tabular-nums">{fmtSAR(o.driverFee)}</td>
+                  <td className="p-3 tabular-nums">{fmtSAR(o.platformMarkup)}</td>
+                  <td className="p-3 tabular-nums">{fmtSAR(o.vat)}</td>
                   <td className="p-3 tabular-nums font-bold">{fmtSAR(o.total)}</td>
-                  <td className="p-3">{o.payment_method}</td>
+                  <td className="p-3">{o.paymentMethod}</td>
                 </tr>
               ))}
             </tbody>
@@ -272,14 +269,15 @@ function SettlementTab({ onRefresh }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Online Owed to Store', value: fmtSAR(report.totals.onlineOwedToStore) },
+          { label: 'Online Owed to Restaurant', value: fmtSAR(report.totals.onlineOwedToRestaurant) },
           { label: 'Online Markup Kept', value: fmtSAR(report.totals.onlineMarkupKept) },
           { label: 'Cash Collected by Rider', value: fmtSAR(report.totals.cashCollectedByRider) },
-          { label: 'Cash Store Payout', value: fmtSAR(report.totals.cashStorePayout) },
+          { label: 'Cash Restaurant Payout', value: fmtSAR(report.totals.cashRestaurantPayout) },
         ].map((s) => (
           <Stat key={s.label} label={s.label} value={s.value} icon={DollarSign} />
         ))}
       </div>
+      </>}
     </div>
   );
 }
@@ -288,6 +286,12 @@ function SettlementTab({ onRefresh }) {
 export default function FoodAdmin() {
   const [activeTab, setActiveTab] = useState('restaurants');
   const [tick, setTick] = useState(0);
+  const [scope, setScope] = useState('');
+  function showList(tab, filter = '') {
+    setScope(filter);
+    setActiveTab(tab);
+    setExpandedCode(null);
+  }
   const [editingMerchant, setEditingMerchant] = useState(null);
   const [merchantForm, setMerchantForm] = useState({});
   const [merchantFormErrors, setMerchantFormErrors] = useState({});
@@ -302,11 +306,19 @@ export default function FoodAdmin() {
   const [itemFormBusy, setItemFormBusy] = useState(false);
   const [itemImageFile, setItemImageFile] = useState(null);
   const [viewingOrder, setViewingOrder] = useState(null);
-  const [ownerFor, setOwnerFor] = useState(null);
-  const [ownerForm, setOwnerForm] = useState({ email: '', password: '', full_name: '', phone: '' });
-  const [ownerPassword, setOwnerPassword] = useState('');
+  const [editingOwner, setEditingOwner] = useState(null);
+  const [onboarding, setOnboarding] = useState(null);
   const [busyId, setBusyId] = useState(null);
-  const [stcPayLightbox, setStcPayLightbox] = useState(null);
+  const [expandedCode, setExpandedCode] = useState(null);
+  const toggleOrder = useCallback(code => setExpandedCode(current => current === code ? null : code), []);
+  const [overview, setOverview] = useState(null);
+  useEffect(() => {
+    let active = true;
+    api.adminFoodOverview()
+      .then(data => { if (active) setOverview(data); })
+      .catch(() => { if (active) setOverview(null); });
+    return () => { active = false; };
+  }, [tick, activeTab]);
 
   // --- Restaurants DataTable ---
   const restaurantColumns = useMemo(() => [
@@ -314,30 +326,36 @@ export default function FoodAdmin() {
     createColumn({ key: 'cuisine_type', header: 'Cuisine', cell: (r) => r.cuisine_type || '—' }),
     createColumn({ key: 'status', header: 'Status', cell: (r) => (
       <Badge variant={r.status === 'suspended' ? 'destructive' : r.is_active ? 'success' : 'secondary'}>
-        {r.status || (r.is_active ? 'Active' : 'Inactive')}
+        {r.status === 'suspended' ? 'Suspended' : r.is_active ? 'Active' : 'Inactive'}
       </Badge>
     )}),
     createColumn({ key: 'credit', header: 'Credit', cell: (r) => (
       <CreditBadge used={Number(r.credit_used || 0)} limit={Number(r.credit_limit || 0)} />
     )}),
-    createColumn({ key: 'orders_today', header: 'Orders Today', cell: (r) => r.orders_today || 0 }),
+    createColumn({ key: 'orders_today', header: 'Orders Today', cell: (r) => r.orders_today ?? '\u2014' }),
     createColumn({ key: 'owner', header: 'Owner', cell: (r) => r.owner ? (
       <div>
-        <p className="font-medium">{r.owner.full_name || r.owner.email}</p>
-        <p className="text-xs text-brand-grey">{r.owner.email}</p>
+        {r.owner.full_name && <p className="font-medium">{r.owner.full_name}</p>}
+        <p className="text-sm">{r.owner.email}</p>
+        {r.canEditOwner === true && r.ownerId && (
+          <button type="button" className="mt-1 text-xs font-bold text-brand-orange-deep hover:underline"
+            onClick={event => { event.stopPropagation(); setEditingOwner(r); }}>
+            Edit owner details
+          </button>
+        )}
       </div>
     ) : (
-      <span className="text-brand-grey">—</span>
+      <button className={btnGhost} onClick={() => setOnboarding({ business: r })}>Set up owner</button>
     )}),
     createColumn({ key: 'actions', header: 'Actions', cell: (r) => (
       <div className="flex gap-1">
         <button onClick={() => { setEditingMerchant(r); setMerchantForm({ name: r.name, cuisine_type: r.cuisine_type || '', description: r.description || '', address: r.address || '', street: r.street || '', building_number: r.building_number || '', lat: r.lat, lng: r.lng, is_active: r.is_active, is_featured: r.is_featured, badge: r.badge || '', credit_limit: r.credit_limit }); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Edit"><Pencil className="w-3.5 h-3.5" /></button>
-        <button onClick={async () => { if (await confirmAction({ title: r.status === 'suspended' ? 'Reactivate Restaurant' : 'Suspend Restaurant', text: r.status === 'suspended' ? `Reactivate ${r.name}?` : `Suspend ${r.name}? They cannot accept new orders.`, confirmText: r.status === 'suspended' ? 'Reactivate' : 'Suspend', variant: r.status === 'suspended' ? 'default' : 'destructive' })) { setBusyId(r.id); try { await (r.status === 'suspended' ? api.adminFoodReactivateMerchant(r.id) : api.adminFoodSuspendMerchant(r.id, { reason: 'Suspended by admin' })); notifySuccess(r.status === 'suspended' ? 'Restaurant reactivated' : 'Restaurant suspended'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === r.id} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={r.status === 'suspended' ? 'Reactivate' : 'Suspend'}>
+        <button onClick={async () => { if (await confirmAction({ title: r.status === 'suspended' ? 'Reactivate Restaurant' : 'Suspend Restaurant', text: r.status === 'suspended' ? `Reactivate ${r.name}?` : `Suspend ${r.name}? They cannot accept new orders.`, confirmText: r.status === 'suspended' ? 'Reactivate' : 'Suspend', variant: r.status === 'suspended' ? 'default' : 'destructive' })) { setBusyId(r.id); try { await (r.status === 'suspended' ? api.adminFoodReactivate(r.id) : api.adminFoodSuspend(r.id, 'Suspended by admin')); notifySuccess(r.status === 'suspended' ? 'Restaurant reactivated' : 'Restaurant suspended'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === r.id} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={r.status === 'suspended' ? 'Reactivate' : 'Suspend'}>
           {r.status === 'suspended' ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldX className="w-3.5 h-3.5" />}
         </button>
         <button onClick={async () => { setViewingMenu(r); const menu = await api.adminFoodMerchantMenu(r.id); setViewingMenuItems(menu); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Menu"><Menu className="w-3.5 h-3.5" /></button>
-        <button onClick={() => { setOwnerFor(r); setOwnerForm({ email: r.owner?.email || '', full_name: r.owner?.full_name || '', phone: r.owner?.mobile_number || '' }); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Owner"><User className="w-3.5 h-3.5" /></button>
-        <button onClick={async () => { if (await confirmAction({ title: 'Replenish Credit', text: `Add credit to ${r.name}?`, confirmText: 'Replenish' })) { setBusyId(r.id); try { await api.adminFoodReplenishCredit(r.id, { amount: 300 }); notifySuccess('Credit replenished'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Credit"><Coins className="w-3.5 h-3.5" /></button>
+        <button onClick={() => setOnboarding({ business: r })} className={btnGhost + " !py-1.5 !px-2.5 !text-xs"} title="Owner" aria-label="Manage owner"><User className="w-3.5 h-3.5" /></button>
+        <button onClick={async () => { if (await confirmAction({ title: 'Replenish Credit', text: `Add credit to ${r.name}?`, confirmText: 'Replenish' })) { setBusyId(r.id); try { await api.adminFoodCredit(r.id, { amount: 300 }); notifySuccess('Credit replenished'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Credit"><Coins className="w-3.5 h-3.5" /></button>
       </div>
     )}),
   ], []);
@@ -346,8 +364,8 @@ export default function FoodAdmin() {
     const res = await api.adminFoodMerchants(params);
     return {
       data: (res.merchants || res.data || []).map(m => ({
-        ...m,
-        orders_today: m.today_orders || 0,
+        ...businessRow(m),
+        orders_today: m.todayOrders ?? m.today_orders,
       })),
       pagination: res.pagination || { total: res.total || 0, totalPages: res.totalPages || 1, page: res.page || 1, limit: res.limit || 25 },
     };
@@ -355,15 +373,26 @@ export default function FoodAdmin() {
 
   // --- Orders DataTable ---
   const orderColumns = useMemo(() => [
+    createColumn({ key: 'details', header: 'Order', sortable: false, cell: o => (
+      <button type="button" aria-expanded={expandedCode === o.order_code}
+        className="font-bold underline" onClick={() => toggleOrder(o.order_code)}>
+        {expandedCode === o.order_code ? 'Hide' : 'Details'}
+      </button>
+    ) }),
     createColumn({ key: 'orderCode', header: 'Code', cell: (o) => <code className="font-mono text-xs">{o.order_code}</code> }),
     createColumn({ key: 'merchant', header: 'Restaurant', cell: (o) => o.merchant?.name || '—' }),
     createColumn({ key: 'customer', header: 'Customer', cell: (o) => o.customer?.name || '—' }),
     createColumn({ key: 'status', header: 'Status', cell: (o) => <StatusBadge status={o.status} /> }),
-    createColumn({ key: 'paymentStatus', header: 'Payment', cell: (o) => <PaymentBadge status={o.payment_status} /> }),
+    createColumn({ key: 'paymentStatus', header: 'Payment', cell: (o) => (
+      <div className="flex flex-wrap items-center gap-2">
+        {o.proofUrl ? <span className="text-xs font-bold text-amber-800">Proof submitted</span> : <PaymentBadge status={o.payment_status} />}
+        <PaymentProof order={o} />
+      </div>
+    ) }),
     createColumn({ key: 'total', header: 'Total', cell: (o) => <span className="tabular-nums font-medium">{fmtSAR(o.total)}</span> }),
     createColumn({ key: 'driver', header: 'Driver', cell: (o) => o.driver?.name || '—' }),
     createColumn({ key: 'createdAt', header: 'Created', cell: (o) => new Date(o.created_at).toLocaleString() }),
-  ], []);
+  ], [expandedCode, toggleOrder]);
 
   const orderFilterFields = useMemo(() => [
     { key: 'status', label: 'Status', filterType: 'select', options: [
@@ -391,10 +420,15 @@ export default function FoodAdmin() {
     return {
       data: (res.orders || res.data || []).map(o => ({
         ...o,
-        orderCode: o.order_code,
-        merchant: o.merchants ? { name: o.merchants.name } : null,
-        customer: o.customer ? { name: o.customer.name } : null,
-        driver: o.driver ? { name: o.driver.name } : null,
+        orderCode: o.orderCode ?? o.order_code,
+        order_code: o.orderCode ?? o.order_code,
+        payment_status: o.paymentStatus ?? o.payment_status,
+        payment_method: o.paymentMethod ?? o.payment_method,
+        stc_pay_screenshot_url: o.proofUrl ?? o.stc_pay_screenshot_url,
+        created_at: o.createdAt ?? o.created_at,
+        merchant: o.merchantName ? { name: o.merchantName } : o.merchants,
+        customer: o.customer ?? { name: o.customerName, phone: o.customerMobile },
+        driver: o.riderName ? { name: o.riderName } : o.driver,
       })),
       pagination: res.pagination || { total: res.total || 0, totalPages: res.totalPages || 1, page: res.page || 1, limit: res.limit || 25 },
     };
@@ -473,24 +507,22 @@ export default function FoodAdmin() {
       </div>
       <div className="flex flex-wrap gap-2">
         {/* STC Pay screenshot */}
-        {row.payment_status === 'awaiting' && row.payment_method === 'stc_pay' && (
-          <button onClick={() => setStcPayLightbox(row)} className={btnGhost + ' !text-xs'}><FileText className="w-3.5 h-3.5 mr-1" /> View STC Pay Screenshot</button>
-        )}
+        <PaymentProof order={row} />
         {/* Accept */}
-        {row.status === 'pending' && row.merchant?.credit_remaining >= 300 && (
+        {row.status === 'pending' && (row.payment_method === 'cash' || row.payment_status === 'paid') && (
           <button onClick={async () => { if (await confirmAction({ title: 'Accept Order', text: 'Accept this order on behalf of the restaurant?', confirmText: 'Accept' })) { setBusyId(row.order_code); try { await api.adminFoodAcceptOrder(row.order_code); notifySuccess('Order accepted'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><Check className="w-3.5 h-3.5 mr-1" /> Accept</button>
         )}
         {/* Reject */}
         {row.status === 'pending' && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Reject Order', text: 'Reject this order? The customer will be notified.', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminFoodRejectOrder(row.order_code, { reason: 'Rejected by admin' }); notifySuccess('Order rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><X className="w-3.5 h-3.5 mr-1" /> Reject</button>
+          <button onClick={async () => { if (await confirmAction({ title: 'Reject Order', text: 'Reject this order? The customer will be notified.', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminFoodRejectOrder(row.order_code, 'Rejected by admin'); notifySuccess('Order rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><X className="w-3.5 h-3.5 mr-1" /> Reject</button>
         )}
         {/* Verify Payment */}
         {row.payment_status === 'awaiting' && row.payment_method !== 'cash' && (
           <button onClick={async () => { if (await confirmAction({ title: 'Verify Payment', text: 'Mark payment as verified?', confirmText: 'Verify' })) { setBusyId(row.order_code); try { await api.adminFoodVerifyPayment(row.order_code); notifySuccess('Payment verified'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><ShieldCheck className="w-3.5 h-3.5 mr-1" /> Verify</button>
         )}
         {/* Reject Payment */}
-        {row.payment_status === 'awaiting' && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Reject Payment', text: 'Reject this payment proof?', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminFoodRejectPayment(row.order_code, { reason: 'Rejected by admin' }); notifySuccess('Payment rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><ShieldX className="w-3.5 h-3.5 mr-1" /> Reject Payment</button>
+        {row.payment_status === 'awaiting' && row.payment_method !== 'cash' && (
+          <button onClick={async () => { if (await confirmAction({ title: 'Reject Payment', text: 'Reject this payment proof?', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminFoodRejectPayment(row.order_code, 'Rejected by admin'); notifySuccess('Payment rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><ShieldX className="w-3.5 h-3.5 mr-1" /> Reject Payment</button>
         )}
         {/* Assign Driver */}
         {['accepted', 'preparing', 'ready'].includes(row.status) && !row.driver && (
@@ -502,10 +534,10 @@ export default function FoodAdmin() {
         )}
         {/* Cancel */}
         {['pending', 'accepted', 'preparing', 'ready'].includes(row.status) && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Cancel Order', text: 'Cancel this order? This will refund the customer if paid.', confirmText: 'Cancel', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminFoodCancelOrder(row.order_code, { reason: 'Cancelled by admin' }); notifySuccess('Order cancelled'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Trash2 className="w-3.5 h-3.5 mr-1" /> Cancel</button>
+          <button onClick={async () => { if (await confirmAction({ title: 'Cancel Order', text: 'Cancel this order? This will refund the customer if paid.', confirmText: 'Cancel', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminFoodCancelOrder(row.order_code, 'Cancelled by admin'); notifySuccess('Order cancelled'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Trash2 className="w-3.5 h-3.5 mr-1" /> Cancel</button>
         )}
         {/* Refund */}
-        {row.status === 'delivered' && row.payment_status === 'paid' && (
+        {['cancelled', 'rejected'].includes(row.status) && row.payment_status === 'paid' && (
           <button onClick={async () => { if (await confirmAction({ title: 'Refund Order', text: `Refund ${fmtSAR(row.total)} to the customer?`, confirmText: 'Refund', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminFoodRefund(row.order_code); notifySuccess('Refund processed'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Undo2 className="w-3.5 h-3.5 mr-1" /> Refund</button>
         )}
       </div>
@@ -515,11 +547,14 @@ export default function FoodAdmin() {
   return (
     <div className="space-y-4">
       {/* Stats Row */}
+      {viewingOrder && <AssignDriverDialog code={viewingOrder.order_code}
+        assign={api.adminFoodAssignDriver} close={() => setViewingOrder(null)}
+        saved={() => { setViewingOrder(null); setTick(n => n + 1); }} />}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-tick={tick}>
-        <Stat label="Restaurants" value={0} icon={Store} />
-        <Stat label="Live Orders" value={0} accent icon={ClipboardList} />
-        <Stat label="Payments to Verify" value={0} icon={ShieldCheck} />
-        <Stat label="Refunds Owed" value={0} accent icon={Undo2} />
+        <Stat label="Restaurants" value={overview?.merchants ?? "—"} icon={Store} />
+        <Stat label="Live Orders" value={overview?.liveOrders ?? "—"} onClick={() => showList('orders', 'live')} accent icon={ClipboardList} />
+        <Stat label="Payments to Verify" value={overview?.paymentsAwaitingReview ?? "—"} onClick={() => showList('orders', 'review')} icon={ShieldCheck} />
+        <Stat label="Refunds Owed" onClick={() => showList('refunds')} value={overview?.refundsOwed ?? "—"} accent icon={Undo2} />
       </div>
 
       {/* Tabs */}
@@ -533,7 +568,7 @@ export default function FoodAdmin() {
           <button
             key={t.id}
             type="button"
-            onClick={() => setActiveTab(t.id)}
+            onClick={() => showList(t.id)}
             className={`snap-start shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${activeTab === t.id ? 'bg-brand-black text-white border-brand-black' : 'bg-white text-brand-grey border-brand-border'}`}
           >
             <t.icon className="w-4 h-4" />
@@ -544,7 +579,13 @@ export default function FoodAdmin() {
 
       {/* Tab Content */}
       {activeTab === 'restaurants' && (
+        <div className="flex justify-end">
+          <button type="button" className={btnPrimary} onClick={() => setOnboarding({ business: null })}>Add restaurant</button>
+        </div>
+      )}
+      {activeTab === 'restaurants' && (
         <DataTable
+          key={`merchants-${tick}`}
           columns={restaurantColumns}
           fetchFn={fetchRestaurants}
           rowKey="id"
@@ -564,9 +605,17 @@ export default function FoodAdmin() {
         />
       )}
 
+      {scope && <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-peach px-4 py-2">
+        <strong>{{ live: 'Live orders', review: 'Payments to verify', outOfStock: 'Out of stock' }[scope]}</strong>
+        <button className={btnGhost} onClick={() => setScope('')}>Show all</button>
+      </div>}
       {activeTab === 'orders' && (
         <DataTable
+          key={`orders-${scope}-${tick}`}
           columns={orderColumns}
+          expandedRows={new Set([expandedCode])}
+          onToggleExpand={toggleOrder}
+          onRowClick={row => toggleOrder(row.order_code)}
           fetchFn={fetchOrders}
           rowKey="order_code"
           serverSide={true}
@@ -574,7 +623,7 @@ export default function FoodAdmin() {
           initialLimit={25}
           initialSortBy="created_at"
           initialSortOrder="desc"
-          initialFilters={{ status: '', payment_status: '' }}
+          initialFilters={scope ? { [scope]: true } : {}}
           showExport={true}
           exportFilename="food-orders"
           filterFields={orderFilterFields}
@@ -589,6 +638,7 @@ export default function FoodAdmin() {
       {activeTab === 'refunds' && (
         <DataTable
           columns={refundColumns}
+          refreshKey={tick}
           fetchFn={fetchRefunds}
           rowKey="orderCode"
           serverSide={true}
@@ -617,7 +667,23 @@ export default function FoodAdmin() {
               <h2 className="text-lg font-semibold">Edit Restaurant</h2>
               <button onClick={() => setEditingMerchant(null)} className="p-2 rounded-lg hover:bg-brand-surface"><X className="w-5 h-5" /></button>
             </div>
-            <form onSubmit={async (e) => { e.preventDefault(); setMerchantFormBusy(true); try { await api.adminFoodUpdateMerchant(editingMerchant.id, merchantForm); notifySuccess('Restaurant updated'); setEditingMerchant(null); setTick(t => t + 1); } catch { notifyError('Failed to update restaurant'); } finally { setMerchantFormBusy(false); } }} className="p-4 space-y-4">
+            <form className="p-4 space-y-4" onSubmit={async (event) => {
+              event.preventDefault();
+              setMerchantFormBusy(true);
+              try {
+                // The restaurant PATCH rejects empty badge strings and credit_limit.
+                const changes = { ...merchantForm, badge: merchantForm.badge || null };
+                if (changes.credit_limit === editingMerchant.credit_limit) delete changes.credit_limit;
+                await api.adminFoodUpdateMerchant(editingMerchant.id, changes);
+                notifySuccess('Restaurant updated');
+                setEditingMerchant(null);
+                setTick(t => t + 1);
+              } catch {
+                // The API client displays the validation error.
+              } finally {
+                setMerchantFormBusy(false);
+              }
+            }}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Name"><input value={merchantForm.name} onChange={(e) => setMerchantForm(f => ({ ...f, name: e.target.value }))} className={inputClass} required maxLength={MAX_NAME_LENGTH} /></Field>
                 <Field label="Cuisine Type"><input value={merchantForm.cuisine_type} onChange={(e) => setMerchantForm(f => ({ ...f, cuisine_type: e.target.value }))} className={inputClass} /></Field>
@@ -668,37 +734,15 @@ export default function FoodAdmin() {
         </div>
       )}
 
-      {/* STC Pay Lightbox */}
-      {stcPayLightbox && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setStcPayLightbox(null)}>
-          <img src={stcPayLightbox.stc_pay_screenshot_url} alt="STC Pay screenshot" className="max-w-full max-h-full rounded-xl shadow-2xl" onClick={(e) => e.stopPropagation()} />
-        </div>
+
+      {editingOwner && (
+        <OwnerDetailsDialog business={editingOwner} onClose={() => setEditingOwner(null)}
+          onSaved={() => { setEditingOwner(null); setTick(t => t + 1); }} />
       )}
 
-      {/* Owner Password Modal */}
-      {ownerFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-6 animate-in fade-in zoom-in-95">
-            <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0"><Lock className="w-5 h-5 text-amber-600" /></div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900">Owner Account for {ownerFor.name}</h3>
-                <p className="text-sm text-gray-500 mt-1">Create or reset the owner's password. Give it to them in person.</p>
-              </div>
-            </div>
-            {!ownerFor.ownerId ? (
-              <form onSubmit={async (e) => { e.preventDefault(); if (ownerForm.password.length < MIN_OWNER_PASSWORD) return notifyError(`Password must be at least ${MIN_OWNER_PASSWORD} characters.`); setBusyId(ownerFor.id); try { await api.adminFoodSetMerchantOwner(ownerFor.id, ownerForm); notifySuccess('Owner account created and linked'); setOwnerFor(null); setOwnerForm({ email: '', password: '', full_name: '', phone: '' }); setTick(t => t + 1); } catch {} finally { setBusyId(null); }}} className="space-y-3">
-                <PasswordInput required value={ownerForm.password} onChange={(e) => setOwnerForm(f => ({ ...f, password: e.target.value }))} autoComplete="new-password" placeholder={`Password (min ${MIN_OWNER_PASSWORD} chars)`} />
-                <div className="flex gap-2"><button type="submit" disabled={busyId === ownerFor.id} className={btnPrimary + ' flex-1'}>Create & Link Account</button><button type="button" onClick={() => setOwnerFor(null)} className={btnGhost + ' flex-1'}>Cancel</button></div>
-              </form>
-            ) : (
-              <form onSubmit={async (e) => { e.preventDefault(); if (ownerPassword.length < MIN_OWNER_PASSWORD) return notifyError(`Password must be at least ${MIN_OWNER_PASSWORD} characters.`); setBusyId(ownerFor.id); try { await api.adminFoodSetOwnerPassword(ownerFor.id, { password: ownerPassword }); notifySuccess('Owner password updated'); setOwnerFor(null); setOwnerPassword(''); setTick(t => t + 1); } catch {} finally { setBusyId(null); }}} className="space-y-3">
-                <PasswordInput required value={ownerPassword} onChange={(e) => setOwnerPassword(e.target.value)} autoComplete="new-password" placeholder={`New password (min ${MIN_OWNER_PASSWORD} chars)`} />
-                <div className="flex gap-2"><button type="submit" disabled={busyId === ownerFor.id} className={btnPrimary + ' flex-1'}>Set New Password</button><button type="button" onClick={() => setOwnerFor(null)} className={btnGhost + ' flex-1'}>Close</button></div>
-              </form>
-            )}
-          </div>
-        </div>
+      {onboarding && (
+        <MerchantOnboarding vertical="food" initial={onboarding.business}
+          onClose={() => setOnboarding(null)} onRefresh={() => setTick(t => t + 1)} />
       )}
     </div>
   );

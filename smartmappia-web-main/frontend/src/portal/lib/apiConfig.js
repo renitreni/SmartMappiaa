@@ -8,3 +8,17 @@ export function resolveApiBase({ dev = import.meta.env.DEV, configured = import.
   if (configured === '/') return '';
   return String(configured || PRODUCTION_API_BASE).replace(/\/$/, '');
 }
+
+// Uploaded photos are stored as paths on the API server. Inside the Android and
+// iOS apps the page itself is not served from there, so point them at the API.
+// Walks the freshly parsed JSON in place; the web app needs no change (base '').
+export function resolvePublicFiles(value, base) {
+  if (!base) return value;
+  if (typeof value === 'string') {
+    return value.startsWith('/api/files/public/') ? base + value : value;
+  }
+  if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) value[key] = resolvePublicFiles(value[key], base);
+  }
+  return value;
+}

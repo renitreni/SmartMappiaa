@@ -106,12 +106,15 @@ export default function DriverVerification() {
   return (
     <div className="space-y-4">
       <Card className="p-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-orange-deep mb-1">
+          KYC compliance
+        </p>
         <div className="flex items-center gap-2 mb-1">
           <FileText className="w-5 h-5 text-brand-orange" />
-          <p className="font-black text-brand-black">Driver verification</p>
+          <p className="font-extrabold text-brand-black text-lg">Driver verification</p>
         </div>
-        <p className={`text-sm rounded-xl border p-3 mt-2 ${banner.tone}`}>{banner.text}</p>
-        <p className="text-xs text-brand-grey mt-2">{UPLOAD_FORMATS_HINT}</p>
+        <p className={`text-sm rounded-[16px] border p-3.5 mt-2 ${banner.tone}`}>{banner.text}</p>
+        <p className="text-xs font-semibold text-brand-rust bg-brand-peach rounded-[12px] px-3 py-2 mt-2.5">{UPLOAD_FORMATS_HINT}</p>
       </Card>
 
       {error && (

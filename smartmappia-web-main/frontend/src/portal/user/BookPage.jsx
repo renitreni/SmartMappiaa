@@ -319,7 +319,7 @@ export default function BookPage() {
                       key={id}
                       type="button"
                       onClick={() => setPayMethod(id)}
-                      className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 p-4 rounded-[18px] border-2 text-left transition-all cursor-pointer ${
                         payMethod === id
                           ? 'border-brand-orange bg-brand-warm'
                           : 'border-brand-border hover:border-brand-orange'
@@ -331,7 +331,7 @@ export default function BookPage() {
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold text-brand-dark text-sm">{label}</p>
+                        <p className="font-bold text-brand-black text-sm">{label}</p>
                         <p className="text-xs text-brand-grey">{hint}</p>
                       </div>
                       <span className={`w-4 h-4 rounded-full border-2 shrink-0 ${

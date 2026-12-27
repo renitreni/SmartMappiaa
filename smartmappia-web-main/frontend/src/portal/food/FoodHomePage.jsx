@@ -164,7 +164,7 @@ export default function FoodHomePage() {
       )}
 
       {loading && !error && (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {[...Array(6)].map((_, i) => (
             <ListingRowSkeleton key={i} />
           ))}
@@ -184,7 +184,7 @@ export default function FoodHomePage() {
       )}
 
       {!loading && !error && restaurants.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {restaurants.map((r) => (
             <ListingRow
               key={r.id}

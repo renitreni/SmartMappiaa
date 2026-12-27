@@ -1,3 +1,4 @@
+import { useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Ecommerce — discovery / home: /shop
 // Search stores and products in real time, filter by category, browse
@@ -5,24 +6,24 @@
 // ---------------------------------------------------------------------
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Search, ShoppingBag, ReceiptText, RefreshCw } from 'lucide-react';
-import { api } from '../lib/api';
+import { Plus, Search, ShoppingBag, RefreshCw } from 'lucide-react';
 import { useAuth } from '../lib/AuthProvider';
+import { api } from '../lib/api';
 import { deliveryFeeFromLabel, deliveryFeeNote, fmtSAR, liveProductImage } from '../lib/constants';
 import ListingRow, { ListingRowSkeleton } from '../components/ListingRow';
-import { PortalShell, Card, btnPrimary, inputClass } from '../components/ui';
+import { PortalShell, Card, btnPrimary } from '../components/ui';
 import ShopHeroBanner from '../../components/ShopHeroBanner';
 
 function shopErrorCopy(error) {
   const msg = (error || '').toString();
   if (/not open yet/i.test(msg) || /503/.test(msg)) {
     return {
-      title: "We're still fixing this problem",
+      title: 'The shop is not open yet.',
       body: 'Groceries are not available yet. Please check back soon.',
     };
   }
   return {
-    title: "We're still fixing this problem",
+    title: "Could not load stores",
     body: msg || 'Stores could not be loaded right now.',
   };
 }
@@ -57,6 +58,7 @@ export default function StoreHomePage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const waiting = useLoadingGate(loading && !error) && !error;
   const [retry, setRetry] = useState(0);
   const [q, setQ] = useState(params.get('q') || '');
   const [category, setCategory] = useState(params.get('category') || '');
@@ -80,7 +82,7 @@ export default function StoreHomePage() {
         .shopStores(listQuery)
         .then((d) => {
           setData(d);
-          setError(null);
+          setError(d.available === false ? 'The shop is not open yet.' : null);
         })
         .catch((e) => {
           setData(null);
@@ -173,29 +175,22 @@ export default function StoreHomePage() {
 
   return (
     <PortalShell
+      onRefresh={loading ? undefined : () => setRetry((value) => value + 1)}
       title="Shop"
-      subtitle="Groceries, household and everyday essentials, delivered."
-      onBack={() => navigate('/')}
-      right={
-        session && (
-          <button onClick={() => navigate('/shop/orders')} className="text-sm font-bold text-brand-orange">
-            <ReceiptText className="w-4 h-4 inline mr-1 -mt-0.5" /> My orders
-          </button>
-        )
-      }
+      onBack={() => navigate(session ? '/home' : '/')}
       wide
     >
       <div className="mb-4">
         <ShopHeroBanner />
       </div>
 
-      <div className="relative mb-4">
-        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-grey" />
+      <div className="store-search relative mb-4">
+        <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-brand-grey" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search products or stores"
-          className={inputClass + ' pl-10'}
+          className="w-full bg-white text-brand-dark placeholder:text-brand-grey rounded-[16px] pl-11 pr-4 py-3.5 text-[15px] shadow-[0_6px_24px_rgba(17,24,39,0.07)] outline-none focus:ring-2 focus:ring-brand-orange/30"
           autoComplete="off"
         />
       </div>
@@ -204,10 +199,10 @@ export default function StoreHomePage() {
         <div className="flex gap-2 overflow-x-auto pb-3 mb-2 -mx-1 px-1">
           <button
             onClick={() => setCategory('')}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold border transition-colors ${
+            className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
               category === ''
-                ? 'bg-brand-orange text-white border-brand-orange'
-                : 'bg-white text-brand-grey border-brand-border'
+                ? 'bg-brand-black text-white'
+                : 'bg-white text-brand-dark shadow-[0_2px_8px_rgba(17,24,39,0.06)]'
             }`}
           >
             All
@@ -216,10 +211,10 @@ export default function StoreHomePage() {
             <button
               key={c}
               onClick={() => setCategory(c === category ? '' : c)}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold border transition-colors ${
+              className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                 category === c
-                  ? 'bg-brand-orange text-white border-brand-orange'
-                  : 'bg-white text-brand-grey border-brand-border'
+                  ? 'bg-brand-black text-white'
+                  : 'bg-white text-brand-dark shadow-[0_2px_8px_rgba(17,24,39,0.06)]'
               }`}
             >
               {c}
@@ -250,7 +245,7 @@ export default function StoreHomePage() {
           {productsLoading && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="bg-white border border-brand-border rounded-2xl overflow-hidden animate-pulse">
+                <div key={i} role="status" aria-label="Loading" aria-busy="true" className="bg-white border border-brand-border rounded-2xl overflow-hidden loading-surface">
                   <div className="h-28 bg-brand-surface" />
                   <div className="p-2.5 space-y-2">
                     <div className="h-3 bg-brand-surface rounded w-3/4" />
@@ -305,19 +300,19 @@ export default function StoreHomePage() {
         </section>
       )}
 
-      {loading && !error && (
-        <div className="grid gap-3 sm:grid-cols-2">
+      {waiting && (
+        <div className="listing-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <ListingRowSkeleton key={i} />
           ))}
         </div>
       )}
 
-      {!loading && !error && visibleStores.length === 0 && (
+      {!waiting && !error && visibleStores.length === 0 && (
         <Card className="p-8 text-center">
           <ShoppingBag className="w-8 h-8 text-brand-grey/40 mx-auto mb-3" />
           <p className="font-bold text-brand-black">
-            {searching ? 'No matching stores or products' : "We're still fixing this problem"}
+            {searching ? 'No matching stores or products' : "No stores available"}
           </p>
           <p className="text-sm text-brand-grey mt-1">
             {searching
@@ -327,12 +322,12 @@ export default function StoreHomePage() {
         </Card>
       )}
 
-      {!loading && !error && visibleStores.length > 0 && (
+      {!waiting && !error && visibleStores.length > 0 && (
         <section>
           <h2 className="text-base font-black text-brand-black tracking-tight mb-3">
             {searching ? 'Stores' : 'Partner stores'}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="listing-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visibleStores.map((s) => (
               <ListingRow
                 key={s.id}

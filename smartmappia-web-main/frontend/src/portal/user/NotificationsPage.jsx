@@ -1,3 +1,4 @@
+import { ScreenSkeleton } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Full notification inbox: /notifications  (spec section 5)
 // The complete history of a user's real-time alerts across both Food
@@ -8,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, Check, Wifi } from 'lucide-react';
 import { useNotifications } from '../lib/useNotifications';
 import { notificationMeta, relativeTime } from '../lib/notifications';
-import { PortalShell, Card, Spinner } from '../components/ui';
+import { PortalShell, Card } from '../components/ui';
 import { TONE_CLASSES, roleHome } from '../lib/constants';
 import { useAuth } from '../lib/AuthProvider';
 
@@ -57,9 +58,7 @@ export default function NotificationsPage() {
         )}
 
         {loading && items.length === 0 && (
-          <div className="flex justify-center py-20">
-            <Spinner className="!w-8 !h-8" />
-          </div>
+          <ScreenSkeleton kind="notifications" />
         )}
 
         {!loading && items.length === 0 && (
@@ -82,26 +81,28 @@ export default function NotificationsPage() {
               key={item.id}
               type="button"
               onClick={() => navigate(meta.href)}
-              className={`w-full text-left flex gap-3 p-4 rounded-2xl border transition-colors cursor-pointer ${
+              className={`w-full text-left flex gap-3.5 p-4 rounded-[22px] shadow-[0_6px_24px_rgba(17,24,39,0.07)] transition-all cursor-pointer ${
                 unread
-                  ? 'bg-brand-orange/5 border-brand-orange/30'
-                  : 'bg-white border-brand-border hover:border-brand-orange/40'
+                  ? 'bg-brand-peach'
+                  : 'bg-white hover:shadow-md'
               }`}
             >
               <span
-                className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 ${
-                  TONE_CLASSES[meta.tone] || TONE_CLASSES.grey
+                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                  unread
+                    ? 'bg-brand-orange text-white'
+                    : TONE_CLASSES[meta.tone] || 'bg-brand-peach2 text-brand-rust'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4 h-4" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2">
-                  <span className="font-bold text-brand-dark">{meta.title}</span>
+                  <span className="font-bold text-brand-black">{meta.title}</span>
                   {unread && <span className="w-2 h-2 rounded-full bg-brand-orange shrink-0" />}
                 </span>
-                {meta.body && <span className="block text-sm text-brand-grey mt-0.5">{meta.body}</span>}
-                <span className="block text-xs text-brand-grey/80 mt-1">
+                {meta.body && <span className="block text-sm text-brand-grey mt-0.5 leading-snug">{meta.body}</span>}
+                <span className="block text-[11px] font-semibold text-brand-grey/80 mt-1.5">
                   {relativeTime(item.created_at || item.sent_at)}
                 </span>
               </span>

@@ -122,6 +122,7 @@ function audioContext() {
   const Ctor = window.AudioContext || window.webkitAudioContext;
   if (!Ctor) return null;
   if (!ctx) {
+    if (window.navigator?.userActivation?.hasBeenActive === false) return null;
     ctx = new Ctor();
 
     const compressor = ctx.createDynamicsCompressor();
@@ -142,8 +143,8 @@ function audioContext() {
 }
 
 export function isAlertBlocked() {
-  const c = audioContext();
-  return !!c && c.state === 'suspended';
+  if (ctx) return ctx.state === 'suspended';
+  return typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
 }
 
 export function unlockAlerts() {
@@ -159,16 +160,20 @@ export function installAlertUnlock() {
   if (typeof window === 'undefined') return;
 
   const resume = () => {
+    if (window.navigator?.userActivation?.isActive === false) return;
     const c = audioContext();
     // Synchronous inside the gesture — see note 1 at the top.
     if (c && c.state === 'suspended') c.resume().catch(() => {});
   };
 
   window.addEventListener('pointerdown', resume, true);
+  window.addEventListener('pointerup', resume, true);
   window.addEventListener('keydown', resume, true);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    resume();
+    if (ctx?.state === 'suspended' && window.navigator?.userActivation?.hasBeenActive) {
+      ctx.resume().catch(() => {});
+    }
     // A hidden tab had its repeat timer throttled to roughly once a minute,
     // so anything still pending is overdue the moment we are back. Count it
     // against MAX_REPEATS like any other ring, and stay silent once every

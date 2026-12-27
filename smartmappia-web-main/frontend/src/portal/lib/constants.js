@@ -435,3 +435,11 @@ export const AVAILABILITY = {
 export function availabilityMeta(band) {
   return AVAILABILITY[band] || AVAILABILITY.in_stock;
 }
+
+export function isWorkOnlyRole(role) {
+  return role === 'driver' || role === 'merchant' || role === 'admin';
+}
+
+export function isCartFlow(pathname) {
+  return /^\/(food|shop)\/(cart|checkout)\/?$/i.test(pathname);
+}

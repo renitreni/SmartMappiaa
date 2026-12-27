@@ -4,11 +4,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, LogOut, UserCircle, History, ChevronDown, CreditCard, Moon, Sun } from 'lucide-react';
-import { TONE_CLASSES } from '../lib/constants';
+import { TONE_CLASSES, isWorkOnlyRole } from '../lib/constants';
 import { useAuth } from '../lib/AuthProvider';
 import NotificationBell from './NotificationBell';
 import SoundToggle from './SoundToggle';
 import ThemeToggle from './ThemeToggle';
+import CartButton from './CartButton';
 import { useTheme } from '../lib/theme';
 import MobileBottomNav from './MobileBottomNav';
 import { isAndroidPreview } from '../lib/platformView';
@@ -98,7 +99,7 @@ export function UserMenu() {
 }
 
 export function PortalShell({ title, subtitle, right, onBack, children, wide = false, compact = false }) {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const androidPreview = isAndroidPreview();
   return (
     <div className="min-h-dvh bg-brand-muted overflow-x-clip">
@@ -117,7 +118,9 @@ export function PortalShell({ title, subtitle, right, onBack, children, wide = f
                 <ArrowLeft className="w-5 h-5" />
               </button>
             )}
-            <Link to="/" className="flex items-center gap-2">
+            {/* A back button plus four account controls leave no room for both
+                the logo and the page title on a phone. */}
+            <Link to="/" className={`flex items-center gap-2 ${onBack && user ? 'max-sm:hidden' : ''}`}>
               <img src="/mappia-new-logo.png" alt="Smart Mappia" className="w-8 h-8 sm:w-9 sm:h-9 object-contain" />
               <span className="font-black tracking-tight text-brand-black hidden sm:block">
                 Smart <span className="text-brand-orange-deep">Mappia</span>
@@ -130,6 +133,7 @@ export function PortalShell({ title, subtitle, right, onBack, children, wide = f
           </div>
           <div className="shrink-0 flex items-center gap-1">
             {right}
+            {!isWorkOnlyRole(role) && <CartButton />}
             {/* Signed-in phones have the same switch in the account menu. */}
             <ThemeToggle className={user ? 'max-sm:hidden' : ''} />
             {user && (

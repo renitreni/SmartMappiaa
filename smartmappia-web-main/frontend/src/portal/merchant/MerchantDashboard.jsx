@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import CategoryFilter from './CategoryFilter';
 import {
   Edit3,
@@ -36,9 +37,20 @@ import {
 import { Badge, Field, Spinner, btnGhost, btnPrimary, inputClass } from '../components/ui';
 import StoreHoursEditor from '../components/StoreHoursEditor';
 import LocationPicker from '../components/LocationPicker';
-import MerchantLayout from './MerchantLayout';
+import { MERCHANT_NAV } from './MerchantLayout';
 import NewOrderAlertBar from '../components/NewOrderAlertBar';
+import ControlLayout from '../components/ControlLayout';
 import MerchantOrders from './MerchantOrders';
+import CatalogReview from './CatalogReview';
+import './restaurant.css';
+
+const restaurantGroups = {
+  Kitchen: ['overview', 'orders'],
+  Catalogue: ['menu', 'categories'],
+  Restaurant: ['business'],
+};
+
+
 
 const FOOD_MARGIN_MEAL = 5;
 const FOOD_MARGIN_DRINK = 3;
@@ -69,7 +81,7 @@ const emptyItem = {
 function Panel({ className = '', children }) {
   return (
     <div
-      className={`bg-white rounded-[1.25rem] border border-black/[0.04] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_40px_-20px_rgba(15,23,42,0.12)] ${className}`}
+      className={`rp-panel bg-white rounded-[1.25rem] border border-black/[0.04] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_40px_-20px_rgba(15,23,42,0.12)] ${className}`}
     >
       {children}
     </div>
@@ -117,26 +129,12 @@ function IconAction({ label, onClick, danger = false, children }) {
   );
 }
 
-function StatCard({ icon: Icon, label, value, hint, tone = 'orange' }) {
-  const tones = {
-    orange: 'from-brand-orange/15 to-brand-orange/5 text-brand-orange',
-    blue: 'from-blue-500/15 to-blue-500/5 text-blue-600',
-    green: 'from-emerald-500/15 to-emerald-500/5 text-emerald-600',
-    amber: 'from-amber-500/15 to-amber-500/5 text-amber-600',
-  };
+function StatCard({ icon: Icon, label, value, tone }) {
   return (
-    <Panel className="p-5 h-full">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="text-2xl font-black text-brand-black tracking-tight">{value}</div>
-          <div className="text-sm font-bold text-brand-dark mt-1">{label}</div>
-          {hint && <div className="text-xs text-brand-grey mt-1">{hint}</div>}
-        </div>
-        <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${tones[tone]} flex items-center justify-center shrink-0`}>
-          <Icon className="w-5 h-5" />
-        </div>
-      </div>
-    </Panel>
+    <div className={'ac-panel ac-metric ' + tone}>
+      <span><i><Icon size={18} /></i>{label}</span>
+      <strong>{value ?? '\u2014'}</strong>
+    </div>
   );
 }
 
@@ -180,7 +178,7 @@ function itemPayload(form) {
   };
 }
 
-function OverviewTab({ merchant, analytics, categories, items }) {
+function OverviewTab({ merchant, analytics, categories, items, navigate }) {
   const summary = analytics?.summary;
   const breakdown = analytics?.statusBreakdown || [];
   const maxCount = Math.max(1, ...breakdown.map((b) => b.count));
@@ -191,56 +189,50 @@ function OverviewTab({ merchant, analytics, categories, items }) {
   return (
     <div className="space-y-6">
       {merchant && (
-        <Panel className="p-5 md:p-6 overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-orange/[0.04] via-transparent to-transparent pointer-events-none" />
-          <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div className="flex items-center gap-4 min-w-0">
-              <div className="w-16 h-16 rounded-2xl bg-brand-orange/10 text-brand-orange flex items-center justify-center shrink-0 overflow-hidden">
-                {merchant.logoUrl ? (
-                  <img src={merchant.logoUrl} alt="" className="w-full h-full object-cover" />
-                ) : (
-                  <Store className="w-8 h-8" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-xl font-black text-brand-black truncate">{merchant.name}</h2>
-                <p className="text-sm text-brand-grey">{merchant.cuisineType || 'Cuisine not set'}</p>
-                {merchant.address && (
-                  <p className="text-xs text-brand-grey mt-1 flex items-center gap-1 truncate">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    {merchant.address}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <Badge tone={merchant.isActive ? 'green' : 'amber'}>
-                {merchant.isActive ? 'Listed' : 'Pending admin listing'}
-              </Badge>
-              <Badge tone={merchant.status === 'active' ? 'green' : 'red'}>{merchant.status}</Badge>
-            </div>
+        <section className="rp-identity">
+          <div className="rp-logo">
+            {merchant.logoUrl ? <img src={merchant.logoUrl} alt="" /> : <Store size={30} />}
           </div>
-        </Panel>
+          <div className="min-w-0">
+            <h2>{merchant.name}</h2>
+            <div className="flex flex-wrap items-center gap-2 mt-1">
+              {merchant.cuisineType && <span>{merchant.cuisineType}</span>}
+              <Badge tone={merchant.isActive ? 'green' : 'amber'}>
+                {merchant.isActive ? 'Listed' : 'Pending listing'}
+              </Badge>
+              {merchant.status && <Badge tone={merchant.status === 'active' ? 'green' : 'red'}><span className="capitalize">{merchant.status}</span></Badge>}
+            </div>
+            {merchant.address && <p><MapPin size={15} />{merchant.address}</p>}
+          </div>
+          <div className="rp-shortcuts">
+            <button onClick={() => navigate('orders')}><ShoppingBag size={17} />Orders
+              {summary?.pendingOrders > 0 && <b>{summary.pendingOrders} new</b>}
+            </button>
+            <button onClick={() => navigate('menu')}><UtensilsCrossed size={17} />Manage menu</button>
+          </div>
+        </section>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard icon={ShoppingBag} label="Total orders" value={summary?.totalOrders ?? 0} hint="All time" tone="blue" />
-        <StatCard icon={Clock} label="Active orders" value={summary?.activeOrders ?? 0} hint="In progress now" tone="amber" />
-        <StatCard icon={CheckCircle2} label="Delivered" value={summary?.deliveredOrders ?? 0} hint={`${summary?.todayOrders ?? 0} today`} tone="green" />
-        <StatCard icon={TrendingUp} label="Delivered volume" value={fmtSAR(summary?.orderVolume ?? 0)} hint="Completed order total" tone="orange" />
+      <div className="ac-dashboard">
+        <div className="ac-metrics">
+          <StatCard icon={ShoppingBag} label="Total orders" value={summary?.totalOrders} tone="charcoal" />
+          <StatCard icon={Clock} label="Active orders" value={summary?.activeOrders} tone="orange" />
+          <StatCard icon={CheckCircle2} label="Delivered" value={summary?.deliveredOrders} tone="red" />
+          <StatCard icon={TrendingUp} label="Delivered value" value={summary && fmtSAR(summary.orderVolume)} tone="rust" />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Panel className="p-5 md:p-6 min-h-[320px] flex flex-col">
           <SectionHeader
-            title="Order status breakdown"
-            subtitle="How your orders are distributed across stages"
+            title="Order status"
+            subtitle={summary && String(summary.todayOrders) + ' orders placed today'}
           />
           {breakdown.length === 0 ? (
             <EmptyState
               icon={BarChart3}
-              title="No orders yet"
-              message="Once customers start ordering, you will see live status counts here."
+              title={summary ? "No orders yet" : "Order totals unavailable"}
+              message={summary ? "Order counts will appear here when customers start ordering." : ""}
             />
           ) : (
             <div className="space-y-4 flex-1">
@@ -284,7 +276,7 @@ function OverviewTab({ merchant, analytics, categories, items }) {
             </div>
           </div>
           <div className="p-4 rounded-2xl bg-brand-surface border border-black/[0.03]">
-            <div className="flex items-center justify-between gap-3 mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-2 text-brand-orange">
                 <Wallet className="w-4 h-4" />
                 <span className="text-sm font-bold text-brand-dark">Platform credit</span>
@@ -522,7 +514,7 @@ function MenuTab({
           <p className="py-8 text-center text-sm text-brand-grey">No menu items in this category.</p>
         ) : (
           <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full min-w-[640px] text-left">
+            <table className="rp-items w-full text-left">
               <thead>
                 <tr className="border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-grey">
                   <th className="py-3 pr-4">Item</th>
@@ -626,12 +618,12 @@ function CategoriesTab({
       </Panel>
 
       <Panel className="p-5 md:p-6">
-        <SectionHeader title={`All categories (${categories.length})`} subtitle="Drag order is controlled by sort order" />
+        <SectionHeader title={`All categories (${categories.length})`} subtitle="Lower sort numbers appear first" />
         {categories.length === 0 ? (
           <EmptyState icon={LayoutList} title="No categories yet" message="Create your first category to organize the menu." />
         ) : (
           <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full min-w-[520px] text-left">
+            <table className="rp-categories w-full text-left">
               <thead>
                 <tr className="border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-grey">
                   <th className="py-3 pr-4">Name</th>
@@ -888,11 +880,21 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
 }
 
 export default function MerchantDashboard() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [params, setParams] = useSearchParams();
+  const activeTab = MERCHANT_NAV.find(page => page.id === params.get('tab'))?.id ?? 'overview';
+  function navigate(id) {
+    if (activeTab === id) return;
+    const next = new URLSearchParams(params);
+    if (id === 'overview') next.delete('tab');
+    else next.set('tab', id);
+    setParams(next);
+    window.scrollTo(0, 0);
+  }
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [merchant, setMerchant] = useState(null);
   const [analytics, setAnalytics] = useState(null);
+  const [analyticsError, setAnalyticsError] = useState(null);
   const [categories, setCategories] = useState([]);
   const [items, setItems] = useState([]);
   const [businessForm, setBusinessForm] = useState(emptyBusiness);
@@ -908,6 +910,14 @@ export default function MerchantDashboard() {
   // so a restaurant sitting on the default screen heard nothing at all.
   const [orderPing, setOrderPing] = useState(0);
 
+  useEffect(() => {
+    if (activeTab !== 'overview' || !merchant?.id) return;
+    let current = true;
+    api.merchantAnalytics().then(data => { if (current) { setAnalytics(data); setAnalyticsError(null); } })
+      .catch(err => { if (current) setAnalyticsError(err.message); });
+    return () => { current = false; };
+  }, [activeTab, merchant?.id, orderPing]);
+
   const activeCategories = useMemo(
     () => categories.filter((c) => c.is_active !== false),
     [categories]
@@ -920,12 +930,12 @@ export default function MerchantDashboard() {
     setError(null);
     if (!silent) setLoading(true);
     try {
-      const [menuData, analyticsData] = await Promise.all([api.merchantMenu(), api.merchantAnalytics()]);
+      const menuData = await api.merchantMenu();
       setMerchant(menuData.merchant);
       setCategories(menuData.categories || []);
       setItems(menuData.items || []);
-      setBusinessForm(toBusinessForm(menuData.merchant));
-      setAnalytics(analyticsData);
+      if (!silent) setBusinessForm(toBusinessForm(menuData.merchant));
+      if (silent) setOrderPing(n => n + 1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -1106,32 +1116,39 @@ export default function MerchantDashboard() {
   }
 
   return (
-    <MerchantLayout activeTab={activeTab} onTabChange={setActiveTab}>
+    <ControlLayout pages={MERCHANT_NAV} groups={restaurantGroups} portal="Restaurant"
+      brand="Restaurant portal" profileLabel="Restaurant owner" activeTab={activeTab}
+      onTabChange={navigate}>
       {loading ? (
         <div className="flex justify-center py-24">
           <Spinner className="!w-8 !h-8" />
         </div>
       ) : (
         <div className="space-y-5 w-full">
-          <NewOrderAlertBar onOpenOrders={() => setActiveTab('orders')} />
+          <NewOrderAlertBar onOpenOrders={() => navigate('orders')} />
 
       {!connected && (
             <div
               role="status"
-              className="mb-4 flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold"
+              className="rp-sync"
             >
-              Live updates are offline. Checking for new orders every 15 seconds.
+              Live updates offline. Checking orders every 15 seconds.
             </div>
           )}
 
           {error && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold">
-              {error}
+              {error} <button className="underline" onClick={() => load()}>Retry</button>
             </div>
           )}
 
+          {activeTab === 'overview' && analyticsError && (
+            <p role="alert" className="text-brand-red">Could not refresh order totals.{' '}
+              <button className="underline" onClick={() => setOrderPing(n => n + 1)}>Retry</button>
+            </p>
+          )}
           {activeTab === 'overview' && (
-            <OverviewTab merchant={merchant} analytics={analytics} categories={categories} items={items} />
+            <OverviewTab navigate={navigate} merchant={merchant} analytics={analytics} categories={categories} items={items} />
           )}
 
           {activeTab === 'orders' && <MerchantOrders merchant={merchant} ping={orderPing} />}
@@ -1150,7 +1167,7 @@ export default function MerchantDashboard() {
                   through their own endpoints, not the profile PATCH whose
                   whitelist stops a merchant listing itself. */}
               <StoreHoursEditor
-                load={() => api.merchantHours()}
+                load={api.merchantHours}
                 save={(hours) => api.merchantSetHours(hours)}
                 setAccepting={(accepting) => api.merchantSetAccepting(accepting)}
               />
@@ -1171,6 +1188,7 @@ export default function MerchantDashboard() {
             />
           )}
 
+          {activeTab === 'menu' && <CatalogReview />}
           {activeTab === 'menu' && (
             <MenuTab
               items={items}
@@ -1190,6 +1208,6 @@ export default function MerchantDashboard() {
           )}
         </div>
       )}
-    </MerchantLayout>
+    </ControlLayout>
   );
 }

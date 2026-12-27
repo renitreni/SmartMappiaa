@@ -1,3 +1,4 @@
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Food Delivery — live tracking: /food/track/:code
 // Grab-style: real-time status stepper (broadcast + 8s polling fallback),
@@ -42,6 +43,8 @@ import {
 } from '../lib/constants';
 import { bearingDeg } from '../lib/geo';
 import { PortalShell, Card, Badge, Spinner, btnGhost } from '../components/ui';
+import RiderPosition from '../components/RiderPosition';
+import { latestPosition } from '../lib/riderPosition';
 import RoutedRideMap from '../components/RoutedRideMap';
 import RateDriver from '../components/RateDriver';
 import EditableContact from '../components/EditableContact';
@@ -164,7 +167,7 @@ function OrderMetaCard({ code, from, address, total }) {
 
 function Row({ label, value }) {
   return (
-    <div className="flex items-start justify-between gap-3 text-sm">
+    <div className="flex items-start justify-between gap-3 text-sm max-md:flex-col max-md:gap-1">
       <span className="text-brand-grey shrink-0">{label}</span>
       <span className="min-w-0">{value}</span>
     </div>
@@ -194,7 +197,7 @@ function RiderCard({ rider, etaMinutes }) {
           </div>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-2 mt-4">
+      <div className="grid grid-cols-2 gap-2 mt-4 max-[360px]:grid-cols-1">
         <a
           href={rider.mobile ? `tel:${rider.mobile}` : undefined}
           className={btnGhost + ' !py-2.5' + (rider.mobile ? '' : ' pointer-events-none opacity-50')}
@@ -223,6 +226,7 @@ export default function FoodTrackPage() {
   const { profile, user } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const waiting = useLoadingGate(!data && !error) && !error;
   // Live rider position, pushed on every GPS ping (~4s while online).
   const [riderLive, setRiderLive] = useState(null); // { lat, lng, at, heading, speedKmh, etaMinutes }
   // Rider heading so the car icon points along travel (mirrors TrackPage).
@@ -230,7 +234,7 @@ export default function FoodTrackPage() {
   const prevRiderRef = useRef(null);
 
   useEffect(() => {
-    if (!riderLive?.lat || !riderLive?.lng) return;
+    if (riderLive?.lat == null || riderLive?.lng == null) return;
     const prev = prevRiderRef.current;
     const cur = { lat: riderLive.lat, lng: riderLive.lng };
     if (prev && (prev.lat !== cur.lat || prev.lng !== cur.lng)) {
@@ -250,12 +254,7 @@ export default function FoodTrackPage() {
       const next = await api.foodOrder(code);
       setData(next);
       if (next?.rider?.location) {
-        setRiderLive((prev) => {
-          const fresh = next.rider.location;
-          // Keep the newer of poll vs broadcast.
-          if (prev && new Date(prev.at) > new Date(fresh.at)) return prev;
-          return { ...fresh, etaMinutes: next.rider.etaMinutes };
-        });
+        setRiderLive((prev) => latestPosition(prev, next.rider.location, next.rider.etaMinutes));
       }
       setError(null);
     } catch (err) {
@@ -276,7 +275,7 @@ export default function FoodTrackPage() {
     {
       status: (payload) => {
         if (payload && payload.riderLocation) {
-          setRiderLive({ ...payload.riderLocation, etaMinutes: payload.riderEtaMinutes ?? null });
+          setRiderLive((prev) => latestPosition(prev, payload.riderLocation, payload.riderEtaMinutes));
         } else {
           load();
         }
@@ -347,16 +346,20 @@ export default function FoodTrackPage() {
     ['accepted', 'preparing', 'ready', 'out_for_delivery'].includes(order.status);
 
   return (
-    <PortalShell title="Track your order" subtitle={code} onBack={() => navigate('/food/orders')}>
+    <PortalShell
+      title="Track your order"
+      subtitle={code}
+      onBack={() => navigate('/food/orders')}
+    >
       <div className="max-w-xl mx-auto space-y-4">
         {error && !data && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">{error}</div>
         )}
-        {!data && !error && (
-          <div className="flex justify-center py-20"><Spinner className="!w-8 !h-8" /></div>
+        {waiting && (
+          <ScreenSkeleton kind="track" />
         )}
 
-        {order && (
+        {!waiting && order && (
           <>
             {/* ETA hero + progress bar (foodpanda-style). */}
             {!failed && (
@@ -365,7 +368,7 @@ export default function FoodTrackPage() {
 
             {/* Status + payment badges, and the full step ladder (or failure). */}
             <Card className="p-5">
-              <div className="flex items-center gap-2 mb-4">
+              <div className="flex flex-wrap items-center gap-2 mb-4">
                 <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
                 <Badge tone={payMeta.tone}>{payMeta.label}</Badge>
               </div>
@@ -403,6 +406,8 @@ export default function FoodTrackPage() {
 
             {/* Live map — the rider pin glides on every GPS ping (Grab-style). */}
             {!failed && riderLive && order.status !== 'delivered' && (
+              <>
+              <RiderPosition fix={riderLive} />
               <RoutedRideMap
                 from={{ lat: riderLive.lat, lng: riderLive.lng }}
                 /* Before pickup the rider is driving to the RESTAURANT, so
@@ -433,6 +438,7 @@ export default function FoodTrackPage() {
                   { label: 'You', color: '#1F2937', glyph: 'D' },
                 ]}
               />
+              </>
             )}
 
             {/* Rider card — appears the moment a rider is assigned. */}
@@ -551,7 +557,7 @@ export default function FoodTrackPage() {
               <div className="space-y-1.5 text-sm">
                 {(data.items || []).map((line, i) => (
                   <div key={i} className="flex justify-between gap-3">
-                    <span className="text-brand-dark truncate">
+                    <span className="text-brand-dark min-w-0">
                       {line.quantity} × {line.name_snapshot}
                       {line.size_snapshot ? <span className="text-brand-grey"> ({line.size_snapshot})</span> : null}
                     </span>

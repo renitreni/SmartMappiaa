@@ -99,6 +99,12 @@ const authLimiter = rateLimit({
   max: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  // Restoring a session happens on every page load and already needs a valid
+  // token, so it is not a guessing target. Counting it here locked out people
+  // who share one address, as customers on mobile data usually do. It still
+  // counts towards the general limit above.
+  skip: (req) => (req.method === 'GET' && req.path === '/session')
+    || (req.method === 'POST' && req.path === '/sync'),
   message: { error: 'Too many sign-in attempts. Please wait a minute and try again.' },
 });
 app.use('/api/', generalLimiter);

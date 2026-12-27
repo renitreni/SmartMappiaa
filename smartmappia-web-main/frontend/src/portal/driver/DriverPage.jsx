@@ -42,7 +42,7 @@ import { api } from '../lib/api';
 
 import { useAuth } from '../lib/AuthProvider';
 
-import { useGeolocation, haversineKm, etaMinutes, movementFrom, bearingDeg, parseCoord, resolveCoordsFromAddress } from '../lib/geo';
+import { getCurrentPositionOnce, useGeolocation, haversineKm, etaMinutes, movementFrom, bearingDeg, parseCoord, resolveCoordsFromAddress } from '../lib/geo';
 
 import { useBroadcast } from '../lib/useBroadcast';
 
@@ -279,13 +279,13 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
   return (
 
-    <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-brand-border shadow-lg shadow-black/5">
+    <div className={`flex items-center justify-between gap-3 px-4 py-4 text-white sm:px-5 ${online ? 'bg-linear-to-r from-emerald-950 to-teal-800' : 'bg-linear-to-r from-slate-950 to-slate-800'}`}>
 
       <div className="flex items-center gap-3 min-w-0">
 
-        <div className={`relative w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-colors ${
+        <div className={`relative w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 transition-colors ${
 
-          online ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-brand-surface text-brand-grey'
+          online ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-pure-white/15 text-white/80'
 
         }`}
 
@@ -303,13 +303,13 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
         <div className="min-w-0">
 
-          <div className="font-black text-brand-black text-sm leading-tight">
+          <div className="font-extrabold text-white text-sm leading-tight">
 
-            {online ? 'You\'re online' : 'You\'re offline'}
+            {online ? 'You are online' : 'You are offline'}
 
           </div>
 
-          <div className="text-[11px] text-brand-grey truncate mt-0.5">
+          <div className="text-xs text-white/85 mt-1 font-medium">
 
             {online
 
@@ -337,13 +337,13 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
         onClick={onToggle}
 
-        className={`shrink-0 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer ${
+        className={`shrink-0 px-4 min-h-11 rounded-full text-sm font-bold transition-all cursor-pointer ${
 
           online
 
-            ? 'bg-brand-surface text-brand-dark hover:bg-brand-border border border-brand-border'
+            ? 'bg-emerald-50 text-emerald-800 hover:bg-pure-white'
 
-            : 'bg-brand-orange text-white hover:bg-brand-orange/90 shadow-md shadow-brand-orange/25'
+            : 'bg-orange-400 text-slate-950 hover:bg-orange-300'
 
         }`}
 
@@ -365,55 +365,40 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 // Saved to the profile so dispatch and the pull feeds respect it server-side.
 function ServiceToggles({ services, onToggle, saving }) {
   return (
-    <div className="p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-brand-border shadow-lg shadow-black/5">
-      <div className="flex items-baseline justify-between gap-2 mb-1">
-        <div className="font-black text-brand-black text-sm">My services</div>
-        <div className="text-[11px] text-brand-grey">Choose the work you take</div>
+    <section className="driver-services bg-white p-3 sm:p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="font-bold text-brand-black">My services</h2>
+        <span className="text-xs text-brand-grey">Keep at least one on</span>
       </div>
-      <div className="divide-y divide-brand-border/40">
-        {SERVICE_OPTIONS.map((opt) => {
-          const on = services.includes(opt.id);
-          const Icon = opt.icon;
+      <div className="grid grid-cols-3 gap-2">
+        {SERVICE_OPTIONS.map(({ id, label, subtitle, icon: Icon }) => {
+          const on = services.includes(id);
           return (
-            <div key={opt.id} className="flex items-center justify-between gap-3 py-2.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                    on ? 'bg-brand-orange/10 text-brand-orange' : 'bg-brand-surface text-brand-grey'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-brand-dark text-sm leading-tight">{opt.label}</span>
-                    {opt.comingSoon && <Badge tone="grey">Coming soon</Badge>}
-                  </div>
-                  <div className="text-[11px] text-brand-grey truncate mt-0.5">{opt.subtitle}</div>
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={on}
-                aria-label={`${opt.label} ${on ? 'on' : 'off'}`}
-                disabled={saving}
-                onClick={() => onToggle(opt.id)}
-                className={`relative shrink-0 w-11 h-6 rounded-full transition-colors cursor-pointer disabled:opacity-60 ${
-                  on ? 'bg-emerald-500' : 'bg-brand-border'
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-pure-white shadow transition-all ${
-                    on ? 'left-[22px]' : 'left-0.5'
-                  }`}
-                />
-              </button>
-            </div>
+            <button
+              key={id}
+              type="button"
+              role="switch"
+              aria-checked={on}
+              aria-label={label}
+              disabled={saving}
+              onClick={() => onToggle(id)}
+              className={`flex min-w-0 cursor-pointer flex-col items-start gap-2 rounded-2xl border p-2 text-left transition-colors sm:p-3 disabled:opacity-60 ${on
+                ? 'border-brand-orange bg-brand-peach text-brand-black'
+                : 'border-brand-border bg-brand-muted text-brand-grey hover:border-brand-grey'}`}
+            >
+              <span className="flex w-full items-center justify-between">
+                <Icon size={18} className={on ? 'text-brand-orange-deep' : ''} />
+                <span className={`grid size-4 place-items-center rounded-full border ${on ? 'border-orange-600 bg-orange-600 text-white' : 'border-brand-grey'}`}>
+                  {on && <Check size={12} strokeWidth={3} />}
+                </span>
+              </span>
+              <span className="w-full text-xs font-bold [overflow-wrap:anywhere] sm:text-sm">{label}</span>
+              <span className="hidden text-xs text-brand-grey sm:block">{subtitle}</span>
+            </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -460,15 +445,15 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
     <Card className="driver-panel overflow-hidden border-0">
 
-      <div className="bg-gradient-to-br from-brand-orange/10 via-white to-blue-50/40 px-5 pt-5 pb-4 border-b border-brand-border/60">
+      <div className="bg-brand-peach px-5 pt-5 pb-4 border-b border-black/5">
 
         <div className="flex items-start justify-between gap-3 mb-1">
 
           <div>
 
-            <p className="text-[10px] font-bold uppercase tracking-widest text-brand-orange mb-1">Active ride</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-orange-deep mb-1">Active ride</p>
 
-            <h2 className="font-black text-lg text-brand-black leading-tight">
+            <h2 className="font-extrabold text-lg text-brand-black leading-tight">
 
               {STATUS_LABELS[ride.driverRideStatus] || ride.driverRideStatus}
 
@@ -707,7 +692,7 @@ function RequestCard({ ride, dist, busyCode, onAccept }) {
 
   return (
 
-    <div className="group p-4 rounded-2xl border border-brand-border/80 bg-white hover:border-brand-orange/40 hover:shadow-md hover:shadow-brand-orange/5 transition-all">
+    <div className="group p-4 rounded-[20px] bg-brand-peach/70 hover:bg-brand-peach transition-all">
 
       <div className="flex items-start justify-between gap-2 mb-2">
 
@@ -839,7 +824,21 @@ export default function DriverPage() {
   // Keep GPS on whenever the rider has live work — an active ride (Pick & Drop)
   // OR an active food delivery — so the customer/passenger map is fed even when
   // they aren't toggled "online" for new offers.
-  const { coords, error: geoError } = useGeolocation({ watch: true, enabled: online || hasActiveDelivery || !!activeRide });
+  const tracking = online || hasActiveDelivery || !!activeRide;
+  const [locationStatus, setLocationStatus] = useState('idle');
+  const [retryKey, setRetryKey] = useState(0);
+  const { coords, error: geoError } = useGeolocation({ watch: true, enabled: tracking, retryKey });
+
+  async function enableLocation() {
+    setLocationStatus('pending');
+    try {
+      await getCurrentPositionOnce({ maximumAge: 0 });
+      setLocationStatus('ready');
+      if (tracking) setRetryKey(key => key + 1);
+    } catch {
+      setLocationStatus('failed');
+    }
+  }
 
   const coordsRef = useRef(coords);
 
@@ -1329,10 +1328,27 @@ export default function DriverPage() {
 
 
 
+        {(!tracking || geoError || !coords) && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-border bg-white p-4">
+            <p role="status" className="flex-1 min-w-40 text-sm">
+              {locationStatus === 'failed'
+                ? 'Turn on device location and allow location access in your app or browser settings, then retry.'
+                : locationStatus === 'ready' && !tracking
+                  ? 'Location confirmed. You are still offline.'
+                  : 'Allow location access to find nearby jobs.'}
+            </p>
+            <button type="button" onClick={enableLocation} disabled={locationStatus === 'pending'}
+              className="rounded-full bg-brand-rust px-4 py-3 text-sm font-bold text-white disabled:opacity-60">
+              {locationStatus === 'pending' ? 'Checking...' : locationStatus === 'failed' || geoError
+                ? 'Retry location' : locationStatus === 'ready' ? 'Check location' : 'Turn on location'}
+            </button>
+          </div>
+        )}
+
         {(geoError || pingBroken || ((hasActiveDelivery || activeRide) && !coords)) && (online || hasActiveDelivery || activeRide) && (
           <div className="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
             <span className="font-bold">
-              {pingBroken ? "Your live location isn't reaching SmartMappia." : 'Location access is needed.'}
+              {pingBroken ? "Your live location isn't reaching Smart Mappia." : 'Location access is needed.'}
             </span>{' '}
             {pingAuthIssue
               ? 'Your driver approval or session may have changed — please sign out and back in.'
@@ -1345,7 +1361,7 @@ export default function DriverPage() {
           </div>
         )}
 
-        {/* Cash owed to SmartMappia from cash pick & drop rides. */}
+        {/* Cash owed to Smart Mappia from cash pick & drop rides. */}
         {cash && cash.cashOwed > 0 && (
           <div className={`mb-4 p-3.5 rounded-2xl border text-sm ${
             cash.blocked
@@ -1406,12 +1422,17 @@ export default function DriverPage() {
 
 
 
-        <div className="flex flex-col lg:flex-row gap-4 lg:gap-5 lg:items-start">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:gap-5">
 
-          <div className="flex-1 min-w-0 space-y-3 lg:sticky lg:top-20">
+          <div className="driver-map-frame col-start-1 row-start-1 min-w-0 overflow-hidden rounded-3xl bg-white lg:sticky lg:top-20 lg:row-span-2">
+            <OnlineToggle
+              online={online}
+              coords={coords}
+              driverMove={driverMove}
+              onToggle={() => setOnline((v) => !v)}
+            />
 
-            <div className="relative driver-map-frame rounded-3xl overflow-hidden border border-brand-border/50 bg-white">
-
+            <div className="relative">
               <RoutedRideMap
 
                 markers={markers}
@@ -1424,9 +1445,9 @@ export default function DriverPage() {
 
                 legend={mapLegend}
 
-                height={activeRide ? 420 : 460}
+                height="clamp(250px, 42svh, 420px)"
 
-                className="!rounded-none !border-0 !shadow-none"
+                className="!rounded-none !border-0 !shadow-none lg:!h-[clamp(420px,64svh,720px)]"
 
                 follow={(!!activeRide || hasActiveDelivery) && !!here}
 
@@ -1472,18 +1493,8 @@ export default function DriverPage() {
 
 
 
-            <OnlineToggle
-
-              online={online}
-
-              coords={coords}
-
-              driverMove={driverMove}
-
-              onToggle={() => setOnline((v) => !v)}
-
-            />
-
+          </div>
+          <div className="min-w-0 lg:col-start-2 lg:row-start-1">
             <ServiceToggles
 
               services={effectiveServices}
@@ -1497,7 +1508,7 @@ export default function DriverPage() {
           </div>
 
 
-          <div className="lg:w-[400px] shrink-0 space-y-4">
+          <div className="row-start-2 min-w-0 space-y-4 lg:col-start-2">
 
             {activeRide ? (
 
@@ -1519,7 +1530,7 @@ export default function DriverPage() {
 
               <Card className="driver-panel border-0 overflow-hidden">
 
-                <div className="px-5 pt-5 pb-3 border-b border-brand-border/60">
+                <div className="px-5 py-4 bg-white border-b border-brand-border/60">
 
                   <div className="flex items-center justify-between gap-2">
 
@@ -1555,9 +1566,9 @@ export default function DriverPage() {
 
                   {!ridesEnabled && (
 
-                    <div className="text-center py-10 px-4">
+                    <div className="text-center py-5 px-4">
 
-                      <div className="w-14 h-14 rounded-2xl bg-brand-muted mx-auto mb-3 flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-2xl bg-brand-peach mx-auto mb-3 flex items-center justify-center">
 
                         <Navigation className="w-7 h-7 text-brand-grey" />
 
@@ -1573,17 +1584,17 @@ export default function DriverPage() {
 
                   {ridesEnabled && !online && (
 
-                    <div className="text-center py-10 px-4">
+                    <div className="text-center py-5 px-4">
 
-                      <div className="w-14 h-14 rounded-2xl bg-brand-muted mx-auto mb-3 flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-2xl bg-brand-peach mx-auto mb-3 flex items-center justify-center">
 
-                        <Power className="w-7 h-7 text-brand-grey" />
+                        <Power className="w-7 h-7 text-brand-orange-deep" />
 
                       </div>
 
                       <p className="font-bold text-brand-dark">You&apos;re offline</p>
 
-                      <p className="text-sm text-brand-grey mt-1">Toggle online below the map to see ride requests.</p>
+                      <p className="text-sm text-brand-grey mt-1">Select Go online above the map to receive rides.</p>
 
                     </div>
 
@@ -1591,7 +1602,7 @@ export default function DriverPage() {
 
                   {ridesEnabled && online && sortedAvailable.length === 0 && (
 
-                    <div className="text-center py-10 px-4">
+                    <div className="text-center py-5 px-4">
 
                       <Spinner className="!w-7 !h-7 mx-auto mb-3" />
 

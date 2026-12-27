@@ -43,7 +43,7 @@ function NotificationRow({ item, isUnread, onClick }) {
   );
 }
 
-export default function NotificationBell() {
+export default function NotificationBell({ dark = false }) {
   const navigate = useNavigate();
   const { items, unreadCount, connected, markAllRead, seenAt } = useNotifications();
   const [open, setOpen] = useState(false);
@@ -91,8 +91,12 @@ export default function NotificationBell() {
         type="button"
         onClick={toggle}
         title="Notifications"
-        aria-label="Notifications"
-        className="relative p-2 rounded-lg hover:bg-brand-surface cursor-pointer text-brand-grey"
+        aria-label="Notifications" aria-expanded={open}
+        className={`relative p-2 rounded-[14px] cursor-pointer transition-colors ${
+          dark
+            ? 'bg-white/14 text-white hover:bg-white/22'
+            : 'hover:bg-brand-surface text-brand-grey'
+        }`}
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
@@ -103,8 +107,8 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-[min(92vw,22rem)] bg-white rounded-2xl shadow-xl border border-brand-border overflow-hidden z-50">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-brand-border">
+        <div className="notification-inbox absolute right-0 mt-2 w-[min(92vw,22rem)] flex flex-col bg-white rounded-2xl shadow-xl border border-brand-border overflow-hidden z-50">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 px-4 py-3 border-b border-brand-border">
             <div className="flex items-center gap-2">
               <span className="font-black text-brand-black">Notifications</span>
               {connected && (
@@ -124,7 +128,7 @@ export default function NotificationBell() {
             )}
           </div>
 
-          <div className="max-h-[60vh] overflow-y-auto divide-y divide-brand-border">
+          <div className="min-h-0 max-h-[60dvh] overflow-y-auto overscroll-contain wrap-anywhere divide-y divide-brand-border">
             {items.length === 0 ? (
               <div className="px-4 py-10 text-center">
                 <Bell className="w-8 h-8 text-brand-grey/30 mx-auto mb-2" />
@@ -150,7 +154,7 @@ export default function NotificationBell() {
                 setOpen(false);
                 navigate('/notifications');
               }}
-              className="w-full text-center py-3 text-sm font-bold text-brand-orange hover:bg-brand-surface border-t border-brand-border cursor-pointer"
+              className="w-full shrink-0 text-center py-3 text-sm font-bold text-brand-orange hover:bg-brand-surface border-t border-brand-border cursor-pointer"
             >
               View all notifications
             </button>

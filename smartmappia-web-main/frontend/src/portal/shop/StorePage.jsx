@@ -1,7 +1,9 @@
+import { SheetHandle, confirmAddition } from '../components/OrderMotion';
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Ecommerce — store catalogue: /shop/s/:id
 // Category tabs, product cards, a variant picker sheet for products with
-// options, and a sticky "View cart" bar.
+// options.
 //
 // Stock is shown as a BAND ('In stock' / 'Only a few left' / 'Out of
 // stock'), never a number: the API withholds exact counts because polling
@@ -77,7 +79,7 @@ function ProductCard({ product, onAdd, busy, closed = false }) {
             {fmtSAR(displayPrice)}
           </p>
           <button
-            onClick={() => onAdd(product)}
+            onClick={event => onAdd(product, event.currentTarget.getBoundingClientRect())}
             disabled={soldOut || busy}
             className={btnPrimary + ' !py-1.5 !px-3 text-sm disabled:opacity-50'}
           >
@@ -119,7 +121,7 @@ function VariantPickerSheet({ product, onClose, onConfirm, busy }) {
         exit={{ y: '100%' }}
         transition={{ type: 'spring', damping: 30, stiffness: 300 }}
       >
-        <div className="w-10 h-1 bg-brand-border rounded-full mx-auto mb-4" />
+        <SheetHandle onClose={onClose} />
         <p className="font-black text-brand-black">{product.name}</p>
         <p className="text-sm text-brand-grey mb-4">Choose an option</p>
 
@@ -156,7 +158,7 @@ function VariantPickerSheet({ product, onClose, onConfirm, busy }) {
             Cancel
           </button>
           <button
-            onClick={() => onConfirm(chosen)}
+            onClick={event => onConfirm(chosen, event.currentTarget.getBoundingClientRect())}
             disabled={!chosen || busy}
             className={btnPrimary + ' flex-1 disabled:opacity-50'}
           >
@@ -175,6 +177,7 @@ export default function StorePage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const waiting = useLoadingGate(loading && !error) && !error;
   const [activeCat, setActiveCat] = useState('all');
   const [cart, setCart] = useState(null);
   const [busyId, setBusyId] = useState(null);
@@ -192,19 +195,20 @@ export default function StorePage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  // The cart lives server-side. We fetch it once for the sticky bar; every
-  // mutation below replaces this state with the freshly recomputed cart.
   useEffect(() => {
     if (!session) return;
     api.shopCart(id).then(setCart).catch(() => {});
   }, [id, session]);
 
+  const itemCount = (cart?.items || []).reduce((n, i) => n + i.quantity, 0);
+
   const visible = useMemo(() => {
     const products = data?.products || [];
-    return activeCat === 'all' ? products : products.filter((p) => p.categoryId === activeCat);
+    if (activeCat !== 'all') return products.filter(p => p.categoryId === activeCat);
+    return products;
   }, [data, activeCat]);
 
-  function handleAdd(product) {
+  function handleAdd(product, origin) {
     if (!session) {
       // Bounce through login and come straight back to this store.
       navigate(`/login?next=${encodeURIComponent(`/shop/s/${id}`)}`);
@@ -214,18 +218,18 @@ export default function StorePage() {
       setSheetProduct(product);
       return;
     }
-    addToCart(product, null);
+    addToCart(product, null, origin);
   }
 
-  async function addToCart(product, variant) {
+  async function addToCart(product, variant, origin) {
     setBusyId(product.id);
     try {
-      const next = await api.shopCartAdd({
+      setCart(await api.shopCartAdd({
         product_id: product.id,
         quantity: 1,
         ...(variant ? { variant_id: variant.id } : {}),
-      });
-      setCart(next);
+      }));
+      confirmAddition(origin, liveProductImage(product.imageUrl));
       setSheetProduct(null);
     } catch {
       /* api.js already surfaced the message */
@@ -234,19 +238,17 @@ export default function StorePage() {
     }
   }
 
-  if (loading) {
+  if (waiting || loading) {
     return (
-      <PortalShell title="Store">
-        <div className="flex justify-center py-16">
-          <Spinner className="!w-8 !h-8" />
-        </div>
+      <PortalShell title="Shop">
+        <ScreenSkeleton kind="menu" />
       </PortalShell>
     );
   }
 
   if (error) {
     return (
-      <PortalShell title="Store" onBack={() => navigate('/shop')}>
+      <PortalShell title="Shop" onBack={() => navigate('/shop')}>
         <Card className="p-8 text-center">
           <p className="font-bold text-brand-black">{error}</p>
           <Link to="/shop" className={btnPrimary + ' mt-4 inline-flex'}>
@@ -258,10 +260,11 @@ export default function StorePage() {
   }
 
   const store = data.store;
-  const itemCount = (cart?.items || []).reduce((n, i) => n + i.quantity, 0);
 
   return (
-    <PortalShell title={store.name} subtitle={store.cuisine_type} onBack={() => navigate('/shop')} wide>
+    <PortalShell title="Shop" onBack={() => navigate('/shop')} wide>
+      <h1 className="text-2xl font-black tracking-tight wrap-anywhere">{store.name}</h1>
+      {store.cuisine_type && <p className="text-sm text-brand-grey">{store.cuisine_type}</p>}
       {store.address && <p className="text-sm text-brand-grey mb-4">{store.address}</p>}
 
       {store.previewOnly ? (
@@ -273,7 +276,7 @@ export default function StorePage() {
         <><ClosedBanner merchant={store} noun="store" /><OpeningHoursCard merchant={store} /></>
       )}
 
-      <div className="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-1 px-1 sticky top-0 bg-brand-muted/80 backdrop-blur z-10">
+      <div className="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-1 px-1 md:sticky md:top-0 bg-brand-muted/80 backdrop-blur z-10">
         <button
           onClick={() => setActiveCat('all')}
           className={`shrink-0 px-3.5 py-1.5 rounded-full text-sm font-bold border ${
@@ -305,7 +308,7 @@ export default function StorePage() {
           <p className="text-sm text-brand-grey mt-1">This store has no products in that category.</p>
         </Card>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 pb-24">
+        <div className="listing-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3 pb-6">
           {visible.map((p) => (
             <ProductCard
               key={p.id}
@@ -319,10 +322,10 @@ export default function StorePage() {
       )}
 
       {activeCat === 'all' && data.productPreviews?.length > 0 && (
-        <section className="mt-8 pb-24" aria-label="Products awaiting prices">
+        <section className="mt-8 pb-6" aria-label="Products awaiting prices">
           <h2 className="text-lg font-bold text-brand-black mb-2">Products awaiting prices</h2>
           <p className="text-sm text-brand-grey mb-4">These products are shown for preview. Ordering opens after their prices are confirmed.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="listing-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {data.productPreviews.map((item) => (
               <div key={item.id} className="flex gap-3 rounded-xl border border-brand-border bg-white p-3">
                 {item.imageUrl && <img src={item.imageUrl} alt={item.name} className="h-24 w-24 shrink-0 rounded-lg object-contain" />}
@@ -355,7 +358,7 @@ export default function StorePage() {
         <VariantPickerSheet
           product={sheetProduct}
           onClose={() => setSheetProduct(null)}
-          onConfirm={(variant) => addToCart(sheetProduct, variant)}
+          onConfirm={(variant, origin) => addToCart(sheetProduct, variant, origin)}
           busy={busyId === sheetProduct.id}
         />
       )}

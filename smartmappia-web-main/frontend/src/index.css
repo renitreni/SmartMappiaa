@@ -11,6 +11,10 @@
      5.0:1, for surfaces that must carry readable white copy. */
   --color-brand-orange-deep: #B4530F;
   --color-brand-red: #E62B25;
+  /* Deep accent for filled buttons, and soft tints behind highlighted panels. */
+  --color-brand-rust: #9A3412;
+  --color-brand-peach: #FFF1E2;
+  --color-brand-peach2: #FFE1C7;
   --color-brand-black: #111827;
   --color-brand-dark: #1F2937;
   --color-brand-grey: #6B7280;
@@ -60,6 +64,7 @@
   --background-color-brand-black: #111827;
   --background-color-brand-dark: #1F2937;
   --text-color-brand-orange-deep: #B4530F;
+  --text-color-brand-rust: #9A3412;
   --border-color-black: #000000;
   --background-color-red-50: var(--color-red-50);
   --background-color-red-100: var(--color-red-100);
@@ -192,6 +197,9 @@ html.dark {
   --background-color-brand-black: #3A4456;
   --background-color-brand-dark: #3A4456;
   --text-color-brand-orange-deep: #FF9A4D;
+  --text-color-brand-rust: #FFB27A;
+  --color-brand-peach: #2A2019;
+  --color-brand-peach2: #3A2A1E;
   --border-color-black: #FFFFFF;
   --background-color-red-50: #342128;
   --background-color-red-100: #43242a;

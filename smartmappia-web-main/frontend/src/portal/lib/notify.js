@@ -157,7 +157,7 @@ export function notifyUnderDevelopment() {
   Swal.fire({
     icon: 'info',
     title: 'Under Development',
-    text: 'The SmartMappia mobile application is currently under development. Check back soon!',
+    text: 'The Smart Mappia mobile application is currently under development. Check back soon!',
     showConfirmButton: false,
     timer: 2000,
   });

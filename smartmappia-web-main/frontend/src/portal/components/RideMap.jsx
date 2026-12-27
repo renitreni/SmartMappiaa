@@ -11,7 +11,7 @@
 // are new: they opt into free panning with a center-idle callback, for the
 // "adjust pin on map" flow (LocationPicker draws its own fixed center pin).
 // ---------------------------------------------------------------------
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { mapConfiguration } from '../lib/mapProvider';
 
 const GoogleMap = lazy(() => import('./google/GoogleMap.jsx'));
@@ -21,7 +21,7 @@ const OsmMap = lazy(() => import('./osm/OsmMap.jsx'));
 function MapLegend({ items }) {
   if (!items?.length) return null;
   return (
-    <div className="absolute bottom-3 left-3 z-[400] flex flex-wrap gap-2 pointer-events-none">
+    <div className="absolute bottom-6 left-3 z-[400] flex flex-wrap gap-2 pointer-events-none">
       {items.map((item) => (
         <span
           key={item.label}
@@ -51,10 +51,14 @@ export default function RideMap({
   followTarget = null,
   interactive = false,
   onIdle = null,
+  onPick = null,
   initialCenter = null,
   children = null,
 }) {
-  const MapRenderer = mapConfiguration.error
+  // No key, a rejected key or a blocked script must not leave the customer
+  // without a map: OpenStreetMap needs none of them.
+  const [fallback, setFallback] = useState(false);
+  const MapRenderer = fallback || mapConfiguration.error || mapConfiguration.provider === 'osm'
     ? OsmMap
     : mapConfiguration.provider === 'mapbox'
       ? MapboxMap
@@ -75,6 +79,8 @@ export default function RideMap({
           followTarget={followTarget}
           interactive={interactive}
           onIdle={onIdle}
+          onPick={onPick}
+          onFail={() => setFallback(true)}
           initialCenter={initialCenter}
         />
       </Suspense>

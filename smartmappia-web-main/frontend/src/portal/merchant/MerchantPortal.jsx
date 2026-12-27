@@ -23,7 +23,7 @@ const ShopMerchantDashboard = lazy(() => import('./ShopMerchantDashboard'));
 
 function FullScreenSpinner() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-brand-shell">
+    <div className="min-h-screen flex items-center justify-center bg-brand-muted">
       <Spinner className="!w-8 !h-8" />
     </div>
   );
@@ -34,7 +34,7 @@ const VERTICAL_OPTIONS = [
   { value: 'shop', label: 'Shop / Ecommerce', icon: ShoppingBag, description: 'Store dashboard — products, inventory, orders' },
 ];
 
-function VerticalSelector({ selectedVertical, onChange, merchantName, isLoading }) {
+function VerticalSelector({ selectedVertical, onChange, isLoading }) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -120,7 +120,6 @@ export default function MerchantPortal() {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     api
       .merchantMe()
       .then((d) => {
@@ -196,7 +195,6 @@ export default function MerchantPortal() {
           <VerticalSelector
             selectedVertical={vertical}
             onChange={setVertical}
-            merchantName={merchant?.name}
             isLoading={loading}
           />
         </div>

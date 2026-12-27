@@ -1,3 +1,4 @@
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Ecommerce — checkout: /shop/checkout?s=<storeId>
 //
@@ -11,13 +12,13 @@
 //   409 out_of_stock                -> name the product, send them to the cart
 // ---------------------------------------------------------------------
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Banknote, Smartphone, AlertTriangle, CreditCard } from 'lucide-react';
 import useCardAvailable from '../lib/useCardAvailable';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/AuthProvider';
 import { fmtSAR } from '../lib/constants';
-import { PortalShell, Card, Field, Spinner, inputClass, btnPrimary } from '../components/ui';
+import { PortalShell, Card, Field, inputClass, btnPrimary } from '../components/ui';
 import LocationPicker from '../components/LocationPicker';
 import PaymentPanel from '../food/PaymentPanel';
 
@@ -52,6 +53,11 @@ export default function ShopCheckoutPage() {
   const [params] = useSearchParams();
   const storeId = params.get('s') || '';
   const navigate = useNavigate();
+  const { state } = useLocation();
+  function returnToCart() {
+    if (state?.fromCart) navigate(-1);
+    else navigate(`/shop/cart?s=${storeId}`, { replace: true });
+  }
   const { profile } = useAuth();
 
   const [cart, setCart] = useState(null);
@@ -64,6 +70,7 @@ export default function ShopCheckoutPage() {
   const [method, setMethod] = useState('stcpay');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const waiting = useLoadingGate(loading && !error) && !error;
   const [placedCode, setPlacedCode] = useState(null);
 
   // One key per mounted checkout: a double-tap or a network retry can never
@@ -121,19 +128,17 @@ export default function ShopCheckoutPage() {
       // as-is rather than inventing our own copy.
       setError(err.message);
       if (err.status === 409 || err.status === 422) {
-        setTimeout(() => navigate(`/shop/cart?s=${storeId}`), 2500);
+        setTimeout(returnToCart, 2500);
       }
     } finally {
       setBusy(false);
     }
   }
 
-  if (loading) {
+  if (waiting || loading) {
     return (
       <PortalShell title="Checkout">
-        <div className="flex justify-center py-16">
-          <Spinner className="!w-8 !h-8" />
-        </div>
+        <ScreenSkeleton kind="checkout" />
       </PortalShell>
     );
   }
@@ -158,7 +163,7 @@ export default function ShopCheckoutPage() {
   }
 
   return (
-    <PortalShell title="Checkout" onBack={() => navigate(`/shop/cart?s=${storeId}`)}>
+    <PortalShell title="Checkout" onBack={returnToCart}>
       {error && (
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -166,6 +171,8 @@ export default function ShopCheckoutPage() {
         </div>
       )}
 
+      <div className="checkout-grid">
+        <div>
       <Card className="p-4 mb-4">
         <LocationPicker
           label="Delivery address"
@@ -225,6 +232,8 @@ export default function ShopCheckoutPage() {
         })}
       </div>
 
+        </div>
+        <aside>
       {cart && (
         <Card className="p-4 space-y-2 text-sm mb-4">
           <div className="flex justify-between">
@@ -249,8 +258,10 @@ export default function ShopCheckoutPage() {
       )}
 
       <button onClick={placeOrder} disabled={busy} className={btnPrimary + ' w-full disabled:opacity-50'}>
-        {busy ? <Spinner className="!border-white/40 !border-t-white" /> : 'Place order'}
+        {busy ? <span role="status" className="pending-label">Placing your order&hellip;</span> : 'Place order'}
       </button>
+        </aside>
+      </div>
     </PortalShell>
   );
 }

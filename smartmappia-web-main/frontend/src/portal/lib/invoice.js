@@ -63,13 +63,9 @@ function invoiceNumber(code, dateISO) {
   return `INV-${day.replace(/-/g, '')}-${suffix}`;
 }
 
-// Brand pin logo as an inline SVG (self-contained: no asset fetch, so
-// html2canvas rasterizes it reliably offline).
-const LOGO_SVG = `
-  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.6 6.6 11.7 6.9 12a1 1 0 0 0 1.3 0c.3-.3 6.9-6.4 6.9-12C19.5 5.4 16.1 2 12 2z" fill="${ORANGE}"/>
-    <circle cx="12" cy="9.5" r="3.1" fill="#fff"/>
-  </svg>`;
+// Brand logo image (same-origin asset; buildInvoice awaits img load before rasterizing).
+const LOGO_HTML = `
+  <img src="/sm-full.svg" width="96" height="68" style="display:block;object-fit:contain;" alt="Smart Mappia" />`;
 
 // Build the invoice as an HTML string (self-contained inline styles). Address
 // and name fields get dir="auto" so the browser orders Arabic runs RTL.
@@ -162,8 +158,8 @@ function invoiceHtml({
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;">
         <div>
           <div style="display:flex;align-items:center;gap:10px;">
-            ${LOGO_SVG}
-            <div style="font-size:26px;font-weight:800;color:${DARK};line-height:1;">Smart <span style="color:${ORANGE};">Mappia</span></div>
+            ${LOGO_HTML}
+            <div style="font-size:26px;font-weight:800;color:${DARK};line-height:1;">Smart Mappia</div>
           </div>
           <div style="font-size:11px;color:${GREY};margin-top:10px;line-height:1.6;">
             ${esc(COMPANY.websiteDisplay)}<br>${esc(COMPANY.email)} · ${esc(COMPANY.phoneDisplay)}<br>${esc(COMPANY.address.full)}
@@ -270,8 +266,13 @@ async function buildInvoice(model) {
     host.innerHTML = invoiceHtml({ ...model, qrDataUrl });
     document.body.appendChild(host);
 
-    // Make sure any web fonts are ready so Arabic shapes before we rasterize.
+    // Make sure any web fonts and images are ready before we rasterize.
     if (document.fonts?.ready) { try { await document.fonts.ready; } catch { /* ignore */ } }
+    await Promise.all(
+      Array.from(host.querySelectorAll('img')).map((img) =>
+        img.complete ? Promise.resolve() : new Promise((res) => { img.onload = res; img.onerror = res; })
+      )
+    );
 
     const canvas = await html2canvas(host.firstElementChild, {
       scale: 2,
@@ -320,7 +321,7 @@ export function downloadFoodInvoice({ order, items, merchant, customerName, driv
   const discount = Number(order.discount ?? 0);
   return buildInvoice({
     docTitle: 'INVOICE',
-    fileName: `SmartMappia-Invoice-${order.order_code}.pdf`,
+    fileName: `Smart Mappia-Invoice-${order.order_code}.pdf`,
     code: order.order_code,
     invoiceNo: invoiceNumber(order.order_code, dateISO),
     dateISO,
@@ -365,7 +366,7 @@ export function downloadRideInvoice({ booking, customerName, driverName }) {
   const dateISO = booking.pickup_datetime || booking.created_at;
   return buildInvoice({
     docTitle: 'INVOICE',
-    fileName: `SmartMappia-Invoice-${booking.booking_code}.pdf`,
+    fileName: `Smart Mappia-Invoice-${booking.booking_code}.pdf`,
     code: booking.booking_code,
     invoiceNo: invoiceNumber(booking.booking_code, dateISO),
     dateISO,

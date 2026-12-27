@@ -3,10 +3,11 @@ import { Check, LocateFixed, MapPin, Move, Search, Share2, X } from 'lucide-reac
 import { api } from '../lib/api';
 import { getCurrentPositionOnce, haversineKm } from '../lib/geo';
 import RideMap from './RideMap';
+import { parseCoordinatePair } from '../lib/mapProvider';
 import { btnGhost, btnPrimary, Field, inputClass, Spinner } from './ui';
 
 function mapsLink(coords) {
-  if (!coords?.lat || !coords?.lng) return '';
+  if (coords?.lat == null || coords?.lng == null) return '';
   return `https://www.google.com/maps?q=${coords.lat},${coords.lng}`;
 }
 
@@ -19,10 +20,14 @@ export default function LocationPicker({
   buildingNumber,
   onChange,
   showMap = true,
+  mapSearch = false,
   requireStreetAndBuilding = false,
   className = '',
 }) {
+  const [geoapify, setGeoapify] = useState(false);
   const [query, setQuery] = useState(address || '');
+  const [mapQuery, setMapQuery] = useState(null);
+  const [resolving, setResolving] = useState(false);
   const [results, setResults] = useState([]);
   const [nearby, setNearby] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -74,7 +79,7 @@ export default function LocationPicker({
 
   const lastNearbyRef = useRef(null);
   useEffect(() => {
-    if (!coords?.lat || !coords?.lng) {
+    if (mapSearch || coords?.lat == null || coords?.lng == null) {
       setNearby([]);
       lastNearbyRef.current = null;
       return undefined;
@@ -87,30 +92,45 @@ export default function LocationPicker({
     lastNearbyRef.current = { lat: coords.lat, lng: coords.lng };
     let alive = true;
     api.locationNearby(coords.lat, coords.lng)
-      .then((data) => { if (alive) setNearby(data.places || []); })
+      .then((data) => { if (alive) { setNearby(data.places || []); if (data.provider === 'geoapify') setGeoapify(true); } })
       .catch(() => { if (alive) setNearby([]); });
     return () => { alive = false; };
-  }, [coords?.lat, coords?.lng]);
+  }, [mapSearch, coords?.lat, coords?.lng]);
 
   useEffect(() => {
-    const q = query.trim();
+    const q = (mapQuery ?? query).trim();
     // Skip searching only when the query matches an address that is already a
     // confirmed selection (coords present). While the user is free-typing, coords
     // are null, so the autocomplete must still search — otherwise there is nothing
     // to pick and no way to attach real coordinates to the address.
-    if (q.length < 3 || (q === (address || '').trim() && !!coords?.lat && !!coords?.lng)) {
+    const confirmed = q === (address || '').trim() && coords?.lat != null && coords?.lng != null;
+    if (q.length < 3 || (mapQuery === null && (adjusting || confirmed))) {
       setResults([]);
+      setSearching(false);
       return undefined;
     }
+    const point = parseCoordinatePair(q);
+    if (point) {
+      setResults([{ ...point, id: 'coordinates', name: 'Use these coordinates', address: q }]);
+      setSearching(false);
+      setError(null);
+      return undefined;
+    }
+    setResults([]);
     let alive = true;
     const timer = window.setTimeout(async () => {
       setSearching(true);
       setError(null);
       try {
         const data = await api.locationSearch(q, coords || {}, ensureToken());
-        if (alive) setResults(data.results || []);
+        if (alive) {
+          setResults(data.results || []);
+          if (mapQuery && !data.results?.length) setError("No matches. Try another name or address.");
+          if (data.provider === 'geoapify') setGeoapify(true);
+        }
       } catch (err) {
-        if (alive) setError(err.message);
+        if (alive) setError(err.status === 502 || err.status === 503
+          ? 'Address search unavailable. Use current location or Adjust pin on the map.' : err.message);
       } finally {
         if (alive) setSearching(false);
       }
@@ -119,10 +139,10 @@ export default function LocationPicker({
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [query, address, coords?.lat, coords?.lng]);
+  }, [mapQuery, query, address, coords?.lat, coords?.lng, adjusting]);
 
   const markers = useMemo(() => {
-    const selected = coords?.lat && coords?.lng
+    const selected = coords?.lat != null && coords?.lng != null
       ? [{ ...coords, type: 'home', label: address || 'Selected location', key: 'selected' }]
       : [];
     const places = nearby.slice(0, 12).map((p) => ({
@@ -139,12 +159,13 @@ export default function LocationPicker({
   // Google Autocomplete predictions carry no coords — resolve them with a
   // Details lookup (shares the session token) on selection.
   async function choose(place) {
+    setResolving(true);
     setResults([]);
     setSearching(true);
     setError(null);
     try {
       let coordsOut = null;
-      let finalAddress = place.name || place.address || query;
+      let finalAddress = place.address || place.name || query;
       if (place.lat != null && place.lng != null) {
         coordsOut = { lat: place.lat, lng: place.lng };
       } else if (place.id) {
@@ -156,16 +177,29 @@ export default function LocationPicker({
       }
       sessionTokenRef.current = null; // Details ends the session — next search starts fresh.
       if (!coordsOut) {
-        setQuery(place.name || query);
+        if (!mapQuery) setQuery(place.name || query);
         setError('Could not pin that place. Try another result or use your current location.');
+        return;
+      }
+      setMapQuery(null);
+      if (adjusting) {
+        reverseSeqRef.current++;
+        lastReverseRef.current = coordsOut;
+        setPendingLoading(false);
+        setPendingFailed(false);
+        setPendingCoords(coordsOut);
+        setPendingAddress(finalAddress);
+        setPendingParts(place);
+        setAdjustSeed(coordsOut);
         return;
       }
       setQuery(finalAddress);
       setLookupFailed(false);
-      onChange?.({ address: finalAddress, coords: coordsOut, street: streetInput, buildingNumber: buildingInput });
+      onChange?.({ address: finalAddress, coords: coordsOut, ...withLookedUpParts(place) });
     } catch (err) {
       setError(err.message || 'Could not pin that place.');
     } finally {
+      setResolving(false);
       setSearching(false);
     }
   }
@@ -182,6 +216,7 @@ export default function LocationPicker({
       let found = {};
       try {
         const data = await api.locationReverse(nextCoords.lat, nextCoords.lng);
+        if (data.provider === 'geoapify') setGeoapify(true);
         found = data.place || {};
       } catch {
         /* GPS still works even if reverse geocoding fails. */
@@ -199,7 +234,7 @@ export default function LocationPicker({
   }
 
   async function shareLocation() {
-    if (!coords?.lat || !coords?.lng) return;
+    if (coords?.lat == null || coords?.lng == null) return;
     const url = mapsLink(coords);
     const text = `${address || 'My location'}\n${url}`;
     if (navigator.share) {
@@ -231,7 +266,7 @@ export default function LocationPicker({
 
   // --- Adjust pin on map: fixed center pin, user pans the map underneath it.
   function startAdjusting() {
-    const seed = coords?.lat && coords?.lng ? { lat: coords.lat, lng: coords.lng } : null;
+    const seed = coords?.lat != null && coords?.lng != null ? { lat: coords.lat, lng: coords.lng } : null;
     setPendingCoords(seed);
     setPendingAddress(address || '');
     setPendingParts({});
@@ -239,10 +274,27 @@ export default function LocationPicker({
     // — recording it here is what lets handleMapIdle skip that first lookup.
     lastReverseRef.current = seed;
     setAdjustSeed(seed);
+    setError(null);
+    setResults([]);
+    setMapQuery(null);
     setAdjusting(true);
   }
 
+  function pickPoint(point) {
+    closeMapSearch();
+    if (!adjusting) {
+      startAdjusting();
+      setAdjustSeed(point);
+    }
+    handleMapIdle(point);
+  }
+
+  const onPick = !resolving ? pickPoint : null;
+
   function cancelAdjusting() {
+    reverseSeqRef.current++;
+    setPendingLoading(false);
+    closeMapSearch();
     setAdjusting(false);
     setPendingCoords(null);
     setPendingAddress('');
@@ -256,7 +308,7 @@ export default function LocationPicker({
   // label. "Pinned location" alone would reach the rider as a delivery address
   // that names nowhere.
   function coordLabel({ lat, lng }) {
-    return `Dropped pin (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+    return `Dropped pin (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
   }
 
   // Fires once per pan/zoom gesture (Maps JS `idle`), never mid-drag — see
@@ -267,7 +319,7 @@ export default function LocationPicker({
     // just seeded, so re-geocoding it would spend a call to relabel it with
     // what it already says.
     const last = lastReverseRef.current;
-    if (last && (haversineKm(last, { lat, lng }) ?? 1) < 0.01) return;
+    if (last && (haversineKm(last, { lat, lng }) ?? 1) < 0.0001) return;
     lastReverseRef.current = { lat, lng };
 
     // Pans can outrun their reverse lookups: without this only the newest
@@ -279,6 +331,7 @@ export default function LocationPicker({
     try {
       const data = await api.locationReverse(lat, lng);
       if (reverseSeqRef.current !== seq) return;
+      if (data.provider === 'geoapify') setGeoapify(true);
       const resolved = data.place?.address || data.place?.name || '';
       setPendingAddress(resolved || coordLabel({ lat, lng }));
       setPendingParts(data.place || {});
@@ -298,11 +351,12 @@ export default function LocationPicker({
   }
 
   function confirmAdjusting() {
-    if (!pendingCoords) return;
+    if (!pendingCoords || pendingLoading) return;
     const finalAddress = pendingAddress || coordLabel(pendingCoords);
     setQuery(finalAddress);
     setLookupFailed(pendingFailed);
     onChange?.({ address: finalAddress, coords: pendingCoords, ...withLookedUpParts(pendingParts) });
+    closeMapSearch();
     setAdjusting(false);
     setPendingCoords(null);
     setPendingAddress('');
@@ -318,6 +372,64 @@ export default function LocationPicker({
     </p>
   );
 
+  const suggestions = (searching || results.length > 0 || error) && (
+    <div className="rounded-2xl border border-brand-border bg-white overflow-hidden">
+      {searching && <div className="px-3 py-2 text-xs text-brand-grey font-bold">Searching nearby...</div>}
+      {error && <div className="px-3 py-2 text-xs text-red-600 font-bold">{error}</div>}
+      {results.map((place) => (
+        <button
+          key={place.id}
+          type="button"
+          onClick={() => choose(place)}
+          className="w-full flex items-start gap-2 px-3 py-2.5 text-left hover:bg-brand-surface border-t first:border-t-0 border-brand-border"
+        >
+          <MapPin className="w-4 h-4 text-brand-orange shrink-0 mt-0.5" />
+          <span className="min-w-0">
+            <span className="block text-sm font-bold text-brand-dark truncate">{place.name}</span>
+            <span className="block text-xs text-brand-grey truncate">{place.address}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+
+  function closeMapSearch() {
+    setMapQuery(null);
+    setResults([]);
+    setError(null);
+  }
+
+  const searchBar = mapSearch && (
+    <div className={adjusting ? 'absolute top-3 inset-x-3 z-[401]' : 'absolute top-3 left-3 right-28 z-[401]'}>
+      <div className="flex items-center gap-2 bg-white rounded-lg shadow-md px-3">
+        <Search className="w-4 h-4 shrink-0 text-brand-grey" />
+        <input
+          type="search"
+          aria-label="Search map by name or address"
+          placeholder="Search map"
+          className="w-full min-w-0 py-2 text-sm text-brand-dark bg-transparent"
+          value={mapQuery ?? ''}
+          disabled={resolving}
+          onChange={(e) => {
+            setError(null);
+            setMapQuery(e.target.value || null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              closeMapSearch();
+            }
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (mapQuery && results.length) choose(results[0]);
+            }
+          }}
+        />
+      </div>
+      {mapQuery && <div className="mt-1 max-h-40 overflow-y-auto">{suggestions}</div>}
+    </div>
+  );
+
   return (
     <div className={`space-y-3 ${className}`}>
       <div>
@@ -329,7 +441,9 @@ export default function LocationPicker({
           <input
             className={`${inputClass} pl-9 pr-10`}
             value={query}
+            onFocus={() => { if (mapQuery) closeMapSearch(); }}
             onChange={(e) => {
+              setError(null);
               setQuery(e.target.value);
               setLookupFailed(false);
               // A hand-typed string is not a geocoded point — drop any stale coords so
@@ -391,30 +505,13 @@ export default function LocationPicker({
         </button>
       </div>
 
-      {(searching || results.length > 0 || error) && (
-        <div className="rounded-2xl border border-brand-border bg-white overflow-hidden">
-          {searching && <div className="px-3 py-2 text-xs text-brand-grey font-bold">Searching nearby...</div>}
-          {error && <div className="px-3 py-2 text-xs text-red-600 font-bold">{error}</div>}
-          {results.map((place) => (
-            <button
-              key={place.id}
-              type="button"
-              onClick={() => choose(place)}
-              className="w-full flex items-start gap-2 px-3 py-2.5 text-left hover:bg-brand-surface border-t first:border-t-0 border-brand-border"
-            >
-              <MapPin className="w-4 h-4 text-brand-orange shrink-0 mt-0.5" />
-              <span className="min-w-0">
-                <span className="block text-sm font-bold text-brand-dark truncate">{place.name}</span>
-                <span className="block text-xs text-brand-grey truncate">{place.address}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+      {mapQuery === null && suggestions}
+      {geoapify && <p className="text-xs text-brand-grey">Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener" className="underline">Geoapify</a></p>}
 
       {showMap && adjusting && (
         <div className="space-y-2">
-          <RideMap markers={[]} height={260} interactive onIdle={handleMapIdle} initialCenter={adjustSeed}>
+          <RideMap key={adjustSeed ? [adjustSeed.lat, adjustSeed.lng].join(",") : "default"} markers={[]} height={mapSearch ? 340 : 260} interactive onPick={onPick} onIdle={handleMapIdle} initialCenter={adjustSeed}>
+            {searchBar}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <MapPin
                 className="w-9 h-9 text-brand-orange -translate-y-1/2 drop-shadow-md"
@@ -422,22 +519,23 @@ export default function LocationPicker({
                 strokeWidth={1.5}
               />
             </div>
-            <span className="absolute top-3 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-sm border border-brand-border rounded-lg px-3 py-1.5 text-[11px] font-bold text-brand-dark shadow-sm pointer-events-none">
-              Drag the map to move the pin
+            <span className={`${mapSearch ? "bottom-6" : "top-3"} absolute left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-sm border border-brand-border rounded-lg px-3 py-1.5 text-[11px] font-bold text-brand-dark shadow-sm pointer-events-none`}>
+              Tap or drag to move the pin
             </span>
           </RideMap>
           <p className="text-xs text-brand-grey min-h-[1em]">
             {pendingLoading ? 'Locating...' : pendingAddress || 'Pan the map to drop the pin.'}
           </p>
+          {pendingCoords && !pendingFailed && <p className="text-xs font-bold text-brand-dark">{coordLabel(pendingCoords)}</p>}
           {pendingFailed && !pendingLoading && streetHint}
           <div className="flex gap-2">
-            <button type="button" onClick={cancelAdjusting} className={btnGhost + ' flex-1'}>
+            <button type="button" disabled={resolving} onClick={cancelAdjusting} className={btnGhost + ' flex-1'}>
               Cancel
             </button>
             <button
               type="button"
               onClick={confirmAdjusting}
-              disabled={!pendingCoords}
+              disabled={!pendingCoords || pendingLoading || resolving}
               className={btnPrimary + ' flex-1'}
             >
               <Check className="w-4 h-4" />
@@ -450,16 +548,18 @@ export default function LocationPicker({
       {showMap && !adjusting && (
         <div className="space-y-2">
           <RideMap
+            onPick={onPick}
             markers={markers}
-            height={260}
+            height={mapSearch ? 340 : 260}
             legend={[
               coords && { glyph: 'H', color: '#FF7E21', label: 'Selected location' },
               nearby.length > 0 && { glyph: '•', color: '#2563EB', label: 'Nearby places' },
             ].filter(Boolean)}
           >
+            {searchBar}
             <button
               type="button"
-              onClick={startAdjusting}
+              disabled={resolving} onClick={startAdjusting}
               className="absolute top-3 right-3 z-[400] inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-sm border border-brand-border rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-brand-dark shadow-sm hover:bg-brand-surface"
             >
               <Move className="w-3.5 h-3.5 text-brand-orange" />
@@ -467,9 +567,10 @@ export default function LocationPicker({
             </button>
           </RideMap>
           <p className="text-xs text-brand-grey">
+            <span className="block font-bold text-brand-dark">Click or tap anywhere on the map to place the pin.</span>
             {nearby.length > 0
               ? `${nearby.length} nearby places found around this pin.`
-              : 'Search or use your current location to show nearby places on the map.'}
+              : coords ? coordLabel(coords) : mapSearch ? null : 'Use Adjust pin or paste latitude, longitude in the search box.'}
           </p>
         </div>
       )}

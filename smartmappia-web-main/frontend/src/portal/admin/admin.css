@@ -1,0 +1,208 @@
+.ac-shell {
+  --line: 1px solid var(--color-brand-border);
+  --muted: var(--color-brand-grey);
+  --accent: var(--text-color-brand-rust);
+  background:linear-gradient(160deg,var(--color-brand-peach),var(--color-brand-muted) 620px);
+  color: var(--color-brand-dark);
+  display: grid;
+  grid-template-columns: 236px minmax(0,1fr);
+  min-height: 100dvh;
+  font-size: 14px;
+}
+.ac-shell button:enabled {cursor:pointer}
+.ac-side {
+  position:sticky; top:0; height:100dvh; overflow:auto; scrollbar-width:thin;
+  padding:0 15px 32px; background:linear-gradient(165deg,var(--color-brand-rust),#51200f 55%,#331a13); color:white; --muted:#ffddc0;
+}
+.ac-drawer {position:fixed; margin:0; width:min(305px,90vw); max-height:none; padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.ac-drawer::backdrop {background:#28150f75; backdrop-filter:blur(3px)}
+body:has(.ac-drawer[open]) {overflow:hidden}
+.ac-brand,.ac-search,.ac-side nav button,.ac-header,.ac-tools,.ac-crumb,.ac-title,.ac-title span,
+.ac-dashboard :is(h2,button,span,i),.ac-key>div {display:flex; align-items:center; gap:10px}
+.ac-brand {padding:22px 6px; font-size:21px; font-weight:800; line-height:1.2; letter-spacing:-.7px}
+.ac-brand img {width:45px; height:45px; object-fit:contain; padding:3px; background:white; border-radius:14px}
+.ac-brand small {display:block; font-size:11px; color:var(--muted); letter-spacing:.2px; font-weight:600; margin-top:3px}
+.ac-brand button {margin-left:auto; display:grid; place-items:center}
+.ac-search {border:var(--line); border-radius:10px; padding:0 12px; height:42px; font-size:13px; color:#ffffffcc; background:#ffffff14; border-color:#ffffff26}
+.ac-search input::placeholder {color:#ffffffb3}
+.ac-search:focus-within {border-color:var(--color-brand-orange)}
+.ac-search input {width:100%; min-width:0; outline:none; background:transparent; color:white}
+.ac-side h2 {margin:24px 12px 8px; font-size:10px; letter-spacing:1.4px; text-transform:uppercase; font-weight:800; color:var(--muted)}
+.ac-side nav button {padding:0 12px; width:100%; height:43px; margin:2px 0; border-radius:10px; font-size:13px; font-weight:600; color:#fff5eb; gap:12px}
+.ac-side nav button:hover {background:#ffffff18}
+.ac-header .ac-tools button:is([aria-label="Refresh dashboard"],[aria-label="Notifications"],[aria-label="Sound settings"]):hover {background:#ffffff30}
+.ac-side nav button[aria-current] {color:#301b0c; background:linear-gradient(105deg,var(--color-brand-orange),#ffb564); font-weight:750}
+.ac-side nav button[aria-current]::after {content:""; width:6px; height:6px; margin-left:auto; border-radius:50%; background:#80320a}
+.ac-header {position:sticky; top:0; z-index:30; background:linear-gradient(110deg,var(--color-brand-rust),#51200f); border-bottom:var(--line); min-height:70px; padding:10px 32px}
+.ac-crumb {font-size:13px; color:#ffddc0}
+.ac-crumb strong,.ac-mobile-brand {color:white}
+.ac-tools {margin-left:auto; gap:7px}
+.ac-header :is(.ac-menu,.ac-collapse,.ac-tools>button,.ac-tools>div>button) {display:grid; place-items:center; width:38px; height:38px; min-width:38px; min-height:38px; color:white; border:1px solid #ffffff36; background:#ffffff10; border-radius:11px}
+.ac-header .ac-tools button[aria-label^="Enable sound"] {display:flex; justify-content:center; gap:0; padding:0; font-size:0; color:#994700; background:#fff7e6; border-color:#f7d49b}
+.ac-tools button[aria-label^="Enable sound"] svg {width:18px; height:18px}
+.ac-header .ac-tools button[data-profile] {color:white; background:linear-gradient(135deg,#ff8c32,#cf440b); border:0; border-radius:50%; margin-left:6px}
+.ac-shell .ac-header button.ac-menu,.ac-mobile-brand {display:none}
+.ac-main {padding:26px 32px 48px; max-width:1490px; margin:auto; min-width:0}
+.ac-title {justify-content:space-between; margin-bottom:22px}
+.ac-title h1 {font-size:clamp(21px,2.2vw,29px); font-weight:800; line-height:1.2; letter-spacing:-.04em}
+.ac-title span {color:var(--muted); font-size:13px; font-weight:600; gap:7px; white-space:nowrap}
+.ac-panel,.ac-main .portal-card,.ac-main .ac-table,.ac-main .bg-white.rounded-2xl {
+  background:var(--background-color-white); border:var(--line); border-radius:17px; box-shadow:0 2px 4px #31150712;
+}
+.ac-main table {font-size:13px}
+.ac-main table thead,.ac-main table th {background:var(--color-brand-peach); color:var(--text-color-brand-rust); font-size:12px; font-weight:700}
+.ac-main table th {height:46px}
+.ac-main table tbody tr:is(:hover,:focus-within) {background:var(--color-brand-warm)}
+.ac-main :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range]) {max-width:100%; border-radius:10px; border-color:var(--color-brand-border)}
+.ac-main :is(button,a).bg-brand-orange:not(.rounded-full),.ac-main .overflow-x-auto>button.snap-start {border-radius:10px}
+.ac-main .overflow-x-auto:has(>button.snap-start) {margin-inline:0; padding-inline:0; scrollbar-width:thin}
+.ac-main .overflow-x-auto>button.snap-start.bg-brand-black {background:#331a13; border-color:#331a13}
+.ac-main .font-black {font-weight:750}
+.ac-dashboard {--space:18px; font-variant-numeric:tabular-nums}
+.ac-dashboard,.ac-metrics,.ac-columns,.ac-links {display:grid; gap:var(--space); grid-template-columns:minmax(0,1fr)}
+.ac-metrics,.ac-links {grid-template-columns:repeat(4,minmax(0,1fr))}
+.ac-columns {grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr)}
+.ac-panel {padding:22px; min-width:0}
+.ac-dashboard h2 {font-weight:750; font-size:17px; letter-spacing:-.035em; justify-content:space-between}
+.ac-dashboard h2 button {font-size:12px; font-weight:700; color:var(--accent); gap:2px}
+.ac-dashboard .orange {--ink:var(--text-color-brand-orange-deep); --tint:var(--color-brand-peach)}
+.ac-dashboard .red {--ink:var(--text-color-red-700); --tint:var(--background-color-red-50)}
+.ac-dashboard .amber {--ink:var(--text-color-amber-800); --tint:var(--background-color-amber-50)}
+.ac-dashboard i {border-radius:11px; width:36px; height:36px; justify-content:center; flex:none; background:var(--tint); color:var(--ink)}
+.ac-dashboard .ac-metric {position:relative; align-items:flex-start; flex-direction:column; text-align:left; gap:16px; padding:18px; container-type:inline-size}
+.ac-metric span {font-weight:650; font-size:13px; color:white}
+.ac-metric strong {font-size:clamp(21px,14cqw,31px); font-weight:800; line-height:1.18; letter-spacing:-.04em; overflow-wrap:anywhere; max-width:100%}
+.ac-metric small {font-size:.56em; letter-spacing:0; font-weight:600}
+.ac-metric>svg {position:absolute; right:15px; bottom:22px; color:#ffffffcc}
+.ac-metric.rust {--start:#762410; --end:#ac3a16}
+.ac-metric.orange {--start:var(--color-brand-orange); --end:#ffab55}
+.ac-dashboard .ac-metric.orange {color:#351905; --ink:#351905; --tint:#ffffff55}
+.ac-metric.orange :is(span,svg) {color:inherit}
+.ac-metric.red {--start:var(--color-brand-red); --end:#b73028}
+.ac-metric.charcoal {--start:#372823; --end:#61463b}
+.ac-dashboard .ac-metric {
+  background:radial-gradient(circle at 97% 115%,#ffffff10 0 30%,transparent 30.5% 42%,#ffffff0a 42.5% 55%,transparent 55.5%),linear-gradient(120deg,var(--start),var(--end));
+  color:white; --ink:white; --tint:#ffffff24; border-color:transparent;
+  box-shadow:0 4px 10px #31150712;
+}
+.ac-metric.rust strong {font-size:clamp(18px,12cqw,30px)}
+.ac-metric.rust>svg {display:none}
+.ac-breakdown {display:flex; align-items:center; justify-content:space-evenly; gap:22px; margin:24px 0}
+.ac-ring {width:min(43%,178px); aspect-ratio:1; flex:none; border-radius:50%; padding:0; display:grid; place-items:center}
+.ac-ring>div {width:76%; height:76%; border-radius:50%; background:var(--background-color-white); display:grid; place-content:center; text-align:center; font-size:12px; color:var(--muted)}
+.ac-ring strong {font-size:27px; letter-spacing:-1px; color:var(--color-brand-dark)}
+.ac-key {flex:1; max-width:290px; font-size:12px; color:var(--color-brand-grey)}
+.ac-key>div {padding:5px 0}
+.ac-key i {width:9px; height:9px}
+.ac-key b,.ac-review b {margin-left:auto; color:var(--color-brand-dark); font-size:14px}
+.ac-summary {display:grid; grid-template-columns:repeat(3,1fr); padding-top:17px; border-top:var(--line); text-align:center; color:var(--muted); font-size:12px}
+.ac-summary div:first-child strong {color:var(--text-color-brand-rust)}
+.ac-summary div:nth-child(2) strong {color:var(--text-color-emerald-700)}
+.ac-summary div:last-child strong {color:var(--color-brand-red)}
+.ac-summary div+div {border-left:var(--line)}
+.ac-summary strong {display:block; font-size:19px; margin-top:3px; color:var(--color-brand-dark)}
+.ac-review {display:flex; flex-direction:column; background:linear-gradient(var(--color-brand-peach),var(--background-color-white) 135px); border-color:var(--color-brand-border)}
+.ac-review h2 {margin-bottom:16px}
+.ac-review h2 span {font-size:13px; color:var(--accent); background:var(--color-brand-peach2); padding:4px 10px; border-radius:30px}
+.ac-review>button {flex:1; min-height:70px; font-size:13px; font-weight:650; text-align:left}
+.ac-review>button+button {border-top:1px solid var(--color-brand-border)}
+.ac-review b {background:var(--tint); color:var(--ink); padding:4px 9px; border-radius:9px}
+.ac-review>button>svg,.ac-links button svg:last-child {color:var(--color-brand-grey); flex:none}
+.ac-links {gap:12px; margin-top:16px}
+.ac-links button {border:var(--line); border-radius:11px; padding:15px 12px; font-size:13px; font-weight:650; text-align:left}
+.ac-links button:nth-child(1) {background:var(--color-brand-peach2); color:var(--text-color-brand-rust)}
+.ac-links button:nth-child(2) {background:var(--color-brand-peach2); color:var(--color-brand-red)}
+.ac-links button:nth-child(3) {background:var(--color-brand-surface); color:var(--color-brand-dark)}
+.ac-links button:nth-child(4) {background:var(--color-brand-peach); color:var(--text-color-brand-rust)}
+.ac-links button svg:first-child {color:inherit; flex:none}
+.ac-links button svg:last-child {margin-left:auto}
+.ac-trend {display:flex; align-items:flex-end; gap:12px; margin-top:20px; overflow:auto; text-align:center; font-size:12px; color:var(--muted)}
+.ac-trend>div {flex:1; min-width:55px}
+.ac-trend>div>div {background:var(--color-brand-orange); border-radius:5px 5px 0 0; margin:5px auto; max-width:60px}
+@media (hover:hover) {
+  .ac-metric:hover,.ac-links button:hover {box-shadow:0 5px 16px #31150712; border-color:#ffb47c}
+  .ac-review>button:hover,.ac-links button:hover {color:var(--accent)}
+}
+@media(max-width:1199px) {
+  .ac-main {padding:22px 20px 48px}
+  .ac-dashboard {--space:12px}
+  .ac-panel {padding:17px}
+  .ac-dashboard .ac-metric {padding:14px}
+  .ac-metric span {font-size:12px; gap:7px}
+  .ac-metric>svg,.ac-links button svg:last-child {display:none}
+  .ac-breakdown {gap:15px}
+}
+@media(max-width:1023px) {
+  .ac-shell {grid-template-columns:minmax(0,1fr)}
+  aside.ac-side,.ac-crumb {display:none}
+  .ac-header {padding:8px 16px; min-height:62px}
+  .ac-shell .ac-header button.ac-menu {display:grid}
+  .ac-mobile-brand {display:block; font-size:18px; letter-spacing:-.7px; font-weight:800}
+}
+@media(max-width:767px) {
+  .ac-main {padding:20px 14px calc(110px + env(safe-area-inset-bottom))}
+  .ac-title {margin-bottom:16px; flex-wrap:wrap}
+  .ac-title span {font-size:11px}
+  .ac-metrics,.ac-links {grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  .ac-columns {grid-template-columns:minmax(0,1fr)}
+  .ac-review {grid-row:1}
+  .ac-review h2 {margin-bottom:4px}
+  .ac-review>button {min-height:58px}
+  .ac-dashboard h2 {font-size:16px}
+  .ac-dashboard .ac-metric {gap:10px; padding:12px}
+  .ac-dashboard .ac-metric span {font-size:11px}
+  .ac-metric i {width:29px; height:29px; border-radius:9px}
+  .ac-tools {gap:4px}
+  .ac-header {padding-inline:10px; gap:7px}
+  .ac-tools .w-60.absolute {position:fixed; top:58px; right:12px}
+  .ac-dashboard .ac-links button {font-size:12px; gap:7px; padding:12px 9px}
+  .ac-summary {font-size:11px}
+  .ac-key>div {gap:6px; font-size:11px}
+  .ac-ring strong {font-size:22px}
+  .ac-ring>div {font-size:10px}
+  .ac-main table :is(th,td) {padding-inline:12px}
+}
+@media(max-width:359px) {
+  .ac-mobile-brand {display:none}
+  .ac-breakdown {flex-direction:column}
+  .ac-key {width:100%}
+  .ac-dashboard .ac-metric span {flex-direction:column; align-items:start}
+}
+
+/* Keep wide records inside their own scroll area, including empty results. */
+.ac-main .ac-table {container-type:inline-size}
+.ac-main .ac-table>div:not(.overflow-x-auto) {background:var(--color-brand-surface); flex-wrap:wrap}
+.ac-main .ac-table>div:first-child>div:first-child {width:auto; flex:1; flex-wrap:wrap}
+.ac-main .ac-table input,.ac-main .ac-table select {background:var(--color-brand-warm)}
+.ac-main .ac-table button.border {border-color:var(--color-brand-border); border-radius:9px; background:var(--background-color-white); color:var(--color-brand-dark)}
+.ac-main .ac-table button.border:hover {background:var(--color-brand-muted)}
+.ac-main .ac-table td[colspan] {padding:0}
+.ac-table td[colspan]>div {position:sticky; left:0; width:100cqw; padding-block:30px}
+.ac-table td[colspan]>div>div:empty {display:none}
+.ac-main .snap-start:has(svg) .hidden {display:inline}
+.ac-main .ac-table>div.overflow-x-auto {scrollbar-width:thin; scrollbar-color:#cebbab transparent}
+.ac-main button.snap-start {min-height:41px}
+@container (max-width: 730px) {
+  .ac-main .ac-table :is(td,th).sticky {position:static}
+  .ac-main .ac-table>div:first-child:not(.overflow-x-auto) {flex-direction:row; gap:6px; padding:12px; align-items:end}
+  .ac-main .ac-table>div:first-child>div:first-child {display:contents}
+  .ac-main .ac-table>div:first-child>div:first-child>div.relative {flex-basis:100%}
+  .ac-main .ac-table>div:first-child button:not(.absolute) {flex:1; font-size:12px; padding:0 6px; height:38px; gap:4px}
+  .ac-main .ac-table>div:first-child button svg:last-child:not(:first-child) {display:none}
+  .ac-main .ac-table>div:last-child:not(.overflow-x-auto) {padding:12px; align-items:center}
+  .ac-main .ac-table>div:last-child>div:first-child {flex-direction:row; flex-wrap:wrap; justify-content:space-between; gap:6px}
+  .ac-main .ac-table>div:last-child :is(span,label) {font-size:12px}
+}
+
+.ac-header button.ac-collapse:hover {background:#ffffff30}
+@media (min-width:1024px) {
+  .ac-shell[data-collapsed=true] {grid-template-columns:76px minmax(0,1fr)}
+  .ac-shell[data-collapsed=true] aside.ac-side {padding-inline:10px}
+  .ac-shell[data-collapsed=true] aside :is(.ac-brand>div,.ac-search,h2),
+  .ac-shell[data-collapsed=true] aside nav button::after {display:none}
+  .ac-shell[data-collapsed=true] aside :is(.ac-brand,nav button) {justify-content:center; padding-inline:0}
+  .ac-shell[data-collapsed=true] aside nav section+section {border-top:1px solid #ffffff30; margin-top:12px; padding-top:12px}
+}
+@media (max-width:1023px) {
+  .ac-shell .ac-header button.ac-collapse {display:none}
+}

@@ -1,3 +1,5 @@
+import { useOrderStatus } from '../components/useOrderStatus';
+import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Food Delivery — order history: /food/orders
 // Past + live orders with status badges, Track, and Order again.
@@ -6,13 +8,15 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UtensilsCrossed, RefreshCw, ArrowRight } from 'lucide-react';
 import { api } from '../lib/api';
-import { fmtSAR, foodStatusMeta, foodPaymentMeta } from '../lib/constants';
-import { PortalShell, Card, Badge, Spinner, btnPrimary, btnGhost } from '../components/ui';
+import { FOOD_ORDER_STATUS, fmtSAR, foodStatusMeta, foodPaymentMeta } from '../lib/constants';
+import { PortalShell, Card, Badge, btnPrimary, btnGhost } from '../components/ui';
 
 export default function FoodOrdersPage() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState(null);
+  const { visible, navigation } = useOrderStatus(orders, FOOD_ORDER_STATUS);
+  const waiting = useLoadingGate(!orders && !error) && !error;
 
   async function load() {
     setError(null);
@@ -27,7 +31,8 @@ export default function FoodOrdersPage() {
 
   return (
     <PortalShell title="My food orders" onBack={() => navigate('/food')}>
-      <div className="max-w-2xl mx-auto space-y-3">
+      {!waiting && !error && orders?.length > 0 && navigation}
+      <div className="orders-grid">
         {error && (
           <Card className="p-6 text-center">
             <p className="text-brand-dark font-bold mb-1">Could not load your orders</p>
@@ -38,11 +43,11 @@ export default function FoodOrdersPage() {
           </Card>
         )}
 
-        {!orders && !error && (
-          <div className="flex justify-center py-20"><Spinner className="!w-8 !h-8" /></div>
+        {waiting && (
+          <ScreenSkeleton kind="orders" />
         )}
 
-        {orders && orders.length === 0 && (
+        {!waiting && orders && orders.length === 0 && (
           <Card className="p-10 text-center">
             <UtensilsCrossed className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
             <p className="font-bold text-brand-dark">No orders yet</p>
@@ -51,28 +56,28 @@ export default function FoodOrdersPage() {
           </Card>
         )}
 
-        {(orders || []).map((order) => {
+        {!waiting && visible.map((order) => {
           const status = foodStatusMeta(order.status);
           const pay = foodPaymentMeta(order.payment_status);
           const live = !['delivered', 'cancelled', 'rejected'].includes(order.status);
           return (
             <Card key={order.order_code} className="p-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="order-summary flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-extrabold text-brand-black truncate">
                     {order.merchants?.name || 'Restaurant'}
                   </p>
-                  <p className="text-xs text-brand-grey font-mono">{order.order_code}</p>
+                  <p className="text-xs text-brand-grey font-mono wrap-anywhere">{order.order_code}</p>
                 </div>
                 <div className="text-right shrink-0">
                   <p className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(order.total)}</p>
                   <p className="text-[11px] text-brand-grey">{new Date(order.created_at).toLocaleString()}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 mt-3 flex-wrap">
+              <div className="flex items-center gap-2 mt-3 flex-wrap max-md:mt-4 max-md:gap-y-4">
                 <Badge tone={status.tone}>{status.label}</Badge>
                 <Badge tone={pay.tone}>{pay.label}</Badge>
-                <div className="ml-auto flex gap-2">
+                <div className="ml-auto flex gap-2 max-md:w-full max-md:justify-end max-md:flex-wrap max-md:gap-3">
                   {order.merchants?.id && (
                     <Link to={`/food/r/${order.merchants.id}`} className={btnGhost + ' !py-2 !px-3.5 !text-xs'}>
                       Order again

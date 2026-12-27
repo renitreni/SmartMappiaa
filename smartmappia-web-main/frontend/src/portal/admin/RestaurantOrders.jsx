@@ -1,3 +1,4 @@
+import PaymentProof from './PaymentProof';
 // ---------------------------------------------------------------------
 // Admin "Restaurant Orders" tab.
 //
@@ -118,17 +119,27 @@ export default function RestaurantOrders() {
   const [reminderMinutes, setReminderMinutes] = useState(DEFAULT_REMINDER_MINUTES);
   const seenOverdue = useRef(new Set());
 
+  const requestId = useRef(0);
   const load = useCallback(async () => {
+    const current = ++requestId.current;
     try {
-      const res = await api.adminFoodOrders();
-      const ordersArray = extractOrders(res);
-      setOrders(ordersArray.filter((o) => ON_THE_PASS.includes(o.status)));
-      if (Number.isFinite(res.preparingReminderMinutes)) {
-        setReminderMinutes(res.preparingReminderMinutes);
-      }
+      const orders = new Map();
+      let page = 1;
+      let pages;
+      do {
+        const res = await api.adminFoodOrders({ page, limit: 200, filters: { live: true } });
+        if (current !== requestId.current) return;
+        for (const order of res.data ?? res.orders) {
+          if (ON_THE_PASS.includes(order.status)) orders.set(order.orderCode, order);
+        }
+        if (Number.isFinite(res.preparingReminderMinutes)) setReminderMinutes(res.preparingReminderMinutes);
+        pages = res.pagination?.totalPages ?? 1;
+        page += 1;
+      } while (page <= pages);
+      setOrders([...orders.values()]);
       setError('');
     } catch (err) {
-      setError(err.message);
+      if (current === requestId.current) setError(err.message);
     }
   }, []);
 
@@ -365,7 +376,7 @@ export default function RestaurantOrders() {
             <div className="p-2 sm:p-3 space-y-2">
               {list.map((o) => {
                 const status = foodStatusMeta(o.status);
-                const pay = foodPaymentMeta(o.paymentStatus);
+                const pay = o.proofUrl ? { label: 'Awaiting verification', tone: 'amber' } : foodPaymentMeta(o.paymentStatus);
                 const overdue = isOverdue(o, now, reminderMinutes);
                 const mins = waitedMinutes(o, now);
                 const action = NEXT_ACTION[o.status];
@@ -422,7 +433,13 @@ export default function RestaurantOrders() {
                       </p>
                     )}
 
-                    {blockedOnPayment(o) && (
+                    {o.proofUrl && (
+                      <div className="mt-3 flex items-center gap-2 text-xs">
+                        <span>Proof submitted</span>
+                        <PaymentProof order={o} />
+                      </div>
+                    )}
+                    {blockedOnPayment(o) && !o.proofUrl && (
                       <p className="text-xs text-brand-grey mt-2 flex items-start gap-1.5">
                         <Phone className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                         Waiting on the customer’s payment — the kitchen is not being reminded for this one.

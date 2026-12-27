@@ -1,0 +1,42 @@
+/* Cart, checkout and loading surfaces shared by food and shop. */
+.checkout-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(16px,2.4vw,32px); align-items:start; max-width:1280px; margin-inline:auto }
+.checkout-grid > div { grid-column:span 7; min-width:0 }
+.checkout-grid > aside { grid-column:span 5; position:sticky; top:76px; min-width:0 }
+@media (max-width:1023px) {
+  .checkout-grid { display:block; max-width:640px }
+  .checkout-grid > aside { margin-top:16px; position:static }
+}
+.basket-item :is(input,button) { flex:none }
+@media (max-width:640px),(min-width:768px) and (max-width:1023px) {
+  .food-basket .basket-item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px }
+  .food-basket .basket-item > :nth-child(2) { grid-row:2; grid-column:1 }
+  .food-basket .basket-item > button { justify-self:end }
+  .food-basket .basket-item > :nth-child(3) { grid-column:2; grid-row:1 }
+}
+.minimum-progress { margin-block:16px; padding:16px; border-radius:16px; background:var(--color-brand-peach); color:var(--text-color-brand-rust) }
+.minimum-progress [role=progressbar] > div { transition:transform 260ms ease-out }
+.loading-surface { pointer-events:none }
+.placeholder-block { border-radius:12px; background:var(--color-brand-surface) }
+.progress-bar { display:inline-block; width:1.25rem; height:.375rem; vertical-align:middle; border-radius:999px; background:currentColor }
+.sheet-handle { display:grid; flex:none; place-items:center; height:32px; touch-action:none; cursor:grab }
+.sheet-handle::before { content:""; width:48px; height:4px; border-radius:8px; background:var(--color-brand-border) }
+.cart-flight { position:fixed; top:-20px; left:-20px; z-index:100; pointer-events:none; width:40px; height:40px; background:var(--color-brand-orange); border:2px solid white; border-radius:50%; overflow:hidden }
+.cart-flight img { width:100%; height:100%; object-fit:cover }
+.cart-count { display:inline-block }
+@keyframes soft-pulse { 50% { opacity:.56 } }
+@keyframes soft-enter { from { opacity:0; transform:translateY(6px) } }
+@keyframes cart-bounce { 0% { transform:scale(.75) } 40% { transform:translateY(-3px) scale(1.38) } 100% { transform:scale(1) } }
+@media (prefers-reduced-motion:no-preference) {
+  .loading-surface { animation:soft-pulse 1.4s ease-in-out infinite }
+  .progress-bar,.pending-label { animation:soft-pulse 1200ms ease-in-out infinite }
+  .cart-count { animation:cart-bounce 420ms ease-out }
+  .price-change { animation:soft-enter 160ms ease-out }
+}
+
+/* Free map (Leaflet), used without a Google or Mapbox key. */
+.sm-leaflet { background:var(--color-brand-surface); font-family:inherit }
+.sm-leaflet-pin { background:none; border:0 }
+.sm-leaflet .leaflet-bar a { background:var(--background-color-white); color:var(--color-brand-dark); border-color:var(--color-brand-border) }
+.sm-leaflet .leaflet-control-attribution { background:color-mix(in srgb,var(--background-color-white) 85%,transparent); color:var(--color-brand-grey); font-size:10px }
+.sm-leaflet .leaflet-control-attribution a { color:inherit }
+html.dark .sm-leaflet .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(.88) }

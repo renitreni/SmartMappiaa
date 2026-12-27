@@ -1,0 +1,67 @@
+/* Restaurant overview and kitchen tickets */
+[data-portal=Restaurant] .ac-main {overflow-wrap:anywhere}
+[data-portal=Restaurant] .ac-title {margin-bottom:16px}
+.rp-sync {display:flex; align-items:center; gap:9px; color:var(--text-color-brand-rust); font-size:12px; font-weight:600}
+.rp-sync::before {content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--color-brand-orange)}
+.rp-panel,.rp-identity {min-width:0; border:1px solid var(--color-brand-border); border-radius:18px; box-shadow:0 3px 8px #00000008}
+.rp-panel h2,.rp-identity h2 {letter-spacing:-.035em}
+.rp-identity {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:18px;
+  padding:22px; background:linear-gradient(110deg,var(--background-color-white) 20%,var(--color-brand-warm) 70%,var(--color-brand-peach));
+  border-color:var(--color-brand-border); font-size:13px; color:var(--muted);
+}
+.rp-identity h2 {font-size:22px; font-weight:800; color:var(--color-brand-black); line-height:1.25}
+.rp-identity p {display:flex; align-items:center; gap:6px; margin-top:7px; font-size:12px}
+.rp-identity p svg {flex:none}
+.rp-logo {width:72px; height:72px; background:var(--color-brand-peach); color:var(--color-brand-black); border-radius:18px; display:grid; place-items:center; overflow:hidden}
+.rp-logo img {width:100%; height:100%; object-fit:cover}
+.rp-shortcuts,.rp-shortcuts button,.rp-order-tabs,.rp-order-tabs button {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.rp-shortcuts button,.rp-order-tabs button {justify-content:center; border-radius:12px; min-height:44px; border:1px solid var(--color-brand-border); padding:9px 15px; background:var(--background-color-white); color:var(--color-brand-black); font-weight:700}
+.rp-shortcuts button:first-child,.rp-order-tabs button[aria-pressed=true] {background:var(--color-brand-orange); border-color:transparent; color:var(--color-ink)}
+.rp-shortcuts button:hover,.rp-order-tabs button:hover {box-shadow:0 2px 8px #00000024}
+.rp-shortcuts b,.rp-order-tabs b {font-size:11px; background:var(--color-brand-peach); color:var(--color-brand-black); border-radius:20px; padding:2px 7px}
+[data-portal=Restaurant] .ac-metric {display:flex}
+[data-portal=Restaurant] .ac-metric.rust strong {font-size:clamp(17px,11cqw,29px)}
+.rp-order-tabs {padding:4px; background:var(--color-brand-peach); border-radius:15px; width:fit-content; gap:4px}
+.rp-order-tabs button {border:none; background:transparent; font-size:13px}
+.rp-tickets {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); align-items:start; gap:16px}
+.rp-ticket {min-width:0}
+.rp-ticket .truncate {white-space:normal}
+.rp-ticket p:has(>svg) {flex-wrap:wrap}
+.rp-dishes {margin:14px 0; padding:12px 0; border-block:var(--line); display:grid; gap:8px}
+.rp-dishes li {display:flex; gap:10px; font-size:14px; font-weight:600}
+.rp-dishes b {color:var(--color-brand-black); flex:none}
+[data-portal=Restaurant] .ac-main :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range]) {min-width:0; background-color:var(--background-color-white)}
+[data-portal=Restaurant] .ac-main form>* {min-width:0}
+[data-portal=Restaurant] .ac-main table th {padding-inline:12px}
+[data-portal=Restaurant] .ac-main table td:first-child {padding-left:12px}
+[data-portal=Restaurant] .ac-main table td:last-child {padding-right:12px}
+@media (max-width:1199px) {
+  .rp-identity {grid-template-columns:auto minmax(0,1fr)}
+  .rp-shortcuts {grid-column:1/-1}
+}
+@media (max-width:767px) {
+  .rp-panel,.rp-identity {padding:15px}
+  .rp-identity {gap:12px}
+  .rp-identity h2 {font-size:18px}
+  .rp-logo {width:50px; height:50px; border-radius:13px}
+  .rp-shortcuts button {flex:1; font-size:12px; padding-inline:5px; gap:5px}
+  .rp-order-tabs {width:100%; display:grid; grid-template-columns:1.6fr 1fr 1fr}
+  .rp-order-tabs button {padding:6px 2px; gap:4px; font-size:12px}
+  .rp-order-tabs b {padding:2px 5px}
+  .rp-panel .grid-cols-2>div {min-width:0}
+  .rp-panel .grid-cols-2>div.bg-brand-surface {padding:10px}
+  .rp-panel .grid-cols-2 svg {flex:none}
+  [data-portal=Restaurant] .ac-main table,[data-portal=Restaurant] .ac-main tbody {display:block}
+  [data-portal=Restaurant] .ac-main thead {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+  [data-portal=Restaurant] .ac-main tr {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px;
+    padding:13px 0; border-top:var(--line); border-bottom:0;
+  }
+  [data-portal=Restaurant] .ac-main table tr td {padding:0; height:auto; border:0; min-width:0; white-space:normal}
+  .rp-items td:first-child {grid-column:1/-1}
+  .rp-items td:first-child div {min-width:0}
+  .rp-items td:nth-child(3) {text-align:right; color:var(--color-brand-black)}
+  .rp-categories td:nth-child(2)::before {content:"Sort order ";}
+  .rp-panel td button {display:grid; place-items:center; min-width:40px; min-height:40px}
+}

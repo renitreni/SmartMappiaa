@@ -1,6 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveMapConfiguration } from '../src/portal/lib/mapProvider.js';
+import { browserMapConfiguration, parseCoordinatePair, resolveMapConfiguration } from '../src/portal/lib/mapProvider.js';
+
+test('blank credentials select the key-free map, without masking invalid settings', () => {
+  assert.equal(browserMapConfiguration({ VITE_MAP_PROVIDER: 'google' }).provider, 'osm');
+  assert.equal(browserMapConfiguration({ VITE_MAP_PROVIDER: 'osm' }).error, null);
+  assert.match(browserMapConfiguration({ VITE_MAP_PROVIDER: 'unknown' }).error, /VITE_MAP_PROVIDER/);
+  assert.match(browserMapConfiguration({ VITE_MAP_PROVIDER: 'mapbox', VITE_MAPBOX_ACCESS_TOKEN: 'sk.test' }).error, /public/);
+});
+
+test('a pasted pin uses latitude then longitude and rejects out-of-range values', () => {
+  assert.deepEqual(parseCoordinatePair(' 24.7136, 46.6753 '), { lat: 24.7136, lng: 46.6753 });
+  assert.deepEqual(parseCoordinatePair('0,-10'), { lat: 0, lng: -10 });
+  for (const value of ['91,0', '0,181', 'Riyadh', ',45', '1,2,3']) assert.equal(parseCoordinatePair(value), null);
+});
 
 test('Google remains the default provider for existing deployments', () => {
   const result = resolveMapConfiguration({

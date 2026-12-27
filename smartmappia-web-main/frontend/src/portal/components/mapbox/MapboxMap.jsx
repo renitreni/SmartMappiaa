@@ -69,6 +69,8 @@ export default function MapboxMap({
   followTarget = null,
   interactive = false,
   onIdle = null,
+  onPick = null,
+  onFail = null,
   initialCenter = null,
 }) {
   const containerRef = useRef(null);
@@ -81,10 +83,25 @@ export default function MapboxMap({
   const onIdleRef = useRef(onIdle);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const onFailRef = useRef(onFail);
+  useEffect(() => { onFailRef.current = onFail; }, [onFail]);
+  useEffect(() => { if (failed) onFailRef.current?.(); }, [failed]);
 
   useEffect(() => {
     onIdleRef.current = onIdle;
   }, [onIdle]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !onPick) return undefined;
+    const pick = ({ lngLat }) => {
+      const { lat, lng } = lngLat.wrap();
+      if (interactive) map.jumpTo({ center: [lng, lat] });
+      onPick({ lat, lng });
+    };
+    map.on('click', pick);
+    return () => map.off('click', pick);
+  }, [ready, interactive, onPick]);
 
   const valid = markers.filter((marker) => marker && marker.lat != null && marker.lng != null);
   const driver = valid.find((marker) => marker.type === 'driver') || null;
