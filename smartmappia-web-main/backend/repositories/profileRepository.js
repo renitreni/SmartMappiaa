@@ -42,7 +42,7 @@ async function upsertProfile(row, client = database) {
   const placeholders = values.map((_, index) => `$${index + 1}`);
   const updates = names.filter((name) => name !== 'id')
     .map((name) => `${name} = EXCLUDED.${name}`);
-  // Insert only: the column default is an old riyal figure. An existing
+  // Insert only: new profiles take the limit from the settings. An existing
   // profile keeps whatever limit it already has.
   if (!names.includes('cash_owed_limit')) {
     names.push('cash_owed_limit');

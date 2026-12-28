@@ -177,7 +177,7 @@ const ServicesPage = () => {
                 Order food, shop, or book a ride.
               </h1>
               <p className="text-brand-grey text-sm sm:text-base mt-3 max-w-xl">
-                Live restaurants and partner stores near you — plus airport pick & drop when you need a car.
+                Live restaurants and partner stores in Riyadh — plus airport pick & drop when you need a car.
               </p>
             </motion.div>
 
@@ -223,7 +223,7 @@ const ServicesPage = () => {
               {/* Never "Free delivery": we do not offer it, and the fallback
                   fired hardest exactly when the request had failed. The base
                   fee is also a floor — deliveryPricing adds per-km past the
-                  free radius — so it reads "From ₱10". */}
+                  free radius — so it reads "From SAR 10". */}
               {(food.loading || food.failed ? null : deliveryFeeFromLabel(food.delivery)) ?? "—"}
             </span>
             <span className="inline-flex items-center gap-1">
@@ -278,7 +278,7 @@ const ServicesPage = () => {
                 Airport transfers with a fare you see first.
               </h2>
               <p className="text-white/70 text-sm mt-2 max-w-md">
-                Door to terminal, wherever you are. Fixed rates, live driver tracking, no surprise extras.
+                Door to terminal across Riyadh. Fixed rates, live driver tracking, no surprise extras.
               </p>
             </div>
             <Link

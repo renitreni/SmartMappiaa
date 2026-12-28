@@ -31,7 +31,7 @@ test('insertMerchant pins the food vertical and whitelists body fields', async (
   const [sql, values] = query.mock.calls[0].arguments;
   assert.match(sql, /INSERT INTO public\.merchants \(vertical,credit_limit,name,lat,lng\)/);
   assert.match(sql, /VALUES \('food',\$1,\$2,\$3,\$4\)/);
-  assert.deepEqual(values, [5127, 'Bistro', 24.7, 46.7]);
+  assert.deepEqual(values, [300, 'Bistro', 24.7, 46.7]);
 });
 
 test('insertItem JSON-encodes size_options for the jsonb column', async (t) => {

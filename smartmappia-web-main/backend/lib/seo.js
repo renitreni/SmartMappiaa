@@ -8,7 +8,7 @@
 
 // The service area named in titles and descriptions. Change it here and in
 // frontend/src/lib/pageTitles.js.
-const REGION = 'the Philippines';
+const REGION = 'Riyadh';
 const SITE = 'Smart Mappia';
 const PREVIEW_IMAGE = '/promo/all-in-one-app.png';
 

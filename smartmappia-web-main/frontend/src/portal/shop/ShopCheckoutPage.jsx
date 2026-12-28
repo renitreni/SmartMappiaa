@@ -196,7 +196,7 @@ export default function ShopCheckoutPage() {
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="09XXXXXXXXX"
+            placeholder="05XXXXXXXX"
             className={inputClass}
             inputMode="tel"
           />

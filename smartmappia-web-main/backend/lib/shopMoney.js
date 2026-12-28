@@ -4,7 +4,7 @@
 // Every SAR amount on a shop order is computed here from DB catalogue
 // prices at checkout and stored as a snapshot. Client-sent totals are
 // ignored everywhere. The hard rules (ECOMMERCE_PLAN §2):
-//   * subtotal = sum(unit_price x quantity), must be >= 855 PHP
+//   * subtotal = sum(unit_price x quantity), must be >= 50 SAR
 //   * per-unit platform markup = list price - net price; with no net
 //     price set, the flat config.shop.defaultMargin applies
 //   * delivery fee: flat 15 SAR within 15 km, plus 0.25 SAR per km

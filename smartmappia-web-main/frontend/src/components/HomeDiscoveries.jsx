@@ -13,7 +13,7 @@ export function FoodHero({ dishes = [], cravings = [] }) {
   return (
     <section className="food-hero" aria-label="Food delivery">
       <div className="food-hero-copy">
-        <p className="food-hero-kicker"><MapPin className="w-3.5 h-3.5" aria-hidden="true" /> Delivered across the Philippines</p>
+        <p className="food-hero-kicker"><MapPin className="w-3.5 h-3.5" aria-hidden="true" /> Delivered across Riyadh</p>
         <h1>Your favorites, <em>delivered fast.</em></h1>
         <p className="food-hero-text">Order from Filipino restaurants and follow your rider on the map.</p>
         <Link to="/food" className="food-hero-button">Order now <ArrowRight className="w-4 h-4" aria-hidden="true" /></Link>

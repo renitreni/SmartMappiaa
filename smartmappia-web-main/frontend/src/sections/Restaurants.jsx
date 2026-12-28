@@ -65,7 +65,7 @@ const Restaurants = () => {
             </span>
 
             <h2 className="text-3xl md:text-5xl font-black tracking-tight text-brand-black mt-3 leading-tight">
-              The Philippines&apos; Most Loved Flavors.{" "}
+              KSA's Most Loved Flavors.{" "}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
                 Handpicked For You.
               </span>

@@ -15,7 +15,7 @@
 // HARD RULES enforced here (never client-side):
 //   * money is recomputed from DB catalogue prices via lib/shopMoney.js —
 //     any client-sent totals are ignored (the schema doesn't accept them)
-//   * subtotal < 855 PHP        -> 422 { failure_reason: 'min_order' }
+//   * subtotal < 50 SAR         -> 422 { failure_reason: 'min_order' }
 //   * outside the 15 km radius  -> 422 { failure_reason: 'outside_radius' }
 //   * insufficient stock        -> 409 { failure_reason: 'out_of_stock' }
 //   * only the gateway token / transaction id is stored, never card data
@@ -198,7 +198,7 @@ async function checkout(req, res) {
       });
       const message =
         priced.failureReason === 'min_order'
-          ? `Minimum order is ₱${Number(priced.minOrder).toFixed(2)}. Add ₱${Number(priced.shortfall).toFixed(2)} more.`
+          ? `Minimum order is SAR ${Number(priced.minOrder).toFixed(2)}. Add SAR ${Number(priced.shortfall).toFixed(2)} more.`
           : `This store delivers up to ${priced.maxRadiusKm} km. Your address is about ${priced.distanceKm} km away.`;
       return res.status(422).json({ error: message, failure_reason: priced.failureReason, ...priced });
     }
@@ -452,9 +452,9 @@ async function getPaymentInfo(req, res) {
         paymentStatus: order.payment_status,
         paymentMethod: 'cash',
         amount: order.total,
-        currency: 'PHP',
+        currency: 'SAR',
         instructions: [
-          `Pay ₱${Number(order.total).toFixed(2)} in cash to your rider when the order arrives.`,
+          `Pay SAR ${Number(order.total).toFixed(2)} in cash to your rider when the order arrives.`,
         ],
       });
     }
@@ -476,7 +476,7 @@ async function getPaymentInfo(req, res) {
       paymentStatus: order.payment_status,
       paymentMethod: order.payment_method,
       amount: order.total,
-      currency: 'PHP',
+      currency: 'SAR',
       // See the note in controllers/paymentsController.js - one switch (0044).
       stcPayAvailable,
       stcPay: stcPayAvailable
@@ -490,7 +490,7 @@ async function getPaymentInfo(req, res) {
       applePayEnabled: !!config.tap.applePayEnabled,
       instructions: stcPayAvailable
         ? [
-            `Open STC Pay and send ₱${Number(order.total).toFixed(2)} to ${config.stcPay.number} (${config.stcPay.recipientName}).`,
+            `Open STC Pay and send SAR ${Number(order.total).toFixed(2)} to ${config.stcPay.number} (${config.stcPay.recipientName}).`,
             `Put your order code ${order.order_code} in the transfer note.`,
             'Take a screenshot of the successful transfer.',
             'Upload that screenshot below to confirm your order.',
