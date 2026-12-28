@@ -74,7 +74,7 @@ const EMPTY = {
 
 function money(n) {
   const v = Number(n) || 0;
-  return `₱${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `SAR ${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function initials(name, email) {
@@ -269,7 +269,7 @@ function DriverCashPanel() {
   async function settle(d) {
     const raw = window.prompt(
       `Record cash settlement from ${d.fullName || 'this driver'}.\n` +
-      `They owe ₱${d.cashOwed.toFixed(2)}. Amount received (₱)?`,
+      `They owe SAR ${d.cashOwed.toFixed(2)}. Amount received (SAR)?`,
       d.cashOwed.toFixed(2)
     );
     if (raw == null) return;

@@ -590,7 +590,7 @@ export default function ShopAdmin() {
           saveProduct(product.id, changes);
         }}>
           <label className="block">Name<input className={inputClass} name="name" required maxLength={200} defaultValue={product.name} /></label>
-          <label className="block">Price (₱)<input className={inputClass} name="price" type="number" required min="0.01" step="0.01" defaultValue={product.price} /></label>
+          <label className="block">Price (SAR)<input className={inputClass} name="price" type="number" required min="0.01" step="0.01" defaultValue={product.price} /></label>
           {product.track_stock && <label className="block">Stock<input className={inputClass} name="stock" type="number" required min="0" defaultValue={product.stock_quantity} /></label>}
           <button className={btnPrimary} disabled={saving}>Save product</button>
         </form>

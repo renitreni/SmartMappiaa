@@ -1,7 +1,7 @@
 // Browser tab titles for in-app navigation. The server fills in the same
 // titles for the first page load and for search engines (backend/lib/seo.js);
 // backend/test/seo.test.js fails if the two lists differ.
-const REGION = 'the Philippines';
+const REGION = 'Riyadh';
 const SITE = 'Smart Mappia';
 
 export const PAGE_TITLES = {

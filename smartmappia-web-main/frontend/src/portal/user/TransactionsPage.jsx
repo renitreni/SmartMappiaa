@@ -73,7 +73,7 @@ export default function TransactionsPage() {
         code: o.order_code,
         date: o.delivered_at || o.created_at,
         amount: o.total,
-        currency: 'PHP',
+        currency: 'SAR',
         statusLabel: s.label,
         statusTone: s.tone,
         payLabel: p.label,
@@ -96,7 +96,7 @@ export default function TransactionsPage() {
         // What the passenger actually paid (fare + VAT); pre-0025 bookings
         // have no total_amount and fall back to the bare fare.
         amount: b.total_amount ?? b.fare_amount,
-        currency: b.currency || 'PHP',
+        currency: b.currency || 'SAR',
         statusLabel: s.label,
         statusTone: s.tone,
         payLabel: p.label,

@@ -11,7 +11,7 @@
 // AdvancedMarkerElement takes directly as marker content.
 // ---------------------------------------------------------------------
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MANILA_CENTER } from '../../lib/constants';
+import { RIYADH_CENTER } from '../../lib/constants';
 import { haversineKm, pathMetrics, projectOnPath, pointAlongPath } from '../../lib/geo';
 import { buildPinEl, refreshPinEl, updateDriverHeading, pinSignature } from '../map/pinHtml';
 
@@ -151,9 +151,9 @@ export default function GoogleMap({
         gRef.current = g;
         // initialCenter matters most in interactive mode: there are no markers
         // to derive a camera from and the fit-all effect is suppressed, so
-        // without it the map would open over MANILA_CENTER regardless of where
+        // without it the map would open over RIYADH_CENTER regardless of where
         // the caller's pin actually is.
-        const first = initialCenter || valid[0] || MANILA_CENTER;
+        const first = initialCenter || valid[0] || RIYADH_CENTER;
         const map = new g.Map(containerRef.current, {
           center: { lat: first.lat, lng: first.lng },
           zoom: initialCenter ? 16 : 12,

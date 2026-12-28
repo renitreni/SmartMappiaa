@@ -2,7 +2,7 @@ import MinimumProgress from '../components/MinimumProgress';
 import { ScreenSkeleton, useLoadingGate } from '../components/Loading';
 // ---------------------------------------------------------------------
 // Food Delivery — cart: /food/cart?m=<merchantId>
-// Quantity steppers + totals, and THE ₱513 minimum gate: below the
+// Quantity steppers + totals, and THE 30 SAR minimum gate: below the
 // minimum the checkout button is disabled and an inline message shows
 // exactly how much more to add. (The backend re-enforces this at
 // checkout — this is the friendly first line.)
@@ -237,7 +237,7 @@ export default function FoodCartPage() {
               </div>
             </div>
 
-            {/* THE ₱513 minimum gate */}
+            {/* THE 30 SAR minimum gate */}
             {!meetsMin && (
               <div className="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />

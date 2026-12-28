@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MANILA_CENTER } from '../../lib/constants';
+import { RIYADH_CENTER } from '../../lib/constants';
 import { pathMetrics, pointAlongPath, projectOnPath } from '../../lib/geo';
 import { buildPinEl, pinSignature, refreshPinEl, updateDriverHeading } from '../map/pinHtml';
 
@@ -59,7 +59,7 @@ export default function OsmMap({
       scrollWheelZoom: interactive,
       zoomControl: false,
       worldCopyJump: true,
-    }).setView(toLatLng(seed || valid[0] || MANILA_CENTER), seed ? 16 : 12);
+    }).setView(toLatLng(seed || valid[0] || RIYADH_CENTER), seed ? 16 : 12);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     map.attributionControl.setPrefix(false);
     mapRef.current = map;

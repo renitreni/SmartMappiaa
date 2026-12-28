@@ -43,7 +43,7 @@ export default function EditableContact({ value, onSave, editable = true, label 
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') save(); }}
               className={inputClass + ' !py-2 flex-1'}
-              placeholder="09XXXXXXXXX"
+              placeholder="05XXXXXXXX"
               maxLength={40}
               autoFocus
             />

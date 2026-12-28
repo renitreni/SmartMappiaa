@@ -33,7 +33,7 @@ test('insertStore pins the shop vertical and whitelists body fields', async (t) 
   const [sql, values] = query.mock.calls[0].arguments;
   assert.match(sql, /INSERT INTO public\.merchants \(vertical,credit_limit,name,lat,lng\)/);
   assert.match(sql, /VALUES \('shop',\$1,\$2,\$3,\$4\)/);
-  assert.deepEqual(values, [5127, 'Corner Shop', 24.7, 46.7]);
+  assert.deepEqual(values, [300, 'Corner Shop', 24.7, 46.7]);
 });
 
 test('replenishStoreCredit is a compare-and-swap against the stored balance', async (t) => {

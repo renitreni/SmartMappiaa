@@ -51,7 +51,7 @@ function readFavorites() {
 function compactSar(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n)) return null;
-  return n % 1 === 0 ? `₱${n}` : fmtSAR(n);
+  return n % 1 === 0 ? `SAR ${n}` : fmtSAR(n);
 }
 
 function ScooterArt() {
@@ -175,7 +175,7 @@ const FoodServicePage = () => {
   const [favorites, setFavorites] = useState(readFavorites);
   const [recentOrders, setRecentOrders] = useState([]);
 
-  const locationLabel = (profile?.address || '').trim() || 'Philippines';
+  const locationLabel = (profile?.address || '').trim() || 'Riyadh, Saudi Arabia';
   const etaLabel = '15–25 min';
   const feeFloor = deliveryFeeFromLabel(delivery);
   const feeShort = compactSar(

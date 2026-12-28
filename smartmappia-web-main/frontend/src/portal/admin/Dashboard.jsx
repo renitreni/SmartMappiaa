@@ -116,7 +116,7 @@ export default function Dashboard({ onNavigate }) {
       {metrics.map(([label, value, Icon, tab, tone, scope]) =>
         <button key={label} className={'ac-panel ac-metric ' + tone} onClick={() => onNavigate(tab, scope)}>
           <span><i><Icon size={18} /></i>{label}</span>
-          <strong>{tab === 'reports' && <small>₱</small>}{value.toLocaleString()}</strong>
+          <strong>{tab === 'reports' && <small>SAR </small>}{value.toLocaleString()}</strong>
           <ArrowUpRight size={17} />
         </button>)}
     </div>
@@ -145,7 +145,7 @@ export default function Dashboard({ onNavigate }) {
       </div>
     </section>
     {trend.length > 0 && <section className="ac-panel">
-      <h2>Monthly revenue (₱)</h2>
+      <h2>Monthly revenue (SAR)</h2>
       <div className="ac-trend">
         {trend.map(m => <div key={m.bucket}>{money(m.revenue)}
           <div style={{height: m.revenue / peak * 100}} />{m.label}</div>)}
