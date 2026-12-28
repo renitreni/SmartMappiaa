@@ -8,13 +8,19 @@
 //
 // Usage:
 //   npm run seed:local
+//   The demo logins get a new random password each run, printed at the end.
+//   Set LOCAL_SEED_PASSWORD (12 characters or more) to choose your own.
 // =====================================================================
 require('dotenv').config();
+const crypto = require('node:crypto');
 const database = require('../../lib/database/pool');
 const { seedAccount } = require('../lib/seedAccount');
+const { requireSeedPassword } = require('../lib/seedPassword');
 const { insertRow, insertRows, DEMO_TAG } = require('./_demo-lib');
 
-const DEFAULT_PASS = process.env.LOCAL_SEED_PASSWORD || 'SmartMappia@2026';
+const DEMO_PASS = process.env.LOCAL_SEED_PASSWORD
+  ? requireSeedPassword('LOCAL_SEED_PASSWORD')
+  : crypto.randomBytes(12).toString('base64url');
 
 async function ensureHours(merchantId) {
   for (let weekday = 0; weekday <= 6; weekday += 1) {
@@ -176,13 +182,13 @@ async function run() {
   // 1. Core accounts
   const admin = await seedAccount({
     email: 'admin@smartmappia.com',
-    password: DEFAULT_PASS,
+    password: DEMO_PASS,
     profile: { role: 'admin', full_name: 'Smart Mappia Admin', driver_approved: true },
   });
 
   const driver = await seedAccount({
     email: 'driver1@smartmappia.com',
-    password: DEFAULT_PASS,
+    password: DEMO_PASS,
     profile: {
       role: 'driver',
       full_name: 'Ahmed Al-Qahtani (Driver)',
@@ -193,7 +199,7 @@ async function run() {
 
   const foodMerchantUser = await seedAccount({
     email: 'merchant.food@smartmappia.com',
-    password: DEFAULT_PASS,
+    password: DEMO_PASS,
     profile: {
       role: 'merchant',
       full_name: 'Ka Inasal Manager',
@@ -203,7 +209,7 @@ async function run() {
 
   const shopMerchantUser = await seedAccount({
     email: 'merchant.shop@smartmappia.com',
-    password: DEFAULT_PASS,
+    password: DEMO_PASS,
     profile: {
       role: 'merchant',
       full_name: 'Al Wafa Store Manager',
@@ -213,7 +219,7 @@ async function run() {
 
   const customer = await seedAccount({
     email: 'demo.customer1@smartmappia.com',
-    password: DEFAULT_PASS,
+    password: DEMO_PASS,
     profile: {
       role: 'passenger',
       full_name: 'Sara Alotaibi',
@@ -441,11 +447,11 @@ async function run() {
   }
 
   console.log('✅ Local seed complete!');
-  console.log('   Admin          : admin@smartmappia.com         /', DEFAULT_PASS);
-  console.log('   Driver         : driver1@smartmappia.com       /', DEFAULT_PASS);
-  console.log('   Food Merchant  : merchant.food@smartmappia.com /', DEFAULT_PASS);
-  console.log('   Shop Merchant  : merchant.shop@smartmappia.com /', DEFAULT_PASS);
-  console.log('   Customer       : demo.customer1@smartmappia.com/', DEFAULT_PASS);
+  console.log('   Admin          : admin@smartmappia.com         /', DEMO_PASS);
+  console.log('   Driver         : driver1@smartmappia.com       /', DEMO_PASS);
+  console.log('   Food Merchant  : merchant.food@smartmappia.com /', DEMO_PASS);
+  console.log('   Shop Merchant  : merchant.shop@smartmappia.com /', DEMO_PASS);
+  console.log('   Customer       : demo.customer1@smartmappia.com/', DEMO_PASS);
   console.log('   Live Ride Code :', demoCode, '-> /track/' + demoCode);
   void admin;
 }

@@ -2,13 +2,15 @@
 
 // Seed one account per role into MySQL / MariaDB using env credentials
 // (DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD).
+// SEED_PASSWORD is required: there is no default.
 // Idempotent: re-running updates password hashes and profile fields cleanly.
 require('dotenv').config();
 const crypto = require('node:crypto');
 const mysql = require('mysql2/promise');
 const { hashPassword } = require('../lib/passwords');
+const { requireSeedPassword } = require('./lib/seedPassword');
 
-const sharedPassword = process.env.SEED_PASSWORD || 'password123';
+const sharedPassword = requireSeedPassword('SEED_PASSWORD');
 const domain = process.env.SEED_EMAIL_DOMAIN || 'smartmappia.com';
 
 const accounts = [
