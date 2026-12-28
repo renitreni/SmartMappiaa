@@ -2,6 +2,11 @@ name: Build Android test app
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Also build the unsigned Google Play bundle
+        type: boolean
+        default: false
   push:
     branches:
       - ios
@@ -69,5 +74,20 @@ jobs:
         with:
           name: SmartMappia-Android-Test
           path: smartmappia-web-main/frontend/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # Unsigned on purpose: the upload key never leaves its owner's computer.
+      - name: Build Google Play bundle
+        if: ${{ inputs.release }}
+        working-directory: smartmappia-web-main/frontend/android
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Upload Google Play bundle
+        if: ${{ inputs.release }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartMappia-Android-Release-Unsigned
+          path: smartmappia-web-main/frontend/android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
