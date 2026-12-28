@@ -63,8 +63,9 @@ Write-Host 'Smart Mappia is LIVE locally!' -ForegroundColor Green
 Write-Host '  Web App            : http://localhost:8085' -ForegroundColor White
 Write-Host '  Android App View   : http://localhost:8085/?view=android' -ForegroundColor White
 Write-Host '  API Health         : http://127.0.0.1:4001/api/health' -ForegroundColor White
-Write-Host '  Admin Login        : admin@smartmappia.com / SmartMappia@2026' -ForegroundColor White
-Write-Host '  Driver Login       : driver1@smartmappia.com / SmartMappia@2026' -ForegroundColor White
-Write-Host '  Food Merchant      : merchant.food@smartmappia.com / SmartMappia@2026' -ForegroundColor White
-Write-Host '  Shop Merchant      : merchant.shop@smartmappia.com / SmartMappia@2026' -ForegroundColor White
-Write-Host '  Customer Login     : demo.customer1@smartmappia.com / SmartMappia@2026' -ForegroundColor White
+Write-Host '  Admin Login        : admin@smartmappia.com' -ForegroundColor White
+Write-Host '  Driver Login       : driver1@smartmappia.com' -ForegroundColor White
+Write-Host '  Food Merchant      : merchant.food@smartmappia.com' -ForegroundColor White
+Write-Host '  Shop Merchant      : merchant.shop@smartmappia.com' -ForegroundColor White
+Write-Host '  Customer Login     : demo.customer1@smartmappia.com' -ForegroundColor White
+Write-Host '  Password           : printed by step 5 above, new on every run' -ForegroundColor White

@@ -1,11 +1,12 @@
-// Create or reset one account per role and set a shared test password (default password123, override with SEED_PASSWORD).
+// Create or reset one account per role and set a shared test password (SEED_PASSWORD, required: there is no default).
 // Works on SQLite and PostgreSQL (uses the shared database module).
-//   SEED_EMAIL_DOMAIN=smartmappia.com node scripts/seed-role-users.js
+//   SEED_PASSWORD=... SEED_EMAIL_DOMAIN=smartmappia.com node scripts/seed-role-users.js
 require('dotenv').config();
 const database = require('../lib/database/pool');
 const { seedAccount } = require('./lib/seedAccount');
+const { requireSeedPassword } = require('./lib/seedPassword');
 
-const sharedPassword = process.env.SEED_PASSWORD || 'password123';
+const sharedPassword = requireSeedPassword('SEED_PASSWORD');
 const domain = process.env.SEED_EMAIL_DOMAIN || 'smartmappia.com';
 const accounts = [
   { role: 'super admin', local: 'superadmin', profile: { role: 'admin', full_name: 'Super Admin', driver_approved: true, is_super_admin: true } },
