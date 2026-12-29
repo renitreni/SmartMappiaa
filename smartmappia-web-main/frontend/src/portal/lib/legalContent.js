@@ -46,7 +46,7 @@ const PRIVACY_HTML = `
       <li>Location data such as your pickup address, drop off address, and, when you choose to
       share it, the precise GPS coordinates of your device.</li>
       <li>Booking data such as trip direction, selected airport terminal, district, date, and fare.</li>
-      <li>Payment confirmation data such as the proof of transfer you upload for STC Pay.</li>
+      <li>Payment confirmation data such as the proof of transfer you upload.</li>
     </ul>
 
     <h3 class="font-black text-brand-black pt-2">3. Lawful Basis and Consent</h3>
@@ -145,7 +145,7 @@ const TERMS_HTML = `
     that trip.</p>
 
     <h3 class="font-black text-brand-black pt-2">5. Payment</h3>
-    <p>Payment is made through STC Pay. After you transfer the displayed amount, you must upload a
+    <p>Payment is made by STC Pay or bank transfer, as shown at checkout. After you transfer the displayed amount, you must upload a
     clear proof of payment so that your booking can be confirmed.</p>
 
     <h3 class="font-black text-brand-black pt-2">6. Cancellations and Refunds</h3>

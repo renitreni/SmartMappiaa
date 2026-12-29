@@ -1,11 +1,10 @@
-import { useOrderStatus } from '../components/useOrderStatus';
 // ---------------------------------------------------------------------
 // Transaction Records hub: /transactions  (spec section 6)
 // A complete, unified history of every Food Delivery order and Pick & Drop
 // trip, with a 24/7-security assurance banner and one-tap PDF receipts for
 // any completed transaction.
 // ---------------------------------------------------------------------
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -29,6 +28,10 @@ import {
 } from '../lib/constants';
 import { PortalShell, Card, Badge, Spinner, btnPrimary, btnGhost } from '../components/ui';
 import { downloadFoodInvoice, downloadRideInvoice } from '../lib/invoice';
+import { useDetails } from '../lib/records';
+import Pager from '../components/Pager';
+import StatusTabs from '../components/StatusTabs';
+import TransactionDialog from './TransactionDialog';
 
 const TABS = [
   { id: 'all', label: 'All' },
@@ -36,90 +39,84 @@ const TABS = [
   { id: 'ride', label: 'Pick & Drop' },
 ];
 
+function foodRow(o) {
+  const s = foodStatusMeta(o.status);
+  const p = foodPaymentMeta(o.payment_status);
+  return {
+    key: `food-${o.order_code}`,
+    service: 'food',
+    title: o.merchant_name || 'Food order',
+    code: o.order_code,
+    date: o.delivered_at || o.created_at,
+    amount: o.total,
+    statusLabel: s.label,
+    statusTone: s.tone,
+    payLabel: p.label,
+    payTone: p.tone,
+    completed: o.status === 'delivered',
+    trackTo: `/food/track/${o.order_code}`,
+    raw: o,
+  };
+}
+
+function rideRow(b) {
+  const s = statusMeta(b.booking_status);
+  const p = ridePaymentMeta(b.payment_status, b.payment_method);
+  return {
+    key: `ride-${b.booking_code}`,
+    service: 'ride',
+    title: b.trip_type === 'airport_to_house' ? 'Airport → Home transfer' : 'Home → Airport transfer',
+    code: b.booking_code,
+    date: b.pickup_datetime || b.created_at,
+    // What the passenger actually paid (fare + VAT); pre-0025 bookings
+    // have no total_amount and fall back to the bare fare.
+    amount: b.total_amount ?? b.fare_amount,
+    statusLabel: s.label,
+    statusTone: s.tone,
+    payLabel: p.label,
+    payTone: p.tone,
+    completed: b.booking_status === 'completed',
+    trackTo: `/track/${b.booking_code}`,
+    raw: b,
+  };
+}
+
+// The buttons for a tab: food and rides have their own statuses. "All" adds
+// only the ride statuses this customer really has, to keep the row short.
+function statusesFor(tab, counts) {
+  if (tab === 'ride') return BOOKING_STATUS;
+  if (tab === 'food') return FOOD_ORDER_STATUS;
+  const used = counts.filter((c) => c.service === 'ride').map((c) => [c.status, statusMeta(c.status)]);
+  return { ...FOOD_ORDER_STATUS, ...Object.fromEntries(used) };
+}
+
+const START = { tab: 'all', status: 'all', page: 1 };
+
 export default function TransactionsPage() {
   const navigate = useNavigate();
   const { profile, user } = useAuth();
   const customerName = profile?.fullName || user?.email || 'Smart Mappia customer';
 
-  const [orders, setOrders] = useState(null);
-  const [bookings, setBookings] = useState(null);
-  const [error, setError] = useState(null);
-  const [tab, setTab] = useState('all');
+  const [{ tab, status, page }, setView] = useState(START);
   const [busy, setBusy] = useState(null); // code currently generating a PDF
+  const [open, setOpen] = useState(null); // the record shown in the pop-up
+  const top = useRef(null);
 
-  async function load() {
-    setError(null);
-    const [ordersRes, bookingsRes] = await Promise.allSettled([api.foodOrders(), api.myBookings()]);
-    setOrders(ordersRes.status === 'fulfilled' ? ordersRes.value?.orders || [] : []);
-    setBookings(bookingsRes.status === 'fulfilled' ? bookingsRes.value?.bookings || [] : []);
-    if (ordersRes.status === 'rejected' && bookingsRes.status === 'rejected') {
-      setError('We could not load your transactions. Please try again.');
-    }
+  const fetchPage = useCallback(() => api.transactions({
+    service: tab, status: status === 'all' ? '' : status, page,
+  }), [tab, status, page]);
+  const { data, error, loading, retry: load } = useDetails(fetchPage);
+
+  const rows = (data?.transactions || []).map(({ service, record }) => (
+    service === 'ride' ? rideRow(record) : foodRow(record)));
+  const counts = new Map();
+  for (const c of data?.counts || []) counts.set(c.status, (counts.get(c.status) || 0) + c.total);
+  const total = [...counts.values()].reduce((sum, n) => sum + n, 0);
+
+  function turnTo(next) {
+    setView({ tab, status, page: next });
+    top.current?.scrollIntoView({ block: 'start' });
   }
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  const rows = useMemo(() => {
-    const foodRows = (orders || []).map((o) => {
-      const s = foodStatusMeta(o.status);
-      const p = foodPaymentMeta(o.payment_status);
-      return {
-        key: `food-${o.order_code}`,
-        service: 'food',
-        status: o.status,
-        title: o.merchants?.name || 'Food order',
-        code: o.order_code,
-        date: o.delivered_at || o.created_at,
-        amount: o.total,
-        currency: 'SAR',
-        statusLabel: s.label,
-        statusTone: s.tone,
-        payLabel: p.label,
-        payTone: p.tone,
-        completed: o.status === 'delivered',
-        trackTo: `/food/track/${o.order_code}`,
-        raw: o,
-      };
-    });
-    const rideRows = (bookings || []).map((b) => {
-      const s = statusMeta(b.booking_status);
-      const p = ridePaymentMeta(b.payment_status, b.payment_method);
-      return {
-        key: `ride-${b.booking_code}`,
-        service: 'ride',
-        status: b.booking_status,
-        title: b.trip_type === 'airport_to_house' ? 'Airport → Home transfer' : 'Home → Airport transfer',
-        code: b.booking_code,
-        date: b.pickup_datetime || b.created_at,
-        // What the passenger actually paid (fare + VAT); pre-0025 bookings
-        // have no total_amount and fall back to the bare fare.
-        amount: b.total_amount ?? b.fare_amount,
-        currency: b.currency || 'SAR',
-        statusLabel: s.label,
-        statusTone: s.tone,
-        payLabel: p.label,
-        payTone: p.tone,
-        completed: b.booking_status === 'completed',
-        trackTo: `/track/${b.booking_code}`,
-        raw: b,
-      };
-    });
-    const all = [...foodRows, ...rideRows].sort(
-      (a, b) => new Date(b.date || 0) - new Date(a.date || 0)
-    );
-    return tab === 'all' ? all : all.filter((r) => r.service === tab);
-  }, [orders, bookings, tab]);
-
-  const statuses = tab === 'ride' ? BOOKING_STATUS : { ...FOOD_ORDER_STATUS };
-  if (tab === 'all') {
-    for (const row of rows) {
-      if (row.service === 'ride') statuses[row.status] = { label: row.statusLabel };
-    }
-  }
-  const { visible, navigation, reset } = useOrderStatus(rows, statuses);
-  const loaded = orders != null && bookings != null;
 
   async function onDownload(row) {
     setBusy(row.code);
@@ -173,13 +170,13 @@ export default function TransactionsPage() {
           </div>
         </Card>
 
-        <div className="sm-seg" role="group" aria-label="Service">
+        <div ref={top} className="sm-seg scroll-mt-20" role="group" aria-label="Service">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               aria-pressed={tab === t.id}
-              onClick={() => { setTab(t.id); reset(); }}
+              onClick={() => setView({ ...START, tab: t.id })}
               className={`cursor-pointer ${tab === t.id ? 'is-on' : ''}`}
             >
               {t.label}
@@ -187,7 +184,10 @@ export default function TransactionsPage() {
           ))}
         </div>
 
-        {loaded && !error && rows.length > 0 && navigation}
+        {data && total > 0 && (
+          <StatusTabs statuses={statusesFor(tab, data.counts)} counts={counts} total={total}
+            selected={status} onSelect={(id) => setView({ tab, status: id, page: 1 })} />
+        )}
 
         {error && (
           <Card className="p-6 text-center">
@@ -199,13 +199,20 @@ export default function TransactionsPage() {
           </Card>
         )}
 
-        {!loaded && !error && (
+        {!data && !error && (
           <div className="flex justify-center py-20">
             <Spinner className="!w-8 !h-8" />
           </div>
         )}
 
-        {loaded && rows.length === 0 && !error && (
+        {data && total > 0 && rows.length === 0 && (
+          <p role="status" className="text-center text-sm text-brand-grey">
+            {loading ? 'Loading...' : 'No orders match this status.'}{' '}
+            <button type="button" className="font-bold underline cursor-pointer" onClick={() => setView({ ...START, tab })}>Show all</button>
+          </p>
+        )}
+
+        {data && total === 0 && !loading && (
           <Card className="p-10 text-center">
             <ReceiptText className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
             <p className="font-bold text-brand-dark">No transactions yet</p>
@@ -215,27 +222,28 @@ export default function TransactionsPage() {
           </Card>
         )}
 
-        {visible.map((row) => {
+        {rows.map((row) => {
           const Icon = row.service === 'food' ? UtensilsCrossed : Plane;
           return (
-            <Card key={row.key} className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-orange/15 to-brand-red/10 text-brand-orange flex items-center justify-center shrink-0">
+            <Card key={row.key} className={`p-4 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+              <button type="button" onClick={() => setOpen(row)} aria-haspopup="dialog"
+                className="w-full flex items-center gap-3 text-left cursor-pointer rounded-lg hover:bg-brand-surface">
+                <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-orange/15 to-brand-red/10 text-brand-orange flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-black text-brand-black truncate">{row.title}</p>
-                  <p className="text-xs text-brand-grey font-mono break-all">{row.code}</p>
-                </div>
-                <div className="text-right shrink-0">
-                  <p className="font-black text-brand-orange tabular-nums">
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-black text-brand-black truncate">{row.title}</span>
+                  <span className="block text-xs text-brand-grey font-mono break-all">{row.code}</span>
+                </span>
+                <span className="text-right shrink-0">
+                  <span className="block font-black text-brand-orange tabular-nums">
                     {fmtSAR(row.amount)}
-                  </p>
-                  <p className="text-[11px] text-brand-grey">
+                  </span>
+                  <span className="block text-[11px] text-brand-grey">
                     {row.date ? new Date(row.date).toLocaleDateString() : '—'}
-                  </p>
-                </div>
-              </div>
+                  </span>
+                </span>
+              </button>
 
               <div className="flex items-center gap-2 mt-3 flex-wrap">
                 <Badge tone={row.statusTone}>{row.statusLabel}</Badge>
@@ -269,7 +277,10 @@ export default function TransactionsPage() {
             </Card>
           );
         })}
+
+        {data && <Pager pagination={data.pagination} onPage={turnTo} busy={loading} />}
       </div>
+      {open && <TransactionDialog row={open} onClose={() => setOpen(null)} />}
     </PortalShell>
   );
 }

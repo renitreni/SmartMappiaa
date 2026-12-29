@@ -98,6 +98,19 @@ async function setStcPayEnabled(value, actorId = null) {
   cache.delete('stcpay_enabled');
 }
 
+// The STC Pay numbers and bank accounts customers transfer to, or null when
+// nobody has saved any. Shape and validation live in lib/manualTransfer.js.
+async function getPaymentAccounts() {
+  const raw = await readSetting('payment_accounts');
+  return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+}
+
+async function setPaymentAccounts(value, actorId = null) {
+  const { error } = await appSettingsRepository.setSetting('payment_accounts', value, actorId);
+  if (error) throw error;
+  cache.delete('payment_accounts');
+}
+
 // Exposed for tests, and for anything that changes a setting through a
 // path other than the setters above.
 function clearSettingsCache() {
@@ -109,6 +122,8 @@ module.exports = {
   setMaxDistanceKm,
   getStcPayEnabled,
   setStcPayEnabled,
+  getPaymentAccounts,
+  setPaymentAccounts,
   clearSettingsCache,
   CACHE_TTL_MS,
 };

@@ -364,7 +364,7 @@ export default function TrackPage() {
                       fare_amount: data.fareAmount,
                       currency: data.currency,
                       payment_status: data.paymentStatus,
-                      payment_method: data.paymentMethod === 'cash' ? 'Cash' : 'STC Pay',
+                      payment_method: data.paymentMethod === 'cash' ? 'Cash' : 'STC Pay / bank transfer',
                       passenger_mobile: data.passengerMobile || data.passengerWhatsapp,
                     },
                     customerName: profile?.fullName || user?.email || 'Smart Mappia customer',

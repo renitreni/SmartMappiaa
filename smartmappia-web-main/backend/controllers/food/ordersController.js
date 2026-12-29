@@ -27,7 +27,8 @@ const { travelEtaMinutes, deliveryEtaBand } = require('../../lib/eta');
 const { latestDriverFix } = require('../../lib/tracking');
 const { priceOrder } = require('../../lib/foodMoney');
 const { checkedTotal, checkedLine } = require('../../lib/money');
-const { getMaxDistanceKm, getStcPayEnabled } = require('../../lib/settings');
+const { getMaxDistanceKm } = require('../../lib/settings');
+const { transferPaymentInfo } = require('../../lib/manualTransfer');
 const { tapConfigured } = require('../../lib/tap');
 const { merchantOpenState, CLOSED_RESPONSE } = require('../../lib/storeHours');
 const { findSizeOption } = require('../../lib/foodSizes');
@@ -35,7 +36,7 @@ const { logFoodEvent } = require('../../lib/foodEvents');
 const { logAudit } = require('../../lib/audit');
 const { logNotification, notifyAdmins } = require('../../lib/notifications');
 const { pushFoodOrderStatus, pushMerchantFeed, pingFoodAdmin } = require('../../lib/realtime');
-const { buildProofPath, createProofUploadUrl } = require('../../lib/storage');
+const { buildProofPath, createProofUploadUrl, deliveryPhotoUrls } = require('../../lib/storage');
 
 // Payment statuses from which the customer may still (re)submit payment.
 const PAYABLE_STATUSES = ['awaiting', 'failed'];
@@ -435,6 +436,22 @@ async function getOrder(req, res) {
   }
 }
 
+// GET /api/food/orders/:code/photos -> the rider's pickup and handover photos.
+// Kept out of getOrder, which the tracking page polls.
+async function getOrderPhotos(req, res) {
+  try {
+    const order = await loadOrder(req.params.code);
+    if (!assertOwner(req, res, order)) return undefined;
+    if (order.status !== 'delivered') return res.json({ pickup: null, delivery: null });
+    const { rows } = await database.query(
+      'SELECT pickup_photo_path,delivery_photo_path FROM public.deliveries WHERE order_id=$1 LIMIT 1', [order.id]);
+    return res.json(await deliveryPhotoUrls(rows[0]));
+  } catch (err) {
+    console.error('getOrderPhotos error:', err);
+    return res.status(500).json({ error: 'Could not load the photos' });
+  }
+}
+
 // --- Payment: STC Pay (manual, live path) ------------------------------
 async function getPaymentInfo(req, res) {
   try {
@@ -455,7 +472,11 @@ async function getPaymentInfo(req, res) {
       });
     }
 
-    const stcPayAvailable = await getStcPayEnabled();
+    const transfer = await transferPaymentInfo({
+      service: 'food',
+      amount: order.total,
+      reference: order.order_code,
+    });
     let proofSubmitted = false;
     if (order.payment_method === 'stcpay' && order.payment_status === 'awaiting') {
       const { rows } = await database.query(
@@ -473,14 +494,7 @@ async function getPaymentInfo(req, res) {
       paymentMethod: order.payment_method,
       amount: order.total,
       currency: 'SAR',
-      // See the note in controllers/paymentsController.js - one switch (0044).
-      stcPayAvailable,
-      stcPay: stcPayAvailable
-        ? {
-            number: config.stcPay.number,
-            recipientName: config.stcPay.recipientName,
-          }
-        : null,
+      ...transfer,
       // The order code IS the transfer note so payments can be matched.
       reference: order.order_code,
       // Whether to offer the card option at all. Only the PUBLIC key is
@@ -488,14 +502,6 @@ async function getPaymentInfo(req, res) {
       cardAvailable: !!config.tap.secretKey,
       tapPublicKey: config.tap.publicKey || null,
       applePayEnabled: !!config.tap.applePayEnabled,
-      instructions: stcPayAvailable
-        ? [
-            `Open STC Pay and send SAR ${Number(order.total).toFixed(2)} to ${config.stcPay.number} (${config.stcPay.recipientName}).`,
-            `Put your order code ${order.order_code} in the transfer note.`,
-            'Take a screenshot of the successful transfer.',
-            'Upload that screenshot below to confirm your order.',
-          ]
-        : [],
       testMode: config.autoVerifyTestMode,
     });
   } catch (err) {
@@ -763,6 +769,7 @@ module.exports = {
   checkout,
   listOrders,
   getOrder,
+  getOrderPhotos,
   getPaymentInfo,
   createPayUploadUrl,
   recordPayment,
