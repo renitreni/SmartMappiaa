@@ -1,6 +1,6 @@
 import { ScreenSkeleton } from '../components/Loading';
 // ---------------------------------------------------------------------
-// Shared payment panel — STC Pay manual proof + card (Tap).
+// Shared payment panel — STC Pay / bank transfer proof + card (Tap).
 //
 // Used by all THREE services: food and shop checkout/tracking, and rides
 // via PayPage. Adding the `ride` entry to the map below is what let the
@@ -18,6 +18,7 @@ import { uploadProofFile } from '../lib/gatewayClient';
 import { validateUploadFile, UPLOAD_ACCEPT, UPLOAD_FORMATS_HINT } from '../lib/uploadFiles';
 import { fmtSAR } from '../lib/constants';
 import CardPaySection from '../components/CardPaySection';
+import TransferDetails from '../components/TransferDetails';
 import { Card, Field, fileInputClass, btnGhost, Spinner } from '../components/ui';
 
 // Which api methods to drive. The STC Pay proof flow is byte-for-byte the
@@ -68,7 +69,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
 
   // STC Pay manual transfer is a super-admin switch (0044). Absent means
   // on, so an older backend that does not send the field still shows it.
-  const stcOn = info?.stcPayAvailable !== false;
+  const transferOn = info?.stcPayAvailable !== false;
 
   // The payment step shows ONE method: the one chosen at checkout. Stacking
   // the card form on top of the transfer details asked the customer to
@@ -79,7 +80,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
   const chosenCard = info?.paymentMethod === 'tap';
 
   async function submitProof() {
-    if (!file) return setError('Please choose a screenshot of your STC Pay transfer.');
+    if (!file) return setError('Please choose a screenshot of your transfer.');
     const check = validateUploadFile(file);
     if (!check.ok) return setError(check.error);
 
@@ -157,16 +158,12 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         </div>
       )}
 
-      {!chosenCard && stcOn && (
+      {!chosenCard && transferOn && (
         <>
-      <div className="bg-brand-warm border border-brand-border rounded-xl p-4 space-y-2 text-sm">
-        <div className="flex justify-between"><span className="text-brand-grey">Send via STC Pay to</span><span className="font-bold">{info.stcPay?.number || 'Number pending'}</span></div>
-        <div className="flex justify-between"><span className="text-brand-grey">Recipient</span><span className="font-bold">{info.stcPay?.recipientName}</span></div>
-        <div className="flex justify-between pt-2 border-t border-brand-border">
-          <span className="text-brand-grey font-bold">Total to pay</span>
-          <span className="font-extrabold text-brand-orange-deep">{fmtSAR(info.amount)}</span>
-        </div>
-        <div className="flex justify-between"><span className="text-brand-grey">Reference (note)</span><span className="font-mono font-bold">{info.reference}</span></div>
+      <TransferDetails info={info} />
+      <div className="mt-3 flex justify-between rounded-xl bg-brand-warm border border-brand-border p-4 text-sm">
+        <span className="text-brand-grey font-bold">Total to pay</span>
+        <span className="font-extrabold text-brand-orange-deep">{fmtSAR(info.amount)}</span>
       </div>
 
       <ol className="list-decimal list-inside text-sm text-brand-dark mt-4 space-y-1">
@@ -174,7 +171,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
       </ol>
 
       <div className="mt-5">
-        <Field label="Upload your STC Pay screenshot">
+        <Field label="Upload your transfer screenshot">
           <input
             type="file"
             disabled={busy}
@@ -201,7 +198,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         </>
       )}
 
-      {!chosenCard && !stcOn && (
+      {!chosenCard && !transferOn && (
         <p className="text-sm text-brand-grey bg-brand-warm border border-brand-border rounded-xl px-4 py-3">
           Online payment is unavailable right now. Your order is held — pay cash on delivery, or contact support.
         </p>

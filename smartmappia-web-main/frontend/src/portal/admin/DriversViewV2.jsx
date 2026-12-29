@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { Card, Badge, Spinner, btnPrimary } from '../components/ui';
+import DriverPayPanel from './DriverPayPanel';
 import { DataTable, createColumn } from '../components/DataTable';
 import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
 
@@ -326,6 +327,8 @@ export default function DriversViewV2({ scope, setScope }) {
         <StatCard icon={UserCheck} label="Approved" value={stats?.approved ?? '\u2014'} hint="Can take rides" accent="green" />
         <StatCard icon={Wallet} label="Cash Owed" value={cash == null ? '\u2014' : money(cash)} hint="To collect" accent="orange" />
       </div>
+
+      <DriverPayPanel onChange={() => setRevision(n => n + 1)} />
 
       {/* Filter Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-3 px-3 sm:-mx-5 sm:px-5 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 xl:mx-0 xl:px-0 no-scrollbar">

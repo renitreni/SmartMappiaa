@@ -11,12 +11,12 @@ import {
   ArrowLeft,
   ArrowRight,
   CreditCard,
-  Copy,
   FileImage,
   Smartphone,
   Banknote,
 } from 'lucide-react';
 import useCardAvailable from '../lib/useCardAvailable';
+import useTransferMethod from '../lib/useTransferMethod';
 import { api } from '../lib/api';
 import { uploadProofFile } from '../lib/gatewayClient';
 import { AIRPORTS, fareBreakdown, airportDropdownOptions } from '../lib/constants';
@@ -33,6 +33,7 @@ import {
   LegalConsentNote,
 } from '../../components/booking/BookingUI';
 import CardPaySection from '../components/CardPaySection';
+import TransferDetails from '../components/TransferDetails';
 
 const FARE = fareBreakdown();
 const AIRPORT_OPTIONS = airportDropdownOptions();
@@ -54,7 +55,8 @@ export default function BookPage() {
   // Card is offered only when the gateway is live; the server re-checks on
   // create, because a picker is a suggestion and a stale tab is not evidence.
   const cardOn = useCardAvailable();
-  const payMethods = cardOn ? [...PAY_METHODS, CARD_METHOD] : PAY_METHODS;
+  const manualMethods = useTransferMethod(PAY_METHODS, 'ride');
+  const payMethods = cardOn ? [...manualMethods, CARD_METHOD] : manualMethods;
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { profile } = useAuth();
@@ -96,7 +98,7 @@ export default function BookPage() {
   const [instructions, setInstructions] = useState(null);
   // STC Pay manual transfer is a super-admin switch (0044). Absent means
   // on, so an older backend that does not send the field still shows it.
-  const stcOn = instructions?.stcPayAvailable !== false;
+  const transferOn = instructions?.stcPayAvailable !== false;
   // The payment step shows ONE method: the one chosen at booking. Stacking
   // the card form on top of the transfer details asked the customer to
   // decide a second time, having already decided.
@@ -105,13 +107,6 @@ export default function BookPage() {
   // so they still land on the transfer details - what they were promised.
   const chosenCard = instructions?.paymentMethod === 'tap';
   const [file, setFile] = useState(null);
-  const [copied, setCopied] = useState(null);
-
-  function copyText(key, text) {
-    navigator.clipboard?.writeText(text);
-    setCopied(key);
-    setTimeout(() => setCopied(null), 2000);
-  }
 
   const homePoint = homeCoords || null;
   const mapMarkers = [
@@ -185,7 +180,7 @@ export default function BookPage() {
   }
 
   async function submitProof() {
-    if (!file) return setError('Please choose a screenshot of your STC Pay transfer.');
+    if (!file) return setError('Please choose a screenshot of your transfer.');
     setError(null);
     setBusy(true);
     try {
@@ -404,7 +399,7 @@ export default function BookPage() {
                 )}
               </div>
 
-              {!chosenCard && stcOn && (
+              {!chosenCard && transferOn && (
                 <>
               <div>
                 <div className="flex items-center gap-2 mb-4">
@@ -412,36 +407,13 @@ export default function BookPage() {
                     <CreditCard size={16} />
                   </span>
                   <div>
-                    <h3 className="font-extrabold text-brand-black text-sm">Pay via STC Pay</h3>
+                    <h3 className="font-extrabold text-brand-black text-sm">Pay by transfer</h3>
                     <p className="text-xs text-brand-grey">Transfer the exact amount below</p>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-brand-border divide-y divide-brand-border overflow-hidden">
-                  {[
-                    { key: 'number', label: 'STC Pay number', value: instructions.stcPay?.number || '—' },
-                    { key: 'name', label: 'Recipient', value: instructions.stcPay?.recipientName },
-                    { key: 'ref', label: 'Reference (add as note)', value: instructions.reference, mono: true },
-                  ].map(({ key, label, value, mono }) => (
-                    <div key={key} className="flex items-center justify-between gap-3 px-4 py-3 bg-white">
-                      <div className="min-w-0">
-                        <p className="text-xs text-brand-grey">{label}</p>
-                        <p className={`text-sm font-bold text-brand-dark truncate ${mono ? 'font-mono' : ''}`}>{value}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => copyText(key, value)}
-                        className="shrink-0 p-2 rounded-lg hover:bg-brand-surface text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
-                        title="Copy"
-                      >
-                        {copied === key ? (
-                          <CheckCircle2 size={16} className="text-green-600" />
-                        ) : (
-                          <Copy size={16} />
-                        )}
-                      </button>
-                    </div>
-                  ))}
+                <TransferDetails info={instructions} />
+                <div className="mt-3 rounded-2xl border border-brand-border overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-4 bg-brand-warm">
                     <span className="text-sm font-bold text-brand-dark">Total to pay</span>
                     <span className="text-2xl font-extrabold text-brand-orange-deep tabular-nums">
@@ -489,7 +461,7 @@ export default function BookPage() {
                   ) : (
                     <>
                       <FileImage className="w-8 h-8 text-brand-grey" />
-                      <span className="text-sm font-bold text-brand-dark">Upload STC Pay screenshot</span>
+                      <span className="text-sm font-bold text-brand-dark">Upload transfer screenshot</span>
                       <span className="text-xs text-brand-grey">PNG, JPG, or PDF</span>
                     </>
                   )}
@@ -502,13 +474,13 @@ export default function BookPage() {
                 </>
               )}
 
-              {stcOn && instructions.testMode && (
+              {transferOn && instructions.testMode && (
                 <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-center font-medium">
                   Test mode is ON — your payment will auto-verify instantly.
                 </p>
               )}
 
-              {!chosenCard && !stcOn && (
+              {!chosenCard && !transferOn && (
                 <p className="text-sm text-brand-grey bg-brand-warm border border-brand-border rounded-xl px-4 py-3">
                   Online payment is unavailable right now. Your booking is held — pay the driver in cash, or contact support.
                 </p>

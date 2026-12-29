@@ -27,7 +27,8 @@ const { travelEtaMinutes, deliveryEtaBand } = require('../../lib/eta');
 const { latestDriverFix } = require('../../lib/tracking');
 const { priceOrder } = require('../../lib/foodMoney');
 const { checkedTotal, checkedLine } = require('../../lib/money');
-const { getMaxDistanceKm, getStcPayEnabled } = require('../../lib/settings');
+const { getMaxDistanceKm } = require('../../lib/settings');
+const { transferPaymentInfo } = require('../../lib/manualTransfer');
 const { tapConfigured } = require('../../lib/tap');
 const { merchantOpenState, CLOSED_RESPONSE } = require('../../lib/storeHours');
 const { findSizeOption } = require('../../lib/foodSizes');
@@ -455,7 +456,11 @@ async function getPaymentInfo(req, res) {
       });
     }
 
-    const stcPayAvailable = await getStcPayEnabled();
+    const transfer = await transferPaymentInfo({
+      service: 'food',
+      amount: order.total,
+      reference: order.order_code,
+    });
     let proofSubmitted = false;
     if (order.payment_method === 'stcpay' && order.payment_status === 'awaiting') {
       const { rows } = await database.query(
@@ -473,14 +478,7 @@ async function getPaymentInfo(req, res) {
       paymentMethod: order.payment_method,
       amount: order.total,
       currency: 'SAR',
-      // See the note in controllers/paymentsController.js - one switch (0044).
-      stcPayAvailable,
-      stcPay: stcPayAvailable
-        ? {
-            number: config.stcPay.number,
-            recipientName: config.stcPay.recipientName,
-          }
-        : null,
+      ...transfer,
       // The order code IS the transfer note so payments can be matched.
       reference: order.order_code,
       // Whether to offer the card option at all. Only the PUBLIC key is
@@ -488,14 +486,6 @@ async function getPaymentInfo(req, res) {
       cardAvailable: !!config.tap.secretKey,
       tapPublicKey: config.tap.publicKey || null,
       applePayEnabled: !!config.tap.applePayEnabled,
-      instructions: stcPayAvailable
-        ? [
-            `Open STC Pay and send SAR ${Number(order.total).toFixed(2)} to ${config.stcPay.number} (${config.stcPay.recipientName}).`,
-            `Put your order code ${order.order_code} in the transfer note.`,
-            'Take a screenshot of the successful transfer.',
-            'Upload that screenshot below to confirm your order.',
-          ]
-        : [],
       testMode: config.autoVerifyTestMode,
     });
   } catch (err) {

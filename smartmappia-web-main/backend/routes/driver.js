@@ -11,6 +11,7 @@ const {
   getMyCash,
   updateServiceTypes,
 } = require('../controllers/driverController');
+const { getMyEarnings } = require('../controllers/driverPayController');
 const { SERVICE_TYPES } = require('../lib/serviceTypes');
 const {
   createDocUploadUrl,
@@ -77,6 +78,8 @@ router.post(
 );
 // What the driver owes SmartMappia from cash rides (+ recent movements).
 router.get('/cash', requireDriver, getMyCash);
+// Finished jobs, payments received and what is still due.
+router.get('/earnings', requireDriver, getMyEarnings);
 // Give up an accepted ride (pre-start only) -> released + re-offered.
 router.post(
   '/rides/:code/cancel',

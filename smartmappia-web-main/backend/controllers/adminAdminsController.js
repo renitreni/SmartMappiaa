@@ -35,7 +35,10 @@ const {
   setMaxDistanceKm,
   getStcPayEnabled,
   setStcPayEnabled,
+  getPaymentAccounts,
+  setPaymentAccounts,
 } = require('../lib/settings');
+const { parsePaymentAccounts, transferOptions } = require('../lib/manualTransfer');
 
 const ADMIN_SELECT =
   'id, email, full_name, mobile_number, whatsapp_number, role, is_super_admin, ' +
@@ -465,6 +468,7 @@ async function currentSettings() {
   return {
     max_distance_km: await getMaxDistanceKm(),
     stcpay_enabled: await getStcPayEnabled(),
+    payment_accounts: await getPaymentAccounts(),
   };
 }
 
@@ -487,11 +491,24 @@ async function updateSettings(req, res) {
     const b = req.body;
     const touchesDistance = b.max_distance_km !== undefined;
     const touchesStcPay = b.stcpay_enabled !== undefined;
+    const touchesAccounts = b.payment_accounts !== undefined;
 
-    if (!touchesDistance && !touchesStcPay) {
+    if (!touchesDistance && !touchesStcPay && !touchesAccounts) {
       return res.status(400).json({
-        error: 'Send max_distance_km (a number, or null for no limit) or stcpay_enabled (a boolean)',
+        error: 'Send max_distance_km (a number, or null for no limit), stcpay_enabled (a boolean) or payment_accounts',
       });
+    }
+
+    // Whoever edits these decides where every customer's money goes, so this
+    // one is super admin only. Checked before anything is written.
+    let accounts = null;
+    if (touchesAccounts) {
+      if (!req.profile?.is_super_admin) {
+        return res.status(403).json({ error: 'Only a super admin can change where customers send money' });
+      }
+      const parsed = parsePaymentAccounts(b.payment_accounts);
+      if (parsed.errors) return res.status(400).json({ error: parsed.errors[0], details: parsed.errors });
+      accounts = parsed.accounts;
     }
 
     const changed = {};
@@ -511,6 +528,16 @@ async function updateSettings(req, res) {
       }
       await setStcPayEnabled(b.stcpay_enabled, req.adminId);
       changed.stcpay_enabled = b.stcpay_enabled;
+    }
+
+    if (accounts) {
+      await setPaymentAccounts(accounts, req.adminId);
+      // The log only needs to tell one account from another.
+      const ends = (set) => ({
+        stc_number_ends: set.stc_number.slice(-4) || null,
+        bank_iban_ends: set.bank_iban.slice(-4) || null,
+      });
+      changed.payment_accounts = { main: ends(accounts.main), food: ends(accounts.food) };
     }
 
     // One audit row per setting touched, not one per request: resourceId is
@@ -533,6 +560,23 @@ async function updateSettings(req, res) {
   }
 }
 
+
+// GET /api/payment-options - which transfer methods checkout may name. Public,
+// so it carries no account details; those come with an actual order.
+async function publicPaymentOptions(req, res) {
+  try {
+    const offered = async (service) => {
+      const { stcPay, bankTransfer } = await transferOptions(service);
+      return { stcPay: !!stcPay, bankTransfer: !!bankTransfer };
+    };
+    return res.json({
+      ride: await offered('ride'), food: await offered('food'), shop: await offered('shop'),
+    });
+  } catch (err) {
+    console.error('publicPaymentOptions error:', err);
+    return res.status(500).json({ error: 'Unexpected server error' });
+  }
+}
 
 // --- Login activity ---------------------------------------------------
 async function listLoginEvents(req, res) {
@@ -837,6 +881,7 @@ module.exports = {
   reactivateAdmin,
   getSettings,
   updateSettings,
+  publicPaymentOptions,
   listLoginEvents,
   loginEventSummary,
   listAllUsers,

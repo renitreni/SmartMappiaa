@@ -159,6 +159,7 @@ if (config.tap.secretKey) {
   app.use('/api/payments', cardsClosed);
   app.use('/api/payment-methods', cardsClosed);
 }
+app.get('/api/payment-options', require('./controllers/adminAdminsController').publicPaymentOptions);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/route', routeRoutes);
 app.use('/api/food', foodRoutes);

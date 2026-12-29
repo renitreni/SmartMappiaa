@@ -4,11 +4,12 @@
 // Readable by any admin, writable only by a super admin (the backend
 // enforces both; the tab itself is hidden for a plain admin).
 //
-// Two settings:
+// Three settings:
 //   * the maximum distance, which replaced DELIVERY_MAX_RADIUS_KM - that
 //     lived only in the .env on the server, applied to food and shop but not
 //     to rides, and could not be seen from anywhere in the portal.
 //   * whether STC Pay manual transfer is offered at checkout (0044).
+//   * the accounts customers transfer to (PaymentAccountsCard).
 //
 // They save independently. The backend PATCH treats an absent field as
 // "unchanged", so turning STC Pay off cannot disturb the distance limit.
@@ -18,6 +19,7 @@ import { Ruler, Save, Smartphone } from 'lucide-react';
 import { api } from '../lib/api';
 import { notifySuccess } from '../lib/notify';
 import { Card, Field, Spinner, inputClass, btnPrimary } from '../components/ui';
+import PaymentAccountsCard from './PaymentAccountsCard';
 
 export default function SettingsView() {
   const [loading, setLoading] = useState(true);
@@ -29,6 +31,7 @@ export default function SettingsView() {
   const [km, setKm] = useState('');
   const [stcPay, setStcPay] = useState(true);
   const [stcBusy, setStcBusy] = useState(false);
+  const [accounts, setAccounts] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -37,6 +40,7 @@ export default function SettingsView() {
         const value = res.max_distance_km;
         setNoLimit(value == null);
         setKm(value == null ? '' : String(value));
+        setAccounts(res.payment_accounts || null);
         setStcPay(res.stcpay_enabled !== false);
       } catch {
         /* surfaced by the api client */
@@ -199,6 +203,8 @@ export default function SettingsView() {
         </p>
       </div>
     </Card>
+
+    <PaymentAccountsCard initial={accounts} />
     </div>
   );
 }

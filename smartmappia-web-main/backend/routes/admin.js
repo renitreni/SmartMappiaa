@@ -27,6 +27,9 @@ const supers = require('../controllers/adminAdminsController');
 const HOURS_BODY = {
   hours: { type: 'array', itemType: 'object', maxItems: 50, required: true },
 };
+const driverPay = require('../controllers/driverPayController');
+const { METHODS: PAYOUT_METHODS } = require('../lib/driverPay');
+
 const ACCEPTING_BODY = { accepting_orders: { type: 'boolean', required: true } };
 
 // Every admin route requires an authenticated admin (Supabase JWT, role admin).
@@ -46,6 +49,19 @@ router.post('/bookings/:bookingCode/assign-driver', assignDriver);
 // Driver approval (verification)
 router.get('/drivers', listDrivers);
 router.post('/drivers/:driverId/approval', setDriverApproval);
+
+// Driver pay: what each driver is owed, and payouts already sent.
+router.get('/drivers/balances', driverPay.listBalances);
+router.get('/drivers/:driverId/earnings', driverPay.getDriverEarnings);
+router.post(
+  '/drivers/:driverId/payouts',
+  validateBody({
+    amount: { type: 'number', required: true, min: 0, max: 1000000 },
+    method: { type: 'string', required: true, enum: PAYOUT_METHODS },
+    reference: { type: 'string', maxLength: 120, nullable: true },
+  }),
+  driverPay.createPayout
+);
 
 // Driver cash settlement (pick & drop cash rides)
 router.get('/drivers/cash', listDriverCash);
@@ -108,13 +124,14 @@ router.post('/admins/:id/deactivate', supers.deactivateAdmin);
 router.post('/admins/:id/reactivate', supers.reactivateAdmin);
 
 // Readable by any admin (knowing the distance limit is not privileged),
-// writable by any admin.
+// writable by any admin, except payment_accounts: super admin only.
 router.get('/settings', supers.getSettings);
 router.patch(
   '/settings',
   validateBody({
     max_distance_km: { type: 'number', min: 0.1, max: 100000, nullable: true },
     stcpay_enabled: { type: 'boolean' },
+    payment_accounts: { type: 'object', maxLength: 2000 },
   }),
   supers.updateSettings
 );
