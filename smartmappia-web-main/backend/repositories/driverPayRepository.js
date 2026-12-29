@@ -43,34 +43,92 @@ async function totals(client = database, driverId = null) {
   return byDriver;
 }
 
-async function jobs(driverId, limit) {
-  const values = [driverId, limit];
-  const delivery = (kind, source) => database.query(
-    `SELECT o.order_code AS code,m.name AS title,coalesce(o.delivered_at,o.created_at) AS done_at,
-            o.driver_fee AS earned,o.payment_method,o.total AS customer_paid
-       FROM ${source} AND d.driver_id=$1 ORDER BY done_at DESC LIMIT $2`, values,
-  ).then(({ rows }) => rows.map((row) => ({ ...row, kind })));
-  const rides = database.query(
-    `SELECT b.booking_code AS code,b.trip_type AS title,l.created_at AS done_at,l.driver_net AS earned,
-            b.payment_method,coalesce(b.total_amount,b.fare_amount) AS customer_paid
-       FROM ${RIDES} AND l.driver_id=$1 ORDER BY done_at DESC LIMIT $2`, values,
-  ).then(({ rows }) => rows.map((row) => ({ ...row, kind: 'ride' })));
-  return (await Promise.all([rides, delivery('food', FOOD), delivery('shop', SHOP)])).flat();
-}
+// Every finished job of one driver, whatever the service.
+const delivered = (kind, source) => `SELECT '${kind}' AS kind,o.order_code AS code,m.name AS title,
+    coalesce(o.delivered_at,o.created_at) AS done_at,o.driver_fee AS earned,
+    CAST(o.payment_method AS text) AS payment_method,o.total AS customer_paid
+  FROM ${source} AND d.driver_id=$1`;
+const JOBS = `(SELECT 'ride' AS kind,b.booking_code AS code,CAST(b.trip_type AS text) AS title,
+    l.created_at AS done_at,l.driver_net AS earned,
+    CAST(b.payment_method AS text) AS payment_method,coalesce(b.total_amount,b.fare_amount) AS customer_paid
+  FROM ${RIDES} AND l.driver_id=$1
+  UNION ALL ${delivered('food', FOOD)} UNION ALL ${delivered('shop', SHOP)}) t`;
 
-async function payouts(driverId, limit) {
+// Payouts, and cash the driver handed over. Cash that was deducted from a
+// payout ($2 is its note) is part of that payout, not a payment of its own.
+const RECORDED_BY = '(SELECT p.full_name FROM public.profiles p WHERE p.id=r.created_by) AS recorded_by';
+const PAYMENTS = `(SELECT r.id,'payout' AS type,r.amount,r.cash_offset,CAST(r.method AS text) AS method,
+    r.reference,r.created_at,${RECORDED_BY}
+  FROM public.driver_payouts r WHERE r.driver_id=$1
+  UNION ALL SELECT r.id,'cash_returned' AS type,r.amount,0 AS cash_offset,'cash' AS method,
+    r.note AS reference,r.created_at,${RECORDED_BY}
+  FROM public.driver_cash_ledger r
+  WHERE r.driver_id=$1 AND r.type='settlement' AND (r.note IS NULL OR r.note<>$2)) t`;
+
+// How many jobs of each kind, and what they earned.
+async function jobTotals(driverId) {
   const { rows } = await database.query(
-    `SELECT id,amount,cash_offset,method,reference,created_at FROM public.driver_payouts
-      WHERE driver_id=$1 ORDER BY created_at DESC LIMIT $2`, [driverId, limit]);
+    `SELECT kind,count(*) AS total,sum(earned) AS earned FROM ${JOBS} GROUP BY kind`, [driverId]);
   return rows;
 }
 
-async function settlements(driverId, exceptNote, limit) {
+async function countPayments(driverId, offsetNote) {
   const { rows } = await database.query(
-    `SELECT id,amount,note,created_at FROM public.driver_cash_ledger
-      WHERE driver_id=$1 AND type='settlement' AND (note IS NULL OR note<>$2)
-      ORDER BY created_at DESC LIMIT $3`, [driverId, exceptNote, limit]);
+    `SELECT count(*) AS total FROM ${PAYMENTS}`, [driverId, offsetNote]);
+  return Number(rows[0].total);
+}
+
+async function jobs(driverId, kind, { limit, offset }) {
+  const values = [driverId, limit, offset];
+  if (kind) values.push(kind);
+  const { rows } = await database.query(
+    `SELECT * FROM ${JOBS}${kind ? ' WHERE kind=$4' : ''}
+      ORDER BY done_at DESC,code DESC LIMIT $2 OFFSET $3`, values);
   return rows;
+}
+
+async function payments(driverId, offsetNote, { limit, offset }) {
+  const { rows } = await database.query(
+    `SELECT * FROM ${PAYMENTS} ORDER BY created_at DESC,id DESC LIMIT $3 OFFSET $4`,
+    [driverId, offsetNote, limit, offset]);
+  return rows;
+}
+
+// One finished job of this driver. The same filters as the list, so a job that
+// is not in the driver's list cannot be opened either.
+async function jobDetails(driverId, kind, code) {
+  const values = [driverId, code];
+  const charged = (match) => `(SELECT sum(c.amount) FROM public.driver_cash_ledger c
+    WHERE c.driver_id=$1 AND c.type='charge' AND ${match}) AS cash_to_hand_over`;
+  if (kind === 'ride') {
+    const { rows } = await database.query(
+      `SELECT b.booking_code AS code,b.trip_type AS title,l.created_at AS done_at,l.driver_net AS earned,
+              b.payment_method,coalesce(b.total_amount,b.fare_amount) AS customer_paid,b.distance_km,
+              b.pickup_datetime,b.airport_terminal,
+              coalesce(b.passenger_name,(SELECT p.full_name FROM public.profiles p WHERE p.id=b.user_id)) AS customer_name,
+              b.pickup_address,b.pickup_street,b.pickup_building,
+              b.dropoff_address,b.dropoff_street,b.dropoff_building,
+              ${charged('c.booking_id=b.id')}
+         FROM ${RIDES} AND l.driver_id=$1 AND b.booking_code=$2 LIMIT 1`, values);
+    return rows[0] ? { ...rows[0], items: [] } : null;
+  }
+  const [source, itemTable, option] = kind === 'food'
+    ? [FOOD, 'order_items', 'size_snapshot'] : [SHOP, 'shop_order_items', 'variant_label_snapshot'];
+  const { rows } = await database.query(
+    `SELECT o.id AS order_id,o.order_code AS code,m.name AS title,coalesce(o.delivered_at,o.created_at) AS done_at,
+            o.driver_fee AS earned,o.payment_method,o.total AS customer_paid,o.distance_km,
+            o.accepted_at,d.picked_up_at,d.pickup_photo_path,d.delivery_photo_path,
+            (SELECT p.full_name FROM public.profiles p WHERE p.id=o.customer_id) AS customer_name,
+            m.address AS pickup_address,m.street AS pickup_street,m.building_number AS pickup_building,
+            o.delivery_address AS dropoff_address,o.delivery_street AS dropoff_street,
+            o.delivery_building AS dropoff_building,
+            ${charged("c.note='Cash collected on ' || o.order_code")}
+       FROM ${source} AND d.driver_id=$1 AND o.order_code=$2 LIMIT 1`, values);
+  if (!rows[0]) return null;
+  const items = await database.query(
+    `SELECT name_snapshot AS name,${option} AS option,quantity FROM public.${itemTable}
+      WHERE order_id=$1 ORDER BY created_at`, [rows[0].order_id]);
+  return { ...rows[0], items: items.rows };
 }
 
 async function driversWithCash() {
@@ -99,5 +157,5 @@ async function reduceCashOwed(client, { driverId, amount, after, note, adminId }
 }
 
 module.exports = {
-  totals, jobs, payouts, settlements, driversWithCash, lockDriver, insertPayout, reduceCashOwed,
+  totals, jobTotals, jobs, countPayments, payments, jobDetails, driversWithCash, lockDriver, insertPayout, reduceCashOwed,
 };

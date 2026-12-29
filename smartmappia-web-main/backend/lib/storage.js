@@ -48,6 +48,23 @@ async function createProofDownloadUrl(path) {
   return downloadUrl(config.proofs.bucket, path, config.proofs.downloadUrlTtlSeconds);
 }
 
+// The rider's pickup and handover photos, as links that expire. A photo that
+// cannot be signed is left out: the rest of the record is still useful.
+async function deliveryPhotoUrls(delivery) {
+  const sign = async (path) => {
+    if (!path) return null;
+    try {
+      return await createProofDownloadUrl(path);
+    } catch (err) {
+      console.error('deliveryPhotoUrls error:', err);
+      return null;
+    }
+  };
+  const [pickup, dropoff] = await Promise.all([
+    sign(delivery?.pickup_photo_path), sign(delivery?.delivery_photo_path)]);
+  return { pickup, delivery: dropoff };
+}
+
 // --- Driver verification documents (same pattern, PRIVATE `driver-docs` bucket) ---
 
 // Build a unique, non-guessable object path for a driver's document.
@@ -169,6 +186,7 @@ module.exports = {
   buildProofPath,
   createProofUploadUrl,
   createProofDownloadUrl,
+  deliveryPhotoUrls,
   buildAvatarPath,
   createAvatarUploadUrl,
   avatarPublicUrl,

@@ -25,13 +25,27 @@ async function create(input) {
   return result.rows[0];
 }
 
-async function listForUser(userId, limit = 50) {
-  const result = await database.query(
-    `SELECT booking_code, trip_type, airport_terminal, pickup_address, dropoff_address,
+const HISTORY = `booking_code, trip_type, airport_terminal, pickup_address, dropoff_address,
             pickup_street, pickup_building, dropoff_street, dropoff_building,
             pickup_datetime, fare_amount, vat_amount, vat_rate, total_amount, currency,
-            payment_status, payment_method, booking_status, driver_ride_status, created_at
+            payment_status, payment_method, booking_status, driver_ride_status, created_at`;
+
+async function listForUser(userId, limit = 50) {
+  const result = await database.query(
+    `SELECT ${HISTORY}
        FROM public.bookings WHERE user_id=$1 ORDER BY created_at DESC LIMIT $2`, [userId, limit],
+  );
+  return result.rows;
+}
+
+// The user's own bookings among these codes, with what the trip pop-up shows.
+async function listByCode(userId, codes) {
+  if (codes.length === 0) return [];
+  const result = await database.query(
+    `SELECT ${HISTORY}, distance_km, distance_surcharge,
+            (SELECT p.full_name FROM public.profiles p WHERE p.id=bookings.assigned_driver_id) AS driver_name
+       FROM public.bookings
+      WHERE user_id=$1 AND booking_code IN (${codes.map((_, i) => `$${i + 2}`).join(',')})`, [userId, ...codes],
   );
   return result.rows;
 }
@@ -90,4 +104,4 @@ async function updateContact({ booking, userId, isAdmin, statuses, patch }) {
   return result.rows[0] || null;
 }
 
-module.exports = { create, listForUser, byCode, cancellationDetails, cancel, contactDetails, updateContact };
+module.exports = { create, listForUser, listByCode, byCode, cancellationDetails, cancel, contactDetails, updateContact };

@@ -36,7 +36,7 @@ const { logFoodEvent } = require('../../lib/foodEvents');
 const { logAudit } = require('../../lib/audit');
 const { logNotification, notifyAdmins } = require('../../lib/notifications');
 const { pushFoodOrderStatus, pushMerchantFeed, pingFoodAdmin } = require('../../lib/realtime');
-const { buildProofPath, createProofUploadUrl } = require('../../lib/storage');
+const { buildProofPath, createProofUploadUrl, deliveryPhotoUrls } = require('../../lib/storage');
 
 // Payment statuses from which the customer may still (re)submit payment.
 const PAYABLE_STATUSES = ['awaiting', 'failed'];
@@ -436,6 +436,22 @@ async function getOrder(req, res) {
   }
 }
 
+// GET /api/food/orders/:code/photos -> the rider's pickup and handover photos.
+// Kept out of getOrder, which the tracking page polls.
+async function getOrderPhotos(req, res) {
+  try {
+    const order = await loadOrder(req.params.code);
+    if (!assertOwner(req, res, order)) return undefined;
+    if (order.status !== 'delivered') return res.json({ pickup: null, delivery: null });
+    const { rows } = await database.query(
+      'SELECT pickup_photo_path,delivery_photo_path FROM public.deliveries WHERE order_id=$1 LIMIT 1', [order.id]);
+    return res.json(await deliveryPhotoUrls(rows[0]));
+  } catch (err) {
+    console.error('getOrderPhotos error:', err);
+    return res.status(500).json({ error: 'Could not load the photos' });
+  }
+}
+
 // --- Payment: STC Pay (manual, live path) ------------------------------
 async function getPaymentInfo(req, res) {
   try {
@@ -753,6 +769,7 @@ module.exports = {
   checkout,
   listOrders,
   getOrder,
+  getOrderPhotos,
   getPaymentInfo,
   createPayUploadUrl,
   recordPayment,

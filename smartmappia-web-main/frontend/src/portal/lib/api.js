@@ -276,7 +276,10 @@ export const api = {
   adminLoginSummary: (days = 30) => request(`/api/admin/login-events/summary?days=${days}`),
 
   adminDriverBalances: () => request('/api/admin/drivers/balances'),
-  adminDriverEarnings: (driverId) => request(`/api/admin/drivers/${driverId}/earnings`),
+  adminDriverEarnings: (driverId, view) =>
+    request(`/api/admin/drivers/${driverId}/earnings?${new URLSearchParams(view)}`, { silent: true }),
+  adminDriverJob: (driverId, kind, code) =>
+    request(`/api/admin/drivers/${driverId}/earnings/${kind}/${code}`, { silent: true }),
   adminDriverPayout: (driverId, body) =>
     request(`/api/admin/drivers/${driverId}/payouts`, { method: 'POST', body }),
   adminDriverCash: () => request('/api/admin/drivers/cash'),
@@ -289,7 +292,8 @@ export const api = {
     return request(`/api/driver/available${q}`, { silent: true }); // polled feed
   },
   driverRides: () => request('/api/driver/rides', { silent: true }), // polled feed
-  driverEarnings: () => request('/api/driver/earnings'),
+  driverEarnings: (view) => request(`/api/driver/earnings?${new URLSearchParams(view)}`, { silent: true }), // { list, kind, page }
+  driverJob: (kind, code) => request(`/api/driver/earnings/${kind}/${code}`, { silent: true }),
   driverCash: () => request('/api/driver/cash', { silent: true }), // what the driver owes us
   driverAccept: (code) => request(`/api/driver/rides/${code}/accept`, { method: 'POST' }),
   // coords: the driver's current {lat,lng} — required server-side to confirm
@@ -330,8 +334,12 @@ export const api = {
   // minimum + 15 km radius; a 422 carries failure_reason for the UI.
   foodCheckout: (body, idempotencyKey) =>
     cartRequest('/api/food/orders', { method: 'POST', body, headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}, silent: true }),
+  // Food orders and rides in one list, a page at a time.
+  transactions: ({ service, status, page }) =>
+    request(`/api/transactions?${new URLSearchParams({ service, status, page })}`, { silent: true }),
   foodOrders: ({ silent } = {}) => request('/api/food/orders', { silent: !!silent }),
   foodOrder: (code) => request(`/api/food/orders/${code}`, { silent: true }), // polled on tracking
+  foodOrderPhotos: (code) => request(`/api/food/orders/${code}/photos`, { silent: true }),
   foodOrderContact: (code, contact_phone) =>
     request(`/api/food/orders/${code}/contact`, { method: 'PATCH', body: { contact_phone } }),
   foodPaymentInfo: (code) => request(`/api/food/orders/${code}/pay`),

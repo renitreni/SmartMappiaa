@@ -23,6 +23,7 @@ const {
   checkout,
   listOrders,
   getOrder,
+  getOrderPhotos,
   getPaymentInfo,
   createPayUploadUrl,
   recordPayment,
@@ -84,6 +85,7 @@ router.post(
 // --- Tracking + history ---
 router.get('/orders', requireAuth, listOrders);
 router.get('/orders/:code', requireAuth, getOrder);
+router.get('/orders/:code/photos', requireAuth, getOrderPhotos);
 // Contact number stays editable while the order is in progress.
 router.patch(
   '/orders/:code/contact',
