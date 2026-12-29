@@ -38,6 +38,7 @@ import {
 
 } from 'lucide-react';
 
+import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 
 import { useAuth } from '../lib/AuthProvider';
@@ -1360,6 +1361,10 @@ export default function DriverPage() {
             {geoError ? ` (${geoError})` : ''}
           </div>
         )}
+
+        <Link to="/driver/earnings" className="mb-4 flex items-center justify-between rounded-2xl border border-brand-border bg-white p-3.5 text-sm font-bold text-brand-dark hover:border-brand-orange">
+          My earnings and payments <span aria-hidden="true">→</span>
+        </Link>
 
         {/* Cash owed to Smart Mappia from cash pick & drop rides. */}
         {cash && cash.cashOwed > 0 && (

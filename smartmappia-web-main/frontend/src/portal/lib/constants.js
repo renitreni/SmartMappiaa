@@ -325,7 +325,7 @@ export const FOOD_TRACK_STEPS = [
 ];
 
 export const FOOD_PAYMENT_METHODS = {
-  stcpay: 'STC Pay',
+  stcpay: 'STC Pay / bank transfer',
   tap: 'Card',
   cash: 'Cash on delivery',
 };
@@ -387,7 +387,7 @@ export function trackStepIndex(steps, orderStatus, deliveryStatus) {
 }
 
 export const SHOP_PAYMENT_METHODS = {
-  stcpay: 'STC Pay',
+  stcpay: 'STC Pay / bank transfer',
   tap: 'Card',
   cash: 'Cash on delivery',
 };

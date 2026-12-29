@@ -151,6 +151,7 @@ export const api = {
   // Contact number stays editable while the trip is active (even in progress).
   updateBookingContact: (code, body) => request(`/api/bookings/${code}/contact`, { method: 'PATCH', body }),
   paymentConfig: () => request('/api/payments/config', { silent: true }),
+  paymentOptions: () => request('/api/payment-options', { silent: true }),
   paymentInstructions: (code) => request(`/api/bookings/${code}/payment-instructions`),
   proofSignedUrl: (code, body) => request(`/api/bookings/${code}/payment-proof/signed-url`, { method: 'POST', body }),
   recordProof: (code, body) => request(`/api/bookings/${code}/payment-proof`, { method: 'POST', body }),
@@ -274,6 +275,10 @@ export const api = {
   },
   adminLoginSummary: (days = 30) => request(`/api/admin/login-events/summary?days=${days}`),
 
+  adminDriverBalances: () => request('/api/admin/drivers/balances'),
+  adminDriverEarnings: (driverId) => request(`/api/admin/drivers/${driverId}/earnings`),
+  adminDriverPayout: (driverId, body) =>
+    request(`/api/admin/drivers/${driverId}/payouts`, { method: 'POST', body }),
   adminDriverCash: () => request('/api/admin/drivers/cash'),
   adminSettleDriverCash: (driverId, body) =>
     request(`/api/admin/drivers/${driverId}/settle-cash`, { method: 'POST', body }),
@@ -284,6 +289,7 @@ export const api = {
     return request(`/api/driver/available${q}`, { silent: true }); // polled feed
   },
   driverRides: () => request('/api/driver/rides', { silent: true }), // polled feed
+  driverEarnings: () => request('/api/driver/earnings'),
   driverCash: () => request('/api/driver/cash', { silent: true }), // what the driver owes us
   driverAccept: (code) => request(`/api/driver/rides/${code}/accept`, { method: 'POST' }),
   // coords: the driver's current {lat,lng} — required server-side to confirm

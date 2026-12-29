@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut, UserCircle, History, ChevronDown, CreditCard, Moon, Sun } from 'lucide-react';
+import { ArrowLeft, LogOut, UserCircle, History, ChevronDown, CreditCard, Moon, Sun, Wallet } from 'lucide-react';
 import { TONE_CLASSES, isWorkOnlyRole } from '../lib/constants';
 import { useAuth } from '../lib/AuthProvider';
 import NotificationBell from './NotificationBell';
@@ -23,7 +23,7 @@ function initialsOf(name, email) {
 // Avatar (or initials) + name with a dropdown: My Profile / Order History /
 // Payment methods / Logout. Replaces the old raw-email + logout icon.
 export function UserMenu() {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, role, signOut } = useAuth();
   const { isDark, setPref } = useTheme();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -75,6 +75,11 @@ export function UserMenu() {
           <button type="button" onClick={() => go('/profile')} className={itemClass}>
             <UserCircle className="w-4 h-4 text-brand-orange-deep" /> My Profile
           </button>
+          {role === 'driver' && (
+            <button type="button" onClick={() => go('/driver/earnings')} className={itemClass}>
+              <Wallet className="w-4 h-4 text-brand-orange-deep" /> My earnings
+            </button>
+          )}
           <button type="button" onClick={() => go('/transactions')} className={itemClass}>
             <History className="w-4 h-4 text-brand-orange-deep" /> Order History
           </button>

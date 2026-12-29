@@ -18,6 +18,7 @@ import BookPage from './portal/user/BookPage.jsx'
 import PayPage from './portal/user/PayPage.jsx'
 import TrackPage from './portal/user/TrackPage.jsx'
 import DriverPage from './portal/driver/DriverPage.jsx'
+import EarningsPage from './portal/driver/EarningsPage.jsx'
 import MerchantPortal from './portal/merchant/MerchantPortal.jsx'
 import AdminPage from './portal/admin/AdminPage.jsx'
 import AdminDemoPage from './portal/admin/AdminDemoPage.jsx'
@@ -117,6 +118,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="/track/:code" element={<TrackPage />} />
 
             <Route path="/driver" element={<RequireAuth role="driver"><DriverPage /></RequireAuth>} />
+            <Route path="/driver/earnings" element={<RequireAuth role="driver"><EarningsPage /></RequireAuth>} />
             {/* MerchantPortal resolves the owner's vertical server-side and
                 lazy-loads either the restaurant or the store dashboard. */}
             <Route path="/merchant" element={<RequireAuth role="merchant"><MerchantPortal /></RequireAuth>} />

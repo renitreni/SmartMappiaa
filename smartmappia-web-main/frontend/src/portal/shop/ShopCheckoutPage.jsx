@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Banknote, Smartphone, AlertTriangle, CreditCard } from 'lucide-react';
 import useCardAvailable from '../lib/useCardAvailable';
+import useTransferMethod from '../lib/useTransferMethod';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/AuthProvider';
 import { fmtSAR } from '../lib/constants';
@@ -49,7 +50,8 @@ export default function ShopCheckoutPage() {
   // Card is offered only when the gateway is live; the server re-checks on
   // create, because a picker is a suggestion and a stale tab is not evidence.
   const cardOn = useCardAvailable();
-  const payMethods = cardOn ? [...PAY_METHODS, CARD_METHOD] : PAY_METHODS;
+  const manualMethods = useTransferMethod(PAY_METHODS, 'shop');
+  const payMethods = cardOn ? [...manualMethods, CARD_METHOD] : manualMethods;
   const [params] = useSearchParams();
   const storeId = params.get('s') || '';
   const navigate = useNavigate();
