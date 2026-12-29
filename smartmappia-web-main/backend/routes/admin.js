@@ -53,6 +53,7 @@ router.post('/drivers/:driverId/approval', setDriverApproval);
 // Driver pay: what each driver is owed, and payouts already sent.
 router.get('/drivers/balances', driverPay.listBalances);
 router.get('/drivers/:driverId/earnings', driverPay.getDriverEarnings);
+router.get('/drivers/:driverId/earnings/:kind/:code', driverPay.getDriverJob);
 router.post(
   '/drivers/:driverId/payouts',
   validateBody({

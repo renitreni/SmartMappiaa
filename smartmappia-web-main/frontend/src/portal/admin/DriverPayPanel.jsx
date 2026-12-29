@@ -8,7 +8,7 @@ import { HandCoins } from 'lucide-react';
 import { api } from '../lib/api';
 import { fmtSAR } from '../lib/constants';
 import { notifySuccess } from '../lib/notify';
-import { Card, Field, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
+import { Card, Field, inputClass, btnPrimary, btnGhost } from '../components/ui';
 import DriverRecord from '../components/DriverRecord';
 
 function PayoutForm({ driver, onSaved }) {
@@ -24,9 +24,9 @@ function PayoutForm({ driver, onSaved }) {
     setBusy(true);
     setError('');
     try {
-      const record = await api.adminDriverPayout(driver.id, { amount: Number(amount), method, reference: reference.trim() || null });
+      await api.adminDriverPayout(driver.id, { amount: Number(amount), method, reference: reference.trim() || null });
       notifySuccess('Payout recorded.');
-      onSaved(record);
+      onSaved();
     } catch (err) {
       setError(err.message || 'Could not record the payout.');
       setBusy(false);
@@ -73,7 +73,7 @@ function CashForm({ driver, onSaved }) {
     try {
       await api.adminSettleDriverCash(driver.id, { amount: Number(amount) });
       notifySuccess('Cash received recorded.');
-      onSaved(await api.adminDriverEarnings(driver.id));
+      onSaved();
     } catch (err) {
       setError(err.message || 'Could not record the cash.');
       setBusy(false);
@@ -99,7 +99,7 @@ export default function DriverPayPanel({ onChange }) {
   const [drivers, setDrivers] = useState(null);
   const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState(null);
-  const [record, setRecord] = useState(null);
+  const [version, setVersion] = useState(0); // reloads the open record after a change
 
   const load = useCallback(() => api.adminDriverBalances()
     .then((res) => { setDrivers(res.drivers); setFailed(false); })
@@ -107,18 +107,10 @@ export default function DriverPayPanel({ onChange }) {
   useEffect(() => { load(); }, [load]);
 
   // Balances and the open record change together.
-  async function saved(next) {
-    setRecord(next);
+  async function saved() {
+    setVersion((n) => n + 1);
     await load();
     onChange?.();
-  }
-
-  async function toggle(id) {
-    setRecord(null);
-    if (openId === id) return setOpenId(null);
-    setOpenId(id);
-    try { setRecord(await api.adminDriverEarnings(id)); } catch { setOpenId(null); }
-    return undefined;
   }
 
   if (failed) return <Card className="p-4"><p role="alert" className="text-sm text-red-700">Could not load driver pay.</p></Card>;
@@ -145,12 +137,12 @@ export default function DriverPayPanel({ onChange }) {
                   {d.balance >= 0 ? `To pay ${fmtSAR(d.balance)}` : `Owes SmartMappia ${fmtSAR(-d.balance)}`}
                 </p>
               </div>
-              <button type="button" onClick={() => toggle(d.id)} aria-expanded={openId === d.id}
+              <button type="button" onClick={() => setOpenId(openId === d.id ? null : d.id)} aria-expanded={openId === d.id}
                 className={btnGhost + ' !py-2 !px-3.5 !text-xs shrink-0'}>
                 {openId === d.id ? 'Close' : 'View and pay'}
               </button>
             </div>
-            {openId === d.id && (record ? (
+            {openId === d.id && (
               <>
                 {d.owed > 0 && (
                   <PayoutForm key={`pay-${d.owed}-${d.cashOwed}`} driver={d} onSaved={saved} />
@@ -158,9 +150,11 @@ export default function DriverPayPanel({ onChange }) {
                 {d.cashOwed > 0 && (
                   <CashForm key={`cash-${d.owed}-${d.cashOwed}`} driver={d} onSaved={saved} />
                 )}
-                <DriverRecord record={record} />
+                <DriverRecord key={`record-${version}`}
+                  loadPage={(view) => api.adminDriverEarnings(d.id, view)}
+                  loadJob={(kind, code) => api.adminDriverJob(d.id, kind, code)} />
               </>
-            ) : <Spinner />)}
+            )}
           </div>
         ))}
       </div>

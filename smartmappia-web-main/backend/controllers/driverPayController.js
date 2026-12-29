@@ -1,8 +1,10 @@
 // ---------------------------------------------------------------------
 // Driver pay records
-//   - getMyEarnings     : GET  /api/driver/earnings
+//   - getMyEarnings     : GET  /api/driver/earnings?list=jobs|payments&kind=ride|food|shop&page=1
+//   - getMyJob          : GET  /api/driver/earnings/:kind/:code
 //   - listBalances      : GET  /api/admin/drivers/balances
 //   - getDriverEarnings : GET  /api/admin/drivers/:driverId/earnings
+//   - getDriverJob      : GET  /api/admin/drivers/:driverId/earnings/:kind/:code
 //   - createPayout      : POST /api/admin/drivers/:driverId/payouts
 // ---------------------------------------------------------------------
 const driverPay = require('../lib/driverPay');
@@ -18,20 +20,31 @@ const guarded = (name, message, handler) => async (req, res) => {
   }
 };
 
-async function sendRecord(res, driverId, status = 200) {
+async function sendRecord(res, driverId, query) {
   const cash = await adminRepository.cashProfile(driverId);
   if (!cash) return res.status(404).json({ error: 'Driver not found' });
-  return res.status(status).json(await driverPay.driverRecord(driverId, cash.cash_owed));
+  return res.json(await driverPay.driverRecord(driverId, cash.cash_owed, query));
 }
 
 const getMyEarnings = guarded('getMyEarnings', 'Could not load your earnings',
-  (req, res) => sendRecord(res, req.driverId));
+  (req, res) => sendRecord(res, req.driverId, req.query));
+
+async function sendJob(res, driverId, { kind, code }) {
+  const job = await driverPay.jobDetails(driverId, kind, code);
+  return job ? res.json(job) : res.status(404).json({ error: 'Job not found' });
+}
+
+const getMyJob = guarded('getMyJob', 'Could not load this job',
+  (req, res) => sendJob(res, req.driverId, req.params));
+
+const getDriverJob = guarded('getDriverJob', 'Could not load this job',
+  (req, res) => sendJob(res, req.params.driverId, req.params));
 
 const listBalances = guarded('listDriverBalances', 'Could not load the driver balances',
   async (req, res) => res.json({ drivers: await driverPay.listDriverBalances() }));
 
 const getDriverEarnings = guarded('getDriverEarnings', 'Could not load this driver',
-  (req, res) => sendRecord(res, req.params.driverId));
+  (req, res) => sendRecord(res, req.params.driverId, req.query));
 
 const createPayout = guarded('createPayout', 'Could not record the payout', async (req, res) => {
   const { driverId } = req.params;
@@ -47,7 +60,10 @@ const createPayout = guarded('createPayout', 'Could not record the payout', asyn
     resourceId: driverId,
     meta: { amount, cash_offset: result.offset, method },
   });
-  return sendRecord(res, driverId, 201);
+  const cash = await adminRepository.cashProfile(driverId);
+  return res.status(201).json({ summary: await driverPay.driverSummary(driverId, cash.cash_owed) });
 });
 
-module.exports = { getMyEarnings, listBalances, getDriverEarnings, createPayout };
+module.exports = {
+  getMyEarnings, getMyJob, listBalances, getDriverEarnings, getDriverJob, createPayout,
+};

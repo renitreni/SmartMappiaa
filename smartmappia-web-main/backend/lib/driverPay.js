@@ -10,10 +10,12 @@
 const database = require('./database/pool');
 const repository = require('../repositories/driverPayRepository');
 const { round2 } = require('./money');
+const { paging } = require('./paging');
+const { deliveryPhotoUrls } = require('./storage');
 
 const OFFSET_NOTE = 'Deducted from payout';
 const METHODS = ['bank_transfer', 'stcpay', 'cash'];
-const LIST_LIMIT = 100;
+const JOB_KINDS = ['ride', 'food', 'shop'];
 
 function summarize(totals, cash) {
   const t = totals || { prepaid: 0, kept: 0, paid: 0, offset: 0 };
@@ -29,17 +31,39 @@ function summarize(totals, cash) {
   };
 }
 
-async function driverRecord(driverId, cashOwed) {
-  const [totals, jobs, payouts, settlements] = await Promise.all([
-    repository.totals(database, driverId),
-    repository.jobs(driverId, LIST_LIMIT),
-    repository.payouts(driverId, LIST_LIMIT),
-    repository.settlements(driverId, OFFSET_NOTE, LIST_LIMIT),
+async function driverSummary(driverId, cashOwed) {
+  const totals = await repository.totals(database, driverId);
+  return summarize(totals.get(driverId), cashOwed);
+}
+
+// The totals, and one page of the driver's jobs or payments, newest first.
+// `kind` keeps only ride, food or shop jobs. Payments cover all kinds at once.
+async function driverRecord(driverId, cashOwed, { list = 'jobs', page = 1, kind } = {}) {
+  const payments = list === 'payments';
+  const only = JOB_KINDS.includes(kind) ? kind : null;
+  const jobTotals = payments ? [] : (await repository.jobTotals(driverId)).map((row) => ({
+    kind: row.kind, total: Number(row.total), earned: round2(Number(row.earned)),
+  }));
+  const total = payments
+    ? await repository.countPayments(driverId, OFFSET_NOTE)
+    : jobTotals.reduce((sum, row) => sum + (!only || row.kind === only ? row.total : 0), 0);
+  const { pagination, ...range } = paging(page, total);
+  const [summary, rows] = await Promise.all([
+    driverSummary(driverId, cashOwed),
+    payments ? repository.payments(driverId, OFFSET_NOTE, range) : repository.jobs(driverId, only, range),
   ]);
-  const newest = (a, b) => new Date(b.date) - new Date(a.date);
-  return {
-    summary: summarize(totals.get(driverId), cashOwed),
-    jobs: jobs.map((job) => ({
+  const items = payments
+    ? rows.map((p) => ({
+      id: p.id,
+      type: p.type,
+      date: p.created_at,
+      amount: round2(Number(p.amount)),
+      cashOffset: round2(Number(p.cash_offset)),
+      method: p.method,
+      reference: p.reference,
+      recordedBy: p.recorded_by,
+    }))
+    : rows.map((job) => ({
       code: job.code,
       kind: job.kind,
       title: job.title,
@@ -47,17 +71,41 @@ async function driverRecord(driverId, cashOwed) {
       earned: round2(Number(job.earned)),
       customerPaid: round2(Number(job.customer_paid)),
       cash: job.payment_method === 'cash',
-    })).sort(newest).slice(0, LIST_LIMIT),
-    payments: [
-      ...payouts.map((p) => ({
-        id: p.id, type: 'payout', date: p.created_at, amount: round2(Number(p.amount)),
-        cashOffset: round2(Number(p.cash_offset)), method: p.method, reference: p.reference,
-      })),
-      ...settlements.map((s) => ({
-        id: s.id, type: 'cash_returned', date: s.created_at, amount: round2(Number(s.amount)),
-        cashOffset: 0, method: 'cash', reference: s.note,
-      })),
-    ].sort(newest),
+    }));
+  return { summary, list: payments ? 'payments' : 'jobs', kind: only, jobTotals, items, pagination };
+}
+
+// One finished job, or null. Every field is named here on purpose: the
+// customer's phone number and the store's prices never reach the driver.
+async function jobDetails(driverId, kind, code) {
+  if (!JOB_KINDS.includes(kind)) return null;
+  const job = await repository.jobDetails(driverId, kind, code);
+  if (!job) return null;
+  const place = (side) => ({
+    address: job[`${side}_address`] || null,
+    street: job[`${side}_street`] || null,
+    building: job[`${side}_building`] || null,
+  });
+  const cash = job.payment_method === 'cash';
+  return {
+    code: job.code,
+    kind,
+    title: job.title,
+    customerName: job.customer_name || null,
+    pickup: { ...place('pickup'), terminal: job.airport_terminal || null },
+    dropoff: place('dropoff'),
+    distanceKm: job.distance_km == null ? null : Number(job.distance_km),
+    scheduledAt: job.pickup_datetime || null,
+    acceptedAt: job.accepted_at || null,
+    pickedUpAt: job.picked_up_at || null,
+    doneAt: job.done_at,
+    paymentMethod: job.payment_method,
+    cash,
+    customerPaid: round2(Number(job.customer_paid)),
+    earned: round2(Number(job.earned)),
+    cashToHandOver: cash ? round2(Number(job.cash_to_hand_over) || 0) : null,
+    items: job.items.map((i) => ({ name: i.name, option: i.option || null, quantity: Number(i.quantity) })),
+    photos: kind === 'ride' ? null : await deliveryPhotoUrls(job),
   };
 }
 
@@ -104,4 +152,6 @@ async function recordPayout({ driverId, amount, method, reference = null, adminI
   });
 }
 
-module.exports = { METHODS, OFFSET_NOTE, summarize, driverRecord, listDriverBalances, recordPayout };
+module.exports = {
+  METHODS, OFFSET_NOTE, summarize, driverSummary, driverRecord, jobDetails, listDriverBalances, recordPayout,
+};
