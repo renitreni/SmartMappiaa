@@ -736,6 +736,8 @@ export const api = {
   },
   adminUpdateUserRole: (id, role) =>
     request(`/api/admin/users/${id}/role`, { method: 'PATCH', body: { role } }),
+  adminSetReceiptAlerts: (id, email) =>
+    request(`/api/admin/users/${id}/receipt-alerts`, { method: 'PATCH', body: { email } }),
   adminDeactivateUser: (id) =>
     request(`/api/admin/users/${id}/deactivate`, { method: 'POST' }),
   adminReactivateUser: (id) =>

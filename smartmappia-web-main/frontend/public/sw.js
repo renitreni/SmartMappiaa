@@ -39,7 +39,7 @@ self.addEventListener('push', (event) => {
         const visible = windows.filter((client) => client.visibilityState === 'visible');
         if (visible.length > 0) {
           visible.forEach((client) =>
-            client.postMessage({ type: 'SMART_MAPPIA_NOTIFICATION', payload: data })
+            client.postMessage({ type: 'SMARTMAPPIA_NOTIFICATION', payload: data })
           );
           return undefined;
         }
