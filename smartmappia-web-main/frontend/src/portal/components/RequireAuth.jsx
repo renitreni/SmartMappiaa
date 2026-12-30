@@ -33,7 +33,7 @@ function ProfileSyncError({ message, onRetry }) {
 }
 
 export default function RequireAuth({ role, redirectWrongRole = false, children }) {
-  const { loading, session, role: userRole, profileLoading, profileError, refreshProfile } = useAuth();
+  const { loading, session, profile, role: userRole, profileLoading, profileError, refreshProfile } = useAuth();
   const { previewRole } = useViewMode();
   const location = useLocation();
 
@@ -45,7 +45,9 @@ export default function RequireAuth({ role, redirectWrongRole = false, children 
 
   // Role-specific routes need the synced profile.
   if (role) {
-    if (profileLoading) return <FullScreenSpinner />;
+    // Only while there is nothing to show yet. Swapping the page out during a
+    // background refresh would reset it, and put a working driver offline.
+    if (profileLoading && !profile) return <FullScreenSpinner />;
 
     if (profileError || !userRole) {
       return (

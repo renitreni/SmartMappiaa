@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { UploadCloud, CheckCircle2, Clock, XCircle, RefreshCw, FileText } from 'lucide-react';
 import { api } from '../lib/api';
+import { useAuth } from '../lib/AuthProvider';
 import { uploadProofFile } from '../lib/gatewayClient';
 import { Card, Badge, Spinner, btnPrimary } from '../components/ui';
 import { UPLOAD_ACCEPT, UPLOAD_FORMATS_HINT, validateUploadFile } from '../lib/uploadFiles';
@@ -34,6 +35,7 @@ export default function DriverVerification() {
   const [error, setError] = useState(null);
   const [uploadingType, setUploadingType] = useState(null);
   const inputs = useRef({});
+  const { refreshProfile } = useAuth();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,6 +50,24 @@ export default function DriverVerification() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  // Open the dashboard by itself once an admin approves, instead of leaving
+  // the driver on this screen until they restart the app.
+  useEffect(() => {
+    const check = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const next = await api.driverDocuments();
+        setData(next);
+        if (next.driverApproved) await refreshProfile();
+      } catch { /* tried again shortly */ }
+    };
+    const id = setInterval(check, 15000);
+    document.addEventListener('visibilitychange', check);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', check); };
+    // refreshProfile is a new function on every render; the interval must not restart with it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleFile(docType, file) {
     if (!file) return;

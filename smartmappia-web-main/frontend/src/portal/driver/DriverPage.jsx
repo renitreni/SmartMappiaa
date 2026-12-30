@@ -52,6 +52,7 @@ import { realtimeEnabled } from '../lib/gatewayClient';
 import DriverVerification from './DriverVerification';
 
 import DriverDispatch from './DriverDispatch';
+import { forgetOnline, rememberOnline, wasOnline } from './onlineState';
 
 import { whatsappLink, googleMapsNavLink } from '../lib/constants';
 import { formatAddressDetail } from '../lib/address';
@@ -771,7 +772,8 @@ export default function DriverPage() {
 
   const { driverApproved, profile, refreshProfile } = useAuth();
 
-  const [online, setOnline] = useState(false);
+  // Remembered, so opening another page or reloading does not put them offline.
+  const [online, setOnline] = useState(() => wasOnline(profile?.id));
 
   // Which verticals this driver works. `null` until the first local edit, so a
   // late-arriving profile is picked up without a seeding effect. Empty is never
@@ -836,6 +838,7 @@ export default function DriverPage() {
       await getCurrentPositionOnce({ maximumAge: 0 });
       setLocationStatus('ready');
       if (tracking) setRetryKey(key => key + 1);
+      else setOnline(true);
     } catch {
       setLocationStatus('failed');
     }
@@ -844,6 +847,36 @@ export default function DriverPage() {
   const coordsRef = useRef(coords);
 
   coordsRef.current = coords;
+
+  const driverId = profile?.id;
+  useEffect(() => {
+    if (!online || !driverId) return undefined;
+    rememberOnline(driverId);
+    const id = setInterval(() => rememberOnline(driverId), 60000);
+    return () => clearInterval(id);
+  }, [online, driverId]);
+
+  // A locked phone stops sending its location, which looks like going offline.
+  // Keep the screen on while working, where the browser allows it.
+  useEffect(() => {
+    if (!tracking || !navigator.wakeLock) return undefined;
+    let lock = null;
+    let stopped = false;
+    const hold = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const next = await navigator.wakeLock.request('screen');
+        if (stopped) next.release(); else lock = next;
+      } catch { /* low battery or not allowed */ }
+    };
+    hold();
+    document.addEventListener('visibilitychange', hold);
+    return () => {
+      stopped = true;
+      document.removeEventListener('visibilitychange', hold);
+      lock?.release().catch(() => {});
+    };
+  }, [tracking]);
 
 
 
@@ -1334,14 +1367,14 @@ export default function DriverPage() {
             <p role="status" className="flex-1 min-w-40 text-sm">
               {locationStatus === 'failed'
                 ? 'Turn on device location and allow location access in your app or browser settings, then retry.'
-                : locationStatus === 'ready' && !tracking
-                  ? 'Location confirmed. You are still offline.'
+                : !tracking
+                  ? 'You are offline. Go online to see and receive orders.'
                   : 'Allow location access to find nearby jobs.'}
             </p>
             <button type="button" onClick={enableLocation} disabled={locationStatus === 'pending'}
               className="rounded-full bg-brand-rust px-4 py-3 text-sm font-bold text-white disabled:opacity-60">
               {locationStatus === 'pending' ? 'Checking...' : locationStatus === 'failed' || geoError
-                ? 'Retry location' : locationStatus === 'ready' ? 'Check location' : 'Turn on location'}
+                ? 'Retry location' : !tracking ? 'Go online' : locationStatus === 'ready' ? 'Check location' : 'Turn on location'}
             </button>
           </div>
         )}
@@ -1434,7 +1467,7 @@ export default function DriverPage() {
               online={online}
               coords={coords}
               driverMove={driverMove}
-              onToggle={() => setOnline((v) => !v)}
+              onToggle={() => { if (online) forgetOnline(); setOnline(!online); }}
             />
 
             <div className="relative">
