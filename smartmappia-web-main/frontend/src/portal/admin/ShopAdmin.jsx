@@ -125,8 +125,8 @@ function SettlementTab() {
         <p role="alert">Could not load settlement. Try loading again.</p> : <>
       <p>{report.orders.length} orders</p>
       <Card>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="ac-fit overflow-x-auto">
+          <table className="ac-rows w-full text-sm">
             <thead>
               <tr className="border-b border-brand-border bg-brand-surface/50">
                 {['Code', 'Date', 'Store', 'Subtotal', 'Delivery', 'Driver Fee', 'Platform', 'VAT', 'Total', 'Method', 'Payment'].map((h) => (
@@ -137,17 +137,17 @@ function SettlementTab() {
             <tbody>
               {report.orders.map((o) => (
                 <tr key={o.orderCode} className="border-b border-brand-border/50 hover:bg-brand-surface/30">
-                  <td className="p-3 font-mono">{o.orderCode}</td>
-                  <td className="p-3">{new Date(o.date).toLocaleDateString()}</td>
-                  <td className="p-3">{o.store || '—'}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.subtotal)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.deliveryCharge)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.driverFee)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.platformMarkup)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.vat)}</td>
-                  <td className="p-3 tabular-nums font-bold">{fmtSAR(o.total)}</td>
-                  <td className="p-3">{o.paymentMethod}</td>
-                  <td className="p-3"><PaymentBadge status={o.paymentStatus} /></td>
+                  <td data-label="Code" data-card="wide" className="p-3 font-mono">{o.orderCode}</td>
+                  <td data-label="Date" className="p-3">{new Date(o.date).toLocaleDateString()}</td>
+                  <td data-label="Store" data-card="title" className="p-3">{o.store || '—'}</td>
+                  <td data-label="Subtotal" className="p-3 tabular-nums">{fmtSAR(o.subtotal)}</td>
+                  <td data-label="Delivery" className="p-3 tabular-nums">{fmtSAR(o.deliveryCharge)}</td>
+                  <td data-label="Driver Fee" className="p-3 tabular-nums">{fmtSAR(o.driverFee)}</td>
+                  <td data-label="Platform" className="p-3 tabular-nums">{fmtSAR(o.platformMarkup)}</td>
+                  <td data-label="VAT" className="p-3 tabular-nums">{fmtSAR(o.vat)}</td>
+                  <td data-label="Total" className="p-3 tabular-nums font-bold">{fmtSAR(o.total)}</td>
+                  <td data-label="Method" className="p-3">{o.paymentMethod}</td>
+                  <td data-label="Payment" className="p-3"><PaymentBadge status={o.paymentStatus} /></td>
                 </tr>
               ))}
             </tbody>
@@ -216,7 +216,7 @@ export default function ShopAdmin() {
   }, [tick, activeTab]);
 
   const storeColumns = useMemo(() => [
-    createColumn({ key: 'name', header: 'Name', cell: (s) => <strong>{s.name}</strong> }),
+    createColumn({ key: 'name', card: 'title', header: 'Name', cell: (s) => <strong>{s.name}</strong> }),
     createColumn({ key: 'cuisine_type', header: 'Category', cell: (s) => s.cuisine_type || '—' }),
     createColumn({ key: 'status', header: 'Status', cell: (s) => (
       <Badge variant={s.status === 'suspended' ? 'destructive' : s.is_active ? 'success' : 'secondary'}>
@@ -237,7 +237,7 @@ export default function ShopAdmin() {
     )}),
     createColumn({ key: 'products_count', header: 'Products', cell: (s) => s.products_count ?? '\u2014' }),
     createColumn({ key: 'categories_count', header: 'Categories', cell: (s) => s.categories_count ?? '\u2014' }),
-    createColumn({ key: 'owner', header: 'Owner', cell: (s) => s.owner ? (
+    createColumn({ key: 'owner', card: 'wide', header: 'Owner', cell: (s) => s.owner ? (
       <div>
         {s.owner.full_name && <p className="font-medium">{s.owner.full_name}</p>}
         <p className="text-sm">{s.owner.email}</p>
@@ -278,7 +278,7 @@ export default function ShopAdmin() {
   }, []);
 
   const catalogueColumns = useMemo(() => [
-    createColumn({ key: 'name', header: 'Product', cell: (p) => <strong>{p.name}</strong> }),
+    createColumn({ key: 'name', card: 'title', header: 'Product', cell: (p) => <strong>{p.name}</strong> }),
     createColumn({ key: 'category', header: 'Category', cell: (p) => p.category?.name || '—' }),
     createColumn({ key: 'brand', header: 'Brand', cell: (p) => p.brand || '—' }),
     createColumn({ key: 'netPrice', header: 'Net Price', cell: (p) => (
@@ -366,17 +366,17 @@ export default function ShopAdmin() {
   }, [catalogueStore]);
 
   const orderColumns = useMemo(() => [
-    createColumn({ key: 'details', header: 'Order', sortable: false, cell: o => (
+    createColumn({ key: 'details', card: 'action', header: 'Order', sortable: false, cell: o => (
       <button type="button" aria-expanded={expandedCode === o.order_code}
         className="font-bold underline" onClick={() => toggleOrder(o.order_code)}>
         {expandedCode === o.order_code ? 'Hide' : 'Details'}
       </button>
     ) }),
-    createColumn({ key: 'orderCode', header: 'Code', cell: (o) => <code className="font-mono text-xs">{o.order_code}</code> }),
-    createColumn({ key: 'merchant', header: 'Store', cell: (o) => o.merchant?.name || '—' }),
+    createColumn({ key: 'orderCode', card: 'wide', header: 'Code', cell: (o) => <code className="font-mono text-xs">{o.order_code}</code> }),
+    createColumn({ key: 'merchant', card: 'title', header: 'Store', cell: (o) => o.merchant?.name || '—' }),
     createColumn({ key: 'customer', header: 'Customer', cell: (o) => o.customer?.name || '—' }),
     createColumn({ key: 'status', header: 'Status', cell: (o) => <StatusBadge status={o.status} /> }),
-    createColumn({ key: 'paymentStatus', header: 'Payment', cell: (o) => (
+    createColumn({ key: 'paymentStatus', card: 'wide', header: 'Payment', cell: (o) => (
       <div className="flex flex-wrap items-center gap-2">
         {o.proofUrl ? <span className="text-xs font-bold text-amber-800">Proof submitted</span> : <PaymentBadge status={o.payment_status} />}
         <PaymentProof order={o} />
@@ -427,7 +427,7 @@ export default function ShopAdmin() {
   }, []);
 
   const inventoryColumns = useMemo(() => [
-    createColumn({ key: 'name', header: 'Product', cell: (p) => <strong>{p.name}</strong> }),
+    createColumn({ key: 'name', card: 'title', header: 'Product', cell: (p) => <strong>{p.name}</strong> }),
     createColumn({ key: 'merchantName', header: 'Store', cell: (p) => p.merchantName || '—' }),
     createColumn({ key: 'stockQuantity', header: 'Stock', cell: (p) => (
       <span className={`tabular-nums font-medium ${p.isLowStock ? 'text-red-600' : ''}`}>
@@ -476,11 +476,11 @@ export default function ShopAdmin() {
   }, []);
 
   const refundColumns = useMemo(() => [
-    createColumn({ key: 'orderCode', header: 'Code', cell: (r) => <code className="font-mono text-xs">{r.orderCode}</code> }),
-    createColumn({ key: 'store', header: 'Store', cell: (r) => r.store || '—' }),
+    createColumn({ key: 'orderCode', card: 'wide', header: 'Code', cell: (r) => <code className="font-mono text-xs">{r.orderCode}</code> }),
+    createColumn({ key: 'store', card: 'title', header: 'Store', cell: (r) => r.store || '—' }),
     createColumn({ key: 'customer', header: 'Customer', cell: (r) => r.customer || '—' }),
     createColumn({ key: 'total', header: 'Amount', cell: (r) => <span className="tabular-nums font-medium text-red-600">{fmtSAR(r.total)}</span> }),
-    createColumn({ key: 'reason', header: 'Reason', cell: (r) => r.reason || '—' }),
+    createColumn({ key: 'reason', card: 'wide', header: 'Reason', cell: (r) => r.reason || '—' }),
     createColumn({ key: 'cancelledBy', header: 'Cancelled By', cell: (r) => r.cancelledBy || '—' }),
     createColumn({ key: 'cancelledAt', header: 'Date', cell: (r) => r.cancelledAt ? new Date(r.cancelledAt).toLocaleString() : '—' }),
     createColumn({ key: 'actions', header: 'Action', cell: (r) => (
@@ -504,7 +504,7 @@ export default function ShopAdmin() {
   }, []);
 
   const renderStoreExpanded = (row) => (
-    <div className="p-4 border-t border-brand-border bg-brand-surface/30">
+    <div className="sm:p-4 sm:border-t border-brand-border sm:bg-brand-surface/30">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div>
           <p className="text-xs text-brand-grey uppercase tracking-wider">Credit Limit</p>
@@ -531,9 +531,9 @@ export default function ShopAdmin() {
   );
 
   const renderOrderExpanded = (row) => (
-    <div className="p-4 border-t border-brand-border bg-brand-surface/30 space-y-3">
+    <div className="sm:p-4 sm:border-t border-brand-border sm:bg-brand-surface/30 space-y-3">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Order Code</p><p className="font-mono font-bold">{row.order_code}</p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Order Code</p><p className="font-mono font-bold break-all">{row.order_code}</p></div>
         <div><p className="text-xs text-brand-grey uppercase tracking-wider">Status</p><p><StatusBadge status={row.status} /></p></div>
         <div><p className="text-xs text-brand-grey uppercase tracking-wider">Payment</p><p><PaymentBadge status={row.payment_status} /></p></div>
         <div><p className="text-xs text-brand-grey uppercase tracking-wider">Total</p><p className="font-bold">{fmtSAR(row.total)}</p></div>
@@ -771,7 +771,7 @@ export default function ShopAdmin() {
 
       {editingStore && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto bg-white rounded-2xl shadow-xl animate-in fade-in zoom-in-95">
+          <div className="w-full max-w-2xl max-h-[90dvh] overflow-auto bg-white rounded-2xl shadow-xl animate-in fade-in zoom-in-95">
             <div className="sticky top-0 bg-white border-b border-brand-border p-4 rounded-t-2xl flex items-center justify-between">
               <h2 className="text-lg font-semibold">Edit Store</h2>
               <button onClick={() => setEditingStore(null)} className="p-2 rounded-lg hover:bg-brand-surface"><X className="w-5 h-5" /></button>

@@ -37,7 +37,7 @@ test('document review updates the document and driver standing in a transaction'
     reason:null,adminId:'admin-1',requiredTypes:['license','id']});
   assert.equal(result.driverApproved,true);
   assert.equal(result.verificationStatus,'approved');
-  assert.match(calls[2],/UPDATE public\.profiles SET driver_verification_status/);
+  assert.match(calls.at(-1),/UPDATE public\.profiles SET driver_verification_status/);
 });
 
 test('active ride filter covers the same stages in the count and page queries', async t => {

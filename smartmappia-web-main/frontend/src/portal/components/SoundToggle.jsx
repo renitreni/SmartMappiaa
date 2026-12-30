@@ -72,7 +72,7 @@ export default function SoundToggle() {
             setBlocked(isAlertBlocked());
           });
         }}
-        className="inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-bold hover:bg-amber-100 transition-colors cursor-pointer"
+        className="inline-flex items-center justify-center gap-1.5 min-w-9 min-h-9 p-2 sm:px-3 sm:py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-bold hover:bg-amber-100 transition-colors cursor-pointer"
         aria-label="Enable sound. Your browser is blocking it until you interact with the page."
         title="Your browser is blocking sound until you interact with the page"
       >

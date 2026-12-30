@@ -19,7 +19,7 @@ import { realtimeEnabled } from '../lib/gatewayClient';
 import { statusMeta, whatsappLink, CANCELLABLE } from '../lib/constants';
 import { fetchRoute } from '../lib/osrm';
 import { movementFrom, bearingDeg, resolveCoordsFromAddress } from '../lib/geo';
-import { notifyAlert } from '../lib/notify';
+import { confirmAction, notifyAlert } from '../lib/notify';
 import { useAuth } from '../lib/AuthProvider';
 import { PortalShell, Card, Badge, Spinner, btnGhost } from '../components/ui';
 import RideMap from '../components/RideMap';
@@ -162,7 +162,7 @@ export default function TrackPage() {
   }, [data?.driverRideStatus]);
 
   async function onCancel() {
-    if (!window.confirm('Cancel this booking? This cannot be undone.')) return;
+    if (!await confirmAction({ title: 'Cancel this booking?', text: 'This cannot be undone.', confirmText: 'Cancel booking', cancelText: 'Keep it', danger: true })) return;
     setCancelling(true);
     try {
       await api.cancelBooking(code, 'Cancelled by passenger');

@@ -55,7 +55,7 @@ import DriverDispatch from './DriverDispatch';
 
 import { whatsappLink, googleMapsNavLink } from '../lib/constants';
 import { formatAddressDetail } from '../lib/address';
-import { notifyAlert } from '../lib/notify';
+import { confirmAction, notifyAlert } from '../lib/notify';
 
 import { PortalShell, Card, Badge, Spinner, btnPrimary } from '../components/ui';
 
@@ -1123,7 +1123,7 @@ export default function DriverPage() {
   }
 
   async function cancelRide(code) {
-    if (!window.confirm('Cancel this ride? It will be offered to the next-nearest driver.')) return;
+    if (!await confirmAction({ title: 'Cancel this ride?', text: 'It will be offered to the next nearest driver.', confirmText: 'Cancel ride', cancelText: 'Keep it', danger: true })) return;
     setBusyCode(code); setError(null);
     try {
       await api.driverCancelRide(code, undefined);

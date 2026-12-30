@@ -206,3 +206,62 @@ body:has(.ac-drawer[open]) {overflow:hidden}
 @media (max-width:1023px) {
   .ac-shell .ac-header button.ac-collapse {display:none}
 }
+/* Lists on a narrow screen: each row is a card with its labels, so nothing
+   needs scrolling sideways. Column options: card = title, wide, action, hide. */
+.ac-fit {container-type:inline-size}
+.ac-sort {display:none}
+.ac-main .snap-start:has(svg) .sm\:hidden {display:none}
+@container (max-width: 730px) {
+  .ac-main .ac-table>div.overflow-x-auto {max-height:none!important; overflow:visible}
+  .ac-main .ac-rows,.ac-main .ac-rows>tbody {display:block; width:100%; min-width:0}
+  .ac-main .ac-rows>thead {display:none}
+  .ac-main .ac-rows>tbody>tr {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,125px),1fr)); gap:12px;
+    padding:16px 14px; border-bottom:var(--line);
+  }
+  .ac-main .ac-rows>tbody>tr:has(>td[colspan]) {display:block; padding:0}
+  .ac-main .ac-rows>tbody>tr[aria-expanded=true] {border-bottom:0; background:var(--color-brand-warm)}
+  .ac-main .ac-rows>tbody>tr>td {
+    display:block; width:auto!important; min-width:0!important; max-width:none!important; padding:0;
+    text-align:left; font-size:14px; white-space:normal; overflow-wrap:anywhere; background:none;
+  }
+  .ac-main .ac-rows>tbody>tr>td[data-label]::before {
+    content:attr(data-label); display:block; margin-bottom:3px;
+    font-family:"Plus Jakarta Sans Variable",ui-sans-serif,system-ui,sans-serif; font-size:11px; font-weight:600; color:var(--color-brand-grey);
+  }
+  .ac-main .ac-rows .truncate {white-space:normal; overflow-wrap:anywhere}
+  .ac-main .ac-rows>tbody>tr>td:is([data-card=title],[data-card=wide],[data-card=action]) {grid-column:1/-1}
+  .ac-main .ac-rows>tbody>tr>td:is([data-card=title],[data-card=action])::before {display:none}
+  .ac-main .ac-rows>tbody>tr>td[data-card=title] {order:-1; font-size:16px; font-weight:700}
+  .ac-main .ac-rows>tbody>tr>td[data-card=action] {order:9}
+  .ac-main .ac-rows>tbody>tr>td[data-card=hide] {display:none}
+  .ac-main .ac-rows td[data-card=action]>div {display:flex; flex-wrap:wrap; justify-content:stretch; gap:8px}
+  .ac-main .ac-rows td[data-card=action] button {
+    flex:1 1 auto; width:auto; min-height:44px; padding:0 12px!important; display:inline-flex; align-items:center;
+    justify-content:center; gap:6px; border:var(--line); border-radius:10px; background:var(--background-color-white);
+    color:var(--color-brand-dark); font-size:13px!important; font-weight:700; text-decoration:none;
+  }
+  .ac-main .ac-rows td[data-card=action]>button {width:100%}
+  .ac-main .ac-rows td[data-card=action] button.text-red-600 {color:var(--text-color-red-600)}
+  /* Icon buttons get their name written next to them. */
+  .ac-main .ac-rows td[data-card=action] button:is([title],[aria-label])::after {content:attr(title)}
+  .ac-main .ac-rows td[data-card=action] button[aria-label]::after {content:attr(aria-label)}
+  .ac-main .ac-rows td button {min-height:40px}
+  .ac-main .ac-rows td button[role=switch] {min-height:0}
+  .ac-main .ac-rows td input[type=checkbox] {width:22px; height:22px}
+  .ac-main .ac-table>div:first-child button:not(.absolute),
+  .ac-main .ac-table>div:first-child input,.ac-main .ac-sort select {height:44px}
+  .ac-main .ac-table>div:first-child .ac-columns-button {display:none}
+  .ac-main .ac-table>div:first-child .ac-sort {display:flex; flex:1 0 100%; order:3; gap:6px}
+  .ac-main .ac-sort select {flex:1; min-width:0; padding:0 8px; border:1px solid var(--color-brand-border)}
+  .ac-main .ac-table>div:first-child .ac-sort button {flex:none; width:44px}
+  .ac-main .ac-table>div:last-child:not(.overflow-x-auto) button {width:44px; height:44px}
+  .ac-main .ac-table>div:last-child select {height:40px}
+  .ac-main .loading-surface td:nth-child(n+5) {display:none}
+}
+@media (max-width:767px) {
+  .ac-mobile-brand {font-size:16px; line-height:1.05}
+  /* Show every tab at once instead of hiding some off the edge. */
+  .ac-main .overflow-x-auto:has(>button.snap-start) {flex-wrap:wrap; overflow:visible}
+  .ac-main button.snap-start {min-height:44px}
+}

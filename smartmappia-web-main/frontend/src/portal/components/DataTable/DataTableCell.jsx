@@ -4,6 +4,14 @@
 import { cn } from '@/lib/utils';
 import { ColumnRenderers } from './columnTypes';
 
+// Where a value goes when a narrow screen shows each row as a card (see
+// .ac-rows in admin.css). Views can set `card` on a column.
+function cardPlace(column) {
+  if (column.card) return column.card;
+  if (column.key === 'id') return 'hide';
+  return column.key === 'actions' ? 'action' : undefined;
+}
+
 export function DataTableCell({ column, row, rowIndex }) {
   const value = row[column.key];
   const renderer = ColumnRenderers[column.type] || ColumnRenderers.text;
@@ -26,6 +34,8 @@ export function DataTableCell({ column, row, rowIndex }) {
       className={baseClasses}
       style={style}
       data-column={column.key}
+      data-label={column.header}
+      data-card={cardPlace(column)}
       data-row-index={rowIndex}
     >
       {typeof column.render === 'function'

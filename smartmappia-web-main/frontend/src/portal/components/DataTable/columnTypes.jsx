@@ -205,7 +205,7 @@ export const ColumnRenderers = {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Row actions">
+          <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Actions">
             <MoreHorizontal className="w-4 h-4" />
           </Button>
         </DropdownMenuTrigger>

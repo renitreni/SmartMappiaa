@@ -8,7 +8,7 @@ import { X } from 'lucide-react';
 import { API_BASE } from '../lib/api';
 import { Spinner, btnGhost } from './ui';
 
-export function RecordDialog({ title, code, onClose, children }) {
+export function RecordDialog({ title, code, onClose, wide = false, children }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -25,7 +25,7 @@ export function RecordDialog({ title, code, onClose, children }) {
     <dialog ref={ref} aria-label={title}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="m-auto w-[min(30rem,94vw)] max-h-[88dvh] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-brand-dark backdrop:bg-black/60">
+      className={`m-auto ${wide ? 'w-[min(42rem,94vw)]' : 'w-[min(30rem,94vw)]'} max-h-[88dvh] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-brand-dark backdrop:bg-black/60`}>
       <div className="p-5 space-y-4">
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -33,7 +33,7 @@ export function RecordDialog({ title, code, onClose, children }) {
             {code && <p className="text-[11px] text-brand-grey font-mono break-all">{code}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close"
-            className="p-2 -mt-1 -mr-1 rounded-xl text-brand-grey hover:bg-brand-surface cursor-pointer shrink-0">
+            className="p-3 -mt-2 -mr-2 rounded-xl text-brand-grey hover:bg-brand-surface cursor-pointer shrink-0">
             <X className="w-5 h-5" />
           </button>
         </header>
