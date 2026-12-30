@@ -187,8 +187,8 @@ export default function AccountsViewV2() {
   // Define columns using the new column system
   const columns = useMemo(() => [
     createColumn('id', { header: 'ID', type: 'text', width: '80px', maxWidth: 120, sticky: 'left', className: 'font-mono text-xs' }),
-    createColumn('email', { header: 'Email', type: 'email', width: '250px', maxWidth: 280, sticky: 'left' }),
-    createColumn('full_name', { header: 'Name', width: '200px' }),
+    createColumn('email', { header: 'Email', card: 'wide', type: 'email', width: '250px', maxWidth: 280, sticky: 'left' }),
+    createColumn('full_name', { header: 'Name', card: 'title', width: '200px' }),
     createColumn('role', {
       header: 'Role',
       type: 'badge',
@@ -218,6 +218,7 @@ export default function AccountsViewV2() {
     }),
     createColumn('receipt_alert_email', {
       header: 'Receipt alerts',
+      card: 'wide',
       width: '260px',
       maxWidth: 280,
       sortable: false,

@@ -134,13 +134,13 @@ function DetailPanel({ detail, onClose, onVerify, onReject, busy }) {
   if (!detail) return null;
 
   return (
-    <Card className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-3xl max-h-[90vh] bg-white rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between p-4 border-b sticky top-0 bg-white z-10">
-          <h3 className="text-lg font-semibold">Booking {detail.booking.booking_code}</h3>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-brand-muted"><X className="w-5 h-5" /></button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label={`Booking ${detail.booking.booking_code}`} className="flex flex-col w-full max-w-3xl max-h-[90dvh] bg-white rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95">
+        <div className="flex items-center justify-between gap-3 p-4 border-b bg-white">
+          <h3 className="min-w-0 text-base sm:text-lg font-semibold break-all">Booking {detail.booking.booking_code}</h3>
+          <button type="button" aria-label="Close" onClick={onClose} className="shrink-0 p-3 rounded-lg hover:bg-brand-muted"><X className="w-5 h-5" /></button>
         </div>
-        <div className="p-4 overflow-y-auto max-h-[70vh]">
+        <div className="min-h-0 flex-1 p-4 overflow-y-auto overscroll-contain">
           <div className="grid gap-4 sm:grid-cols-2">
             <div><p className="text-xs text-brand-grey">Booking Code</p><p className="font-mono font-bold">{detail.booking.booking_code}</p></div>
             <div><p className="text-xs text-brand-grey">Type</p><p className="capitalize">{detail.booking.trip_type}</p></div>
@@ -197,7 +197,7 @@ function DetailPanel({ detail, onClose, onVerify, onReject, busy }) {
           )}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -241,10 +241,22 @@ export default function BookingsViewV2({ scope, setScope }) {
     return () => { active = false; };
   }, [revision]);
 
+  const openDetail = useCallback(async (row) => {
+    setBusy(true);
+    try {
+      const res = await api.adminDetail(row.booking_code);
+      setDetail(res);
+    } catch {
+      notifyError('Failed to load booking details');
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   // Build columns
   const columns = useMemo(() => [
-    createColumn('booking_code', { header: 'Code', width: '130px', sticky: 'left', className: 'font-mono' }),
-    createColumn('passenger_name', { header: 'Passenger', width: '180px' }),
+    createColumn('booking_code', { header: 'Code', card: 'wide', width: '130px', sticky: 'left', className: 'font-mono' }),
+    createColumn('passenger_name', { header: 'Passenger', card: 'title', width: '180px' }),
     createColumn('trip_type', { header: 'Type', width: '120px', render: v => <span className="capitalize">{v}</span> }),
     createColumn('pickup_datetime', { header: 'Scheduled', type: 'datetime', width: '160px' }),
     createColumn('fare_amount', { header: 'Fare', type: 'currency', width: '120px' }),
@@ -279,7 +291,8 @@ export default function BookingsViewV2({ scope, setScope }) {
     }),
     createColumn('driver_ride_status', { header: 'Driver Status', width: '140px', render: v => v ? RIDE_STATUS_LABEL[v] || v : '—' }),
     createColumn('created_at', { header: 'Created', type: 'date', format: 'relative', width: '130px' }),
-  ], []);
+    createColumn('actions', { type: 'actions', actions: [{ label: 'View details', icon: ExternalLink, onClick: (row) => openDetail(row) }] }),
+  ], [openDetail]);
 
   const filterFields = useMemo(() => [
     { key: 'booking_status', label: 'Booking Status', filterType: 'select', options: [
@@ -327,19 +340,6 @@ export default function BookingsViewV2({ scope, setScope }) {
       filters: res.filters,
     };
   }, [filter]);
-
-  // Handle row click to open detail
-  const handleRowClick = async (row) => {
-    setBusy(true);
-    try {
-      const res = await api.adminDetail(row.booking_code);
-      setDetail(res);
-    } catch {
-      notifyError('Failed to load booking details');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const handleVerify = async (code) => {
     setBusy(true);
@@ -406,7 +406,7 @@ export default function BookingsViewV2({ scope, setScope }) {
         maxHeight="70vh"
         emptyMessage={EMPTY[filter].title}
         emptyIcon={EMPTY[filter].icon}
-        onRowClick={handleRowClick}
+        onRowClick={openDetail}
       />
 
       {/* Detail Panel */}

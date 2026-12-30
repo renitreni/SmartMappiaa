@@ -2,7 +2,7 @@
 // DataTableHeader - Toolbar with search, filters, column picker, export.
 // ---------------------------------------------------------------------
 import { useMemo } from 'react';
-import { ChevronDown, Columns, Download, Filter, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, Columns, Download, Filter, Search, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,6 +26,9 @@ export function DataTableHeader({
   onToggleColumnVisibility,
   isColumnVisible = () => true,
   onExport,
+  sortBy,
+  sortOrder,
+  onSort,
   showSearch = true,
   showFilters = true,
   showColumnPicker = true,
@@ -39,6 +42,8 @@ export function DataTableHeader({
     [filters]
   );
 
+  const sortable = columns.filter((column) => column.sortable !== false && column.key !== 'id');
+
   const renderFilterInput = (field) => {
     const value = filters[field.key] ?? '';
     const filterType = field.filterType || 'text';
@@ -48,7 +53,7 @@ export function DataTableHeader({
         <select
           value={value}
           onChange={(event) => onFiltersChange?.({ [field.key]: event.target.value })}
-          className="h-8 w-full px-2 py-1 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          className="h-11 md:h-8 w-full px-2 py-1 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
         >
           {(field.options || []).map((option) => (
             <option key={option.value ?? option} value={option.value ?? option}>
@@ -64,7 +69,7 @@ export function DataTableHeader({
         <select
           value={value}
           onChange={(event) => onFiltersChange?.({ [field.key]: event.target.value })}
-          className="h-8 w-full px-2 py-1 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          className="h-11 md:h-8 w-full px-2 py-1 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
         >
           <option value="">All</option>
           <option value="true">Yes</option>
@@ -79,7 +84,7 @@ export function DataTableHeader({
           type="date"
           value={value}
           onChange={(event) => onFiltersChange?.({ [field.key]: event.target.value })}
-          className="h-8 w-full px-2 py-1 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          className="h-11 md:h-8 w-full px-2 py-1 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
         />
       );
     }
@@ -90,7 +95,7 @@ export function DataTableHeader({
         value={value}
         onChange={(event) => onFiltersChange?.({ [field.key]: event.target.value })}
         placeholder={`Filter ${field.label || field.key}...`}
-        className="h-8"
+        className="h-11 md:h-8"
       />
     );
   };
@@ -107,14 +112,15 @@ export function DataTableHeader({
               onChange={(event) => onSearchChange?.(event.target.value)}
               placeholder="Search..."
               className="pl-9 pr-9"
-              disabled={loading}
+              autoCapitalize="none"
+              autoCorrect="off"
               aria-label="Search table"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => onSearchChange?.('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute right-0 top-1/2 -translate-y-1/2 size-10 grid place-items-center text-muted-foreground hover:text-foreground"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -162,10 +168,26 @@ export function DataTableHeader({
           </DropdownMenu>
         )}
 
+        {/* Cards have no column headings to tap, so sorting moves here. */}
+        {onSort && sortable.length > 0 && (
+          <div className="ac-sort">
+            <select aria-label="Sort by" value={sortBy} onChange={(event) => onSort(event.target.value)}>
+              {!sortable.some((column) => column.key === sortBy) && <option value={sortBy}>Sort by</option>}
+              {sortable.map((column) => <option key={column.key} value={column.key}>{column.header}</option>)}
+            </select>
+            {sortable.some((column) => column.key === sortBy) && (
+              <Button type="button" variant="outline" size="icon" onClick={() => onSort(sortBy)}
+                aria-label={sortOrder === 'asc' ? 'Sorted low to high. Reverse the order' : 'Sorted high to low. Reverse the order'}>
+                {sortOrder === 'asc' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
+              </Button>
+            )}
+          </div>
+        )}
+
         {showColumnPicker && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="outline" size="sm" className="gap-1.5" disabled={loading}>
+              <Button type="button" variant="outline" size="sm" className="ac-columns-button gap-1.5" disabled={loading}>
                 <Columns className="w-4 h-4" />
                 Columns
                 <ChevronDown className="w-4 h-4" />

@@ -230,7 +230,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
                 key={id}
                 type="button"
                 onClick={() => selectTab(id)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
+                className={`flex items-center gap-1.5 px-4 min-h-11 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
                   activeTab === id
                     ? 'bg-brand-black text-white shadow-md'
                     : 'bg-white text-brand-grey border border-black/5'

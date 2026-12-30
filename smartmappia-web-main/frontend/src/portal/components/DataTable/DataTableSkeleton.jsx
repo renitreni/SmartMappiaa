@@ -14,7 +14,7 @@ export function DataTableSkeleton({
 
   return (
     <div role="status" aria-label="Loading" aria-busy="true" className={cn('loading-surface', className)}>
-      <table className="w-full min-w-max" role="table">
+      <table className="ac-rows w-full min-w-max" role="table">
         <thead>
           <tr className="bg-muted/50 border-b border-border">
             {hasSelection && (
@@ -105,7 +105,7 @@ export function DataTableErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-4 text-sm font-medium text-primary hover:underline"
+          className="mt-4 min-h-11 px-4 text-sm font-medium text-primary hover:underline"
         >
           Try again
         </button>

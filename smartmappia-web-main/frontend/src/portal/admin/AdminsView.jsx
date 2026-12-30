@@ -335,8 +335,8 @@ function AdminsSection({ admins, loading, onChanged }) {
           <p className="text-gray-500">Hey! No admins match that search.</p>
         </Card>
       ) : (
-        <Card className="p-4 overflow-x-auto">
-          <table className="w-full text-sm">
+        <Card className="ac-fit sm:p-4 overflow-x-auto">
+          <table className="ac-rows w-full text-sm">
             <thead>
               <tr className="text-left text-gray-500 border-b">
                 <th className="py-2 pr-3">Name</th>
@@ -349,23 +349,23 @@ function AdminsSection({ admins, loading, onChanged }) {
             <tbody>
               {visible.map((a) => (
                 <tr key={a.id} className="border-b last:border-0">
-                  <td className="py-2 pr-3 font-medium">{a.full_name || '--'}</td>
-                  <td className="py-2 pr-3 text-gray-600 break-all">{a.email}</td>
-                  <td className="py-2 pr-3">
+                  <td data-card="title" className="py-2 pr-3 font-medium">{a.full_name || '--'}</td>
+                  <td data-label="Email" data-card="wide" className="py-2 pr-3 text-gray-600 break-all">{a.email}</td>
+                  <td data-label="Tier" className="py-2 pr-3">
                     {a.is_super_admin ? (
                       <Badge tone="green">Super admin</Badge>
                     ) : (
                       <Badge tone="grey">Admin</Badge>
                     )}
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-label="Status" className="py-2 pr-3">
                     {a.disabled_at ? (
                       <Badge tone="red">Deactivated</Badge>
                     ) : (
                       <Badge tone="green">Active</Badge>
                     )}
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-card="action" className="py-2 pr-3">
                     <div className="flex justify-end gap-1 flex-wrap">
                       <button
                         type="button"
@@ -399,6 +399,7 @@ function AdminsSection({ admins, loading, onChanged }) {
                         <button
                           type="button"
                           className={btnGhost}
+                          aria-label="Deactivate"
                           // env_managed accounts cannot be deactivated cleanly:
                           // the sync guard would lock them out instead. Say so
                           // rather than leaving a button that always fails.
@@ -542,8 +543,8 @@ function LoginActivitySection() {
           </p>
         </Card>
       ) : (
-        <Card className="p-4 overflow-x-auto">
-          <table className="w-full text-sm">
+        <Card className="ac-fit sm:p-4 overflow-x-auto">
+          <table className="ac-rows w-full text-sm">
             <thead>
               <tr className="text-left text-gray-500 border-b">
                 <th className="py-2 pr-3">When</th>
@@ -555,10 +556,10 @@ function LoginActivitySection() {
             <tbody>
               {events.map((e) => (
                 <tr key={e.id} className="border-b last:border-0">
-                  <td className="py-2 pr-3 whitespace-nowrap">{fmtWhen(e.occurred_at)}</td>
-                  <td className="py-2 pr-3 break-all">{e.email || '--'}</td>
-                  <td className="py-2 pr-3 font-mono text-xs">{e.ip || '--'}</td>
-                  <td className="py-2 pr-3 text-xs text-gray-500 max-w-xs truncate" title={e.user_agent}>
+                  <td data-label="When" className="py-2 pr-3 whitespace-nowrap">{fmtWhen(e.occurred_at)}</td>
+                  <td data-label="Admin" data-card="title" className="py-2 pr-3 break-all">{e.email || '--'}</td>
+                  <td data-label="IP" className="py-2 pr-3 font-mono text-xs">{e.ip || '--'}</td>
+                  <td data-label="Device" data-card="wide" className="py-2 pr-3 text-xs text-gray-500 max-w-xs truncate" title={e.user_agent}>
                     {e.user_agent || '--'}
                   </td>
                 </tr>

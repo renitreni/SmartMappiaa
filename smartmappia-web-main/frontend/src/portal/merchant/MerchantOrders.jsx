@@ -13,7 +13,7 @@ import { Check, X, ChevronRight, ClipboardList, Bike, Download } from 'lucide-re
 import { api } from '../lib/api';
 import { fmtSAR, foodStatusMeta, foodPaymentMeta } from '../lib/constants';
 import { downloadFoodInvoice } from '../lib/invoice';
-import { promptCancelReason } from '../lib/notify';
+import { promptCancelReason, promptRejectReason } from '../lib/notify';
 import { acknowledgeUrgentAlert } from '../lib/alertSound';
 import { Card, Badge, Spinner, btnPrimary, btnGhost } from '../components/ui';
 
@@ -184,8 +184,8 @@ export default function MerchantOrders({ merchant, ping }) {
                     <Check className="w-3.5 h-3.5" /> Accept order
                   </button>
                   <button type="button" disabled={busy}
-                    onClick={() => {
-                      const reason = window.prompt('Reason for rejecting this order? (optional)');
+                    onClick={async () => {
+                      const reason = await promptRejectReason();
                       if (reason === null) return;
                       run(o.orderCode, () => api.merchantRejectOrder(o.orderCode, reason || undefined));
                     }}

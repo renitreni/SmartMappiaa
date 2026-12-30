@@ -238,6 +238,24 @@ export async function promptCancelReason({ orderCode, refundWarning } = {}) {
   return reason || null;
 }
 
+/** Optional reason for turning an order down. Null when they backed out. */
+export async function promptRejectReason() {
+  const { isConfirmed, value } = await Swal.fire({
+    icon: 'warning',
+    title: 'Reject this order?',
+    input: 'text',
+    inputLabel: 'Reason for the customer (optional)',
+    inputPlaceholder: 'e.g. we are closing early',
+    inputAttributes: { maxlength: 300 },
+    showCancelButton: true,
+    confirmButtonText: 'Reject order',
+    cancelButtonText: 'Back',
+    confirmButtonColor: '#dc2626',
+    reverseButtons: true,
+  });
+  return isConfirmed ? String(value || '').trim() : null;
+}
+
 /** Restaurant listed but menu not ready yet — stay on discovery. */
 export function notifyMenuUnavailable(restaurantName) {
   return Swal.fire({

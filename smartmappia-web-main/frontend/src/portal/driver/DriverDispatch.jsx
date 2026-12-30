@@ -16,7 +16,7 @@ import { useBroadcast } from '../lib/useBroadcast';
 import { realtimeEnabled, uploadProofFile } from '../lib/gatewayClient';
 import { fmtSAR, whatsappLink, googleMapsNavLink } from '../lib/constants';
 import { formatAddressDetail } from '../lib/address';
-import { notifyAlert } from '../lib/notify';
+import { confirmAction, notifyAlert } from '../lib/notify';
 import { Card, Badge, Spinner, btnPrimary, btnGhost, fileInputClass } from '../components/ui';
 
 const OFFERS_POLL_MS = 5000;
@@ -399,7 +399,7 @@ export default function DriverDispatch({ online, foodEnabled = true, driverId, c
   }
 
   async function cancelDelivery(delivery) {
-    if (!window.confirm('Cancel this delivery? It will be offered to the next-nearest rider.')) return;
+    if (!await confirmAction({ title: 'Cancel this delivery?', text: 'It will be offered to the next nearest driver.', confirmText: 'Cancel delivery', cancelText: 'Keep it', danger: true })) return;
     setBusyId(delivery.orderCode);
     setError(null);
     try {

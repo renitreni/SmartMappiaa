@@ -83,11 +83,11 @@ export function DataTableRow({
       </tr>
       {expandable && expanded && renderExpanded && (
         <tr
-          className="bg-muted/20"
+          className="bg-muted/20 ac-rows-open"
           data-expanded-row={rowKey}
         >
           <td colSpan={visibleColumns.length + (selectable ? 1 : 0)} className="p-0">
-            <div className="px-6 py-4 border-t border-border animate-in fade-in-80 slide-in-from-top-2">
+            <div className="px-3 sm:px-6 py-4 border-t border-border animate-in fade-in-80 slide-in-from-top-2">
               {renderExpanded(row, rowIndex)}
             </div>
           </td>

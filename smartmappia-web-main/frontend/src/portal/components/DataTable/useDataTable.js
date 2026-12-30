@@ -18,7 +18,8 @@ export function useDataTable({
   onError,
 } = {}) {
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Starts true, so a list never says "nothing found" before it has loaded.
+  const [loading, setLoading] = useState(serverSide && typeof fetchFn === 'function');
   const [error, setError] = useState(null);
 
   const [page, setPage] = useState(initialPage);

@@ -33,7 +33,7 @@ export default function PasswordInput({
         type="button"
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? 'Hide password' : 'Show password'}
-        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
+        className="absolute right-0.5 top-1/2 -translate-y-1/2 size-11 grid place-items-center text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
       >
         {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
       </button>

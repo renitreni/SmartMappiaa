@@ -342,6 +342,21 @@ body {
   min-height: 100dvh;
 }
 
+/* iPhones zoom the page in when a text box smaller than 16px is tapped, and
+   stay zoomed in. Phones and tablets get 16px; mouse screens keep their size. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], .auth-otp-box),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* The small outlined and filled buttons, made easier to hit with a thumb. */
+  :is(a, button).inline-flex.rounded-xl.font-bold {
+    min-height: 42px;
+  }
+}
+
 @keyframes partner-marquee {
   from {
     transform: translateX(0);
