@@ -10,9 +10,11 @@ import {
   UserX,
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
+import { notifySuccess, notifyWarning, notifyError, confirmAction } from '../lib/notify';
 import { DataTable, createColumn } from '../components/DataTable';
 import { Badge } from '@/components/ui/badge';
+import { btnPrimary, inputClass } from '../components/ui';
+import { AdminActionDialog } from './AdminActionDialog';
 
 const ROLE_OPTIONS = [
   { value: 'passenger', label: 'Passenger' },
@@ -93,9 +95,94 @@ function RoleSelect({ user, onChange }) {
   );
 }
 
+// The switch for one admin. Only admins check receipts, so other roles have none.
+function ReceiptAlerts({ user, onEdit, onOff }) {
+  if (user.role !== 'admin') return <span className="text-brand-grey">-</span>;
+  const email = user.receipt_alert_email;
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={!!email}
+        aria-label={`Receipt alerts for ${user.full_name || user.email}`}
+        onClick={() => (email ? onOff(user) : onEdit(user))}
+        className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 ${email ? 'bg-emerald-600' : 'bg-gray-400'}`}
+      >
+        <span className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-[#fff] transition-transform ${email ? 'translate-x-5' : ''}`} />
+      </button>
+      {email ? (
+        <button type="button" onClick={() => onEdit(user)} title="Change the email"
+          className="min-w-0 cursor-pointer truncate text-sm text-brand-dark underline underline-offset-2">
+          {email}
+        </button>
+      ) : <span className="text-sm text-brand-grey">Off</span>}
+    </div>
+  );
+}
+
+function ReceiptAlertsDialog({ user, close, saved }) {
+  const [email, setEmail] = useState(user.receipt_alert_email || user.email || '');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const res = await api.adminSetReceiptAlerts(user.id, email.trim());
+      if (res.emailSent) notifySuccess(`Receipt alerts are on. A test email was sent to ${res.receipt_alert_email}.`);
+      else if (!res.emailReady) notifyWarning('Receipt alerts are on', 'Email is still being set up. For now, alerts show on the website.');
+      else notifyError('Receipt alerts are on, but the test email could not be sent. Check the address. Alerts still show on the website.');
+      saved();
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AdminActionDialog title={`Receipt alerts for ${user.full_name || user.email}`} close={close}>
+      <form onSubmit={submit} className="space-y-4">
+        <p className="text-sm text-brand-grey">
+          Sends an alert each time a customer uploads a payment receipt, in the app and by email.
+        </p>
+        <label className="block text-sm font-semibold">
+          Send emails to
+          <input type="email" required maxLength={200} value={email} autoComplete="off"
+            onChange={(event) => setEmail(event.target.value)} className={`${inputClass} mt-1.5 font-normal`} />
+        </label>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        <button type="submit" disabled={busy} className={btnPrimary}>
+          {busy ? 'Saving...' : user.receipt_alert_email ? 'Save' : 'Turn on'}
+        </button>
+      </form>
+    </AdminActionDialog>
+  );
+}
+
+async function turnOffAlerts(user) {
+  const confirmed = await confirmAction({
+    title: 'Turn off receipt alerts',
+    text: `${user.full_name || user.email} will no longer be told when a customer uploads a receipt.`,
+    confirmText: 'Turn off',
+  });
+  if (!confirmed) return false;
+  try {
+    await api.adminSetReceiptAlerts(user.id, null);
+    notifySuccess('Receipt alerts are off');
+    return true;
+  } catch (err) {
+    notifyError(err.message);
+    return false;
+  }
+}
+
 export default function AccountsViewV2() {
   const [revision, setRevision] = useState(0);
   const [passwordModal, setPasswordModal] = useState(null);
+  const [alertsUser, setAlertsUser] = useState(null);
 
   // Define columns using the new column system
   const columns = useMemo(() => [
@@ -128,6 +215,16 @@ export default function AccountsViewV2() {
       },
       filterable: true,
       filterType: 'select',
+    }),
+    createColumn('receipt_alert_email', {
+      header: 'Receipt alerts',
+      width: '260px',
+      maxWidth: 280,
+      sortable: false,
+      render: (_value, row) => (
+        <ReceiptAlerts user={row} onEdit={setAlertsUser}
+          onOff={async (user) => { if (await turnOffAlerts(user)) setRevision(n => n + 1); }} />
+      ),
     }),
     createColumn('last_login_at', { header: 'Last Login', type: 'date', width: '140px', format: 'relative' }),
     createColumn('actions', {
@@ -253,6 +350,13 @@ export default function AccountsViewV2() {
         emptyMessage="No accounts found"
         emptyIcon={User}
       />
+      {alertsUser && (
+        <ReceiptAlertsDialog
+          user={alertsUser}
+          close={() => setAlertsUser(null)}
+          saved={() => { setAlertsUser(null); setRevision(n => n + 1); }}
+        />
+      )}
       {passwordModal && (
         <PasswordModal
           password={passwordModal.password}

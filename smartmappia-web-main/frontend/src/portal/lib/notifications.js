@@ -75,6 +75,11 @@ const META = {
   food_payment_rejected: { title: 'Payment could not be verified', body: 'Please submit your payment again.', icon: XCircle, tone: 'red', href: foodHref },
   food_payment_refunded: { title: 'Payment refunded', body: 'Your payment has been refunded.', icon: Wallet, tone: 'grey', href: foodHref },
 
+  // --- Receipts an admin has to check ---
+  admin_food_receipt: { title: 'Food order receipt to check', body: 'Check that the money arrived, then confirm it.', icon: Wallet, tone: 'amber', href: () => '/admin?tab=restaurant' },
+  admin_ride_receipt: { title: 'Ride receipt to check', body: 'Check that the money arrived, then confirm it.', icon: Wallet, tone: 'amber', href: () => '/admin?tab=bookings' },
+  shop_payment_pending: { title: 'Shop order receipt to check', body: 'Check that the money arrived, then confirm it.', icon: Wallet, tone: 'amber', href: () => '/admin?tab=shop' },
+
   // --- Merchant / system ---
   service_suspended: { title: 'Service suspended', body: 'Your account service was suspended.', icon: XCircle, tone: 'red', href: () => '/merchant' },
   credit_replenished: { title: 'Credit replenished', body: 'Your platform credit was topped up.', icon: Wallet, tone: 'green', href: () => '/merchant' },

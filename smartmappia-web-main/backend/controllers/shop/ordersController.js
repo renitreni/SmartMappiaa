@@ -40,7 +40,7 @@ const { tapConfigured } = require('../../lib/tap');
 const { placeShopOrder } = require('../../lib/stock');
 const { logShopEvent } = require('../../lib/foodEvents');
 const { logAudit } = require('../../lib/audit');
-const { logNotification, notifyAdmins } = require('../../lib/notifications');
+const { logNotification, notifyAdmins, notifyReceipt } = require('../../lib/notifications');
 const { pushShopOrderStatus, pushMerchantFeed, pingShopAdmin } = require('../../lib/realtime');
 const { buildProofPath, createProofUploadUrl } = require('../../lib/storage');
 
@@ -652,7 +652,6 @@ async function recordPayment(req, res) {
       meta: { path: b.path },
     });
     pingShopAdmin(order.order_code);
-    notifyAdmins({ type: 'shop_payment_pending', code: order.order_code });
 
     // TEST MODE ONLY. Loudly flagged at boot and gated on an env flag that
     // must be false in production (handbook Part 13 §13.12).
@@ -669,6 +668,7 @@ async function recordPayment(req, res) {
         autoVerified: true,
       });
     }
+    notifyReceipt('shop', { code: order.order_code, amount: order.total, shopOrderId: order.id });
 
     return res.json({
       orderCode: order.order_code,

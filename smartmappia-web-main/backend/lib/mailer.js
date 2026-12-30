@@ -5,9 +5,12 @@ const { config } = require('./config');
 
 let transport;
 
+// False until the server has its email settings.
+const isReady = () => Boolean(config.email.smtpHost && config.email.from);
+
 function getTransport() {
   const { smtpHost, smtpPort, smtpSecure, smtpUser, smtpPassword } = config.email;
-  if (!smtpHost || !config.email.from) throw new Error('SMTP_HOST and MAIL_FROM must be configured');
+  if (!isReady()) throw new Error('SMTP_HOST and MAIL_FROM must be configured');
   if (!transport) {
     transport = nodemailer.createTransport({
       host: smtpHost,
@@ -32,4 +35,28 @@ async function sendPasswordReset(email, url) {
   });
 }
 
-module.exports = { sendPasswordReset, getTransport };
+// `to` is passed as an object so one typed address can never become several.
+async function sendReceiptAlert(email, { title, code, amount, url }) {
+  const total = `SAR ${Number(amount).toFixed(2)}`;
+  return getTransport().sendMail({
+    from: config.email.from,
+    to: { name: '', address: email },
+    subject: `${title}: ${total}`,
+    text: `${title}\n\nCode: ${code}\nAmount: ${total}\n\nCheck that the money arrived, then confirm the payment:\n${url}\n`,
+    html: `<h2>${title}</h2><p>Code: <strong>${code}</strong><br>Amount: <strong>${total}</strong></p>`
+      + `<p>Check that the money arrived, then confirm the payment.</p><p><a href="${url}">Open Smart Mappia</a></p>`,
+  });
+}
+
+async function sendReceiptAlertsOn(email) {
+  const message = 'You will get an email here each time a customer uploads a payment receipt.';
+  return getTransport().sendMail({
+    from: config.email.from,
+    to: { name: '', address: email },
+    subject: 'Smart Mappia receipt alerts are on',
+    text: `${message}\n`,
+    html: `<p>${message}</p>`,
+  });
+}
+
+module.exports = { sendPasswordReset, sendReceiptAlert, sendReceiptAlertsOn, getTransport, isReady };

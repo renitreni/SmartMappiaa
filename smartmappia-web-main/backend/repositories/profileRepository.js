@@ -8,7 +8,7 @@ const WRITABLE_PROFILE_FIELDS = new Set([
   'mobile_number', 'whatsapp_number', 'vehicle_type', 'vehicle_plate',
   'driver_approved', 'driver_verification_status', 'service_types',
   'avatar_url', 'address', 'cash_owed', 'cash_owed_limit',
-  'is_super_admin', 'disabled_at', 'disabled_by',
+  'is_super_admin', 'disabled_at', 'disabled_by', 'receipt_alert_email',
 ]);
 
 function columnsFor(row) {
