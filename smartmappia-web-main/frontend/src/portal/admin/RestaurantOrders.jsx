@@ -36,6 +36,7 @@ import { realtimeEnabled } from '../lib/gatewayClient';
 import { fmtSAR, foodStatusMeta, foodPaymentMeta } from '../lib/constants';
 import { announceNewOrder, playAlert } from '../lib/alertSound';
 import { Card, Badge, Spinner, btnPrimary, btnGhost } from '../components/ui';
+import { tr } from '../../lib/i18n.js';
 
 const DEFAULT_REMINDER_MINUTES = 10;
 
@@ -67,14 +68,14 @@ function isOverdue(o, now, thresholdMinutes) {
 }
 
 function humanWait(mins) {
-  if (mins < 60) return `${mins}m`;
+  if (mins < 60) return tr('{mins}m', { mins });
   const h = Math.floor(mins / 60);
-  return `${h}h ${mins % 60}m`;
+  return tr('{h}h {mins}m', { h, mins: mins % 60 });
 }
 
 const NEXT_ACTION = {
-  pending: { label: 'Accept for them', run: (code) => api.adminFoodAcceptOrder(code) },
-  accepted: { label: 'Start preparing', run: (code) => api.adminFoodOrderStatus(code, 'preparing') },
+  pending: { label: tr('Accept for them'), run: (code) => api.adminFoodAcceptOrder(code) },
+  accepted: { label: tr('Start preparing'), run: (code) => api.adminFoodOrderStatus(code, 'preparing') },
 };
 
 function StatCard({ icon: Icon, label, value, hint, accent }) {
@@ -197,7 +198,7 @@ export default function RestaurantOrders() {
     );
     const byRestaurant = new Map();
     for (const o of visible) {
-      const name = o.merchantName || 'Unknown restaurant';
+      const name = o.merchantName || tr('Unknown restaurant');
       if (!byRestaurant.has(name)) byRestaurant.set(name, []);
       byRestaurant.get(name).push(o);
     }
@@ -214,7 +215,7 @@ export default function RestaurantOrders() {
 
   const liveCount = (orders || []).length;
   const overdueCount = (orders || []).filter((o) => isOverdue(o, now, reminderMinutes)).length;
-  const kitchenCount = new Set((orders || []).map((o) => o.merchantName || 'Unknown restaurant')).size;
+  const kitchenCount = new Set((orders || []).map((o) => o.merchantName || tr('Unknown restaurant'))).size;
 
   return (
     <div className="space-y-4 sm:space-y-5 min-w-0">
@@ -227,23 +228,23 @@ export default function RestaurantOrders() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <StatCard
           icon={UtensilsCrossed}
-          label="Live orders"
+          label={tr('Live orders')}
           value={orders === null ? '—' : liveCount}
-          hint="On the kitchen pass right now"
+          hint={tr('On the kitchen pass right now')}
           accent="orange"
         />
         <StatCard
           icon={AlarmClock}
-          label="Waiting too long"
+          label={tr('Waiting too long')}
           value={orders === null ? '—' : overdueCount}
-          hint={`Not cooking after ${reminderMinutes} minutes`}
+          hint={tr('Not cooking after {reminderMinutes} minutes', { reminderMinutes })}
           accent="amber"
         />
         <StatCard
           icon={Store}
-          label="Kitchens busy"
+          label={tr('Kitchens busy')}
           value={orders === null ? '—' : kitchenCount}
-          hint="Restaurants with live orders"
+          hint={tr('Restaurants with live orders')}
           accent="slate"
         />
       </div>
@@ -260,7 +261,7 @@ export default function RestaurantOrders() {
             }`}
           >
             <ClipboardList className="w-4 h-4" />
-            All live
+            {tr('All live')}
             {orders !== null && (
               <span className={`text-[11px] tabular-nums px-1.5 py-0.5 rounded-md ${!onlyWaiting ? 'bg-pure-white/15' : 'bg-brand-surface'}`}>
                 {liveCount}
@@ -277,7 +278,7 @@ export default function RestaurantOrders() {
             }`}
           >
             <AlarmClock className="w-4 h-4" />
-            Waiting
+            {tr('Waiting')}
             {overdueCount > 0 && (
               <span className="text-[11px] tabular-nums px-1.5 py-0.5 rounded-md bg-orange-500 text-white">
                 {overdueCount}
@@ -297,10 +298,10 @@ export default function RestaurantOrders() {
             </span>
             <div className="min-w-0">
               <p className="font-bold text-brand-black text-sm">
-                {overdueCount} order{overdueCount === 1 ? '' : 's'} waiting more than {reminderMinutes} minutes
+                {tr('{overdueCount} order{s} waiting more than {reminderMinutes} minutes', { overdueCount, s: overdueCount === 1 ? '' : 's', reminderMinutes })}
               </p>
               <p className="text-xs text-brand-grey mt-0.5 leading-relaxed">
-                The restaurant has already been reminded. Call them if the wait keeps climbing.
+                {tr('The restaurant has already been reminded. Call them if the wait keeps climbing.')}
               </p>
             </div>
           </div>
@@ -310,7 +311,7 @@ export default function RestaurantOrders() {
       {orders === null && !error && (
         <div className="flex flex-col items-center justify-center py-16 gap-2">
           <Spinner className="!w-8 !h-8" />
-          <p className="text-sm text-brand-grey">Loading kitchen orders…</p>
+          <p className="text-sm text-brand-grey">{tr('Loading kitchen orders…')}</p>
         </div>
       )}
 
@@ -321,7 +322,7 @@ export default function RestaurantOrders() {
               <AlertTriangle className="w-5 h-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-brand-black text-sm">Failed to load orders</p>
+              <p className="font-bold text-brand-black text-sm">{tr('Failed to load orders')}</p>
               <p className="text-xs text-brand-grey mt-0.5 leading-relaxed">{error}</p>
               <button
                 type="button"
@@ -329,7 +330,7 @@ export default function RestaurantOrders() {
                 disabled={orders === null} // allow retry even while loading
                 className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer bg-brand-black text-white border-brand-black"
               >
-                <RotateCcw className="w-4 h-4" /> Retry
+                <RotateCcw className="w-4 h-4" /> {tr('Retry')}
               </button>
             </div>
           </div>
@@ -339,11 +340,11 @@ export default function RestaurantOrders() {
       {orders !== null && groups.length === 0 && !error && (
         <EmptyState
           icon={onlyWaiting ? Sparkles : ChefHat}
-          title={onlyWaiting ? 'Every kitchen is on time' : 'No live restaurant orders'}
+          title={onlyWaiting ? tr('Every kitchen is on time') : tr('No live restaurant orders')}
           desc={
             onlyWaiting
-              ? `Nothing has sat at pending or accepted for more than ${reminderMinutes} minutes.`
-              : 'When a customer places a food order, it will show up here grouped by restaurant.'
+              ? tr('Nothing has sat at pending or accepted for more than {reminderMinutes} minutes.', { reminderMinutes })
+              : tr('When a customer places a food order, it will show up here grouped by restaurant.')
           }
         />
       )}
@@ -358,25 +359,25 @@ export default function RestaurantOrders() {
                   <Store className="w-5 h-5" />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-black text-brand-black truncate">{restaurant}</p>
+                  <p dir="auto" className="font-black text-brand-black truncate">{restaurant}</p>
                   <p className="text-xs text-brand-grey">
-                    {list.length} live order{list.length === 1 ? '' : 's'}
-                    {late > 0 ? ` · ${late} waiting too long` : ''}
+                    {tr('{length} live order{s}', { length: list.length, s: list.length === 1 ? '' : 's' })}
+                    {late > 0 ? ` ${tr('· {late} waiting too long', { late })}` : ''}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 {late > 0 && (
-                  <Badge tone="amber" className="!px-2 !py-0.5 !text-[10px]">{late} waiting</Badge>
+                  <Badge tone="amber" className="!px-2 !py-0.5 !text-[10px]">{tr('{late} waiting', { late })}</Badge>
                 )}
-                <Badge tone="grey" className="!px-2 !py-0.5 !text-[10px] hidden sm:inline-flex">{list.length} live</Badge>
+                <Badge tone="grey" className="!px-2 !py-0.5 !text-[10px] hidden sm:inline-flex">{tr('{length} live', { length: list.length })}</Badge>
               </div>
             </div>
 
             <div className="p-2 sm:p-3 space-y-2">
               {list.map((o) => {
                 const status = foodStatusMeta(o.status);
-                const pay = o.proofUrl ? { label: 'Awaiting verification', tone: 'amber' } : foodPaymentMeta(o.paymentStatus);
+                const pay = o.proofUrl ? { label: tr('Awaiting verification'), tone: 'amber' } : foodPaymentMeta(o.paymentStatus);
                 const overdue = isOverdue(o, now, reminderMinutes);
                 const mins = waitedMinutes(o, now);
                 const action = NEXT_ACTION[o.status];
@@ -398,7 +399,7 @@ export default function RestaurantOrders() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="font-bold text-brand-black truncate">{o.customerName || 'Customer'}</p>
+                            <p className="font-bold text-brand-black truncate">{o.customerName || tr('Customer')}</p>
                             <p className="font-mono text-xs font-bold text-brand-grey mt-0.5">{o.orderCode}</p>
                           </div>
                           <p className="font-black text-brand-orange tabular-nums text-sm shrink-0">{fmtSAR(o.total)}</p>
@@ -406,7 +407,7 @@ export default function RestaurantOrders() {
                         <div className="flex items-center gap-1.5 flex-wrap mt-2">
                           {overdue ? (
                             <Badge tone="amber" className="!px-2 !py-0.5 !text-[10px]">
-                              <AlarmClock className="w-3 h-3" /> Waiting {humanWait(mins)}
+                              <AlarmClock className="w-3 h-3" /> {tr('Waiting {mins}', { mins: humanWait(mins) })}
                             </Badge>
                           ) : (
                             <Badge tone="grey" className="!px-2 !py-0.5 !text-[10px]">
@@ -417,7 +418,7 @@ export default function RestaurantOrders() {
                           <Badge tone={pay.tone} className="!px-2 !py-0.5 !text-[10px]">{pay.label}</Badge>
                           {o.paymentMethod === 'cash' && (
                             <Badge tone="grey" className="!px-2 !py-0.5 !text-[10px]">
-                              <Wallet className="w-3 h-3" /> Cash
+                              <Wallet className="w-3 h-3" /> {tr('Cash')}
                             </Badge>
                           )}
                         </div>
@@ -426,7 +427,7 @@ export default function RestaurantOrders() {
 
                     {(o.items || []).length > 0 && (
                       <p className="text-xs text-brand-grey mt-3 leading-relaxed line-clamp-3 sm:line-clamp-none">
-                        <UtensilsCrossed className="w-3.5 h-3.5 inline mr-1 -mt-0.5 text-brand-orange" />
+                        <UtensilsCrossed className="w-3.5 h-3.5 inline me-1 -mt-0.5 text-brand-orange" />
                         {o.items
                           .map((i) => `${i.quantity} × ${i.name_snapshot}${i.size_snapshot ? ` (${i.size_snapshot})` : ''}`)
                           .join(', ')}
@@ -435,14 +436,14 @@ export default function RestaurantOrders() {
 
                     {o.proofUrl && (
                       <div className="mt-3 flex items-center gap-2 text-xs">
-                        <span>Proof submitted</span>
+                        <span>{tr('Proof submitted')}</span>
                         <PaymentProof order={o} />
                       </div>
                     )}
                     {blockedOnPayment(o) && !o.proofUrl && (
                       <p className="text-xs text-brand-grey mt-2 flex items-start gap-1.5">
                         <Phone className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                        Waiting on the customer’s payment — the kitchen is not being reminded for this one.
+                        {tr('Waiting on the customer’s payment — the kitchen is not being reminded for this one.')}
                       </p>
                     )}
 

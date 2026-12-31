@@ -2,20 +2,24 @@ import { Home, Plane, ArrowRight, ArrowDown, CircleDot } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { openLegalModal } from '../../portal/lib/legal';
 import { vatLabel } from '../../portal/lib/constants';
+import { tr, isRTL } from '../../lib/i18n.js';
+
+// A house. In Arabic the word for the home page is a different one.
+const HOUSE = isRTL ? 'المنزل' : 'Home';
 
 export function DirectionToggle({ value, onChange, variant = 'cards' }) {
   const options = [
     {
       id: 'house_to_airport',
-      title: 'Home to Airport',
-      from: { Icon: Home, label: 'Home' },
-      to: { Icon: Plane, label: 'Airport' },
+      title: tr('Home to Airport'),
+      from: { Icon: Home, label: HOUSE },
+      to: { Icon: Plane, label: tr('Airport') },
     },
     {
       id: 'airport_to_house',
-      title: 'Airport to Home',
-      from: { Icon: Plane, label: 'Airport' },
-      to: { Icon: Home, label: 'Home' },
+      title: tr('Airport to Home'),
+      from: { Icon: Plane, label: tr('Airport') },
+      to: { Icon: Home, label: HOUSE },
     },
   ];
 
@@ -60,14 +64,14 @@ export function DirectionToggle({ value, onChange, variant = 'cards' }) {
             key={opt.id}
             type="button"
             onClick={() => onChange(opt.id)}
-            className={`group relative text-left rounded-2xl border-2 p-4 transition-all duration-200 cursor-pointer ${
+            className={`group relative text-start rounded-2xl border-2 p-4 transition-all duration-200 cursor-pointer ${
               active
                 ? 'border-brand-orange bg-brand-warm'
                 : 'border-brand-border bg-white hover:border-brand-orange/40 hover:bg-brand-muted'
             }`}
           >
             {active && (
-              <span className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-brand-orange" />
+              <span className="absolute top-3 end-3 w-2.5 h-2.5 rounded-full bg-brand-orange" />
             )}
             <div className="flex items-center gap-2 mb-2">
               <span
@@ -78,7 +82,7 @@ export function DirectionToggle({ value, onChange, variant = 'cards' }) {
                 <FromIcon size={12} />
                 {opt.from.label}
               </span>
-              <span className="text-brand-grey text-xs">→</span>
+              <span className="text-brand-grey text-xs">{isRTL ? '←' : '→'}</span>
               <span
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-bold ${
                   active ? 'bg-brand-dark text-white' : 'bg-brand-surface text-brand-grey'
@@ -98,20 +102,20 @@ export function DirectionToggle({ value, onChange, variant = 'cards' }) {
   );
 }
 
-export function TripRoutePreview({ direction, airportName, homeLabel = 'Your address' }) {
+export function TripRoutePreview({ direction, airportName, homeLabel = tr('Your address') }) {
   const toAirport = direction === 'house_to_airport';
   const pickup = toAirport
-    ? { Icon: Home, label: homeLabel || 'Your address', sub: 'Pickup', color: 'bg-brand-orange' }
-    : { Icon: Plane, label: airportName, sub: 'Pickup', color: 'bg-brand-dark' };
+    ? { Icon: Home, label: homeLabel || tr('Your address'), sub: tr('Pickup'), color: 'bg-brand-orange' }
+    : { Icon: Plane, label: airportName, sub: tr('Pickup'), color: 'bg-brand-dark' };
   const dropoff = toAirport
-    ? { Icon: Plane, label: airportName, sub: 'Drop-off', color: 'bg-brand-dark' }
-    : { Icon: Home, label: homeLabel || 'Your address', sub: 'Drop-off', color: 'bg-brand-orange' };
+    ? { Icon: Plane, label: airportName, sub: tr('Drop-off'), color: 'bg-brand-dark' }
+    : { Icon: Home, label: homeLabel || tr('Your address'), sub: tr('Drop-off'), color: 'bg-brand-orange' };
 
   const stops = [pickup, dropoff];
 
   return (
     <div className="rounded-2xl bg-brand-muted border border-brand-border p-4">
-      <p className="text-sm font-semibold text-brand-dark mb-3">Your route</p>
+      <p className="text-sm font-semibold text-brand-dark mb-3">{tr('Your route')}</p>
       <div className="space-y-0">
         {stops.map((stop, i) => {
           const Icon = stop.Icon;
@@ -156,23 +160,23 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
     return (
       <div className="pt-4 mt-1 border-t border-brand-border space-y-2">
         <div className="flex justify-between text-sm text-brand-grey">
-          <span>Base fare</span>
-          <span>SAR {fare.base.toFixed(2)}</span>
+          <span>{tr('Base fare')}</span>
+          <span>{tr('SAR {amount}', { amount: fare.base.toFixed(2) })}</span>
         </div>
         <div className="flex justify-between text-sm text-brand-grey">
-          <span>Service fee ({fare.serviceFeePercent}%)</span>
-          <span>SAR {fare.serviceFee.toFixed(2)}</span>
+          <span>{tr('Service fee ({serviceFeePercent}%)', { serviceFeePercent: fare.serviceFeePercent })}</span>
+          <span>{tr('SAR {amount}', { amount: fare.serviceFee.toFixed(2) })}</span>
         </div>
         {vatAmount > 0 && (
           <div className="flex justify-between text-sm text-brand-grey">
             <span>{vatLabel(fare.vatRate)}</span>
-            <span>SAR {vatAmount.toFixed(2)}</span>
+            <span>{tr('SAR {amount}', { amount: vatAmount.toFixed(2) })}</span>
           </div>
         )}
         <div className="flex items-center justify-between pt-3 border-t border-brand-border gap-4">
           <div>
-            <div className="text-sm text-brand-grey">Total</div>
-            <div className="text-2xl md:text-3xl font-extrabold text-brand-orange-deep tabular-nums mt-0.5">SAR {displayTotal.toFixed(2)}</div>
+            <div className="text-sm text-brand-grey">{tr('Total')}</div>
+            <div className="text-2xl md:text-3xl font-extrabold text-brand-orange-deep tabular-nums mt-0.5">{tr('SAR {amount}', { amount: displayTotal.toFixed(2) })}</div>
           </div>
           {showButton && (
             <button
@@ -196,27 +200,27 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
   return (
     <div className="rounded-2xl border border-brand-border bg-white overflow-hidden">
       <div className="px-5 py-4 bg-white border-b border-brand-border">
-        <p className="text-sm font-semibold text-brand-dark">Price breakdown</p>
+        <p className="text-sm font-semibold text-brand-dark">{tr('Price breakdown')}</p>
       </div>
       <div className="px-5 py-4 space-y-2.5">
         <div className="flex justify-between text-sm">
-          <span className="text-brand-grey">Base fare</span>
-          <span className="font-medium text-brand-dark">SAR {fare.base.toFixed(2)}</span>
+          <span className="text-brand-grey">{tr('Base fare')}</span>
+          <span className="font-medium text-brand-dark">{tr('SAR {amount}', { amount: fare.base.toFixed(2) })}</span>
         </div>
         <div className="flex justify-between text-sm">
-          <span className="text-brand-grey">Service fee ({fare.serviceFeePercent}%)</span>
-          <span className="font-medium text-brand-dark">SAR {fare.serviceFee.toFixed(2)}</span>
+          <span className="text-brand-grey">{tr('Service fee ({serviceFeePercent}%)', { serviceFeePercent: fare.serviceFeePercent })}</span>
+          <span className="font-medium text-brand-dark">{tr('SAR {amount}', { amount: fare.serviceFee.toFixed(2) })}</span>
         </div>
         {vatAmount > 0 && (
           <div className="flex justify-between text-sm">
             <span className="text-brand-grey">{vatLabel(fare.vatRate)}</span>
-            <span className="font-medium text-brand-dark">SAR {vatAmount.toFixed(2)}</span>
+            <span className="font-medium text-brand-dark">{tr('SAR {amount}', { amount: vatAmount.toFixed(2) })}</span>
           </div>
         )}
         <div className="flex items-end justify-between pt-3 border-t border-brand-border">
           <div>
-            <p className="text-sm font-semibold text-brand-dark">Total</p>
-            <p className="text-xs text-brand-grey mt-0.5">Fixed price · no surge</p>
+            <p className="text-sm font-semibold text-brand-dark">{tr('Total')}</p>
+            <p className="text-xs text-brand-grey mt-0.5">{tr('Fixed price · no surge')}</p>
           </div>
           <motion.span
             key={displayTotal}
@@ -224,7 +228,7 @@ export function FareSummary({ fare, showButton, buttonLabel, onButtonClick, busy
             animate={{ opacity: 1, scale: 1 }}
             className="text-3xl font-extrabold text-brand-orange-deep tabular-nums"
           >
-            SAR {displayTotal.toFixed(2)}
+            {tr('SAR {amount}', { amount: displayTotal.toFixed(2) })}
           </motion.span>
         </div>
       </div>
@@ -301,7 +305,7 @@ export function FormSection({ icon: Icon, title, description, children }) {
           {description && <p className="text-xs text-brand-grey mt-0.5">{description}</p>}
         </div>
       </div>
-      <div className="space-y-4 pl-0 sm:pl-12">{children}</div>
+      <div className="space-y-4 ps-0 sm:ps-12">{children}</div>
     </div>
   );
 }
@@ -311,7 +315,7 @@ export function LocationHint({ active, lat, lng }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-green-700 font-medium mt-1.5 bg-green-50 border border-green-200 rounded-lg px-2.5 py-1">
       <CircleDot size={12} />
-      GPS location set ({lat.toFixed(4)}, {lng.toFixed(4)})
+      {tr('GPS location set ({toFixed}, {toFixed2})', { toFixed: lat.toFixed(4), toFixed2: lng.toFixed(4) })}
     </span>
   );
 }
@@ -319,21 +323,19 @@ export function LocationHint({ active, lat, lng }) {
 export function LegalConsentNote({ className = '' }) {
   return (
     <p className={`text-center text-[11px] text-brand-grey leading-relaxed ${className}`}>
-      By continuing you agree to our{' '}
-      <button
+      {tr('By continuing you agree to our {button} and', { button: <button
         type="button"
         onClick={() => openLegalModal('privacy')}
         className="text-brand-orange-deep hover:underline font-medium cursor-pointer"
       >
-        Privacy Policy
-      </button>{' '}
-      and{' '}
+        {tr('Privacy Policy')}
+      </button> })}{' '}
       <button
         type="button"
         onClick={() => openLegalModal('terms')}
         className="text-brand-orange-deep hover:underline font-medium cursor-pointer"
       >
-        Terms of Service
+        {tr('Terms of Service')}
       </button>
       .
     </p>
@@ -345,11 +347,11 @@ export function MapPinLegend() {
     <div className="flex items-center gap-4 text-xs text-brand-grey px-1 py-2">
       <span className="inline-flex items-center gap-1.5">
         <span className="w-5 h-5 rounded-md bg-brand-orange-deep text-white text-[10px] font-extrabold flex items-center justify-center">H</span>
-        Your location
+        {tr('Your location')}
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span className="w-5 h-5 rounded-md bg-brand-dark text-white text-[10px] font-extrabold flex items-center justify-center">A</span>
-        Airport
+        {tr('Airport')}
       </span>
     </div>
   );

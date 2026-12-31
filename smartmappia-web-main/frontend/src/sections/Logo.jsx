@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 // Live listed restaurants, the same source the grid uses. A partner is
 // onboarded in the admin portal and appears in both places at once.
 import { useMarketingPartners } from '../lib/useMarketingPartners';
+import { tr } from '../lib/i18n.js';
 
 const PartnerCard = ({ partner }) => (
   <div className="group relative shrink-0 mx-5 sm:mx-7 md:mx-8 z-0 hover:z-20 transition-[transform,z-index] duration-300">
@@ -11,7 +12,7 @@ const PartnerCard = ({ partner }) => (
           Storage URLs. Prefixing "/" here would produce "/https://...". */}
       <img
         src={partner.logo}
-        alt={`${partner.name} logo`}
+        alt={tr('{name} logo', { name: partner.name })}
         className="max-h-full max-w-full object-contain"
       />
     </div>
@@ -38,7 +39,7 @@ const LogoGrid = () => {
       <div className="relative flex items-center justify-center mb-12">
         <div className="absolute inset-x-0 h-px bg-linear-to-r from-transparent via-brand-border to-transparent" />
         <span className="relative bg-brand-muted px-5 text-brand-orange text-sm font-bold tracking-widest uppercase">
-          Featured Restaurant Partners
+          {tr('Featured Restaurant Partners')}
         </span>
       </div>
 
@@ -49,10 +50,10 @@ const LogoGrid = () => {
         transition={{ duration: 0.6 }}
         className="relative"
       >
-        <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-24 bg-linear-to-r from-brand-muted to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-24 bg-linear-to-l from-brand-muted to-transparent z-10 pointer-events-none" />
+        <div className="absolute start-0 top-0 bottom-0 w-16 sm:w-24 bg-linear-to-r from-brand-muted to-transparent z-10 pointer-events-none" />
+        <div className="absolute end-0 top-0 bottom-0 w-16 sm:w-24 bg-linear-to-l from-brand-muted to-transparent z-10 pointer-events-none" />
 
-        <div className="overflow-hidden py-10 sm:py-12">
+        <div dir="ltr" className="overflow-hidden py-10 sm:py-12">
           {/* Keyed on the count so that when admin-featured partners merge in,
               the track remounts and restarts from offset 0 instead of holding a
               -50% offset that no longer matches its new width. */}

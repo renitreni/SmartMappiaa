@@ -34,9 +34,10 @@ import {
   listingsForDeals,
   listingsForTrending,
 } from './foodCategories';
+import { isRTL, tr } from '../../../lib/i18n.js';
 
 const FAVORITES_KEY = 'sm_food_favorites';
-const CLOSED_COPY = 'We are sorry we are not yet open in this section yet';
+const CLOSED_COPY = tr('We are sorry we are not yet open in this section yet');
 const VALID_TABS = ['restaurants', 'groceries', 'shops', 'deals', 'trending'];
 
 function readFavorites() {
@@ -51,7 +52,7 @@ function readFavorites() {
 function compactSar(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n)) return null;
-  return n % 1 === 0 ? `SAR ${n}` : fmtSAR(n);
+  return n % 1 === 0 ? tr('SAR {amount}', { amount: n }) : fmtSAR(n);
 }
 
 function ScooterArt() {
@@ -88,8 +89,10 @@ function SlideRail({ title, children, count = 0 }) {
     const el = railRef.current;
     if (!el) return;
     const max = el.scrollWidth - el.clientWidth;
-    setCanLeft(el.scrollLeft > 4);
-    setCanRight(max > 4 && el.scrollLeft < max - 4);
+    // Counts down from 0 in a right-to-left page.
+    const at = Math.abs(el.scrollLeft);
+    setCanLeft(at > 4);
+    setCanRight(max > 4 && at < max - 4);
   };
 
   useLayoutEffect(() => {
@@ -109,7 +112,7 @@ function SlideRail({ title, children, count = 0 }) {
     const el = railRef.current;
     if (!el) return;
     const step = Math.max(220, Math.round(el.clientWidth * 0.75));
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+    el.scrollBy({ left: (isRTL ? -dir : dir) * step, behavior: 'smooth' });
   };
 
   const arrowClass = (on) =>
@@ -125,10 +128,10 @@ function SlideRail({ title, children, count = 0 }) {
         <div className="flex items-center justify-between gap-3 mb-4">
           <h2 className="text-lg sm:text-xl font-black text-brand-black tracking-tight">{title}</h2>
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Slide back" disabled={!canLeft} onClick={() => go(-1)} className={arrowClass(canLeft)}>
+            <button type="button" aria-label={tr('Slide back')} disabled={!canLeft} onClick={() => go(-1)} className={arrowClass(canLeft)}>
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <button type="button" aria-label="Slide forward" disabled={!canRight} onClick={() => go(1)} className={arrowClass(canRight)}>
+            <button type="button" aria-label={tr('Slide forward')} disabled={!canRight} onClick={() => go(1)} className={arrowClass(canRight)}>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -151,7 +154,7 @@ function ClosedSection({ title, headline, body }) {
       <div className="rounded-3xl border border-dashed border-brand-border bg-white px-6 py-14 text-center">
         <p className="text-brand-dark text-sm font-black">{headline || CLOSED_COPY}</p>
         <p className="text-brand-grey text-sm font-medium mt-1">
-          {body || 'Check back soon — this service is not taking orders yet.'}
+          {body || tr('Check back soon — this service is not taking orders yet.')}
         </p>
       </div>
     </section>
@@ -175,14 +178,14 @@ const FoodServicePage = () => {
   const [favorites, setFavorites] = useState(readFavorites);
   const [recentOrders, setRecentOrders] = useState([]);
 
-  const locationLabel = (profile?.address || '').trim() || 'Riyadh, Saudi Arabia';
-  const etaLabel = '15–25 min';
+  const locationLabel = (profile?.address || '').trim() || tr('Riyadh, Saudi Arabia');
+  const etaLabel = tr('{value} min', { value: '15–25' });
   const feeFloor = deliveryFeeFromLabel(delivery);
   const feeShort = compactSar(
     delivery && typeof delivery === 'object' ? delivery.baseFee : delivery
   );
   const minOrderAmount = Number.isFinite(Number(minOrder)) ? Number(minOrder) : FOOD_MIN_ORDER;
-  const minOrderLabel = `Min. ${compactSar(minOrderAmount)}`;
+  const minOrderLabel = tr('Min. {minOrderAmount}', { minOrderAmount: compactSar(minOrderAmount) });
   const featured = partners.find((p) => p.isOpen !== false) || partners[0] || null;
   const categoryTiles = useMemo(
     () => categoriesFromListings(partners, cuisines),
@@ -247,7 +250,7 @@ const FoodServicePage = () => {
   }
 
   const nearTitle =
-    activeTab === 'deals' ? 'Deals near you' : activeTab === 'trending' ? 'New & trending' : cuisineFilter || 'Popular Near You';
+    activeTab === 'deals' ? tr('Deals near you') : activeTab === 'trending' ? tr('New & trending') : cuisineFilter || tr('Popular Near You');
 
   const shopReady = !shop.loading && !shop.failed && shop.partners.length > 0;
   const shopClosed = !shop.loading && !shop.failed && shop.partners.length === 0;
@@ -277,38 +280,38 @@ const FoodServicePage = () => {
               >
                 <div className="relative z-10 max-w-xl p-4 sm:p-8 lg:p-10">
                   <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-brand-black leading-[1.1]">
-                    Your favorites, delivered fast.
+                    {tr('Your favorites, delivered fast.')}
                   </h1>
                   <p className="text-xs sm:text-[15px] text-brand-grey font-medium mt-2 sm:mt-3 max-w-md leading-relaxed line-clamp-2 sm:line-clamp-none">
-                    Discover top restaurants with live tracking and exclusive partner picks, all in one tap.
+                    {tr('Discover top restaurants with live tracking and exclusive partner picks, all in one tap.')}
                   </p>
                   <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-4 sm:mt-6">
                     <span className="inline-flex items-center gap-1.5 bg-white rounded-full px-3 py-1.5 text-[11px] font-bold text-brand-dark shadow-sm">
                       <Clock3 className="w-3.5 h-3.5 text-brand-orange" />
-                      {etaLabel} Avg. Delivery
+                      {tr('{etaLabel} Avg. Delivery', { etaLabel })}
                     </span>
                     {feeShort && (
                       <span className="inline-flex items-center gap-1.5 bg-white rounded-full px-3 py-1.5 text-[11px] font-bold text-brand-dark shadow-sm">
                         <Bike className="w-3.5 h-3.5 text-brand-orange" />
-                        From {feeShort} Delivery Fee
+                        {tr('From {feeShort} Delivery Fee', { feeShort })}
                       </span>
                     )}
                     <span className="inline-flex items-center gap-1.5 bg-white rounded-full px-3 py-1.5 text-[11px] font-bold text-brand-dark shadow-sm">
                       <MapPin className="w-3.5 h-3.5 text-brand-orange" />
-                      Live Tracking
+                      {tr('Live Tracking')}
                     </span>
                   </div>
                 </div>
 
-                <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-[46%] hidden md:block">
-                  <div className="absolute inset-y-0 right-0 w-full bg-brand-orange rounded-l-[140px]" />
-                  <div className="absolute left-[-18px] bottom-8">
+                <div className="pointer-events-none absolute end-0 top-0 bottom-0 w-[46%] hidden md:block">
+                  <div className="absolute inset-y-0 end-0 w-full bg-brand-orange rounded-s-[140px]" />
+                  <div className="absolute start-[-18px] bottom-8">
                     <ScooterArt />
                   </div>
                   <img
                     src={HERO_FOOD_IMAGE}
                     alt=""
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-[78%] max-w-[340px] h-[78%] object-cover rounded-[28px] shadow-2xl shadow-orange-900/20"
+                    className="absolute end-4 top-1/2 -translate-y-1/2 w-[78%] max-w-[340px] h-[78%] object-cover rounded-[28px] shadow-2xl shadow-orange-900/20"
                   />
                 </div>
               </motion.section>
@@ -316,7 +319,7 @@ const FoodServicePage = () => {
 
             {foodTabs && categoryTiles.length > 0 && (
               <section className="mt-5 sm:mt-8">
-                <SlideRail title="Popular Categories" count={categoryTiles.length}>
+                <SlideRail title={tr('Popular Categories')} count={categoryTiles.length}>
                   {categoryTiles.map((tile) => {
                     const active = cuisineFilter === tile.id;
                     return (
@@ -354,9 +357,9 @@ const FoodServicePage = () => {
               <section id="popular-near-you" className="mt-5 sm:mt-8 scroll-mt-24 sm:scroll-mt-28">
                 {failed && (
                   <div className="rounded-3xl border border-dashed border-brand-border bg-brand-muted/60 px-6 py-14 text-center">
-                    <p className="text-brand-dark text-sm font-bold">Listings could not be loaded right now</p>
+                    <p className="text-brand-dark text-sm font-bold">{tr('Listings could not be loaded right now')}</p>
                     <p className="text-brand-grey text-sm font-medium mt-1">
-                      This is a problem on our side, not an empty catalogue. Please try again shortly.
+                      {tr('This is a problem on our side, not an empty catalogue. Please try again shortly.')}
                     </p>
                   </div>
                 )}
@@ -375,9 +378,9 @@ const FoodServicePage = () => {
                   <>
                     <h2 className="text-lg sm:text-xl font-black text-brand-black tracking-tight mb-4">{nearTitle}</h2>
                     <div className="rounded-3xl border border-dashed border-brand-border bg-brand-muted/60 px-6 py-14 text-center">
-                      <p className="text-brand-dark text-sm font-bold">No restaurants match this filter</p>
+                      <p className="text-brand-dark text-sm font-bold">{tr('No restaurants match this filter')}</p>
                       <p className="text-brand-grey text-sm font-medium mt-1">
-                        Try another category, or browse every partner nearby.
+                        {tr('Try another category, or browse every partner nearby.')}
                       </p>
                       <button
                         type="button"
@@ -387,7 +390,7 @@ const FoodServicePage = () => {
                         }}
                         className="mt-4 text-sm font-bold text-brand-orange cursor-pointer"
                       >
-                        Show all restaurants
+                        {tr('Show all restaurants')}
                       </button>
                     </div>
                   </>
@@ -400,7 +403,7 @@ const FoodServicePage = () => {
                         <FoodRestaurantCard
                           listing={{
                             ...listing,
-                            fee: listing.fee ? `${listing.fee} delivery` : listing.fee,
+                            fee: listing.fee ? tr('{fee} delivery', { fee: listing.fee }) : listing.fee,
                           }}
                           minOrderLabel={minOrderLabel}
                           favorite={favorites.includes(listing.id)}
@@ -416,7 +419,7 @@ const FoodServicePage = () => {
 
             {activeTab === 'groceries' && shop.loading && (
               <section className="mt-2">
-                <SlideRail title="Groceries" count={3}>
+                <SlideRail title={tr('Groceries')} count={3}>
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="shrink-0 snap-start w-[min(68vw,210px)] sm:w-[min(78vw,250px)]">
                       <FoodRestaurantCardSkeleton />
@@ -427,27 +430,27 @@ const FoodServicePage = () => {
             )}
             {activeTab === 'groceries' && shop.failed && (
               <ClosedSection
-                title="Groceries"
+                title={tr('Groceries')}
                 headline="We're still fixing this problem"
-                body="Groceries could not be loaded right now. Please check back soon."
+                body={tr('Groceries could not be loaded right now. Please check back soon.')}
               />
             )}
             {activeTab === 'groceries' && shopClosed && (
               <ClosedSection
-                title="Groceries"
+                title={tr('Groceries')}
                 headline="We're still fixing this problem"
-                body="Groceries are not available yet. Please check back soon."
+                body={tr('Groceries are not available yet. Please check back soon.')}
               />
             )}
             {activeTab === 'groceries' && shopReady && (
               <section className="mt-2">
-                <SlideRail title="Groceries" count={shop.partners.length}>
+                <SlideRail title={tr('Groceries')} count={shop.partners.length}>
                     {shop.partners.map((listing) => (
                       <div key={listing.id} className="shrink-0 snap-start w-[min(68vw,210px)] sm:w-[min(78vw,250px)]">
                         <FoodRestaurantCard
                           listing={{
                             ...listing,
-                            fee: listing.fee ? `${listing.fee} delivery` : listing.fee,
+                            fee: listing.fee ? tr('{fee} delivery', { fee: listing.fee }) : listing.fee,
                           }}
                           minOrderLabel={minOrderLabel}
                           favorite={favorites.includes(listing.id)}
@@ -462,7 +465,7 @@ const FoodServicePage = () => {
 
             {activeTab === 'shops' && shop.loading && (
               <section className="mt-2">
-                <SlideRail title="Shops" count={3}>
+                <SlideRail title={tr('Shops')} count={3}>
                   {[0, 1, 2].map((i) => (
                     <div key={i} className="shrink-0 snap-start w-[min(68vw,210px)] sm:w-[min(78vw,250px)]">
                       <FoodRestaurantCardSkeleton />
@@ -473,27 +476,27 @@ const FoodServicePage = () => {
             )}
             {activeTab === 'shops' && shop.failed && (
               <ClosedSection
-                title="Shops"
+                title={tr('Shops')}
                 headline="We're still fixing this problem"
-                body="This shop section could not be loaded right now. Please check back soon."
+                body={tr('This shop section could not be loaded right now. Please check back soon.')}
               />
             )}
             {activeTab === 'shops' && shopClosed && (
               <ClosedSection
-                title="Shops"
+                title={tr('Shops')}
                 headline="We're still fixing this problem"
-                body="This shop section is not taking orders yet. Please check back soon."
+                body={tr('This shop section is not taking orders yet. Please check back soon.')}
               />
             )}
             {activeTab === 'shops' && shopReady && (
               <section className="mt-2">
-                <SlideRail title="Shops" count={shop.partners.length}>
+                <SlideRail title={tr('Shops')} count={shop.partners.length}>
                     {shop.partners.map((listing) => (
                       <div key={listing.id} className="shrink-0 snap-start w-[min(68vw,210px)] sm:w-[min(78vw,250px)]">
                         <FoodRestaurantCard
                           listing={{
                             ...listing,
-                            fee: listing.fee ? `${listing.fee} delivery` : listing.fee,
+                            fee: listing.fee ? tr('{fee} delivery', { fee: listing.fee }) : listing.fee,
                           }}
                           minOrderLabel={minOrderLabel}
                           favorite={favorites.includes(listing.id)}
@@ -509,9 +512,9 @@ const FoodServicePage = () => {
 
           <aside className="hidden xl:block space-y-4">
             <div className="relative overflow-hidden rounded-[24px] bg-orange-100 min-h-[200px] p-5">
-              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-brand-orange">Exclusive offer</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.18em] text-brand-orange">{tr('Exclusive offer')}</p>
               <h3 className="text-2xl font-black text-brand-black leading-tight mt-1 max-w-[11rem]">
-                {featured ? featured.name : 'Partner picks, delivered fast.'}
+                {featured ? featured.name : tr('Partner picks, delivered fast.')}
               </h3>
               {featured?.tag && (
                 <p className="text-xs font-bold text-brand-grey mt-1">{featured.tag}</p>
@@ -521,12 +524,12 @@ const FoodServicePage = () => {
                 onClick={() => (featured ? openRestaurant(featured) : setActiveTab('deals'))}
                 className="mt-4 inline-flex items-center gap-1 bg-brand-orange hover:bg-brand-orange/90 text-white text-sm font-black px-4 py-2 rounded-full cursor-pointer shadow-md shadow-brand-orange/25"
               >
-                Order Now <ArrowRight className="w-4 h-4" />
+                {tr('Order Now')} <ArrowRight className="w-4 h-4" />
               </button>
               <img
                 src={featured?.logo || OFFER_FOOD_IMAGE}
                 alt=""
-                className="absolute right-[-8px] bottom-[-12px] w-32 h-32 object-contain drop-shadow-lg pointer-events-none"
+                className="absolute end-[-8px] bottom-[-12px] w-32 h-32 object-contain drop-shadow-lg pointer-events-none"
               />
             </div>
 
@@ -537,7 +540,7 @@ const FoodServicePage = () => {
                 </span>
                 <p className="text-sm font-bold text-emerald-900 leading-snug">
                   {Number.isFinite(Number(delivery?.freeRadiusKm))
-                    ? `${feeFloor} within ${delivery.freeRadiusKm} km`
+                    ? tr('{feeFloor} within {freeRadiusKm} km', { feeFloor, freeRadiusKm: delivery.freeRadiusKm })
                     : feeFloor}
                 </p>
               </div>
@@ -545,23 +548,23 @@ const FoodServicePage = () => {
 
             <div className="rounded-[24px] bg-white border border-brand-border p-4 shadow-[0_8px_24px_rgba(17,24,39,0.04)]">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-black text-brand-black">Your Recent Orders</h3>
+                <h3 className="font-black text-brand-black">{tr('Your Recent Orders')}</h3>
                 {session && (
                   <Link to="/food/orders" className="text-xs font-bold text-brand-orange">
-                    See all
+                    {tr('See all')}
                   </Link>
                 )}
               </div>
               {!session && (
                 <p className="text-sm text-brand-grey">
                   <Link to={`/login?next=${encodeURIComponent('/services/food')}`} className="font-bold text-brand-orange">
-                    Sign in
+                    {tr('Sign in')}
                   </Link>{' '}
-                  to reorder from your last meals.
+                  {tr('to reorder from your last meals.')}
                 </p>
               )}
               {session && recentOrders.length === 0 && (
-                <p className="text-sm text-brand-grey">No orders yet. Your first one is a tap away.</p>
+                <p className="text-sm text-brand-grey">{tr('No orders yet. Your first one is a tap away.')}</p>
               )}
               <div className="space-y-3">
                 {recentOrders.map((order) => {
@@ -579,7 +582,7 @@ const FoodServicePage = () => {
                         )}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-black text-brand-black truncate">{merchant.name || 'Restaurant'}</p>
+                        <p dir="auto" className="text-sm font-black text-brand-black truncate">{merchant.name || tr('Restaurant')}</p>
                         <p className="text-[11px] text-brand-grey truncate">
                           {fmtSAR(order.total)} · {status.label} · {relativeTime(order.created_at)}
                         </p>
@@ -589,7 +592,7 @@ const FoodServicePage = () => {
                           to={`/food/r/${merchant.id}`}
                           className="shrink-0 text-[11px] font-bold text-brand-orange bg-white border border-brand-orange/30 rounded-full px-2.5 py-1.5 hover:bg-orange-50"
                         >
-                          Order Again
+                          {tr('Order Again')}
                         </Link>
                       )}
                     </div>
@@ -599,26 +602,26 @@ const FoodServicePage = () => {
             </div>
 
             <div>
-              <h3 className="font-black text-brand-black mb-3">Explore More</h3>
+              <h3 className="font-black text-brand-black mb-3">{tr('Explore More')}</h3>
               <div className="grid grid-cols-3 gap-3">
                 {[
                     {
                       id: 'groceries',
-                      label: 'Groceries',
+                      label: tr('Groceries'),
                       Icon: ShoppingBag,
                       bg: 'bg-emerald-50',
                       color: 'text-emerald-600',
                     },
                     {
                       id: 'shops',
-                      label: 'Shops',
+                      label: tr('Shops'),
                       Icon: Store,
                       bg: 'bg-violet-50',
                       color: 'text-violet-600',
                     },
                     {
                       id: 'deals',
-                      label: 'Deals',
+                      label: tr('Deals'),
                       Icon: Percent,
                       bg: 'bg-rose-50',
                       color: 'text-rose-600',

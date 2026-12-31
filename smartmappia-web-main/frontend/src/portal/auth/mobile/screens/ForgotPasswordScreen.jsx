@@ -4,15 +4,16 @@ import AuthMobileLayout from '../AuthMobileLayout';
 import AuthInput from '../AuthInput';
 import AuthButton from '../AuthButton';
 import { MailIcon } from '../icons';
+import { tr } from '../../../../lib/i18n.js';
 
 export default function MobileForgotPasswordScreen({ onBack, onSubmit }) {
   const [email, setEmail] = useState('');
 
   return (
     <AuthMobileLayout onBack={onBack}>
-      <h1 className="auth-title">Forgot password?</h1>
+      <h1 className="auth-title">{tr('Forgot password?')}</h1>
       <p className="auth-subtitle">
-        Enter your email and we will send you a link to choose a new one.
+        {tr('Enter your email and we will send you a link to choose a new one.')}
       </p>
 
       <form
@@ -23,7 +24,7 @@ export default function MobileForgotPasswordScreen({ onBack, onSubmit }) {
       >
         <AuthInput
           id="email"
-          label="Email address"
+          label={tr('Email address')}
           icon={<MailIcon />}
           type="email"
           value={email}
@@ -32,7 +33,7 @@ export default function MobileForgotPasswordScreen({ onBack, onSubmit }) {
         />
 
         <AuthButton type="submit" icon={null}>
-          Send reset link
+          {tr('Send reset link')}
         </AuthButton>
       </form>
     </AuthMobileLayout>

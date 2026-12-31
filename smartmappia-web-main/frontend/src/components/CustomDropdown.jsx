@@ -7,6 +7,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import BottomDrawer from './BottomDrawer';
 
 import { useIsMobile } from '../lib/useMediaQuery';
+import { tr } from '../lib/i18n.js';
 
 
 
@@ -24,7 +25,7 @@ function OptionLabel({ label, sublabel, active = false, size = 'sm' }) {
 
     return (
 
-      <span className={`${size === 'sm' ? 'text-sm' : 'text-base'} font-medium text-left whitespace-normal`}>
+      <span className={`${size === 'sm' ? 'text-sm' : 'text-base'} font-medium text-start whitespace-normal`}>
 
         {label}
 
@@ -36,7 +37,7 @@ function OptionLabel({ label, sublabel, active = false, size = 'sm' }) {
 
   return (
 
-    <span className="flex flex-col items-start text-left leading-tight min-w-0">
+    <span className="flex flex-col items-start text-start leading-tight min-w-0">
 
       <span className={`font-bold ${active ? 'text-brand-orange' : 'text-brand-dark'}`}>{label}</span>
 
@@ -76,7 +77,7 @@ function OptionsList({ value, options, onChange, onSelect, mobile = false }) {
 
               }}
 
-              className={`w-full flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between gap-3 text-start transition-colors cursor-pointer ${
 
                 mobile ? 'px-4 py-4 rounded-xl text-base' : 'px-3.5 py-3 text-sm'
 
@@ -124,7 +125,7 @@ export default function CustomDropdown({
 
   options,
 
-  placeholder = 'Select',
+  placeholder = tr('Select'),
 
   drawerTitle,
 
@@ -214,7 +215,7 @@ export default function CustomDropdown({
 
         ) : (
 
-          <span className="text-brand-grey text-left">{placeholder}</span>
+          <span className="text-brand-grey text-start">{placeholder}</span>
 
         )}
 
@@ -268,7 +269,7 @@ export default function CustomDropdown({
 
               transition={{ duration: 0.15, ease: 'easeOut' }}
 
-              className={`absolute top-[calc(100%+6px)] left-0 z-50 min-w-full w-max max-w-[min(100vw-2rem,22rem)] ${
+              className={`absolute top-[calc(100%+6px)] start-0 z-50 min-w-full w-max max-w-[min(100vw-2rem,22rem)] ${
 
                 compact ? 'min-w-[12rem]' : ''
 

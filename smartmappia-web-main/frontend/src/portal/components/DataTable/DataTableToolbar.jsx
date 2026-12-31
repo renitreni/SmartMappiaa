@@ -4,6 +4,7 @@
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { LOCALE, tr } from '../../../lib/i18n.js';
 
 export function DataTableToolbar({
   page = 1,
@@ -34,19 +35,17 @@ export function DataTableToolbar({
           <span className="text-sm text-muted-foreground whitespace-nowrap">
             {total > 0 ? (
               <>
-                Showing <span className="font-medium">{startRow.toLocaleString()}</span> to{' '}
-                <span className="font-medium">{endRow.toLocaleString()}</span> of{' '}
-                <span className="font-medium">{total.toLocaleString()}</span> results
+                {tr('Showing {span} to {span2} of {span3} results', { span: <span className="font-medium">{startRow.toLocaleString(LOCALE)}</span>, span2: <span className="font-medium">{endRow.toLocaleString(LOCALE)}</span>, span3: <span className="font-medium">{total.toLocaleString(LOCALE)}</span> })}
               </>
             ) : (
-              'No results found'
+              tr('No results found')
             )}
           </span>
         )}
 
         {showPageSize && (
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Rows per page:
+            {tr('Rows per page:')}
             <select
               value={limit}
               onChange={(event) => onLimitChange?.(Number(event.target.value))}
@@ -62,19 +61,19 @@ export function DataTableToolbar({
       </div>
 
       <div className="flex items-center gap-1">
-        <Button type="button" variant="outline" size="icon" onClick={onFirstPage || (() => onPageChange?.(1))} disabled={!hasPrevPage || loading} aria-label="First page" title="First page">
+        <Button type="button" variant="outline" size="icon" onClick={onFirstPage || (() => onPageChange?.(1))} disabled={!hasPrevPage || loading} aria-label={tr('First page')} title={tr('First page')}>
           <ChevronsLeft className="w-4 h-4" />
         </Button>
-        <Button type="button" variant="outline" size="icon" onClick={onPrevPage || (() => onPageChange?.(page - 1))} disabled={!hasPrevPage || loading} aria-label="Previous page" title="Previous page">
+        <Button type="button" variant="outline" size="icon" onClick={onPrevPage || (() => onPageChange?.(page - 1))} disabled={!hasPrevPage || loading} aria-label={tr('Previous page')} title={tr('Previous page')}>
           <ChevronLeft className="w-4 h-4" />
         </Button>
         <span className="flex items-center justify-center px-3 text-sm font-medium text-foreground min-w-[88px]">
-          Page <span className="tabular-nums ml-1">{page}</span> of <span className="tabular-nums ml-1">{totalPages || 1}</span>
+          {tr('Page {span} of', { span: <span className="tabular-nums ms-1">{page}</span> })} <span className="tabular-nums ms-1">{totalPages || 1}</span>
         </span>
-        <Button type="button" variant="outline" size="icon" onClick={onNextPage || (() => onPageChange?.(page + 1))} disabled={!hasNextPage || loading} aria-label="Next page" title="Next page">
+        <Button type="button" variant="outline" size="icon" onClick={onNextPage || (() => onPageChange?.(page + 1))} disabled={!hasNextPage || loading} aria-label={tr('Next page')} title={tr('Next page')}>
           <ChevronRight className="w-4 h-4" />
         </Button>
-        <Button type="button" variant="outline" size="icon" onClick={onLastPage || (() => onPageChange?.(totalPages || 1))} disabled={!hasNextPage || loading} aria-label="Last page" title="Last page">
+        <Button type="button" variant="outline" size="icon" onClick={onLastPage || (() => onPageChange?.(totalPages || 1))} disabled={!hasNextPage || loading} aria-label={tr('Last page')} title={tr('Last page')}>
           <ChevronsRight className="w-4 h-4" />
         </Button>
       </div>
@@ -103,8 +102,8 @@ export function DataTablePaginationSimple({
   for (let i = start; i <= end; i += 1) pages.push(i);
 
   return (
-    <nav className={cn('flex items-center gap-1', className)} aria-label="Pagination">
-      <Button type="button" variant="outline" size="icon" onClick={() => onPageChange(page - 1)} disabled={page <= 1 || loading} aria-label="Previous page">
+    <nav className={cn('flex items-center gap-1', className)} aria-label={tr('Pagination')}>
+      <Button type="button" variant="outline" size="icon" onClick={() => onPageChange(page - 1)} disabled={page <= 1 || loading} aria-label={tr('Previous page')}>
         <ChevronLeft className="w-4 h-4" />
       </Button>
       {pages.map((currentPage) => (
@@ -115,13 +114,13 @@ export function DataTablePaginationSimple({
           size="sm"
           onClick={() => onPageChange(currentPage)}
           disabled={loading}
-          aria-label={`Page ${currentPage}`}
+          aria-label={tr('Page {currentPage}', { currentPage })}
           aria-current={currentPage === page ? 'page' : undefined}
         >
           {currentPage}
         </Button>
       ))}
-      <Button type="button" variant="outline" size="icon" onClick={() => onPageChange(page + 1)} disabled={page >= totalPages || loading} aria-label="Next page">
+      <Button type="button" variant="outline" size="icon" onClick={() => onPageChange(page + 1)} disabled={page >= totalPages || loading} aria-label={tr('Next page')}>
         <ChevronRight className="w-4 h-4" />
       </Button>
     </nav>

@@ -2,32 +2,33 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { UtensilsCrossed, ShoppingBag, PlaneTakeoff, ArrowRight } from 'lucide-react';
 import LogoGrid from './Logo';
+import { tr } from '../lib/i18n.js';
 
 const servicesData = [
   {
     id: 1,
     Icon: UtensilsCrossed,
-    title: "Food Delivery",
-    desc: "Order from the best local restaurants and fast food chains with lightning-fast delivery to your doorstep.",
-    tag: "Popular",
+    title: tr('Food Delivery'),
+    desc: tr('Order from the best local restaurants and fast food chains with lightning-fast delivery to your doorstep.'),
+    tag: tr('Popular'),
     link: "/services/food",
     accent: "from-brand-orange to-brand-red",
   },
   {
     id: 2,
     Icon: ShoppingBag,
-    title: "E-Commerce Shop",
-    desc: "Browse trending products, daily essentials, and tech gadgets. Seamless shopping experience guaranteed.",
-    tag: "New",
+    title: tr('E-Commerce Shop'),
+    desc: tr('Browse trending products, daily essentials, and tech gadgets. Seamless shopping experience guaranteed.'),
+    tag: tr('New'),
     link: "/services/shop",
     accent: "from-orange-400 to-brand-orange",
   },
   {
     id: 3,
     Icon: PlaneTakeoff,
-    title: "Pick & Drop",
-    desc: "Hassle-free airport transfers. Book a reliable ride from your house straight to the airport, or from the airport back to your home.",
-    tag: "Premium",
+    title: tr('Pick & Drop'),
+    desc: tr('Hassle-free airport transfers. Book a reliable ride from your house straight to the airport, or from the airport back to your home.'),
+    tag: tr('Premium'),
     link: "/services/pick-drop",
     accent: "from-brand-red to-orange-500",
   },
@@ -55,14 +56,14 @@ const Services = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.6 }}
-          className="text-center md:text-left mb-16 max-w-2xl"
+          className="text-center md:text-start mb-16 max-w-2xl"
         >
           <span className="text-brand-orange text-sm font-bold tracking-widest uppercase">
-            Marketplace
+            {tr('Marketplace')}
           </span>
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-brand-black mt-2 leading-tight">
-            Shop food, groceries &amp; more — <br className="hidden md:block" />
-            <span className="text-brand-orange">delivered to your door.</span>
+            {tr('Shop food, groceries & more —')} <br className="hidden md:block" />
+            <span className="text-brand-orange">{tr('delivered to your door.')}</span>
           </h2>
         </motion.div>
 
@@ -101,7 +102,7 @@ const Services = () => {
               </p>
 
               <span className="inline-flex items-center gap-2 text-sm font-bold text-brand-dark group-hover:text-brand-orange transition-colors">
-                Explore Service
+                {tr('Explore Service')}
                 <ArrowRight
                   className="w-4 h-4 transform group-hover:translate-x-1 transition-transform duration-300"
                   strokeWidth={2.5}
@@ -122,7 +123,7 @@ const Services = () => {
             href="/services"
             className="inline-flex items-center gap-2 text-sm font-bold text-brand-orange hover:text-brand-red transition-colors"
           >
-            See all services
+            {tr('See all services')}
             <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
           </a>
         </motion.div>

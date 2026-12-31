@@ -28,6 +28,7 @@ import {
   setSoundPrefs,
   subscribeSoundPrefs,
 } from '../lib/alertSound';
+import { tr } from '../../lib/i18n.js';
 
 export default function SoundToggle() {
   const [blocked, setBlocked] = useState(false);
@@ -73,10 +74,10 @@ export default function SoundToggle() {
           });
         }}
         className="inline-flex items-center justify-center gap-1.5 min-w-9 min-h-9 p-2 sm:px-3 sm:py-1.5 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-bold hover:bg-amber-100 transition-colors cursor-pointer"
-        aria-label="Enable sound. Your browser is blocking it until you interact with the page."
-        title="Your browser is blocking sound until you interact with the page"
+        aria-label={tr('Enable sound. Your browser is blocking it until you interact with the page.')}
+        title={tr('Your browser is blocking sound until you interact with the page')}
       >
-        <VolumeX className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Enable sound</span>
+        <VolumeX className="w-3.5 h-3.5" /> <span className="hidden sm:inline">{tr('Enable sound')}</span>
       </button>
     );
   }
@@ -88,10 +89,10 @@ export default function SoundToggle() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Sound settings"
+        aria-label={tr('Sound settings')}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title={prefs.muted ? 'Sound is off' : 'Sound settings'}
+        title={prefs.muted ? tr('Sound is off') : tr('Sound settings')}
         className={`inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-colors cursor-pointer ${
           prefs.muted
             ? 'bg-amber-50 border-amber-300 text-amber-700'
@@ -102,9 +103,9 @@ export default function SoundToggle() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-60 p-4 rounded-xl bg-white border border-brand-border shadow-xl z-50 space-y-3">
+        <div className="absolute end-0 mt-2 w-60 p-4 rounded-xl bg-white border border-brand-border shadow-xl z-50 space-y-3">
           <label className="flex items-center justify-between gap-3 text-sm font-bold text-brand-dark cursor-pointer">
-            Mute alerts
+            {tr('Mute alerts')}
             <input
               type="checkbox"
               checked={prefs.muted}
@@ -114,13 +115,13 @@ export default function SoundToggle() {
           </label>
 
           <div className="space-y-1">
-            <p className="text-xs font-bold text-brand-grey uppercase tracking-wide">Volume</p>
+            <p className="text-xs font-bold text-brand-grey uppercase tracking-wide">{tr('Volume')}</p>
             {/* Floor is above zero on purpose: a slider dragged to nothing
                 would silently disable a business-critical alert with no
                 indicator. Muting is the explicit switch above. */}
             <input
               type="range"
-              aria-label="Alert volume"
+              aria-label={tr('Alert volume')}
               aria-valuetext={`${Math.round(prefs.volume * 100)} percent`}
               min="0.15"
               max="1"
@@ -138,12 +139,12 @@ export default function SoundToggle() {
             disabled={prefs.muted}
             className="w-full py-2 rounded-xl border border-brand-border text-xs font-bold text-brand-dark hover:bg-brand-surface transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Test sound
+            {tr('Test sound')}
           </button>
 
           {prefs.muted && (
             <p className="text-[11px] text-amber-700 font-bold">
-              New orders will not ring while muted.
+              {tr('New orders will not ring while muted.')}
             </p>
           )}
         </div>

@@ -22,14 +22,15 @@ import {
 } from "../lib/useMarketingPartners";
 import { notifyMenuUnavailable } from "../portal/lib/notify";
 import { deliveryFeeFromLabel } from "../portal/lib/constants";
+import { tr } from '../lib/i18n.js';
 
 const PREVIEW = 8;
 
 const CATEGORIES = [
   {
     id: "food",
-    title: "Food",
-    subtitle: "Restaurants near you",
+    title: tr('Food'),
+    subtitle: tr('Restaurants near you'),
     to: "/food",
     hash: "#food",
     Icon: UtensilsCrossed,
@@ -37,8 +38,8 @@ const CATEGORIES = [
   },
   {
     id: "shop",
-    title: "Shop",
-    subtitle: "Stores & essentials",
+    title: tr('Shop'),
+    subtitle: tr('Stores & essentials'),
     to: "/shop",
     hash: "#shop",
     Icon: ShoppingBag,
@@ -46,8 +47,8 @@ const CATEGORIES = [
   },
   {
     id: "rides",
-    title: "Rides",
-    subtitle: "Airport pick & drop",
+    title: tr('Rides'),
+    subtitle: tr('Airport pick & drop'),
     to: "/book",
     hash: "#rides",
     Icon: PlaneTakeoff,
@@ -56,9 +57,9 @@ const CATEGORIES = [
 ];
 
 const STEPS = [
-  { Icon: Search, title: "Browse", desc: "Pick food, a store, or an airport ride." },
-  { Icon: ShoppingBag, title: "Order or book", desc: "Pay in the app — fare and totals are shown first." },
-  { Icon: MapPin, title: "Track live", desc: "Follow the kitchen, the rider, or your driver." },
+  { Icon: Search, title: tr('Browse'), desc: tr('Pick food, a store, or an airport ride.') },
+  { Icon: ShoppingBag, title: tr('Order or book'), desc: tr('Pay in the app — fare and totals are shown first.') },
+  { Icon: MapPin, title: tr('Track live'), desc: tr('Follow the kitchen, the rider, or your driver.') },
 ];
 
 function ListingRail({ listings, loading, failed = false, ctaLabel, onOpen, emptyText }) {
@@ -87,9 +88,9 @@ function ListingRail({ listings, loading, failed = false, ctaLabel, onOpen, empt
   if (failed) {
     return (
       <div className="rounded-2xl border border-dashed border-brand-border bg-white px-5 py-10 text-center">
-        <p className="text-sm font-bold text-brand-dark">Listings could not be loaded right now</p>
+        <p className="text-sm font-bold text-brand-dark">{tr('Listings could not be loaded right now')}</p>
         <p className="text-sm text-brand-grey font-medium mt-1">
-          This is a problem on our side, not an empty catalogue. Please try again shortly.
+          {tr('This is a problem on our side, not an empty catalogue. Please try again shortly.')}
         </p>
       </div>
     );
@@ -160,7 +161,7 @@ const ServicesPage = () => {
       <main>
         <section className="relative overflow-hidden">
           <div
-            className="absolute -top-24 right-0 w-72 h-72 bg-brand-orange/10 rounded-full blur-[90px] pointer-events-none"
+            className="absolute -top-24 end-0 w-72 h-72 bg-brand-orange/10 rounded-full blur-[90px] pointer-events-none"
             aria-hidden="true"
           />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pt-8 sm:pt-12 pb-6 sm:pb-8">
@@ -171,13 +172,13 @@ const ServicesPage = () => {
             >
               <span className="inline-flex items-center gap-1.5 text-brand-orange text-xs font-bold tracking-widest uppercase">
                 <Sparkles className="w-3.5 h-3.5" />
-                Our services
+                {tr('Our services')}
               </span>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-brand-black mt-2 leading-tight">
-                Order food, shop, or book a ride.
+                {tr('Order food, shop, or book a ride.')}
               </h1>
               <p className="text-brand-grey text-sm sm:text-base mt-3 max-w-xl">
-                Live restaurants and partner stores in Riyadh — plus airport pick & drop when you need a car.
+                {tr('Live restaurants and partner stores in Riyadh — plus airport pick & drop when you need a car.')}
               </p>
             </motion.div>
 
@@ -186,7 +187,7 @@ const ServicesPage = () => {
               className="mt-5 sm:mt-6 flex items-center gap-3 w-full max-w-xl bg-white border border-brand-border rounded-2xl px-4 py-3.5 shadow-sm hover:border-brand-orange/40 transition-colors"
             >
               <Search className="w-5 h-5 text-brand-grey shrink-0" />
-              <span className="text-sm text-brand-grey truncate">Search restaurants and cuisines…</span>
+              <span className="text-sm text-brand-grey truncate">{tr('Search restaurants and cuisines…')}</span>
             </Link>
 
             <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
@@ -194,7 +195,7 @@ const ServicesPage = () => {
                 <a
                   key={c.id}
                   href={c.hash}
-                  className="group flex flex-col items-center sm:items-stretch text-center sm:text-left bg-white border border-brand-border rounded-2xl p-3 sm:p-4 hover:border-brand-orange/35 hover:shadow-md hover:shadow-brand-orange/10 transition-all"
+                  className="group flex flex-col items-center sm:items-stretch text-center sm:text-start bg-white border border-brand-border rounded-2xl p-3 sm:p-4 hover:border-brand-orange/35 hover:shadow-md hover:shadow-brand-orange/10 transition-all"
                 >
                   <span
                     className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-linear-to-br ${c.accent} flex items-center justify-center shadow-md shadow-brand-orange/20 mb-2 sm:mb-3`}
@@ -211,13 +212,13 @@ const ServicesPage = () => {
 
         <section id="food" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-8 sm:py-10">
           <SectionHead
-            eyebrow="Food delivery"
-            title="Restaurants near you"
+            eyebrow={tr('Food delivery')}
+            title={tr('Restaurants near you')}
             to="/food"
-            linkLabel="See all"
+            linkLabel={tr('See all')}
           />
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold text-brand-grey mb-4">
-            <span>{food.loading || food.failed ? "—" : food.total} partners</span>
+            <span>{tr('{value} partners', { value: food.loading || food.failed ? "—" : food.total })}</span>
             <span className="inline-flex items-center gap-1">
               <Bike className="w-3.5 h-3.5 text-brand-orange" />
               {/* Never "Free delivery": we do not offer it, and the fallback
@@ -228,7 +229,7 @@ const ServicesPage = () => {
             </span>
             <span className="inline-flex items-center gap-1">
               <Clock3 className="w-3.5 h-3.5 text-brand-orange" />
-              {MARKETING_ETA_SHORT} avg
+              {tr('{MARKETING_ETA_SHORT} avg', { MARKETING_ETA_SHORT })}
             </span>
           </div>
           <ListingRail
@@ -237,20 +238,20 @@ const ServicesPage = () => {
             failed={food.failed}
             ctaLabel="Order now"
             onOpen={openRestaurant}
-            emptyText="No restaurants are listed yet. New partners appear here when they go live."
+            emptyText={tr('No restaurants are listed yet. New partners appear here when they go live.')}
           />
         </section>
 
         <section id="shop" className="scroll-mt-24 bg-white border-y border-brand-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-8 sm:py-10">
             <SectionHead
-              eyebrow="E-commerce"
-              title="Shop partner stores"
+              eyebrow={tr('E-commerce')}
+              title={tr('Shop partner stores')}
               to="/shop"
-              linkLabel="See all"
+              linkLabel={tr('See all')}
             />
             <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold text-brand-grey mb-4">
-              <span>{shop.loading || shop.failed ? "—" : shop.total} stores</span>
+              <span>{tr('{value} stores', { value: shop.loading || shop.failed ? "—" : shop.total })}</span>
               <span>
                 {(shop.loading || shop.failed ? null : deliveryFeeFromLabel(shop.delivery)) ?? "—"}
               </span>
@@ -261,38 +262,38 @@ const ServicesPage = () => {
               failed={shop.failed}
               ctaLabel="Shop now"
               onOpen={(store) => navigate(`/shop/s/${store.id}`)}
-              emptyText="No stores are listed yet. New partners appear here when they go live."
+              emptyText={tr('No stores are listed yet. New partners appear here when they go live.')}
             />
           </div>
         </section>
 
         <section id="rides" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 py-8 sm:py-10">
           <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-ink to-[#1f2937] p-5 sm:p-8 md:p-10 flex flex-col md:flex-row md:items-center gap-6">
-            <div className="absolute -right-10 -top-10 w-40 h-40 bg-brand-orange/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -end-10 -top-10 w-40 h-40 bg-brand-orange/20 rounded-full blur-3xl pointer-events-none" />
             <div className="relative min-w-0 flex-1">
               <span className="inline-flex items-center gap-2 text-brand-orange text-[11px] font-bold uppercase tracking-widest">
                 <PlaneTakeoff className="w-3.5 h-3.5" />
-                Pick & drop
+                {tr('Pick & drop')}
               </span>
               <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white mt-2 tracking-tight">
-                Airport transfers with a fare you see first.
+                {tr('Airport transfers with a fare you see first.')}
               </h2>
               <p className="text-white/70 text-sm mt-2 max-w-md">
-                Door to terminal across Riyadh. Fixed rates, live driver tracking, no surprise extras.
+                {tr('Door to terminal across Riyadh. Fixed rates, live driver tracking, no surprise extras.')}
               </p>
             </div>
             <Link
               to="/book"
               className="relative w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange/90 text-white font-black text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-brand-orange/25"
             >
-              Book a ride
+              {tr('Book a ride')}
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </section>
 
         <section className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-20 pb-10 sm:pb-12">
-          <h2 className="text-lg sm:text-xl font-black text-brand-black mb-4">How it works</h2>
+          <h2 className="text-lg sm:text-xl font-black text-brand-black mb-4">{tr('How it works')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {STEPS.map((step, i) => (
               <div

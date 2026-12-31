@@ -34,20 +34,21 @@ import {
 } from '../../components/booking/BookingUI';
 import CardPaySection from '../components/CardPaySection';
 import TransferDetails from '../components/TransferDetails';
+import { tr, trServer } from '../../lib/i18n.js';
 
 const FARE = fareBreakdown();
 const AIRPORT_OPTIONS = airportDropdownOptions();
 
 const PAY_METHODS = [
-  { id: 'stcpay_manual', label: 'STC Pay', hint: 'Transfer + upload the screenshot', icon: Smartphone },
-  { id: 'cash', label: 'Cash', hint: 'Pay your driver in cash at pickup', icon: Banknote },
+  { id: 'stcpay_manual', label: tr('STC Pay'), hint: tr('Transfer + upload the screenshot'), icon: Smartphone },
+  { id: 'cash', label: tr('Cash'), hint: tr('Pay your driver in cash at pickup'), icon: Banknote },
 ];
 
 // See the note in food/FoodCheckoutPage.jsx - same rule, same server check.
 const CARD_METHOD = {
   id: 'tap',
-  label: 'Card',
-  hint: 'Pay now with a card, Apple Pay or mada',
+  label: tr('Card'),
+  hint: tr('Pay now with a card, Apple Pay or mada'),
   icon: CreditCard,
 };
 
@@ -110,23 +111,23 @@ export default function BookPage() {
 
   const homePoint = homeCoords || null;
   const mapMarkers = [
-    homePoint && { lat: homePoint.lat, lng: homePoint.lng, type: 'home', label: 'Your location', key: 'home' },
+    homePoint && { lat: homePoint.lat, lng: homePoint.lng, type: 'home', label: tr('Your location'), key: 'home' },
     { lat: airport.lat, lng: airport.lng, type: 'airport', label: airport.name, key: 'airport' },
   ].filter(Boolean);
 
   const mapLegend = [
-    homePoint && { glyph: 'H', color: '#FF7E21', label: 'Your location' },
-    { glyph: 'A', color: '#1F2937', label: 'Airport' },
+    homePoint && { glyph: 'H', color: '#FF7E21', label: tr('Your location') },
+    { glyph: 'A', color: '#1F2937', label: tr('Airport') },
   ].filter(Boolean);
 
   async function submitBooking(e) {
     e.preventDefault();
     setError(null);
     if (!name || !whatsapp || !datetime) {
-      return setError('Please fill in your name, WhatsApp number, and pickup time.');
+      return setError(tr('Please fill in your name, WhatsApp number, and pickup time.'));
     }
     if (!homePoint?.lat || !homePoint?.lng) {
-      return setError('Please select your address from the suggestions or use current location.');
+      return setError(tr('Please select your address from the suggestions or use current location.'));
     }
     // Street/building describe the customer's own address, so they follow the
     // home leg — pickup or dropoff depending on the trip direction.
@@ -180,7 +181,7 @@ export default function BookPage() {
   }
 
   async function submitProof() {
-    if (!file) return setError('Please choose a screenshot of your transfer.');
+    if (!file) return setError(tr('Please choose a screenshot of your transfer.'));
     setError(null);
     setBusy(true);
     try {
@@ -207,8 +208,8 @@ export default function BookPage() {
 
   return (
     <PortalShell
-      title="Book a Pick & Drop"
-      subtitle={step === 'form' ? `SAR ${FARE.total.toFixed(2)} · Step ${currentStep} of 2` : `Booking ${booking?.bookingCode}`}
+      title={tr('Book a Pick & Drop')}
+      subtitle={step === 'form' ? tr('SAR {toFixed} · Step {currentStep} of 2', { toFixed: FARE.total.toFixed(2), currentStep }) : tr('Booking {bookingCode}', { bookingCode: booking?.bookingCode })}
       onBack={step === 'pay' ? () => setStep('form') : () => navigate('/')}
     >
       {step === 'cash' && booking && (
@@ -218,9 +219,9 @@ export default function BookPage() {
               <div className="w-14 h-14 rounded-xl bg-green-700 text-white flex items-center justify-center mx-auto mb-3">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h2 className="font-extrabold text-brand-black text-lg">Booking confirmed</h2>
+              <h2 className="font-extrabold text-brand-black text-lg">{tr('Booking confirmed')}</h2>
               <p className="text-sm text-brand-grey mt-1">
-                Booking code{' '}
+                {tr('Booking code')}{' '}
                 <span className="font-mono font-bold text-brand-dark bg-brand-surface px-2 py-0.5 rounded-md">
                   {booking.bookingCode}
                 </span>
@@ -232,20 +233,20 @@ export default function BookPage() {
                   <span className="w-10 h-10 rounded-xl bg-brand-orange-deep text-white flex items-center justify-center shrink-0">
                     <Banknote className="w-5 h-5" />
                   </span>
-                  <span className="text-sm font-bold text-brand-dark">Pay your driver in cash at pickup</span>
+                  <span className="text-sm font-bold text-brand-dark">{tr('Pay your driver in cash at pickup')}</span>
                 </div>
                 <span className="text-2xl font-extrabold text-brand-orange-deep tabular-nums shrink-0">
-                  SAR {FARE.total.toFixed(2)}
+                  {tr('SAR {amount}', { amount: FARE.total.toFixed(2) })}
                 </span>
               </div>
               <p className="text-sm text-brand-grey text-center">
-                We are finding you a driver now. Track your ride to see them arrive.
+                {tr('We are finding you a driver now. Track your ride to see them arrive.')}
               </p>
               <button
                 onClick={() => navigate(`/track/${booking.bookingCode}`)}
                 className={btnPrimary + ' w-full py-4'}
               >
-                Track my ride <ArrowRight className="w-4 h-4" />
+                {tr('Track my ride')} <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </Card>
@@ -265,7 +266,7 @@ export default function BookPage() {
               <DirectionToggle value={direction} onChange={setDirection} variant="inline" />
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Airport terminal">
+                <Field label={tr('Airport terminal')}>
                   <CustomDropdown
                     value={airport.id}
                     onChange={(id) => setAirport(AIRPORTS.find((a) => a.id === id) || AIRPORTS[0])}
@@ -274,14 +275,14 @@ export default function BookPage() {
                     drawerTitle="Airport terminal"
                   />
                 </Field>
-                <Field label="Pickup date & time">
+                <Field label={tr('Pickup date & time')}>
                   <DateTimePicker value={datetime} onChange={setDatetime} />
                 </Field>
               </div>
 
               <LocationPicker
-                label={direction === 'house_to_airport' ? 'Your address (pickup)' : 'Your address (drop-off)'}
-                placeholder="Search nearby places, streets, or districts"
+                label={direction === 'house_to_airport' ? tr('Your address (pickup)') : tr('Your address (drop-off)')}
+                placeholder={tr('Search nearby places, streets, or districts')}
                 address={homeAddress}
                 coords={homeCoords}
                 street={homeStreet}
@@ -297,24 +298,24 @@ export default function BookPage() {
               {homePoint && <LocationHint active lat={homePoint.lat} lng={homePoint.lng} />}
 
               <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="Your name">
-                  <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={name} readOnly placeholder="Full name" />
+                <Field label={tr('Your name')}>
+                  <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={name} readOnly placeholder={tr('Full name')} />
                 </Field>
-                <Field label="WhatsApp">
+                <Field label={tr('WhatsApp')}>
                   <input className={`${inputClass} bg-brand-surface text-brand-grey cursor-not-allowed`} value={whatsapp} readOnly placeholder="+9665XXXXXXXX" />
                 </Field>
               </div>
-              <p className="-mt-1 text-xs text-brand-grey">From your account — edit these in your Profile.</p>
+              <p className="-mt-1 text-xs text-brand-grey">{tr('From your account — edit these in your Profile.')}</p>
 
               <div>
-                <p className="text-sm font-semibold text-brand-dark mb-2">How would you like to pay?</p>
+                <p className="text-sm font-semibold text-brand-dark mb-2">{tr('How would you like to pay?')}</p>
                 <div className="space-y-2">
                   {payMethods.map(({ id, label, hint, icon: Icon }) => (
                     <button
                       key={id}
                       type="button"
                       onClick={() => setPayMethod(id)}
-                      className={`w-full flex items-center gap-3.5 p-4 rounded-[18px] border-2 text-left transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 p-4 rounded-[18px] border-2 text-start transition-all cursor-pointer ${
                         payMethod === id
                           ? 'border-brand-orange bg-brand-warm'
                           : 'border-brand-border hover:border-brand-orange'
@@ -340,7 +341,7 @@ export default function BookPage() {
               <FareSummary
                 fare={FARE}
                 showButton
-                buttonLabel={payMethod === 'cash' ? 'Confirm booking' : 'Continue to payment'}
+                buttonLabel={payMethod === 'cash' ? tr('Confirm booking') : tr('Continue to payment')}
                 busy={busy}
                 compact
               />
@@ -350,7 +351,7 @@ export default function BookPage() {
 
           <Card className="p-3 self-start overflow-hidden hidden lg:block">
             <div className="px-2 py-2 border-b border-brand-border mb-2">
-              <p className="text-sm font-bold text-brand-black">Route preview</p>
+              <p className="text-sm font-bold text-brand-black">{tr('Route preview')}</p>
             </div>
             <RideMap markers={mapMarkers} legend={mapLegend} height={380} />
             <div className="px-2 pt-2">
@@ -366,17 +367,17 @@ export default function BookPage() {
             onClick={() => setStep('form')}
             className="text-sm text-brand-grey hover:text-brand-dark inline-flex items-center gap-1.5 cursor-pointer font-medium"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to trip details
+            <ArrowLeft className="w-4 h-4" /> {tr('Back to trip details')}
           </button>
 
           <Card className="overflow-hidden">
             <div className="px-6 py-5 bg-white border-b border-brand-border">
               <div className="flex items-center gap-2 text-green-700 font-extrabold">
                 <CheckCircle2 className="w-5 h-5" />
-                Trip reserved — complete payment
+                {tr('Trip reserved — complete payment')}
               </div>
               <p className="text-sm text-brand-grey mt-1">
-                Booking code{' '}
+                {tr('Booking code')}{' '}
                 <span className="font-mono font-bold text-brand-dark bg-brand-surface px-2 py-0.5 rounded-md">
                   {booking.bookingCode}
                 </span>
@@ -407,38 +408,38 @@ export default function BookPage() {
                     <CreditCard size={16} />
                   </span>
                   <div>
-                    <h3 className="font-extrabold text-brand-black text-sm">Pay by transfer</h3>
-                    <p className="text-xs text-brand-grey">Transfer the exact amount below</p>
+                    <h3 className="font-extrabold text-brand-black text-sm">{tr('Pay by transfer')}</h3>
+                    <p className="text-xs text-brand-grey">{tr('Transfer the exact amount below')}</p>
                   </div>
                 </div>
 
                 <TransferDetails info={instructions} />
                 <div className="mt-3 rounded-2xl border border-brand-border overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-4 bg-brand-warm">
-                    <span className="text-sm font-bold text-brand-dark">Total to pay</span>
+                    <span className="text-sm font-bold text-brand-dark">{tr('Total to pay')}</span>
                     <span className="text-2xl font-extrabold text-brand-orange-deep tabular-nums">
-                      SAR {Number(instructions.fare?.total ?? instructions.amount).toFixed(2)}
+                      {tr('SAR {amount}', { amount: Number(instructions.fare?.total ?? instructions.amount).toFixed(2) })}
                     </span>
                   </div>
                 </div>
               </div>
 
               <div>
-                <p className="text-sm font-semibold text-brand-dark mb-3">How to pay</p>
+                <p className="text-sm font-semibold text-brand-dark mb-3">{tr('How to pay')}</p>
                 <ol className="space-y-2">
                   {instructions.instructions.map((s, i) => (
                     <li key={i} className="flex gap-3 text-sm text-brand-dark">
                       <span className="w-6 h-6 rounded-full bg-brand-orange/10 text-brand-orange-deep text-xs font-extrabold flex items-center justify-center shrink-0">
                         {i + 1}
                       </span>
-                      <span className="pt-0.5 leading-relaxed">{s}</span>
+                      <span className="pt-0.5 leading-relaxed">{trServer(s)}</span>
                     </li>
                   ))}
                 </ol>
               </div>
 
               <div>
-                <p className="text-sm font-semibold text-brand-dark mb-3">Upload payment proof</p>
+                <p className="text-sm font-semibold text-brand-dark mb-3">{tr('Upload payment proof')}</p>
                 <label
                   className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 cursor-pointer transition-colors ${
                     file
@@ -456,33 +457,33 @@ export default function BookPage() {
                     <>
                       <CheckCircle2 className="w-8 h-8 text-green-600" />
                       <span className="text-sm font-bold text-green-800">{file.name}</span>
-                      <span className="text-xs text-green-700">Tap to change file</span>
+                      <span className="text-xs text-green-700">{tr('Tap to change file')}</span>
                     </>
                   ) : (
                     <>
                       <FileImage className="w-8 h-8 text-brand-grey" />
-                      <span className="text-sm font-bold text-brand-dark">Upload transfer screenshot</span>
-                      <span className="text-xs text-brand-grey">PNG, JPG, or PDF</span>
+                      <span className="text-sm font-bold text-brand-dark">{tr('Upload transfer screenshot')}</span>
+                      <span className="text-xs text-brand-grey">{tr('PNG, JPG, or PDF')}</span>
                     </>
                   )}
                 </label>
               </div>
 
               <button onClick={submitProof} disabled={busy || !file} className={btnPrimary + ' w-full py-4'}>
-                {busy ? <Spinner className="!border-white/40 !border-t-white" /> : <><Upload className="w-4 h-4" /> Submit proof & start tracking</>}
+                {busy ? <Spinner className="!border-white/40 !border-t-white" /> : <><Upload className="w-4 h-4" /> {tr('Submit proof & start tracking')}</>}
               </button>
                 </>
               )}
 
               {transferOn && instructions.testMode && (
                 <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-center font-medium">
-                  Test mode is ON — your payment will auto-verify instantly.
+                  {tr('Test mode is ON — your payment will auto-verify instantly.')}
                 </p>
               )}
 
               {!chosenCard && !transferOn && (
                 <p className="text-sm text-brand-grey bg-brand-warm border border-brand-border rounded-xl px-4 py-3">
-                  Online payment is unavailable right now. Your booking is held — pay the driver in cash, or contact support.
+                  {tr('Online payment is unavailable right now. Your booking is held — pay the driver in cash, or contact support.')}
                 </p>
               )}
             </div>

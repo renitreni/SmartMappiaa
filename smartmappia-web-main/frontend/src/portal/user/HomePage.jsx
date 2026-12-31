@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { Plane, UtensilsCrossed, ShoppingBag, ReceiptText, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../lib/AuthProvider';
 import { PortalShell, Card } from '../components/ui';
+import { tr, isRTL } from '../../lib/i18n.js';
 
 function QuickLink({ to, icon: Icon, title, subtitle }) {
   return (
@@ -21,7 +22,7 @@ function QuickLink({ to, icon: Icon, title, subtitle }) {
         </div>
       </div>
       <Link to={to} className="text-sm font-bold text-brand-orange-deep shrink-0 flex items-center gap-1 rounded focus-visible:ring-2 focus-visible:ring-brand-orange">
-        Open <ArrowRight className="w-4 h-4" />
+        {isRTL ? 'فتح' : 'Open'} <ArrowRight className="w-4 h-4" />
       </Link>
     </Card>
   );
@@ -50,34 +51,34 @@ export default function HomePage() {
   const firstName = (profile?.fullName || '').split(' ')[0];
 
   return (
-    <PortalShell wide title="Smart Mappia" subtitle={firstName ? `Welcome back, ${firstName}` : 'What do you need today?'}>
+    <PortalShell wide title="Smart Mappia" subtitle={firstName ? tr('Welcome back, {firstName}', { firstName }) : tr('What do you need today?')}>
       <div className="w-full">
         <div className="mb-5">
-          <h2 className="text-2xl font-extrabold text-brand-black tracking-tight">Choose a service</h2>
-          <p className="text-sm text-brand-grey mt-1">Rides, meals and groceries, all in one account.</p>
+          <h2 className="text-2xl font-extrabold text-brand-black tracking-tight">{tr('Choose a service')}</h2>
+          <p className="text-sm text-brand-grey mt-1">{tr('Rides, meals and groceries, all in one account.')}</p>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)] gap-4 lg:gap-6 items-start">
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             <ServiceCard
               to="/book"
               icon={Plane}
-              title="Airport Pick & Drop"
-              description="Book a ride to or from the airport with a verified driver."
-              cta="Book a ride"
+              title={tr('Airport Pick & Drop')}
+              description={tr('Book a ride to or from the airport with a verified driver.')}
+              cta={tr('Book a ride')}
             />
             <ServiceCard
               to="/food"
               icon={UtensilsCrossed}
-              title="Food Delivery"
-              description="Order from local restaurants, delivered to your door."
-              cta="Browse restaurants"
+              title={tr('Food Delivery')}
+              description={tr('Order from local restaurants, delivered to your door.')}
+              cta={tr('Browse restaurants')}
             />
             <ServiceCard
               to="/shop"
               icon={ShoppingBag}
-              title="Shop & Groceries"
-              description="Order groceries, essentials, and gifts from partner stores."
-              cta="Browse stores"
+              title={tr('Shop & Groceries')}
+              description={tr('Order groceries, essentials, and gifts from partner stores.')}
+              cta={tr('Browse stores')}
             />
           </div>
 
@@ -85,14 +86,14 @@ export default function HomePage() {
             <QuickLink
               to="/transactions"
               icon={ShieldCheck}
-              title="Transaction records"
-              subtitle="Secure history & PDF receipts for every order and trip"
+              title={tr('Transaction records')}
+              subtitle={tr('Secure history & PDF receipts for every order and trip')}
             />
             <QuickLink
               to="/food/orders"
               icon={ReceiptText}
-              title="My food orders"
-              subtitle="Track live orders and reorder favorites"
+              title={tr('My food orders')}
+              subtitle={tr('Track live orders and reorder favorites')}
             />
           </div>
         </div>

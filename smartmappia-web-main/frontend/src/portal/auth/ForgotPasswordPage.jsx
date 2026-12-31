@@ -22,9 +22,11 @@ import { api } from '../lib/api';
 import { Field, btnPrimary, Spinner } from '../components/ui';
 import MobileForgotPasswordScreen from './mobile/screens/ForgotPasswordScreen';
 import ThemeToggle from '../components/ThemeToggle';
+import LanguageToggle from '../components/LanguageToggle';
+import { tr } from '../../lib/i18n.js';
 
 const inputWithIconClass =
-  'w-full bg-white border border-brand-border rounded-xl pl-11 pr-4 py-3 text-brand-dark text-sm ' +
+  'w-full bg-white border border-brand-border rounded-xl ps-11 pe-4 py-3 text-brand-dark text-sm ' +
   'focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15 transition-all';
 
 export default function ForgotPasswordPage() {
@@ -37,7 +39,7 @@ export default function ForgotPasswordPage() {
   async function submit(address) {
     const target = String(address || '').trim();
     if (!target) {
-      setError('Enter the email address you signed up with.');
+      setError(tr('Enter the email address you signed up with.'));
       return;
     }
     setBusy(true);
@@ -78,13 +80,14 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-light px-4 py-10">
-      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
+      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-4 z-50" />
+      <LanguageToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-15 z-50" />
       <div className="w-full max-w-md">
         <Link
           to="/login"
           className="inline-flex items-center gap-2 text-sm font-bold text-brand-grey hover:text-brand-orange transition-colors mb-6"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to sign in
+          <ArrowLeft className="w-4 h-4" /> {tr('Back to sign in')}
         </Link>
 
         <div className="bg-white border border-brand-border rounded-2xl p-7 shadow-sm">
@@ -93,27 +96,26 @@ export default function ForgotPasswordPage() {
               <div className="w-12 h-12 rounded-full bg-brand-orange/15 text-brand-orange flex items-center justify-center mb-4">
                 <Mail className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-black text-brand-black tracking-tight">Check your email</h1>
+              <h1 className="text-2xl font-black text-brand-black tracking-tight">{tr('Check your email')}</h1>
               <p className="text-sm text-brand-grey mt-2">
-                If an account exists for <span className="font-bold text-brand-dark">{email}</span>,
-                we have sent a link to reset your password. It expires in one hour.
+                {tr('If an account exists for {span}, we have sent a link to reset your password. It expires in one hour.', { span: <span className="font-bold text-brand-dark">{email}</span> })}
               </p>
               <p className="text-xs text-brand-grey mt-4">
-                Open the link in any modern browser. The link is single-use and expires in one hour.
+                {tr('Open the link in any modern browser. The link is single-use and expires in one hour.')}
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/login')}
                 className={btnPrimary + ' w-full mt-6'}
               >
-                Back to sign in
+                {tr('Back to sign in')}
               </button>
             </>
           ) : (
             <>
-              <h1 className="text-2xl font-black text-brand-black tracking-tight">Forgot password?</h1>
+              <h1 className="text-2xl font-black text-brand-black tracking-tight">{tr('Forgot password?')}</h1>
               <p className="text-sm text-brand-grey mt-2 mb-6">
-                Enter your email and we will send you a link to choose a new one.
+                {tr('Enter your email and we will send you a link to choose a new one.')}
               </p>
 
               {error && (
@@ -123,23 +125,23 @@ export default function ForgotPasswordPage() {
               )}
 
               <form onSubmit={(e) => { e.preventDefault(); submit(email); }}>
-                <Field label="Email address">
+                <Field label={tr('Email address')}>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey pointer-events-none" />
+                    <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey pointer-events-none" />
                     <input
                       type="email"
                       required
                       autoComplete="username"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="email"
+                      placeholder={tr('email')}
                       className={inputWithIconClass}
                     />
                   </div>
                 </Field>
 
                 <button type="submit" disabled={busy} className={btnPrimary + ' w-full mt-2'}>
-                  {busy ? <Spinner className="!w-4 !h-4" /> : <>Send reset link <ArrowRight className="w-4 h-4" /></>}
+                  {busy ? <Spinner className="!w-4 !h-4" /> : <>{tr('Send reset link')} <ArrowRight className="w-4 h-4" /></>}
                 </button>
               </form>
             </>
@@ -158,13 +160,12 @@ function MobileSentConfirmation({ email, onGoToLogin }) {
       <div className="auth-mobile-content">
         <div className="auth-card">
           <div className="auth-icon-header"><Mail className="w-7 h-7" /></div>
-          <h1 className="auth-title auth-title-center">Check your email</h1>
+          <h1 className="auth-title auth-title-center">{tr('Check your email')}</h1>
           <p className="auth-subtitle auth-subtitle-center">
-            If an account exists for <strong>{email}</strong>, we have sent a link to reset your
-            password. The link is single-use and expires in one hour.
+            {tr('If an account exists for {strong}, we have sent a link to reset your password. The link is single-use and expires in one hour.', { strong: <strong>{email}</strong> })}
           </p>
           <button type="button" className="auth-button auth-button--primary" onClick={onGoToLogin}>
-            Back to sign in
+            {tr('Back to sign in')}
           </button>
         </div>
       </div>

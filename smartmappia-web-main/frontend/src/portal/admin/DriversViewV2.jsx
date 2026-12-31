@@ -18,22 +18,23 @@ import DriverPayPanel from './DriverPayPanel';
 import DriverDocuments from './DriverDocuments';
 import { DataTable, createColumn } from '../components/DataTable';
 import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 const FILTERS = [
-  { id: 'pending', label: 'Waiting', hint: 'Cannot go online yet', icon: UserPlus },
-  { id: 'all', label: 'All', hint: 'Every driver account', icon: Users },
-  { id: 'approved', label: 'Approved', hint: 'Can take rides', icon: UserCheck },
+  { id: 'pending', label: tr('Waiting'), hint: tr('Cannot go online yet'), icon: UserPlus },
+  { id: 'all', label: tr('All'), hint: tr('Every driver account'), icon: Users },
+  { id: 'approved', label: tr('Approved'), hint: tr('Can take rides'), icon: UserCheck },
 ];
 
 const EMPTY = {
-  pending: { title: 'No one waiting', desc: 'New driver signups show up here until you verify their documents and approve them.', icon: Sparkles },
-  all: { title: 'No drivers yet', desc: 'When someone signs up as a driver, they will appear in this list.', icon: Inbox },
-  approved: { title: 'No approved drivers', desc: 'Drivers you approve can go online and take pick & drop rides.', icon: UserCheck },
+  pending: { title: tr('No one waiting'), desc: tr('New driver signups show up here until you verify their documents and approve them.'), icon: Sparkles },
+  all: { title: tr('No drivers yet'), desc: tr('When someone signs up as a driver, they will appear in this list.'), icon: Inbox },
+  approved: { title: tr('No approved drivers'), desc: tr('Drivers you approve can go online and take pick & drop rides.'), icon: UserCheck },
 };
 
 function money(n) {
   const v = Number(n) || 0;
-  return `SAR ${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return tr('SAR {amount}', { amount: v.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
 }
 
 function initials(name, email) {
@@ -60,7 +61,7 @@ function StatCard({ icon: Icon, label, value, hint, accent, onClick }) {
       {hint && <p className="text-[11px] text-brand-grey mt-1">{hint}</p>}
     </>
   );
-  const cls = 'p-4 min-w-0 text-left w-full h-full';
+  const cls = 'p-4 min-w-0 text-start w-full h-full';
   if (onClick) {
     return (
       <Card className="overflow-hidden min-w-0">
@@ -92,19 +93,19 @@ export default function DriversViewV2({ scope, setScope }) {
 
   const columns = useMemo(() => [
     createColumn('id', { header: 'ID', width: '80px', sticky: 'left', className: 'font-mono text-xs' }),
-    createColumn('full_name', { header: 'Name', width: '200px', card: 'title', render: (v, row) => (
+    createColumn('full_name', { header: tr('Name'), width: '200px', card: 'title', render: (v, row) => (
       <div className="flex items-center gap-3">
         <div className="w-8 h-8 rounded-full bg-brand-orange/20 flex items-center justify-center font-bold text-sm">{initials(row.full_name, row.email)}</div>
         <div className="min-w-0">
-          <p className="font-bold text-brand-black truncate">{row.full_name || 'Unnamed driver'}</p>
+          <p className="font-bold text-brand-black truncate">{row.full_name || tr('Unnamed driver')}</p>
           <p className="text-xs text-brand-grey truncate">{row.email}</p>
         </div>
       </div>
     )}),
-    createColumn('phone', { header: 'Phone', type: 'phone', width: '140px' }),
-    createColumn('vehicle_type', { header: 'Vehicle', width: '140px', render: (v, row) => v ? `${v} ${row.vehicle_plate || ''}`.trim() : '—' }),
+    createColumn('phone', { header: tr('Phone'), type: 'phone', width: '140px' }),
+    createColumn('vehicle_type', { header: tr('Vehicle'), width: '140px', render: (v, row) => v ? `${tr(v)} ${row.vehicle_plate || ''}`.trim() : '—' }),
     createColumn('status', {
-      header: 'Status',
+      header: tr('Status'),
       type: 'badge',
       width: '130px',
       badgeMap: {
@@ -113,7 +114,7 @@ export default function DriversViewV2({ scope, setScope }) {
       },
     }),
     createColumn('verification_status', {
-      header: 'Verification',
+      header: tr('Verification'),
       type: 'badge',
       width: '130px',
       badgeMap: {
@@ -125,10 +126,10 @@ export default function DriversViewV2({ scope, setScope }) {
         none: 'neutral',
       },
     }),
-    createColumn('cash_owed', { header: 'Cash Owed', type: 'currency', width: '130px', render: (value) => money(value) }),
-    createColumn('created_at', { header: 'Joined', type: 'date', format: 'relative', width: '130px' }),
+    createColumn('cash_owed', { header: tr('Cash Owed'), type: 'currency', width: '130px', render: (value) => money(value) }),
+    createColumn('created_at', { header: tr('Joined'), type: 'date', format: 'relative', width: '130px' }),
     createColumn('actions', {
-      header: 'Actions',
+      header: tr('Actions'),
       type: 'actions',
       width: '160px',
       sticky: 'right',
@@ -137,7 +138,7 @@ export default function DriversViewV2({ scope, setScope }) {
         return (
           <button type="button" aria-expanded={open} onClick={() => setExpandedId(open ? null : row.id)}
             className={`${btnGhost} !px-3 !py-2 !text-xs whitespace-nowrap`}>
-            <FileText className="w-4 h-4" /> {open ? 'Hide documents' : 'Check documents'}
+            <FileText className="w-4 h-4" /> {open ? tr('Hide documents') : tr('Check documents')}
             <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
         );
@@ -146,15 +147,15 @@ export default function DriversViewV2({ scope, setScope }) {
   ], [expandedId]);
 
   const filterFields = useMemo(() => [
-    { key: 'driver_approved', label: 'Approved', filterType: 'boolean' },
-    { key: 'driver_verification_status', label: 'Verification', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'approved', label: 'Approved' },
-      { value: 'submitted', label: 'Submitted' },
-      { value: 'pending', label: 'Pending' },
-      { value: 'rejected', label: 'Rejected' },
-      { value: 'expired', label: 'Expired' },
-      { value: 'none', label: 'None' },
+    { key: 'driver_approved', label: tr('Approved'), filterType: 'boolean' },
+    { key: 'driver_verification_status', label: tr('Verification'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'approved', label: tr('Approved') },
+      { value: 'submitted', label: tr('Submitted') },
+      { value: 'pending', label: tr('Pending') },
+      { value: 'rejected', label: tr('Rejected') },
+      { value: 'expired', label: tr('Expired') },
+      { value: 'none', label: tr('None') },
     ]},
   ], []);
 
@@ -182,9 +183,9 @@ export default function DriversViewV2({ scope, setScope }) {
     try {
       await api.adminApproveDriver(driverId, approved);
       setRevision(n => n + 1);
-      notifySuccess(approved ? 'Driver approved' : 'Driver approval revoked');
+      notifySuccess(approved ? tr('Driver approved') : tr('Driver approval revoked'));
     } catch {
-      notifyError('Failed to update approval');
+      notifyError(tr('Failed to update approval'));
     } finally {
       setBusyId(null);
     }
@@ -199,9 +200,9 @@ export default function DriversViewV2({ scope, setScope }) {
     <div className="space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-sm:[&>:last-child]:col-span-2">
-        <StatCard icon={UserPlus} label="Waiting" value={stats?.pending ?? '\u2014'} hint="Need review" accent="amber" />
-        <StatCard icon={UserCheck} label="Approved" value={stats?.approved ?? '\u2014'} hint="Can take rides" accent="green" />
-        <StatCard icon={Wallet} label="Cash Owed" value={cash == null ? '\u2014' : money(cash)} hint="To collect" accent="orange" />
+        <StatCard icon={UserPlus} label={tr('Waiting')} value={stats?.pending ?? '\u2014'} hint={tr('Need review')} accent="amber" />
+        <StatCard icon={UserCheck} label={tr('Approved')} value={stats?.approved ?? '\u2014'} hint={tr('Can take rides')} accent="green" />
+        <StatCard icon={Wallet} label={tr('Cash Owed')} value={cash == null ? '\u2014' : money(cash)} hint={tr('To collect')} accent="orange" />
       </div>
 
       <DriverPayPanel onChange={() => setRevision(n => n + 1)} />
@@ -250,9 +251,9 @@ export default function DriversViewV2({ scope, setScope }) {
               onChanged={() => setRevision(n => n + 1)} />
             <button type="button" className={`${row.driver_approved ? btnGhost : btnPrimary} w-full sm:w-auto`} disabled={busyId !== null}
               onClick={async () => {
-                if (await confirmAction({ title: row.driver_approved ? 'Revoke driver approval?' : 'Approve driver?', text: row.full_name || row.email })) handleApproval(row.id, !row.driver_approved);
+                if (await confirmAction({ title: row.driver_approved ? tr('Revoke driver approval?') : tr('Approve driver?'), text: row.full_name || row.email })) handleApproval(row.id, !row.driver_approved);
               }}>
-              {row.driver_approved ? 'Revoke approval' : 'Approve driver'}
+              {row.driver_approved ? tr('Revoke approval') : tr('Approve driver')}
             </button>
           </div>
         )}

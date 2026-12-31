@@ -2,6 +2,7 @@
 // DataTableSkeleton - Loading skeleton for DataTable
 // ---------------------------------------------------------------------
 import { cn } from '@/lib/utils';
+import { tr } from '../../../lib/i18n.js';
 
 export function DataTableSkeleton({
   columns,
@@ -13,7 +14,7 @@ export function DataTableSkeleton({
   const colCount = visibleColumns.length + (hasSelection ? 1 : 0);
 
   return (
-    <div role="status" aria-label="Loading" aria-busy="true" className={cn('loading-surface', className)}>
+    <div role="status" aria-label={tr('Loading')} aria-busy="true" className={cn('loading-surface', className)}>
       <table className="ac-rows w-full min-w-max" role="table">
         <thead>
           <tr className="bg-muted/50 border-b border-border">
@@ -25,7 +26,7 @@ export function DataTableSkeleton({
             {visibleColumns.map((column, index) => (
               <th
                 key={column.key || index}
-                className="px-4 py-3 text-left border-b border-border"
+                className="px-4 py-3 text-start border-b border-border"
                 style={{
                   width: column.width,
                   minWidth: column.minWidth,
@@ -60,8 +61,8 @@ export function DataTableSkeleton({
 
 export function DataTableEmptyState({
   icon: Icon,
-  title = 'No data found',
-  description = 'There are no records to display.',
+  title = tr('No data found'),
+  description = tr('There are no records to display.'),
   action,
   className,
 }) {
@@ -99,7 +100,7 @@ export function DataTableErrorState({
       <svg className="w-12 h-12 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
       </svg>
-      <p className="font-semibold text-foreground">Failed to load data</p>
+      <p className="font-semibold text-foreground">{tr('Failed to load data')}</p>
       <p className="text-sm text-muted-foreground mt-1 max-w-sm">{error}</p>
       {onRetry && (
         <button
@@ -107,7 +108,7 @@ export function DataTableErrorState({
           onClick={onRetry}
           className="mt-4 min-h-11 px-4 text-sm font-medium text-primary hover:underline"
         >
-          Try again
+          {tr('Try again')}
         </button>
       )}
     </div>

@@ -15,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { tr } from '../../../lib/i18n.js';
 
 export function DataTableHeader({
   columns,
@@ -71,9 +72,9 @@ export function DataTableHeader({
           onChange={(event) => onFiltersChange?.({ [field.key]: event.target.value })}
           className="h-11 md:h-8 w-full px-2 py-1 text-sm border border-input bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
         >
-          <option value="">All</option>
-          <option value="true">Yes</option>
-          <option value="false">No</option>
+          <option value="">{tr('All')}</option>
+          <option value="true">{tr('Yes')}</option>
+          <option value="false">{tr('No')}</option>
         </select>
       );
     }
@@ -94,7 +95,7 @@ export function DataTableHeader({
         type="text"
         value={value}
         onChange={(event) => onFiltersChange?.({ [field.key]: event.target.value })}
-        placeholder={`Filter ${field.label || field.key}...`}
+        placeholder={tr('Filter {label}...', { label: field.label || field.key })}
         className="h-11 md:h-8"
       />
     );
@@ -105,23 +106,23 @@ export function DataTableHeader({
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full">
         {showSearch && (
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               type="search"
               value={search}
               onChange={(event) => onSearchChange?.(event.target.value)}
-              placeholder="Search..."
-              className="pl-9 pr-9"
+              placeholder={tr('Search...')}
+              className="ps-9 pe-9"
               autoCapitalize="none"
               autoCorrect="off"
-              aria-label="Search table"
+              aria-label={tr('Search table')}
             />
             {search && (
               <button
                 type="button"
                 onClick={() => onSearchChange?.('')}
-                className="absolute right-0 top-1/2 -translate-y-1/2 size-10 grid place-items-center text-muted-foreground hover:text-foreground"
-                aria-label="Clear search"
+                className="absolute end-0 top-1/2 -translate-y-1/2 size-10 grid place-items-center text-muted-foreground hover:text-foreground"
+                aria-label={tr('Clear search')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -134,7 +135,7 @@ export function DataTableHeader({
             <DropdownMenuTrigger asChild>
               <Button type="button" variant={activeFilterCount ? 'default' : 'outline'} size="sm" className="gap-1.5" disabled={loading}>
                 <Filter className="w-4 h-4" />
-                Filters
+                {tr('Filters')}
                 {activeFilterCount > 0 && (
                   <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 text-primary text-[10px] font-medium px-1.5">
                     {activeFilterCount}
@@ -145,7 +146,7 @@ export function DataTableHeader({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-[280px] p-2">
               <div className="space-y-2">
-                <DropdownMenuLabel>Filter by column</DropdownMenuLabel>
+                <DropdownMenuLabel>{tr('Filter by column')}</DropdownMenuLabel>
                 {filterFields.map((field) => (
                   <div key={field.key} className="space-y-1 px-2">
                     <label className="text-xs font-medium text-muted-foreground block">
@@ -158,8 +159,8 @@ export function DataTableHeader({
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={() => onClearFilters?.()} className="text-red-600 focus:bg-red-50">
-                      <X className="mr-2 h-4 w-4" />
-                      Clear all filters
+                      <X className="me-2 h-4 w-4" />
+                      {tr('Clear all filters')}
                     </DropdownMenuItem>
                   </>
                 )}
@@ -171,13 +172,13 @@ export function DataTableHeader({
         {/* Cards have no column headings to tap, so sorting moves here. */}
         {onSort && sortable.length > 0 && (
           <div className="ac-sort">
-            <select aria-label="Sort by" value={sortBy} onChange={(event) => onSort(event.target.value)}>
-              {!sortable.some((column) => column.key === sortBy) && <option value={sortBy}>Sort by</option>}
+            <select aria-label={tr('Sort by')} value={sortBy} onChange={(event) => onSort(event.target.value)}>
+              {!sortable.some((column) => column.key === sortBy) && <option value={sortBy}>{tr('Sort by')}</option>}
               {sortable.map((column) => <option key={column.key} value={column.key}>{column.header}</option>)}
             </select>
             {sortable.some((column) => column.key === sortBy) && (
               <Button type="button" variant="outline" size="icon" onClick={() => onSort(sortBy)}
-                aria-label={sortOrder === 'asc' ? 'Sorted low to high. Reverse the order' : 'Sorted high to low. Reverse the order'}>
+                aria-label={sortOrder === 'asc' ? tr('Sorted low to high. Reverse the order') : tr('Sorted high to low. Reverse the order')}>
                 {sortOrder === 'asc' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
               </Button>
             )}
@@ -189,12 +190,12 @@ export function DataTableHeader({
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="outline" size="sm" className="ac-columns-button gap-1.5" disabled={loading}>
                 <Columns className="w-4 h-4" />
-                Columns
+                {tr('Columns')}
                 <ChevronDown className="w-4 h-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-[200px] p-2 max-h-[400px] overflow-y-auto">
-              <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+              <DropdownMenuLabel>{tr('Toggle columns')}</DropdownMenuLabel>
               {columns
                 .filter((column) => column.key !== 'actions' && column.type !== 'selection')
                 .map((column) => (
@@ -214,7 +215,7 @@ export function DataTableHeader({
       {showExport && (
         <Button type="button" variant="outline" size="sm" onClick={() => onExport?.()} disabled={loading} className="gap-1.5">
           <Download className="w-4 h-4" />
-          Export CSV
+          {tr('Export CSV')}
         </Button>
       )}
     </div>

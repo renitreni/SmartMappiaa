@@ -20,6 +20,7 @@ import { Link } from 'react-router-dom';
 import { Bike, Clock3, MapPin, Star } from 'lucide-react';
 import { BADGE_LABELS } from '../lib/constants';
 import { reopensLabel, todayHoursLabel } from '../lib/storeHours';
+import { tr } from '../../lib/i18n.js';
 
 // A closed merchant stays on the grid — it is listed and will trade again —
 // but nothing about it is actionable, and it carries its reopening time so
@@ -27,7 +28,7 @@ import { reopensLabel, todayHoursLabel } from '../lib/storeHours';
 // navigable element at all, not merely a suppressed click, so keyboard and
 // screen-reader users get the same answer the dimming gives everyone else.
 function RowShell({ closed, to, onClick, children }) {
-  const className = `block w-full text-left rounded-2xl border bg-white transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 ${
+  const className = `block w-full text-start rounded-2xl border bg-white transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 ${
     closed
       ? 'border-brand-border opacity-60 cursor-not-allowed'
       : 'border-brand-border hover:border-brand-orange hover:shadow-md cursor-pointer'
@@ -90,12 +91,12 @@ export default function ListingRow({
           {closed && (
             <span className="absolute inset-0 flex items-center justify-center bg-black/45">
               <span className="px-2 py-0.5 rounded-full bg-white text-brand-dark text-[10px] font-extrabold">
-                Closed
+                {tr('Closed')}
               </span>
             </span>
           )}
           {merchant.previewOnly && (
-            <span className="absolute bottom-1 left-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-amber-800">Catalog preview</span>
+            <span className="absolute bottom-1 start-1 rounded bg-white px-1.5 py-0.5 text-[10px] font-bold text-amber-800">{tr('Catalog preview')}</span>
           )}
         </div>
 
@@ -124,7 +125,7 @@ export default function ListingRow({
               </span>
             )}
             {merchant.rating != null && merchant.cuisine_type && <span>·</span>}
-            {merchant.cuisine_type && <span className="truncate">{merchant.cuisine_type}</span>}
+            {merchant.cuisine_type && <span dir="auto" className="truncate">{merchant.cuisine_type}</span>}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1.5 text-xs text-brand-grey">
@@ -149,7 +150,7 @@ export default function ListingRow({
           {merchant.address && (
             <p className="text-xs text-brand-grey mt-1.5 inline-flex items-center gap-1 min-w-0 max-w-full">
               <MapPin className="w-3 h-3 shrink-0 text-brand-orange-deep" />
-              <span className="truncate">{merchant.address}</span>
+              <span dir="auto" className="truncate">{merchant.address}</span>
             </p>
           )}
         </div>
@@ -160,7 +161,7 @@ export default function ListingRow({
 
 export function ListingRowSkeleton() {
   return (
-    <div role="status" aria-label="Loading" aria-busy="true" className="rounded-2xl border border-brand-border bg-white p-3 loading-surface">
+    <div role="status" aria-label={tr('Loading')} aria-busy="true" className="rounded-2xl border border-brand-border bg-white p-3 loading-surface">
       <div className="flex gap-3">
         <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl bg-brand-surface" />
         <div className="flex-1 space-y-2 py-1">

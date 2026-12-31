@@ -34,8 +34,8 @@
 [data-portal=Restaurant] .ac-main :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range]) {min-width:0; background-color:var(--background-color-white)}
 [data-portal=Restaurant] .ac-main form>* {min-width:0}
 [data-portal=Restaurant] .ac-main table th {padding-inline:12px}
-[data-portal=Restaurant] .ac-main table td:first-child {padding-left:12px}
-[data-portal=Restaurant] .ac-main table td:last-child {padding-right:12px}
+[data-portal=Restaurant] .ac-main table td:first-child {padding-inline-start:12px}
+[data-portal=Restaurant] .ac-main table td:last-child {padding-inline-end:12px}
 @media (max-width:1199px) {
   .rp-identity {grid-template-columns:auto minmax(0,1fr)}
   .rp-shortcuts {grid-column:1/-1}
@@ -61,7 +61,7 @@
   [data-portal=Restaurant] .ac-main table tr td {padding:0; height:auto; border:0; min-width:0; white-space:normal}
   .rp-items td:first-child {grid-column:1/-1}
   .rp-items td:first-child div {min-width:0}
-  .rp-items td:nth-child(3) {text-align:right; color:var(--color-brand-black)}
+  .rp-items td:nth-child(3) {text-align:end; color:var(--color-brand-black)}
   .rp-categories td:nth-child(2)::before {content:"Sort order ";}
   .rp-panel td button {display:grid; place-items:center; min-width:40px; min-height:40px}
 }

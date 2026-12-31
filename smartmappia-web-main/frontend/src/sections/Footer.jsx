@@ -1,30 +1,31 @@
 import { Link } from "react-router-dom";
 import { COMPANY } from "../config/company";
 import { notifyUnderDevelopment } from "../portal/lib/notify";
+import { tr } from '../lib/i18n.js';
 
 const legalLinks = [
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms of Service", href: "/terms-of-service" },
-  { label: "Cookie Preferences", href: "/cookie-preferences" },
+  { label: tr('Privacy Policy'), href: "/privacy-policy" },
+  { label: tr('Terms of Service'), href: "/terms-of-service" },
+  { label: tr('Cookie Preferences'), href: "/cookie-preferences" },
 ];
 
 // Absolute paths (not bare "#anchor") since Footer renders on more than one
 // route (/, /services) — see Navbar's menuLinks for the same reasoning.
 const exploreLinks = [
-  { label: "Our Services", href: "/services" },
-  { label: "Food Delivery", href: "/food" },
-  { label: "Shop", href: "/shop" },
-  { label: "Pick & Drop", href: "/book" },
-  { label: "How It Works", href: "/#how-it-works" },
+  { label: tr('Our Services'), href: "/services" },
+  { label: tr('Food Delivery'), href: "/food" },
+  { label: tr('Shop'), href: "/shop" },
+  { label: tr('Pick & Drop'), href: "/book" },
+  { label: tr('How It Works'), href: "/#how-it-works" },
 ];
 
 const companyLinks = [
-  { label: "About Us", href: "/#about" },
-  { label: "Careers", href: "#" },
-  { label: "Blog", href: "#" },
-  { label: "Partners", href: "#" },
-  { label: "FAQ", href: "/#faq" },
-  { label: "Customer Service", href: "/support" },
+  { label: tr('About Us'), href: "/#about" },
+  { label: tr('Careers'), href: "#" },
+  { label: tr('Blog'), href: "#" },
+  { label: tr('Partners'), href: "#" },
+  { label: tr("FAQ"), href: "/#faq" },
+  { label: tr('Customer Service'), href: "/support" },
 ];
 
 const socialLinks = [
@@ -66,8 +67,8 @@ const Footer = () => {
       <div className="h-1 w-full bg-linear-to-r from-brand-orange via-orange-400 to-brand-red" />
 
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-brand-orange/8 blur-[120px]" />
-        <div className="absolute bottom-0 -left-32 w-[400px] h-[400px] rounded-full bg-brand-red/6 blur-[100px]" />
+        <div className="absolute -top-40 end-0 w-[500px] h-[500px] rounded-full bg-brand-orange/8 blur-[120px]" />
+        <div className="absolute bottom-0 -start-32 w-[400px] h-[400px] rounded-full bg-brand-red/6 blur-[100px]" />
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
@@ -86,14 +87,14 @@ const Footer = () => {
           </span>
         </Link>
         <p className="text-xs text-white/50 mt-3 leading-relaxed">
-          Food, groceries, and airport rides across Riyadh.
+          {tr('Food, groceries, and airport rides across Riyadh.')}
         </p>
 
         <div className="grid grid-cols-3 gap-2 mt-5">
           {[
-            { to: "/services/food", label: "Food" },
-            { to: "/shop", label: "Shop" },
-            { to: "/book", label: "Ride" },
+            { to: "/services/food", label: tr('Food') },
+            { to: "/shop", label: tr('Shop') },
+            { to: "/book", label: tr('Ride') },
           ].map((item) => (
             <Link
               key={item.to}
@@ -114,7 +115,7 @@ const Footer = () => {
             <svg className="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
               <path d="M3.18 23.76c.3.17.65.19.97.07l12.93-7.47-2.79-2.79-11.11 10.19zM.5 1.77C.18 2.1 0 2.6 0 3.24v17.52c0 .64.18 1.14.51 1.47l.08.07 9.81-9.81v-.23L.58 1.7l-.08.07zM20.65 10.24L17.47 8.4l-3.07 3.07 3.07 3.07 3.19-1.85c.91-.53.91-1.39 0-1.92l-.01-.53zM3.18.24L16.11 7.71l-2.79 2.79L2.21.31C2.53.19 2.88.21 3.18.24z" />
             </svg>
-            Download Android APK
+            {tr('Download Android APK')}
           </a>
         </div>
 
@@ -137,7 +138,7 @@ const Footer = () => {
 
         <div className="mt-6 pt-5 border-t border-white/10 flex flex-col gap-3">
           <Link to="/support" className="text-xs font-bold text-white/70">
-            Help & support
+            {tr('Help & support')}
           </Link>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {legalLinks.map(({ label, href }) => (
@@ -147,7 +148,7 @@ const Footer = () => {
             ))}
           </div>
           <p className="text-[11px] text-white/30">
-            © 2026 Smart Mappia. All rights reserved.
+            {tr('© 2026 Smart Mappia. All rights reserved.')}
           </p>
         </div>
       </div>
@@ -155,14 +156,14 @@ const Footer = () => {
       <div className="hidden 2xl:block">
         <div className="relative z-10 border-b border-white/8">
         <div className="max-w-7xl mx-auto px-6 md:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="text-center md:text-left">
+          <div className="text-center md:text-start">
             <p className="text-xs font-bold tracking-widest uppercase text-brand-orange mb-1">
-              Download the app
+              {tr('Download the app')}
             </p>
             <h3 className="text-xl md:text-2xl font-black tracking-tight">
-              Fast delivery.{" "}
+              {tr('Fast delivery.')}{" "}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
-                One smart app.
+                {tr('One smart app.')}
               </span>
             </h3>
           </div>
@@ -181,8 +182,8 @@ const Footer = () => {
                 <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
               </svg>
               <div className="flex flex-col leading-none">
-                <span className="text-[10px] text-white/45">Download on the</span>
-                <span className="text-xs font-semibold mt-0.5 text-white">App Store</span>
+                <span className="text-[10px] text-white/45">{tr('Download on the')}</span>
+                <span className="text-xs font-semibold mt-0.5 text-white">{tr('App Store')}</span>
               </div>
             </button>
 
@@ -199,8 +200,8 @@ const Footer = () => {
                 <path d="M3.18 23.76c.3.17.65.19.97.07l12.93-7.47-2.79-2.79-11.11 10.19zM.5 1.77C.18 2.1 0 2.6 0 3.24v17.52c0 .64.18 1.14.51 1.47l.08.07 9.81-9.81v-.23L.58 1.7l-.08.07zM20.65 10.24L17.47 8.4l-3.07 3.07 3.07 3.07 3.19-1.85c.91-.53.91-1.39 0-1.92l-.01-.53zM3.18.24L16.11 7.71l-2.79 2.79L2.21.31C2.53.19 2.88.21 3.18.24z" />
               </svg>
               <div className="flex flex-col leading-none">
-                <span className="text-[10px] text-white/45">Download direct</span>
-                <span className="text-xs font-semibold mt-0.5 text-white">Android APK</span>
+                <span className="text-[10px] text-white/45">{tr('Download direct')}</span>
+                <span className="text-xs font-semibold mt-0.5 text-white">{tr('Android APK')}</span>
               </div>
             </a>
           </div>
@@ -215,7 +216,7 @@ const Footer = () => {
                 <div className="absolute inset-0 rounded-full bg-linear-to-br from-brand-orange to-brand-red blur-md opacity-40 group-hover:opacity-60 transition-opacity" />
                 <img
                   src="/mappia-new-logo.png"
-                  alt="SmartMappia Logo"
+                  alt={tr('SmartMappia Logo')}
                   className="relative w-12 h-12 object-contain"
                 />
               </div>
@@ -228,8 +229,7 @@ const Footer = () => {
             </Link>
 
             <p className="text-sm leading-relaxed max-w-xs text-white/50">
-              Order food, send packages, and book airport transfers, all in one app
-              with real-time tracking and exclusive rewards across Riyadh.
+              {tr('Order food, send packages, and book airport transfers, all in one app with real-time tracking and exclusive rewards across Riyadh.')}
             </p>
 
             <div className="flex gap-2 mt-1">
@@ -252,7 +252,7 @@ const Footer = () => {
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest mb-5 text-brand-orange">
-              Explore
+              {tr('Explore')}
             </h4>
             <ul className="flex flex-col gap-3.5">
               {exploreLinks.map(({ label, href }) => (
@@ -265,7 +265,7 @@ const Footer = () => {
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest mb-5 text-brand-orange">
-              Company
+              {tr('Company')}
             </h4>
             <ul className="flex flex-col gap-3.5">
               {companyLinks.map(({ label, href }) => (
@@ -278,7 +278,7 @@ const Footer = () => {
 
           <div>
             <h4 className="text-xs font-bold uppercase tracking-widest mb-5 text-brand-orange">
-              Contact
+              {tr('Contact')}
             </h4>
             <ul className="flex flex-col gap-4">
               <li className="flex items-start gap-3 text-sm text-white/55">
@@ -370,7 +370,7 @@ const Footer = () => {
                   rel="noreferrer"
                   className="pt-1 hover:text-brand-orange transition-colors"
                 >
-                  WhatsApp {COMPANY.whatsappDisplay}
+                  {tr('WhatsApp {whatsappDisplay}', { whatsappDisplay: COMPANY.whatsappDisplay })}
                 </a>
               </li>
               <li className="flex items-start gap-3 text-sm text-white/55">
@@ -419,7 +419,7 @@ const Footer = () => {
                     />
                   </svg>
                 </span>
-                <span className="pt-1">{COMPANY.hours}</span>
+                <span className="pt-1">{tr(COMPANY.hours)}</span>
               </li>
             </ul>
           </div>
@@ -433,7 +433,7 @@ const Footer = () => {
             <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red font-semibold">
               Smart Mappia
             </span>
-            . All rights reserved.
+            {tr('. All rights reserved.')}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             {legalLinks.map(({ label, href }, i, arr) => (

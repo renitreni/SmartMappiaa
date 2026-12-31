@@ -6,6 +6,7 @@
 import { notifyError } from './notify';
 import { getSessionToken, setSessionToken } from './sessionStore';
 import { resolveApiBase, resolvePublicFiles } from './apiConfig';
+import { tr, trServer } from '../../lib/i18n.js';
 
 export const API_BASE = resolveApiBase();
 
@@ -42,7 +43,7 @@ async function request(path, { method = 'GET', body, headers = {}, silent = fals
     });
   } catch {
     // Network/CORS failure: the server couldn't be reached at all.
-    const err = new Error('Network error: could not reach the server. Please check your connection.');
+    const err = new Error(tr('Network error: could not reach the server. Please check your connection.'));
     err.status = 0;
     if (!silent) notifyError(err.message);
     throw err;
@@ -55,7 +56,7 @@ async function request(path, { method = 'GET', body, headers = {}, silent = fals
     /* empty / non-JSON body */
   }
   if (!res.ok) {
-    const msg = (data && (data.error || data.message)) || `Request failed (${res.status})`;
+    const msg = trServer(data && (data.error || data.message)) || tr('Request failed ({status})', { status: res.status });
     const err = new Error(msg);
     err.status = res.status;
     err.details = data && data.details;

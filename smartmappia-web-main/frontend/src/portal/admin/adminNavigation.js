@@ -2,19 +2,20 @@ import {
   LayoutDashboard, ClipboardList, Users, ChefHat, UtensilsCrossed, ShoppingBag,
   AlertTriangle, BarChart3, ShieldCheck, SlidersHorizontal, IdCard,
 } from 'lucide-react';
+import { tr } from '../../lib/i18n.js';
 
 export const ADMIN_NAV = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'bookings', label: 'Bookings', icon: ClipboardList },
-  { id: 'drivers', label: 'Drivers', icon: Users },
-  { id: 'restaurant', label: 'Restaurant orders', icon: ChefHat },
-  { id: 'food', label: 'Food delivery', icon: UtensilsCrossed },
-  { id: 'shop', label: 'Shop', icon: ShoppingBag },
-  { id: 'reports', label: 'Reports', icon: BarChart3 },
-  { id: 'errors', label: 'Errors', icon: AlertTriangle },
-  { id: 'admins', label: 'Admins', icon: ShieldCheck },
-  { id: 'accounts', label: 'Accounts', icon: IdCard },
-  { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
+  { id: 'overview', label: tr('Overview'), icon: LayoutDashboard },
+  { id: 'bookings', label: tr('Bookings'), icon: ClipboardList },
+  { id: 'drivers', label: tr('Drivers'), icon: Users },
+  { id: 'restaurant', label: tr('Restaurant orders'), icon: ChefHat },
+  { id: 'food', label: tr('Food delivery'), icon: UtensilsCrossed },
+  { id: 'shop', label: tr('Shop'), icon: ShoppingBag },
+  { id: 'reports', label: tr('Reports'), icon: BarChart3 },
+  { id: 'errors', label: tr('Errors'), icon: AlertTriangle },
+  { id: 'admins', label: tr('Admins'), icon: ShieldCheck },
+  { id: 'accounts', label: tr('Accounts'), icon: IdCard },
+  { id: 'settings', label: tr('Settings'), icon: SlidersHorizontal },
 ];
 
 // Every tab is visible to every admin (the backend super-admin tier was

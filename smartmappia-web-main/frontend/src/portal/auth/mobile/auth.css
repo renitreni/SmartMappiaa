@@ -196,7 +196,7 @@ html.dark {
 .auth-input-wrap__icon {
   display: flex;
   align-items: center;
-  padding-left: 14px;
+  padding-inline-start: 14px;
   color: #9b9b9b;
   flex-shrink: 0;
 }
@@ -240,7 +240,7 @@ html.dark {
 
 /* Phone field with country code prefix (Sign Up screen) */
 .auth-input-wrap--phone {
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 
 .auth-phone-prefix {
@@ -248,7 +248,7 @@ html.dark {
   align-items: center;
   gap: 4px;
   padding: 0 10px 0 14px;
-  border-right: 1px solid var(--auth-border);
+  border-inline-end: 1px solid var(--auth-border);
   color: var(--auth-text-heading);
   font-size: 14px;
   flex-shrink: 0;
@@ -404,7 +404,7 @@ html.dark {
   font-size: 12px;
   letter-spacing: 0.04em;
   padding: 0;
-  text-align: left;
+  text-align: start;
 }
 
 /* ---------- Notice box (New Password screen) ---------- */
@@ -581,7 +581,7 @@ html.dark {
   height: 100%;
   padding: 0 10px;
   border: none;
-  border-right: 1px solid var(--auth-border, #e5dcd3);
+  border-inline-end: 1px solid var(--auth-border, #e5dcd3);
   background: transparent;
   cursor: pointer;
   font-size: 13.5px;
@@ -599,7 +599,7 @@ html.dark {
 .auth-phone-caret {
   width: 12px;
   height: 12px;
-  margin-left: 2px;
+  margin-inline-start: 2px;
   color: var(--auth-gray-500, #8a8a8a);
   flex-shrink: 0;
 }
@@ -608,7 +608,7 @@ html.dark {
 .auth-phone-dropdown {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  inset-inline-start: 0;
   z-index: 30;
   min-width: 190px;
   margin: 0;
@@ -622,7 +622,7 @@ html.dark {
 
 .auth-phone-dropdown li button {
   width: 100%;
-  text-align: left;
+  text-align: start;
   padding: 8px 10px;
   border: none;
   background: none;
@@ -804,7 +804,7 @@ html.dark {
   margin-bottom: 12px;
   background: var(--auth-card-bg);
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   font-family: var(--auth-font);
   transition:
     border-color 0.15s ease,
@@ -870,7 +870,7 @@ html.dark {
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 16px;
-  padding-right: 34px;
+  padding-inline-end: 34px;
 }
 
 .auth-select:focus {
@@ -1001,7 +1001,7 @@ html.dark {
   flex-direction: column;
   gap: 1px;
   min-width: 0;
-  text-align: left;
+  text-align: start;
 }
 
 .auth-contact-row__label {

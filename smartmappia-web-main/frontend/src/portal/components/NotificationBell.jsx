@@ -10,6 +10,7 @@ import { Bell, Check, Wifi } from 'lucide-react';
 import { useNotifications } from '../lib/useNotifications';
 import { notificationMeta, relativeTime } from '../lib/notifications';
 import { TONE_CLASSES } from '../lib/constants';
+import { tr } from '../../lib/i18n.js';
 
 function NotificationRow({ item, isUnread, onClick }) {
   const meta = notificationMeta(item.type, item.code);
@@ -18,7 +19,7 @@ function NotificationRow({ item, isUnread, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full text-left flex gap-3 px-4 py-3 hover:bg-brand-surface transition-colors cursor-pointer ${
+      className={`w-full text-start flex gap-3 px-4 py-3 hover:bg-brand-surface transition-colors cursor-pointer ${
         isUnread ? 'bg-brand-orange/5' : ''
       }`}
     >
@@ -90,8 +91,8 @@ export default function NotificationBell({ dark = false }) {
       <button
         type="button"
         onClick={toggle}
-        title="Notifications"
-        aria-label="Notifications" aria-expanded={open}
+        title={tr('Notifications')}
+        aria-label={tr('Notifications')} aria-expanded={open}
         className={`relative p-2 rounded-[14px] cursor-pointer transition-colors ${
           dark
             ? 'bg-white/14 text-white hover:bg-white/22'
@@ -100,20 +101,20 @@ export default function NotificationBell({ dark = false }) {
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-orange text-white text-[10px] font-black flex items-center justify-center">
+          <span className="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-orange text-white text-[10px] font-black flex items-center justify-center">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="notification-inbox absolute right-0 mt-2 w-[min(92vw,22rem)] flex flex-col bg-white rounded-2xl shadow-xl border border-brand-border overflow-hidden z-50">
+        <div className="notification-inbox absolute end-0 mt-2 w-[min(92vw,22rem)] flex flex-col bg-white rounded-2xl shadow-xl border border-brand-border overflow-hidden z-50">
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 px-4 py-3 border-b border-brand-border">
             <div className="flex items-center gap-2">
-              <span className="font-black text-brand-black">Notifications</span>
+              <span className="font-black text-brand-black">{tr('Notifications')}</span>
               {connected && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-600 uppercase tracking-wider">
-                  <Wifi className="w-3 h-3" /> Live
+                  <Wifi className="w-3 h-3" /> {tr('Live')}
                 </span>
               )}
             </div>
@@ -123,7 +124,7 @@ export default function NotificationBell({ dark = false }) {
                 onClick={markAllRead}
                 className="text-xs font-bold text-brand-orange flex items-center gap-1 cursor-pointer hover:opacity-80"
               >
-                <Check className="w-3.5 h-3.5" /> Mark read
+                <Check className="w-3.5 h-3.5" /> {tr('Mark read')}
               </button>
             )}
           </div>
@@ -132,8 +133,8 @@ export default function NotificationBell({ dark = false }) {
             {items.length === 0 ? (
               <div className="px-4 py-10 text-center">
                 <Bell className="w-8 h-8 text-brand-grey/30 mx-auto mb-2" />
-                <p className="text-sm font-bold text-brand-dark">You're all caught up</p>
-                <p className="text-xs text-brand-grey mt-0.5">Updates about your trips and orders show up here.</p>
+                <p className="text-sm font-bold text-brand-dark">{tr('You\'re all caught up')}</p>
+                <p className="text-xs text-brand-grey mt-0.5">{tr('Updates about your trips and orders show up here.')}</p>
               </div>
             ) : (
               items.slice(0, 12).map((item) => (
@@ -156,7 +157,7 @@ export default function NotificationBell({ dark = false }) {
               }}
               className="w-full shrink-0 text-center py-3 text-sm font-bold text-brand-orange hover:bg-brand-surface border-t border-brand-border cursor-pointer"
             >
-              View all notifications
+              {tr('View all notifications')}
             </button>
           )}
         </div>

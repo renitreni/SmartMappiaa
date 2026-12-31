@@ -8,8 +8,9 @@ import { useState } from 'react';
 import { Phone, Pencil, Check, X } from 'lucide-react';
 import { notifySuccess } from '../lib/notify';
 import { Card, Spinner, inputClass } from './ui';
+import { tr } from '../../lib/i18n.js';
 
-export default function EditableContact({ value, onSave, editable = true, label = 'Contact number' }) {
+export default function EditableContact({ value, onSave, editable = true, label = tr('Contact number') }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value || '');
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export default function EditableContact({ value, onSave, editable = true, label 
     try {
       await onSave(next);
       setEditing(false);
-      notifySuccess('Contact updated', 'Your driver and our team can now reach you on the new number.');
+      notifySuccess(tr('Contact updated'), tr('Your driver and our team can now reach you on the new number.'));
     } catch {
       /* api.js already showed the error popup */
     } finally {
@@ -52,7 +53,7 @@ export default function EditableContact({ value, onSave, editable = true, label 
               disabled={busy}
               onClick={save}
               className="p-2 rounded-lg bg-brand-orange text-white cursor-pointer disabled:opacity-50 shrink-0"
-              title="Save"
+              title={tr('Save')}
             >
               {busy ? <Spinner className="!w-4 !h-4 !border-white/40 !border-t-white" /> : <Check className="w-4 h-4" />}
             </button>
@@ -61,7 +62,7 @@ export default function EditableContact({ value, onSave, editable = true, label 
               disabled={busy}
               onClick={() => { setEditing(false); setDraft(value || ''); }}
               className="p-2 rounded-lg border border-brand-border text-brand-grey cursor-pointer shrink-0"
-              title="Cancel"
+              title={tr('Cancel')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -70,14 +71,14 @@ export default function EditableContact({ value, onSave, editable = true, label 
           <>
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-bold text-brand-grey uppercase tracking-wider">{label}</p>
-              <p className="font-bold text-brand-dark truncate">{value || 'Not set'}</p>
+              <p className="font-bold text-brand-dark truncate">{value || tr('Not set')}</p>
             </div>
             {editable && (
               <button
                 type="button"
                 onClick={() => { setDraft(value || ''); setEditing(true); }}
                 className="p-2 rounded-lg text-brand-grey hover:text-brand-dark hover:bg-brand-surface cursor-pointer shrink-0"
-                title="Edit contact number"
+                title={tr('Edit contact number')}
               >
                 <Pencil className="w-4 h-4" />
               </button>

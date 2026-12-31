@@ -20,6 +20,7 @@ import { fmtSAR } from '../lib/constants';
 import CardPaySection from '../components/CardPaySection';
 import TransferDetails from '../components/TransferDetails';
 import { Card, Field, fileInputClass, btnGhost, Spinner } from '../components/ui';
+import { tr, trServer } from '../../lib/i18n.js';
 
 // Which api methods to drive. The STC Pay proof flow is byte-for-byte the
 // same in all three verticals — only the endpoints differ — so the panel is
@@ -80,7 +81,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
   const chosenCard = info?.paymentMethod === 'tap';
 
   async function submitProof() {
-    if (!file) return setError('Please choose a screenshot of your transfer.');
+    if (!file) return setError(tr('Please choose a screenshot of your transfer.'));
     const check = validateUploadFile(file);
     if (!check.ok) return setError(check.error);
 
@@ -99,7 +100,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
       setFile(null);
       onPaid?.(result);
     } catch (err) {
-      setError(err.message || 'Could not submit your proof. Please try again.');
+      setError(err.message || tr('Could not submit your proof. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -120,11 +121,11 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
     return (
       <Card className="p-5 sm:p-6">
         <div role="status">
-          <p className="font-bold text-green-800">Payment proof received</p>
+          <p className="font-bold text-green-800">{tr('Payment proof received')}</p>
           <p className="mt-1 text-sm text-brand-dark">
-            Your screenshot for order {code} was submitted. {info.testMode
-              ? 'Check the order status for payment confirmation.'
-              : 'We will update your order after an admin verifies the payment.'}
+            {tr('Your screenshot for order {code} was submitted. {value}', { code, value: info.testMode
+              ? tr('Check the order status for payment confirmation.')
+              : tr('We will update your order after an admin verifies the payment.') })}
           </p>
         </div>
       </Card>
@@ -133,14 +134,14 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
 
   return (
     <Card className="p-5 sm:p-6">
-      <p className="font-extrabold text-brand-black mb-1">Pay for your order</p>
+      <p className="font-extrabold text-brand-black mb-1">{tr('Pay for your order')}</p>
       <p className="text-sm text-brand-grey mb-4">
-        Order <span className="font-mono font-bold text-brand-dark">{info.orderCode || code}</span>
+        {tr('Order')} <span className="font-mono font-bold text-brand-dark">{info.orderCode || code}</span>
       </p>
 
       {info.paymentStatus === 'failed' && (
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
-          Your previous payment was not verified. Please try again or contact support.
+          {tr('Your previous payment was not verified. Please try again or contact support.')}
         </div>
       )}
 
@@ -162,16 +163,16 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         <>
       <TransferDetails info={info} />
       <div className="mt-3 flex justify-between rounded-xl bg-brand-warm border border-brand-border p-4 text-sm">
-        <span className="text-brand-grey font-bold">Total to pay</span>
+        <span className="text-brand-grey font-bold">{tr('Total to pay')}</span>
         <span className="font-extrabold text-brand-orange-deep">{fmtSAR(info.amount)}</span>
       </div>
 
       <ol className="list-decimal list-inside text-sm text-brand-dark mt-4 space-y-1">
-        {(info.instructions || []).map((s, i) => <li key={i}>{s}</li>)}
+        {(info.instructions || []).map((s, i) => <li key={i}>{trServer(s)}</li>)}
       </ol>
 
       <div className="mt-5">
-        <Field label="Upload your transfer screenshot">
+        <Field label={tr('Upload your transfer screenshot')}>
           <input
             type="file"
             disabled={busy}
@@ -182,7 +183,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         </Field>
         <p className="text-xs text-brand-grey mt-1.5">{UPLOAD_FORMATS_HINT}</p>
         <button type="button" onClick={submitProof} disabled={busy} className={btnGhost + ' w-full mt-4'}>
-          {busy ? <><Spinner /> Submitting proof...</> : <><Upload className="w-4 h-4" /> Submit proof</>}
+          {busy ? <><Spinner /> {tr('Submitting proof...')}</> : <><Upload className="w-4 h-4" /> {tr('Submit proof')}</>}
         </button>
         {error && (
           <div role="alert" className="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
@@ -191,7 +192,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
         )}
         {info.testMode && (
           <p className="text-xs text-amber-600 mt-2 text-center font-medium">
-            Test mode is ON — your payment will auto-verify instantly.
+            {tr('Test mode is ON — your payment will auto-verify instantly.')}
           </p>
         )}
       </div>
@@ -200,7 +201,7 @@ export default function PaymentPanel({ code, onPaid, vertical = 'food' }) {
 
       {!chosenCard && !transferOn && (
         <p className="text-sm text-brand-grey bg-brand-warm border border-brand-border rounded-xl px-4 py-3">
-          Online payment is unavailable right now. Your order is held — pay cash on delivery, or contact support.
+          {tr('Online payment is unavailable right now. Your order is held — pay cash on delivery, or contact support.')}
         </p>
       )}
     </Card>

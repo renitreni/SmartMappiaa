@@ -17,6 +17,7 @@ import { fmtSAR, vatLabel, FOOD_RADIUS_KM } from '../lib/constants';
 import { PortalShell, Card, inputClass, btnPrimary, btnGhost } from '../components/ui';
 import LocationPicker from '../components/LocationPicker';
 import PaymentPanel from './PaymentPanel';
+import { tr } from '../../lib/i18n.js';
 
 // How the ORDER is created. Card is deliberately absent: the backend enum
 // Card is chosen HERE now, not one screen later. The old rule - the route
@@ -24,7 +25,7 @@ import PaymentPanel from './PaymentPanel';
 // against a gateway that might be unconfigured. That still holds; the server
 // checks tapConfigured() explicitly instead of refusing the method outright.
 const PAY_METHODS = [
-  { id: 'stcpay', label: 'STC Pay', hint: 'Transfer + upload the screenshot', icon: Smartphone },
+  { id: 'stcpay', label: tr('STC Pay'), hint: tr('Transfer + upload the screenshot'), icon: Smartphone },
 ];
 
 // Card is offered here only when the gateway is actually live. The server
@@ -32,8 +33,8 @@ const PAY_METHODS = [
 // is a suggestion and a stale tab is not evidence.
 const CARD_METHOD = {
   id: 'tap',
-  label: 'Card',
-  hint: 'Pay now with a card, Apple Pay or mada',
+  label: tr('Card'),
+  hint: tr('Pay now with a card, Apple Pay or mada'),
   icon: CreditCard,
 };
 
@@ -79,12 +80,12 @@ export default function FoodCheckoutPage() {
   }, [profile?.mobile]);
 
   async function placeOrder() {
-    if (!address.trim()) return setError('Please enter your delivery address.');
-    if (!coords) return setError('Please tap "Use my location" so we can check the delivery radius.');
+    if (!address.trim()) return setError(tr('Please enter your delivery address.'));
+    if (!coords) return setError(tr('Please tap "Use my location" so we can check the delivery radius.'));
     if (!street.trim() || !buildingNumber.trim()) {
-      return setError('Please enter the street and building / house number so the rider can find you.');
+      return setError(tr('Please enter the street and building / house number so the rider can find you.'));
     }
-    if (!contactPhone.trim()) return setError('Please enter a contact number for the rider.');
+    if (!contactPhone.trim()) return setError(tr('Please enter a contact number for the rider.'));
 
     setError(null);
     setBusy(true);
@@ -113,11 +114,11 @@ export default function FoodCheckoutPage() {
 
   if (!merchantId) {
     return (
-      <PortalShell title="Checkout" onBack={() => navigate('/food')}>
+      <PortalShell title={tr('Checkout')} onBack={() => navigate('/food')}>
         <Card className="p-10 text-center max-w-md mx-auto">
-          <p className="font-bold text-brand-dark">Nothing to check out</p>
-          <p className="text-sm text-brand-grey mt-1 mb-4">Start from a restaurant menu.</p>
-          <Link to="/food" className={btnPrimary}>Browse restaurants</Link>
+          <p className="font-bold text-brand-dark">{tr('Nothing to check out')}</p>
+          <p className="text-sm text-brand-grey mt-1 mb-4">{tr('Start from a restaurant menu.')}</p>
+          <Link to="/food" className={btnPrimary}>{tr('Browse restaurants')}</Link>
         </Card>
       </PortalShell>
     );
@@ -126,7 +127,7 @@ export default function FoodCheckoutPage() {
   // Step 2 — the order exists; collect the payment.
   if (placedCode) {
     return (
-      <PortalShell title="Payment" subtitle={placedCode} onBack={() => navigate(`/food/track/${placedCode}`)}>
+      <PortalShell title={tr('Payment')} subtitle={placedCode} onBack={() => navigate(`/food/track/${placedCode}`)}>
         <div className="max-w-xl mx-auto space-y-4">
           <PaymentPanel code={placedCode} onPaid={() => navigate(`/food/track/${placedCode}`)} />
           <button
@@ -134,7 +135,7 @@ export default function FoodCheckoutPage() {
             onClick={() => navigate(`/food/track/${placedCode}`)}
             className={btnGhost + ' w-full'}
           >
-            Pay later — track my order <ArrowRight className="w-4 h-4" />
+            {tr('Pay later — track my order')} <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </PortalShell>
@@ -144,7 +145,7 @@ export default function FoodCheckoutPage() {
   const items = cart?.items || [];
 
   return (
-    <PortalShell title="Checkout" onBack={returnToCart}>
+    <PortalShell title={tr('Checkout')} onBack={returnToCart}>
       <div className="checkout-wrap mx-auto space-y-4">
         {loadErr && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">{loadErr}</div>
@@ -155,9 +156,9 @@ export default function FoodCheckoutPage() {
 
         {!waiting && cart && items.length === 0 && (
           <Card className="p-10 text-center">
-            <p className="font-bold text-brand-dark">Your cart is empty</p>
-            <p className="text-sm text-brand-grey mt-1 mb-4">Add items before checking out.</p>
-            <Link to={`/food/r/${merchantId}`} className={btnPrimary}>Back to the menu</Link>
+            <p className="font-bold text-brand-dark">{tr('Your cart is empty')}</p>
+            <p className="text-sm text-brand-grey mt-1 mb-4">{tr('Add items before checking out.')}</p>
+            <Link to={`/food/r/${merchantId}`} className={btnPrimary}>{tr('Back to the menu')}</Link>
           </Card>
         )}
 
@@ -170,10 +171,10 @@ export default function FoodCheckoutPage() {
                 <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div className="text-sm">
                   <p className="font-bold text-amber-800">
-                    Add {fmtSAR(cart.shortfall)} more to reach the {fmtSAR(cart.minOrder)} minimum.
+                    {tr('Add {shortfall} more to reach the {minOrder} minimum.', { shortfall: fmtSAR(cart.shortfall), minOrder: fmtSAR(cart.minOrder) })}
                   </p>
                   <Link to={`/food/r/${merchantId}`} className="text-amber-700 underline font-medium">
-                    Back to the menu
+                    {tr('Back to the menu')}
                   </Link>
                 </div>
               </div>
@@ -185,11 +186,11 @@ export default function FoodCheckoutPage() {
 
             <Card className="p-5 space-y-3">
               <p className="font-extrabold text-brand-black flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-brand-orange-deep" /> Delivery address
+                <MapPin className="w-4 h-4 text-brand-orange-deep" /> {tr('Delivery address')}
               </p>
               <LocationPicker
-                label="Address"
-                placeholder="Search nearby places, streets, or districts"
+                label={tr('Address')}
+                placeholder={tr('Search nearby places, streets, or districts')}
                 address={address}
                 coords={coords}
                 street={street}
@@ -203,15 +204,14 @@ export default function FoodCheckoutPage() {
                 }}
               />
               <p className="text-xs text-brand-grey">
-                Your location confirms you are within the {FOOD_RADIUS_KM} km delivery radius
-                ({fmtSAR(cart.deliveryFee)} flat delivery charge).
+                {tr('Your location confirms you are within the {FOOD_RADIUS_KM} km delivery radius ({deliveryFee} flat delivery charge).', { FOOD_RADIUS_KM, deliveryFee: fmtSAR(cart.deliveryFee) })}
               </p>
             </Card>
 
             {/* Contact number — editable later while the order is in progress */}
             <Card className="p-5 space-y-2">
               <p className="font-extrabold text-brand-black flex items-center gap-2">
-                <Phone className="w-4 h-4 text-brand-orange-deep" /> Contact number
+                <Phone className="w-4 h-4 text-brand-orange-deep" /> {tr('Contact number')}
               </p>
               <input
                 type="tel"
@@ -222,20 +222,19 @@ export default function FoodCheckoutPage() {
                 maxLength={40}
               />
               <p className="text-xs text-brand-grey">
-                The rider calls this number at your door. You can still change it while the order
-                is on its way.
+                {tr('The rider calls this number at your door. You can still change it while the order is on its way.')}
               </p>
             </Card>
 
             <Card className="p-5">
-              <p className="font-extrabold text-brand-black mb-3">How would you like to pay?</p>
+              <p className="font-extrabold text-brand-black mb-3">{tr('How would you like to pay?')}</p>
               <div className="space-y-2">
                 {payMethods.map(({ id, label, hint, icon: Icon }) => (
                   <button
                     key={id}
                     type="button"
                     onClick={() => setMethod(id)}
-                    className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition-colors cursor-pointer ${
+                    className={`w-full flex items-center gap-3 p-3.5 rounded-xl border-2 text-start transition-colors cursor-pointer ${
                       method === id
                         ? 'border-brand-orange bg-brand-warm'
                         : 'border-brand-border hover:border-brand-orange'
@@ -261,7 +260,7 @@ export default function FoodCheckoutPage() {
             </div>
             <aside className="space-y-4">
             <Card className="p-5">
-              <p className="font-extrabold text-brand-black mb-3">Order summary</p>
+              <p className="font-extrabold text-brand-black mb-3">{tr('Order summary')}</p>
               <div className="space-y-1.5 text-sm">
                 {items.map((line) => (
                   <div key={line.id} className="flex justify-between gap-3">
@@ -274,11 +273,11 @@ export default function FoodCheckoutPage() {
                 ))}
               </div>
               <div className="mt-4 pt-3 border-t border-brand-border space-y-1.5 text-sm">
-                <div className="flex justify-between"><span className="text-brand-grey">Subtotal</span><span className="font-bold tabular-nums">{fmtSAR(cart.subtotal)}</span></div>
-                <div className="flex justify-between"><span className="text-brand-grey">Delivery charge</span><span className="font-bold tabular-nums">{fmtSAR(cart.deliveryFee)}</span></div>
+                <div className="flex justify-between"><span className="text-brand-grey">{tr('Subtotal')}</span><span className="font-bold tabular-nums">{fmtSAR(cart.subtotal)}</span></div>
+                <div className="flex justify-between"><span className="text-brand-grey">{tr('Delivery charge')}</span><span className="font-bold tabular-nums">{fmtSAR(cart.deliveryFee)}</span></div>
                 <div className="flex justify-between"><span className="text-brand-grey">{vatLabel(cart.vatRate)}</span><span className="font-bold tabular-nums">{fmtSAR(cart.vatAmount)}</span></div>
                 <div className="flex justify-between pt-1.5 border-t border-brand-border">
-                  <span className="font-bold text-brand-dark">Total</span>
+                  <span className="font-bold text-brand-dark">{tr('Total')}</span>
                   <span className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(cart.total)}</span>
                 </div>
               </div>
@@ -291,9 +290,9 @@ export default function FoodCheckoutPage() {
               className={btnPrimary + ' w-full !py-4'}
             >
               {busy ? (
-                <span role="status" className="pending-label">Placing your order&hellip;</span>
+                <span role="status" className="pending-label">{tr('Placing your order…')}</span>
               ) : (
-                <>Place order & continue to payment <ArrowRight className="w-4 h-4" /></>
+                <>{tr('Place order & continue to payment')} <ArrowRight className="w-4 h-4" /></>
               )}
             </button>
             </aside>

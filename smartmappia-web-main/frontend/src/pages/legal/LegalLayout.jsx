@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ThemeToggle from '../../portal/components/ThemeToggle';
+import LanguageToggle from '../../portal/components/LanguageToggle';
+import { tr } from '../../lib/i18n.js';
 
 // Deliberately lighter chrome than ServiceDetailLayout: these routes are reached
 // from the in-app auth footer as well as the marketing site, and the landing page
@@ -15,13 +17,14 @@ export default function LegalLayout({ title, children }) {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            aria-label="Go back"
+            aria-label={tr('Go back')}
             className="rounded-full p-2 text-brand-grey transition hover:bg-black/5 hover:text-brand-orange"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <h1 className="text-lg font-black text-brand-black">{title}</h1>
-          <ThemeToggle className="ml-auto" />
+          <LanguageToggle className="ms-auto" />
+          <ThemeToggle />
         </div>
       </header>
 

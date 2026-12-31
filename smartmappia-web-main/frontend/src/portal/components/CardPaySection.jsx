@@ -15,6 +15,7 @@ import { api } from '../lib/api';
 import { fmtSAR } from '../lib/constants';
 import SavedCardPicker, { NEW_CARD } from './SavedCardPicker';
 import { btnPrimary, Spinner } from './ui';
+import { tr } from '../../lib/i18n.js';
 
 export default function CardPaySection({ code, amount, available, charge, onPaid, onError }) {
   const [methods, setMethods] = useState([]);
@@ -48,7 +49,7 @@ export default function CardPaySection({ code, amount, available, charge, onPaid
   if (!available) {
     return (
       <div className="w-full py-3 px-5 rounded-xl border border-dashed border-brand-border text-center text-sm text-brand-grey font-medium">
-        <CreditCard className="w-4 h-4 inline mr-1.5 -mt-0.5" /> Card payment — coming soon
+        <CreditCard className="w-4 h-4 inline me-1.5 -mt-0.5" /> {tr('Card payment — coming soon')}
       </div>
     );
   }
@@ -111,9 +112,7 @@ export default function CardPaySection({ code, amount, available, charge, onPaid
             onChange={(e) => setSaveCard(e.target.checked)}
           />
           <span className="text-xs text-brand-grey leading-relaxed">
-            Save this card for faster checkout. Smart Mappia will store a secure reference from our
-            payment provider — never your full card number — and will only charge it when you place
-            an order and confirm payment. You can remove it any time in Payment methods.
+            {tr('Save this card for faster checkout. Smart Mappia will store a secure reference from our payment provider — never your full card number — and will only charge it when you place an order and confirm payment. You can remove it any time in Payment methods.')}
           </span>
         </label>
       )}
@@ -124,7 +123,7 @@ export default function CardPaySection({ code, amount, available, charge, onPaid
         ) : (
           <CreditCard className="w-4 h-4" />
         )}
-        {usingSaved && amount != null ? `Pay ${fmtSAR(amount)}` : 'Pay by card'}
+        {usingSaved && amount != null ? tr('Pay {amount}', { amount: fmtSAR(amount) }) : tr('Pay by card')}
       </button>
     </div>
   );

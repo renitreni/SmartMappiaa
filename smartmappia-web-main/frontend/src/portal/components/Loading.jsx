@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tr } from '../../lib/i18n.js';
 
 // Reserve space immediately. Fast requests never paint the placeholder.
 export function useLoadingGate(pending) {
@@ -14,7 +15,7 @@ export function useLoadingGate(pending) {
 }
 
 export function ProgressBar() {
-  return <span role="status" aria-busy="true" className="progress-bar"><span className="sr-only">Loading</span></span>;
+  return <span role="status" aria-busy="true" className="progress-bar"><span className="sr-only">{tr('Loading')}</span></span>;
 }
 
 function Block({ shape }) {
@@ -30,7 +31,7 @@ function Rows({ kind, count = 3 }) {
         <Block shape="w-2/3 h-4" />
         <Block shape="w-1/2 h-3" />
         {['checkout','payment'].includes(kind) && <Block shape="h-12" />}
-        {kind === 'orders' && <Block shape="h-10 w-32 ml-auto" />}
+        {kind === 'orders' && <Block shape="h-10 w-32 ms-auto" />}
       </div>
       {['cart','menu','orders'].includes(kind) && <Block shape="w-16 h-6" />}
     </div>
@@ -42,7 +43,7 @@ export function ScreenSkeleton({ kind }) {
   return (
     <div role="status" aria-busy="true" className={'loading-surface w-full ' + (summary ? 'checkout-grid' : 'space-y-4')}>
       <div className="space-y-4">
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{tr('Loading')}</span>
         {kind === 'menu' && <>
           <Block shape="h-44 sm:h-64 !rounded-3xl" />
           <Block shape="w-2/3 h-8" />

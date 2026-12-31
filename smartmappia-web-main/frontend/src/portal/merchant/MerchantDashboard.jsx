@@ -43,6 +43,7 @@ import ControlLayout from '../components/ControlLayout';
 import MerchantOrders from './MerchantOrders';
 import CatalogReview from './CatalogReview';
 import './restaurant.css';
+import { tr } from '../../lib/i18n.js';
 
 const restaurantGroups = {
   Kitchen: ['overview', 'orders'],
@@ -198,41 +199,41 @@ function OverviewTab({ merchant, analytics, categories, items, navigate }) {
             <div className="flex flex-wrap items-center gap-2 mt-1">
               {merchant.cuisineType && <span>{merchant.cuisineType}</span>}
               <Badge tone={merchant.isActive ? 'green' : 'amber'}>
-                {merchant.isActive ? 'Listed' : 'Pending listing'}
+                {merchant.isActive ? tr('Listed') : tr('Pending listing')}
               </Badge>
-              {merchant.status && <Badge tone={merchant.status === 'active' ? 'green' : 'red'}><span className="capitalize">{merchant.status}</span></Badge>}
+              {merchant.status && <Badge tone={merchant.status === 'active' ? 'green' : 'red'}><span className="capitalize">{tr(merchant.status)}</span></Badge>}
             </div>
             {merchant.address && <p><MapPin size={15} />{merchant.address}</p>}
           </div>
           <div className="rp-shortcuts">
-            <button onClick={() => navigate('orders')}><ShoppingBag size={17} />Orders
-              {summary?.pendingOrders > 0 && <b>{summary.pendingOrders} new</b>}
+            <button onClick={() => navigate('orders')}><ShoppingBag size={17} />{tr('Orders')}
+              {summary?.pendingOrders > 0 && <b>{tr('{pendingOrders} new', { pendingOrders: summary.pendingOrders })}</b>}
             </button>
-            <button onClick={() => navigate('menu')}><UtensilsCrossed size={17} />Manage menu</button>
+            <button onClick={() => navigate('menu')}><UtensilsCrossed size={17} />{tr('Manage menu')}</button>
           </div>
         </section>
       )}
 
       <div className="ac-dashboard">
         <div className="ac-metrics">
-          <StatCard icon={ShoppingBag} label="Total orders" value={summary?.totalOrders} tone="charcoal" />
-          <StatCard icon={Clock} label="Active orders" value={summary?.activeOrders} tone="orange" />
-          <StatCard icon={CheckCircle2} label="Delivered" value={summary?.deliveredOrders} tone="red" />
-          <StatCard icon={TrendingUp} label="Delivered value" value={summary && fmtSAR(summary.orderVolume)} tone="rust" />
+          <StatCard icon={ShoppingBag} label={tr('Total orders')} value={summary?.totalOrders} tone="charcoal" />
+          <StatCard icon={Clock} label={tr('Active orders')} value={summary?.activeOrders} tone="orange" />
+          <StatCard icon={CheckCircle2} label={tr('Delivered')} value={summary?.deliveredOrders} tone="red" />
+          <StatCard icon={TrendingUp} label={tr('Delivered value')} value={summary && fmtSAR(summary.orderVolume)} tone="rust" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Panel className="p-5 md:p-6 min-h-[320px] flex flex-col">
           <SectionHeader
-            title="Order status"
-            subtitle={summary && String(summary.todayOrders) + ' orders placed today'}
+            title={tr('Order status')}
+            subtitle={summary && String(summary.todayOrders) + ` ${tr('orders placed today')}`}
           />
           {breakdown.length === 0 ? (
             <EmptyState
               icon={BarChart3}
-              title={summary ? "No orders yet" : "Order totals unavailable"}
-              message={summary ? "Order counts will appear here when customers start ordering." : ""}
+              title={summary ? tr('No orders yet') : tr('Order totals unavailable')}
+              message={summary ? tr('Order counts will appear here when customers start ordering.') : ""}
             />
           ) : (
             <div className="space-y-4 flex-1">
@@ -258,19 +259,19 @@ function OverviewTab({ merchant, analytics, categories, items, navigate }) {
         </Panel>
 
         <Panel className="p-5 md:p-6 min-h-[320px]">
-          <SectionHeader title="Restaurant snapshot" subtitle="Menu inventory and platform credit" />
+          <SectionHeader title={tr('Restaurant snapshot')} subtitle={tr('Menu inventory and platform credit')} />
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="p-4 rounded-2xl bg-brand-surface border border-black/[0.03]">
               <div className="flex items-center gap-2 text-brand-orange mb-2">
                 <UtensilsCrossed className="w-4 h-4" />
-                <span className="text-xs font-bold uppercase tracking-wide">Items</span>
+                <span className="text-xs font-bold uppercase tracking-wide">{tr('Items')}</span>
               </div>
               <div className="text-2xl font-black text-brand-black tabular-nums">{items.length}</div>
             </div>
             <div className="p-4 rounded-2xl bg-brand-surface border border-black/[0.03]">
               <div className="flex items-center gap-2 text-brand-orange mb-2">
                 <LayoutList className="w-4 h-4" />
-                <span className="text-xs font-bold uppercase tracking-wide">Categories</span>
+                <span className="text-xs font-bold uppercase tracking-wide">{tr('Categories')}</span>
               </div>
               <div className="text-2xl font-black text-brand-black tabular-nums">{categories.length}</div>
             </div>
@@ -279,7 +280,7 @@ function OverviewTab({ merchant, analytics, categories, items, navigate }) {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-2 text-brand-orange">
                 <Wallet className="w-4 h-4" />
-                <span className="text-sm font-bold text-brand-dark">Platform credit</span>
+                <span className="text-sm font-bold text-brand-dark">{tr('Platform credit')}</span>
               </div>
               <span className="text-sm font-black text-brand-black tabular-nums">
                 {fmtSAR(creditUsed)} / {fmtSAR(creditLimit)}
@@ -289,7 +290,7 @@ function OverviewTab({ merchant, analytics, categories, items, navigate }) {
               <div className="h-full rounded-full bg-brand-orange transition-all" style={{ width: `${creditPct}%` }} />
             </div>
             <p className="text-xs text-brand-grey mt-2">
-              {fmtSAR(summary?.creditRemaining ?? Math.max(0, creditLimit - creditUsed))} remaining before limit
+              {tr('{creditRemaining} remaining before limit', { creditRemaining: fmtSAR(summary?.creditRemaining ?? Math.max(0, creditLimit - creditUsed)) })}
             </p>
           </div>
         </Panel>
@@ -323,7 +324,7 @@ function MenuTab({
     count: items.filter((item) => item.category_id === category.id).length,
   })).filter((category) => category.count > 0);
   const uncategorizedCount = items.filter((item) => !item.category_id || !categories.some((category) => category.id === item.category_id)).length;
-  if (uncategorizedCount) categoryOptions.push({ value: 'uncategorized', label: 'Uncategorized', count: uncategorizedCount });
+  if (uncategorizedCount) categoryOptions.push({ value: 'uncategorized', label: tr('Uncategorized'), count: uncategorizedCount });
   const visibleItems = selectedCategory === 'all' ? items : items.filter((item) =>
     selectedCategory === 'uncategorized'
       ? !item.category_id || !categories.some((category) => category.id === item.category_id)
@@ -360,7 +361,7 @@ function MenuTab({
         mime_type: check.mimeType,
       });
       if (file.size > signed.maxBytes) {
-        throw new Error(`Image must be ${Math.floor(signed.maxBytes / 1024 / 1024)} MB or smaller.`);
+        throw new Error(tr('Image must be {maxBytes} MB or smaller.', { maxBytes: Math.floor(signed.maxBytes / 1024 / 1024) }));
       }
       await uploadProofFile(signed.bucket, signed.path, signed.token, file);
       const data = await api.merchantMenuItemImageConfirm({
@@ -384,12 +385,12 @@ function MenuTab({
     <div className="space-y-5">
       <Panel className="p-5 md:p-6">
         <SectionHeader
-          title={`Menu items (${items.length})`}
-          subtitle="Manage what customers can order from your restaurant"
+          title={tr('Menu items ({length})', { length: items.length })}
+          subtitle={tr('Manage what customers can order from your restaurant')}
           action={
             !showForm && (
               <button type="button" onClick={openNew} className={btnPrimary + ' !py-2.5 !px-4'}>
-                <Plus className="w-4 h-4" /> Add item
+                <Plus className="w-4 h-4" /> {tr('Add item')}
               </button>
             )
           }
@@ -398,8 +399,8 @@ function MenuTab({
         {showForm && (
           <div className="mb-6 p-4 md:p-5 rounded-2xl bg-brand-surface border border-brand-border/80">
             <div className="flex items-center justify-between gap-3 mb-4">
-              <h3 className="font-black text-brand-black">{editingItemId ? 'Edit menu item' : 'New menu item'}</h3>
-              <button type="button" onClick={cancelForm} className={btnGhost + ' !py-2 !px-3'} aria-label="Close form">
+              <h3 className="font-black text-brand-black">{editingItemId ? tr('Edit menu item') : tr('New menu item')}</h3>
+              <button type="button" onClick={cancelForm} className={btnGhost + ' !py-2 !px-3'} aria-label={tr('Close form')}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -410,28 +411,28 @@ function MenuTab({
               }}
               className="grid grid-cols-1 md:grid-cols-2 gap-4"
             >
-              <Field label="Item name *">
+              <Field label={tr('Item name *')}>
                 <input className={inputClass} value={itemForm.name} onChange={(e) => setItemForm((f) => ({ ...f, name: e.target.value }))} required />
               </Field>
-              <Field label="Category">
+              <Field label={tr('Category')}>
                 <select className={inputClass} value={itemForm.category_id} onChange={(e) => setItemForm((f) => ({ ...f, category_id: e.target.value }))}>
-                  <option value="">No category</option>
+                  <option value="">{tr('No category')}</option>
                   {activeCategories.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
               </Field>
-              <Field label="Price (SAR) *">
+              <Field label={tr('Price (SAR) *')}>
                 <input type="number" step="0.01" min="0.01" className={inputClass} value={itemForm.price} onChange={(e) => setItemForm((f) => ({ ...f, price: e.target.value }))} required />
               </Field>
-              <Field label="Item type *">
+              <Field label={tr('Item type *')}>
                 <select className={inputClass} value={itemForm.item_type} onChange={(e) => setItemForm((f) => ({ ...f, item_type: e.target.value }))}>
-                  <option value="meal_package">Meal / package (+SAR {FOOD_MARGIN_MEAL} margin)</option>
-                  <option value="drink_dessert_addon">Drink / add-on (+SAR {FOOD_MARGIN_DRINK} margin)</option>
+                  <option value="meal_package">{tr('Meal / package (+SAR {FOOD_MARGIN_MEAL} margin)', { FOOD_MARGIN_MEAL })}</option>
+                  <option value="drink_dessert_addon">{tr('Drink / add-on (+SAR {FOOD_MARGIN_DRINK} margin)', { FOOD_MARGIN_DRINK })}</option>
                 </select>
               </Field>
               <div className="md:col-span-2">
-                <Field label="Item image">
+                <Field label={tr('Item image')}>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                     <div className="w-20 h-20 rounded-2xl border border-brand-border bg-brand-surface flex items-center justify-center overflow-hidden shrink-0">
                       {itemForm.image_url ? (
@@ -464,7 +465,7 @@ function MenuTab({
                           ) : (
                             <>
                               <UploadCloud className="w-4 h-4" />
-                              {itemForm.image_url ? 'Replace image' : 'Upload image'}
+                              {itemForm.image_url ? tr('Replace image') : tr('Upload image')}
                             </>
                           )}
                         </button>
@@ -475,7 +476,7 @@ function MenuTab({
                             disabled={uploadingImage || saving}
                             className={btnGhost}
                           >
-                            Remove
+                            {tr('Remove')}
                           </button>
                         )}
                       </div>
@@ -488,19 +489,19 @@ function MenuTab({
               <div className="flex items-end">
                 <label className="flex items-center gap-2 text-sm font-bold text-brand-dark pb-3">
                   <input type="checkbox" checked={itemForm.is_available} onChange={(e) => setItemForm((f) => ({ ...f, is_available: e.target.checked }))} />
-                  Available to customers
+                  {tr('Available to customers')}
                 </label>
               </div>
               <div className="md:col-span-2">
-                <Field label="Description">
+                <Field label={tr('Description')}>
                   <textarea className={`${inputClass} min-h-20 resize-y`} value={itemForm.description} onChange={(e) => setItemForm((f) => ({ ...f, description: e.target.value }))} />
                 </Field>
               </div>
               <div className="md:col-span-2 flex gap-2">
                 <button type="submit" disabled={saving || !itemForm.name.trim() || !itemForm.price} className={btnPrimary}>
-                  {editingItemId ? 'Save changes' : 'Add item'}
+                  {editingItemId ? tr('Save changes') : tr('Add item')}
                 </button>
-                <button type="button" className={btnGhost} onClick={cancelForm}>Cancel</button>
+                <button type="button" className={btnGhost} onClick={cancelForm}>{tr('Cancel')}</button>
               </div>
             </form>
           </div>
@@ -509,19 +510,19 @@ function MenuTab({
         {items.length > 0 && <CategoryFilter options={categoryOptions} selected={selectedCategory} onChange={setSelectedCategory} total={items.length} visible={visibleItems.length} />}
 
         {items.length === 0 ? (
-          <EmptyState icon={UtensilsCrossed} title="No menu items yet" message="Add your first dish so customers can start ordering." />
+          <EmptyState icon={UtensilsCrossed} title={tr('No menu items yet')} message={tr('Add your first dish so customers can start ordering.')} />
         ) : visibleItems.length === 0 ? (
-          <p className="py-8 text-center text-sm text-brand-grey">No menu items in this category.</p>
+          <p className="py-8 text-center text-sm text-brand-grey">{tr('No menu items in this category.')}</p>
         ) : (
           <div className="overflow-x-auto -mx-1 px-1">
-            <table className="rp-items w-full text-left">
+            <table className="rp-items w-full text-start">
               <thead>
                 <tr className="border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-grey">
-                  <th className="py-3 pr-4">Item</th>
-                  <th className="py-3 pr-4">Category</th>
-                  <th className="py-3 pr-4">Price</th>
-                  <th className="py-3 pr-4">Status</th>
-                  <th className="py-3 text-right">Actions</th>
+                  <th className="py-3 pe-4">{tr('Item')}</th>
+                  <th className="py-3 pe-4">{tr('Category')}</th>
+                  <th className="py-3 pe-4">{tr('Price')}</th>
+                  <th className="py-3 pe-4">{tr('Status')}</th>
+                  <th className="py-3 text-end">{tr('Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -529,7 +530,7 @@ function MenuTab({
                   const category = categories.find((c) => c.id === item.category_id);
                   return (
                     <tr key={item.id} className="border-b border-brand-border/70 last:border-0 hover:bg-brand-surface/60">
-                      <td className="py-4 pr-4">
+                      <td className="py-4 pe-4">
                         <div className="flex items-center gap-3">
                         {item.image_url && <img src={item.image_url} alt={item.name} loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-contain border border-brand-border" />}
                         <div>
@@ -538,20 +539,20 @@ function MenuTab({
                         </div>
                         </div>
                       </td>
-                      <td className="py-4 pr-4 text-sm text-brand-grey">{category?.name || '—'}</td>
-                      <td className="py-4 pr-4 text-sm font-bold text-brand-dark tabular-nums">
+                      <td className="py-4 pe-4 text-sm text-brand-grey">{category?.name || '—'}</td>
+                      <td className="py-4 pe-4 text-sm font-bold text-brand-dark tabular-nums">
                         {fmtSAR(item.price)}
                         {item.size_options?.filter(size => size.enabled !== false).map(size => <div key={size.id} className="text-xs font-normal">{size.label}: {fmtSAR(size.price)}</div>)}
                       </td>
-                      <td className="py-4 pr-4">
-                        <Badge tone={item.is_available ? 'green' : 'grey'}>{item.is_available ? 'Available' : 'Hidden'}</Badge>
+                      <td className="py-4 pe-4">
+                        <Badge tone={item.is_available ? 'green' : 'grey'}>{item.is_available ? tr('Available') : tr('Hidden')}</Badge>
                       </td>
                       <td className="py-4">
                         <div className="flex items-center justify-end gap-2">
-                          <IconAction label="Edit" onClick={() => { setImageError(null); editItem(item); setShowForm(true); }}>
+                          <IconAction label={tr('Edit')} onClick={() => { setImageError(null); editItem(item); setShowForm(true); }}>
                             <Edit3 className="w-4 h-4" />
                           </IconAction>
-                          <IconAction label="Delete" danger onClick={() => removeItem(item.id)}>
+                          <IconAction label={tr('Delete')} danger onClick={() => removeItem(item.id)}>
                             <Trash2 className="w-4 h-4" />
                           </IconAction>
                         </div>
@@ -583,23 +584,23 @@ function CategoriesTab({
     <div className="space-y-5">
       <Panel className="p-5 md:p-6">
         <SectionHeader
-          title={editingCategoryId ? 'Edit category' : 'Add category'}
-          subtitle="Group menu items into sections like Meals, Drinks, or Combos"
+          title={editingCategoryId ? tr('Edit category') : tr('Add category')}
+          subtitle={tr('Group menu items into sections like Meals, Drinks, or Combos')}
         />
         <form onSubmit={saveCategory} className="grid grid-cols-1 md:grid-cols-[1.4fr_0.6fr_auto_auto] gap-3 items-end">
-          <Field label="Category name *">
-            <input className={inputClass} value={categoryForm.name} onChange={(e) => setCategoryForm((f) => ({ ...f, name: e.target.value }))} required placeholder="e.g. Meals" />
+          <Field label={tr('Category name *')}>
+            <input className={inputClass} value={categoryForm.name} onChange={(e) => setCategoryForm((f) => ({ ...f, name: e.target.value }))} required placeholder={tr('e.g. Meals')} />
           </Field>
-          <Field label="Sort order">
+          <Field label={tr('Sort order')}>
             <input type="number" className={inputClass} value={categoryForm.sort_order} onChange={(e) => setCategoryForm((f) => ({ ...f, sort_order: e.target.value }))} />
           </Field>
           <label className="flex items-center gap-2 text-sm font-bold text-brand-dark h-[46px] px-1">
             <input type="checkbox" checked={categoryForm.is_active} onChange={(e) => setCategoryForm((f) => ({ ...f, is_active: e.target.checked }))} />
-            Active
+            {tr('Active')}
           </label>
           <div className="flex gap-2">
             <button type="submit" disabled={saving || !categoryForm.name.trim()} className={btnPrimary + ' !whitespace-nowrap'}>
-              {editingCategoryId ? 'Save' : 'Add'}
+              {editingCategoryId ? tr('Save') : tr('Add')}
             </button>
             {editingCategoryId && (
               <button
@@ -610,7 +611,7 @@ function CategoriesTab({
                   setCategoryForm(emptyCategory);
                 }}
               >
-                Cancel
+                {tr('Cancel')}
               </button>
             )}
           </div>
@@ -618,34 +619,34 @@ function CategoriesTab({
       </Panel>
 
       <Panel className="p-5 md:p-6">
-        <SectionHeader title={`All categories (${categories.length})`} subtitle="Lower sort numbers appear first" />
+        <SectionHeader title={tr('All categories ({length})', { length: categories.length })} subtitle={tr('Lower sort numbers appear first')} />
         {categories.length === 0 ? (
-          <EmptyState icon={LayoutList} title="No categories yet" message="Create your first category to organize the menu." />
+          <EmptyState icon={LayoutList} title={tr('No categories yet')} message={tr('Create your first category to organize the menu.')} />
         ) : (
           <div className="overflow-x-auto -mx-1 px-1">
-            <table className="rp-categories w-full text-left">
+            <table className="rp-categories w-full text-start">
               <thead>
                 <tr className="border-b border-brand-border text-[11px] font-bold uppercase tracking-wider text-brand-grey">
-                  <th className="py-3 pr-4">Name</th>
-                  <th className="py-3 pr-4">Sort</th>
-                  <th className="py-3 pr-4">Status</th>
-                  <th className="py-3 text-right">Actions</th>
+                  <th className="py-3 pe-4">{tr('Name')}</th>
+                  <th className="py-3 pe-4">{tr('Sort')}</th>
+                  <th className="py-3 pe-4">{tr('Status')}</th>
+                  <th className="py-3 text-end">{tr('Actions')}</th>
                 </tr>
               </thead>
               <tbody>
                 {categories.map((category) => (
                   <tr key={category.id} className="border-b border-brand-border/70 last:border-0 hover:bg-brand-surface/60">
-                    <td className="py-4 pr-4 font-bold text-brand-black">{category.name}</td>
-                    <td className="py-4 pr-4 text-sm text-brand-grey tabular-nums">{category.sort_order}</td>
-                    <td className="py-4 pr-4">
-                      <Badge tone={category.is_active ? 'green' : 'grey'}>{category.is_active ? 'Active' : 'Hidden'}</Badge>
+                    <td className="py-4 pe-4 font-bold text-brand-black">{category.name}</td>
+                    <td className="py-4 pe-4 text-sm text-brand-grey tabular-nums">{category.sort_order}</td>
+                    <td className="py-4 pe-4">
+                      <Badge tone={category.is_active ? 'green' : 'grey'}>{category.is_active ? tr('Active') : tr('Hidden')}</Badge>
                     </td>
                     <td className="py-4">
                       <div className="flex items-center justify-end gap-2">
-                        <IconAction label="Edit" onClick={() => editCategory(category)}>
+                        <IconAction label={tr('Edit')} onClick={() => editCategory(category)}>
                           <Edit3 className="w-4 h-4" />
                         </IconAction>
-                        <IconAction label="Delete" danger onClick={() => removeCategory(category.id)}>
+                        <IconAction label={tr('Delete')} danger onClick={() => removeCategory(category.id)}>
                           <Trash2 className="w-4 h-4" />
                         </IconAction>
                       </div>
@@ -683,7 +684,7 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
         mime_type: check.mimeType,
       });
       if (file.size > signed.maxBytes) {
-        throw new Error('Logo must be 2 MB or smaller.');
+        throw new Error(tr('Logo must be 2 MB or smaller.'));
       }
       await uploadProofFile(signed.bucket, signed.path, signed.token, file);
       const data = await api.merchantLogoConfirm({
@@ -692,7 +693,7 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
       });
       setMerchant(data.merchant);
       setBusinessForm(toBusinessForm(data.merchant));
-      notifySuccess('Logo updated');
+      notifySuccess(tr('Logo updated'));
     } catch (err) {
       setLogoError(err.message);
     } finally {
@@ -702,9 +703,9 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
 
   async function handleRemoveLogo() {
     const confirmed = await confirmAction({
-      title: 'Remove logo?',
-      text: 'Your business will show a placeholder until you upload a new logo.',
-      confirmText: 'Remove logo',
+      title: tr('Remove logo?'),
+      text: tr('Your business will show a placeholder until you upload a new logo.'),
+      confirmText: tr('Remove logo'),
       danger: true,
     });
     if (!confirmed) return;
@@ -717,7 +718,7 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
       );
       setMerchant(data.merchant);
       setBusinessForm(toBusinessForm(data.merchant));
-      notifySuccess('Logo removed');
+      notifySuccess(tr('Logo removed'));
     } catch (err) {
       setLogoError(err.message);
     } finally {
@@ -728,21 +729,21 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)] gap-5 items-start">
       <Panel className="p-5 md:p-6">
-        <SectionHeader title="Business information" subtitle="Details shown to customers and used for delivery" />
+        <SectionHeader title={tr('Business information')} subtitle={tr('Details shown to customers and used for delivery')} />
         <form onSubmit={saveBusiness} className="space-y-6">
           <div className="space-y-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-grey">Basics</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-grey">{tr('Basics')}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
-                <Field label="Business name *">
+                <Field label={tr('Business name *')}>
                   <input className={inputClass} value={businessForm.name} onChange={(e) => setBusinessForm((f) => ({ ...f, name: e.target.value }))} required />
                 </Field>
               </div>
-              <Field label="Cuisine type">
-                <input className={inputClass} value={businessForm.cuisine_type} onChange={(e) => setBusinessForm((f) => ({ ...f, cuisine_type: e.target.value }))} placeholder="Filipino BBQ" />
+              <Field label={tr('Cuisine type')}>
+                <input className={inputClass} value={businessForm.cuisine_type} onChange={(e) => setBusinessForm((f) => ({ ...f, cuisine_type: e.target.value }))} placeholder={tr('Filipino BBQ')} />
               </Field>
               <div className="md:col-span-2">
-                <Field label="Business logo">
+                <Field label={tr('Business logo')}>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                     <div className="w-20 h-20 rounded-2xl border border-brand-border bg-brand-surface flex items-center justify-center overflow-hidden shrink-0">
                       {businessForm.logo_url ? (
@@ -775,7 +776,7 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
                           ) : (
                             <>
                               <UploadCloud className="w-4 h-4" />
-                              {businessForm.logo_url ? 'Replace logo' : 'Upload logo'}
+                              {businessForm.logo_url ? tr('Replace logo') : tr('Upload logo')}
                             </>
                           )}
                         </button>
@@ -786,7 +787,7 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
                             disabled={uploadingLogo || saving}
                             className={btnGhost}
                           >
-                            Remove
+                            {tr('Remove')}
                           </button>
                         )}
                       </div>
@@ -800,10 +801,10 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
           </div>
 
           <div className="space-y-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-grey">Location</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-grey">{tr('Location')}</p>
             <LocationPicker
-              label="Restaurant location (pickup point for drivers)"
-              placeholder="Search your street, district, or business name"
+              label={tr('Restaurant location (pickup point for drivers)')}
+              placeholder={tr('Search your street, district, or business name')}
               address={businessForm.address}
               coords={
                 businessForm.lat !== '' && businessForm.lat != null &&
@@ -825,25 +826,25 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
               }
             />
             <p className="text-xs text-brand-grey">
-              The pin sets your 15 km delivery radius and where drivers go to pick up. Required to stay listed.
+              {tr('The pin sets your 15 km delivery radius and where drivers go to pick up. Required to stay listed.')}
             </p>
           </div>
 
           <div className="space-y-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-grey">About</p>
-            <Field label="Description">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-grey">{tr('About')}</p>
+            <Field label={tr('Description')}>
               <textarea className={`${inputClass} min-h-28 resize-y`} value={businessForm.description} onChange={(e) => setBusinessForm((f) => ({ ...f, description: e.target.value }))} />
             </Field>
           </div>
 
           <button type="submit" disabled={saving || !businessForm.name.trim()} className={btnPrimary}>
-            Save business info
+            {tr('Save business info')}
           </button>
         </form>
       </Panel>
 
       <Panel className="p-5 md:p-6 xl:sticky xl:top-[96px]">
-        <SectionHeader title="Live preview" subtitle="How your listing appears internally" />
+        <SectionHeader title={tr('Live preview')} subtitle={tr('How your listing appears internally')} />
         <div className="rounded-2xl border border-brand-border overflow-hidden">
           <div className="h-28 bg-gradient-to-br from-brand-orange/20 via-brand-orange/5 to-brand-surface flex items-center justify-center">
             {businessForm.logo_url ? (
@@ -854,8 +855,8 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
           </div>
           <div className="p-4 space-y-3">
             <div>
-              <div className="font-black text-brand-black text-lg">{businessForm.name || 'Business name'}</div>
-              <div className="text-sm text-brand-grey">{businessForm.cuisine_type || 'Cuisine type'}</div>
+              <div className="font-black text-brand-black text-lg">{businessForm.name || tr('Business name')}</div>
+              <div className="text-sm text-brand-grey">{businessForm.cuisine_type || tr('Cuisine type')}</div>
             </div>
             {businessForm.address && (
               <p className="text-xs text-brand-grey flex items-start gap-1.5">
@@ -868,9 +869,9 @@ function BusinessTab({ merchant, businessForm, setBusinessForm, setMerchant, sav
             )}
             <div className="flex flex-wrap gap-2 pt-1">
               <Badge tone={merchant?.isActive ? 'green' : 'amber'}>
-                {merchant?.isActive ? 'Listed' : 'Pending listing'}
+                {merchant?.isActive ? tr('Listed') : tr('Pending listing')}
               </Badge>
-              <Badge tone={merchant?.status === 'active' ? 'green' : 'red'}>{merchant?.status || 'active'}</Badge>
+              <Badge tone={merchant?.status === 'active' ? 'green' : 'red'}>{merchant?.status || tr('active')}</Badge>
             </div>
           </div>
         </div>
@@ -1009,7 +1010,7 @@ export default function MerchantDashboard() {
       businessForm.lat === '' || businessForm.lat == null ||
       businessForm.lng === '' || businessForm.lng == null
     ) {
-      setError('Pin your restaurant location on the map (search or use current location) so drivers know where to pick up.');
+      setError(tr('Pin your restaurant location on the map (search or use current location) so drivers know where to pick up.'));
       return;
     }
     setSaving(true);
@@ -1069,28 +1070,28 @@ export default function MerchantDashboard() {
 
   async function removeCategory(id) {
     const confirmed = await confirmAction({
-      title: 'Delete category?',
-      text: 'Items in it will stay on the menu without a category.',
-      confirmText: 'Delete category',
+      title: tr('Delete category?'),
+      text: tr('Items in it will stay on the menu without a category.'),
+      confirmText: tr('Delete category'),
       danger: true,
     });
     if (!confirmed) return;
     await api.merchantDeleteCategory(id);
     await load();
-    notifySuccess('Category deleted');
+    notifySuccess(tr('Category deleted'));
   }
 
   async function removeItem(id) {
     const confirmed = await confirmAction({
-      title: 'Delete menu item?',
-      text: 'This item will be removed from your menu permanently.',
-      confirmText: 'Delete item',
+      title: tr('Delete menu item?'),
+      text: tr('This item will be removed from your menu permanently.'),
+      confirmText: tr('Delete item'),
       danger: true,
     });
     if (!confirmed) return;
     await api.merchantDeleteItem(id);
     await load();
-    notifySuccess('Menu item deleted');
+    notifySuccess(tr('Menu item deleted'));
   }
 
   function editCategory(category) {
@@ -1132,19 +1133,19 @@ export default function MerchantDashboard() {
               role="status"
               className="rp-sync"
             >
-              Live updates offline. Checking orders every 15 seconds.
+              {tr('Live updates offline. Checking orders every 15 seconds.')}
             </div>
           )}
 
           {error && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-bold">
-              {error} <button className="underline" onClick={() => load()}>Retry</button>
+              {error} <button className="underline" onClick={() => load()}>{tr('Retry')}</button>
             </div>
           )}
 
           {activeTab === 'overview' && analyticsError && (
-            <p role="alert" className="text-brand-red">Could not refresh order totals.{' '}
-              <button className="underline" onClick={() => setOrderPing(n => n + 1)}>Retry</button>
+            <p role="alert" className="text-brand-red">{tr('Could not refresh order totals.')}{' '}
+              <button className="underline" onClick={() => setOrderPing(n => n + 1)}>{tr('Retry')}</button>
             </p>
           )}
           {activeTab === 'overview' && (

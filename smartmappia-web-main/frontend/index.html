@@ -21,11 +21,20 @@
         document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0f1218');
       })();
     </script>
+    <script>
+      // Before first paint: same rule as src/lib/i18n.js.
+      try {
+        if (localStorage.getItem('sm_lang') === 'ar') {
+          document.documentElement.lang = 'ar';
+          document.documentElement.dir = 'rtl';
+        }
+      } catch (e) { /* private mode */ }
+    </script>
     <title>Smart Mappia - Airport Pick & Drop, Food & Delivery in Riyadh</title>
     <meta name="description" content="Book airport Pick & Drop, order food and send packages across Riyadh with real-time tracking." />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/boot.jsx"></script>
   </body>
 </html>

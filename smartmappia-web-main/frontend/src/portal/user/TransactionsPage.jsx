@@ -32,11 +32,12 @@ import { useDetails } from '../lib/records';
 import Pager from '../components/Pager';
 import StatusTabs from '../components/StatusTabs';
 import TransactionDialog from './TransactionDialog';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 const TABS = [
-  { id: 'all', label: 'All' },
-  { id: 'food', label: 'Food Delivery' },
-  { id: 'ride', label: 'Pick & Drop' },
+  { id: 'all', label: tr('All') },
+  { id: 'food', label: tr('Food Delivery') },
+  { id: 'ride', label: tr('Pick & Drop') },
 ];
 
 function foodRow(o) {
@@ -45,7 +46,7 @@ function foodRow(o) {
   return {
     key: `food-${o.order_code}`,
     service: 'food',
-    title: o.merchant_name || 'Food order',
+    title: o.merchant_name || tr('Food order'),
     code: o.order_code,
     date: o.delivered_at || o.created_at,
     amount: o.total,
@@ -65,7 +66,7 @@ function rideRow(b) {
   return {
     key: `ride-${b.booking_code}`,
     service: 'ride',
-    title: b.trip_type === 'airport_to_house' ? 'Airport → Home transfer' : 'Home → Airport transfer',
+    title: b.trip_type === 'airport_to_house' ? tr('Airport → Home transfer') : tr('Home → Airport transfer'),
     code: b.booking_code,
     date: b.pickup_datetime || b.created_at,
     // What the passenger actually paid (fare + VAT); pre-0025 bookings
@@ -95,7 +96,7 @@ const START = { tab: 'all', status: 'all', page: 1 };
 export default function TransactionsPage() {
   const navigate = useNavigate();
   const { profile, user } = useAuth();
-  const customerName = profile?.fullName || user?.email || 'Smart Mappia customer';
+  const customerName = profile?.fullName || user?.email || tr('Smart Mappia customer');
 
   const [{ tab, status, page }, setView] = useState(START);
   const [busy, setBusy] = useState(null); // code currently generating a PDF
@@ -143,14 +144,14 @@ export default function TransactionsPage() {
 
   return (
     <PortalShell
-      title="Transaction records"
-      subtitle="Your orders, trips & receipts"
+      title={tr('Transaction records')}
+      subtitle={tr('Your orders, trips & receipts')}
       onBack={() => navigate('/home')}
       right={
         <button
           onClick={load}
           className="p-2 rounded-lg hover:bg-brand-surface cursor-pointer"
-          title="Refresh"
+          title={tr('Refresh')}
         >
           <RefreshCw className="w-4 h-4 text-brand-grey" />
         </button>
@@ -162,15 +163,14 @@ export default function TransactionsPage() {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="font-black text-brand-black text-sm">Payments secured &amp; monitored 24/7</p>
+            <p className="font-black text-brand-black text-sm">{tr('Payments secured & monitored 24/7')}</p>
             <p className="text-xs text-brand-grey mt-0.5">
-              Every transaction is encrypted, continuously monitored for fraud, and permanently
-              recorded. Download a PDF receipt for any completed order or trip.
+              {tr('Every transaction is encrypted, continuously monitored for fraud, and permanently recorded. Download a PDF receipt for any completed order or trip.')}
             </p>
           </div>
         </Card>
 
-        <div ref={top} className="sm-seg scroll-mt-20" role="group" aria-label="Service">
+        <div ref={top} className="sm-seg scroll-mt-20" role="group" aria-label={tr('Service')}>
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -191,10 +191,10 @@ export default function TransactionsPage() {
 
         {error && (
           <Card className="p-6 text-center">
-            <p className="text-brand-dark font-bold mb-1">Could not load your transactions</p>
+            <p className="text-brand-dark font-bold mb-1">{tr('Could not load your transactions')}</p>
             <p className="text-sm text-brand-grey mb-4">{error}</p>
             <button type="button" onClick={load} className={btnPrimary}>
-              <RefreshCw className="w-4 h-4" /> Try again
+              <RefreshCw className="w-4 h-4" /> {tr('Try again')}
             </button>
           </Card>
         )}
@@ -207,17 +207,17 @@ export default function TransactionsPage() {
 
         {data && total > 0 && rows.length === 0 && (
           <p role="status" className="text-center text-sm text-brand-grey">
-            {loading ? 'Loading...' : 'No orders match this status.'}{' '}
-            <button type="button" className="font-bold underline cursor-pointer" onClick={() => setView({ ...START, tab })}>Show all</button>
+            {loading ? tr('Loading...') : tr('No orders match this status.')}{' '}
+            <button type="button" className="font-bold underline cursor-pointer" onClick={() => setView({ ...START, tab })}>{tr('Show all')}</button>
           </p>
         )}
 
         {data && total === 0 && !loading && (
           <Card className="p-10 text-center">
             <ReceiptText className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
-            <p className="font-bold text-brand-dark">No transactions yet</p>
+            <p className="font-bold text-brand-dark">{tr('No transactions yet')}</p>
             <p className="text-sm text-brand-grey mt-1">
-              Your transactions will appear here.
+              {tr('Your transactions will appear here.')}
             </p>
           </Card>
         )}
@@ -227,20 +227,20 @@ export default function TransactionsPage() {
           return (
             <Card key={row.key} className={`p-4 transition-opacity ${loading ? 'opacity-60' : ''}`}>
               <button type="button" onClick={() => setOpen(row)} aria-haspopup="dialog"
-                className="w-full flex items-center gap-3 text-left cursor-pointer rounded-lg hover:bg-brand-surface">
+                className="w-full flex items-center gap-3 text-start cursor-pointer rounded-lg hover:bg-brand-surface">
                 <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-orange/15 to-brand-red/10 text-brand-orange flex items-center justify-center shrink-0">
                   <Icon className="w-5 h-5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-black text-brand-black truncate">{row.title}</span>
+                  <span dir="auto" className="block font-black text-brand-black truncate">{row.title}</span>
                   <span className="block text-xs text-brand-grey font-mono break-all">{row.code}</span>
                 </span>
-                <span className="text-right shrink-0">
+                <span className="text-end shrink-0">
                   <span className="block font-black text-brand-orange tabular-nums">
                     {fmtSAR(row.amount)}
                   </span>
                   <span className="block text-[11px] text-brand-grey">
-                    {row.date ? new Date(row.date).toLocaleDateString() : '—'}
+                    {row.date ? new Date(row.date).toLocaleDateString(LOCALE) : '—'}
                   </span>
                 </span>
               </button>
@@ -248,7 +248,7 @@ export default function TransactionsPage() {
               <div className="flex items-center gap-2 mt-3 flex-wrap">
                 <Badge tone={row.statusTone}>{row.statusLabel}</Badge>
                 <Badge tone={row.payTone}>{row.payLabel}</Badge>
-                <div className="ml-auto flex gap-2">
+                <div className="ms-auto flex gap-2">
                   {row.completed && (
                     <button
                       type="button"
@@ -260,7 +260,7 @@ export default function TransactionsPage() {
                         <Spinner className="!w-4 !h-4" />
                       ) : (
                         <>
-                          <Download className="w-3.5 h-3.5" /> Receipt
+                          <Download className="w-3.5 h-3.5" /> {tr('Receipt')}
                         </>
                       )}
                     </button>
@@ -270,7 +270,7 @@ export default function TransactionsPage() {
                     onClick={() => navigate(row.trackTo)}
                     className={btnPrimary + ' !py-2 !px-3.5 !text-xs'}
                   >
-                    {row.completed ? 'View' : 'Track'} <ArrowRight className="w-3.5 h-3.5" />
+                    {row.completed ? tr('View') : tr('Track')} <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>

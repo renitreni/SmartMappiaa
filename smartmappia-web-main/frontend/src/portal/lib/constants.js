@@ -1,3 +1,4 @@
+import { LOCALE, tr } from '../../lib/i18n.js';
 // ---------------------------------------------------------------------
 // Shared constants + small presentation helpers for the portals.
 // ---------------------------------------------------------------------
@@ -30,7 +31,7 @@ export const VAT_RATE = 0.15;
 export function vatLabel(rate) {
   const r = Number(rate);
   const pct = Number.isFinite(r) && r > 0 ? r * 100 : VAT_RATE * 100;
-  return `VAT (${Math.round(pct * 100) / 100}%)`;
+  return tr('VAT ({rate}%)', { rate: Math.round(pct * 100) / 100 });
 }
 
 // Fare model (mirrors backend lib/fare.js): flat base + 3.75% service fee,
@@ -59,9 +60,9 @@ export function fareBreakdown() {
 
 // Riyadh airports with approximate coordinates (used for map + matching).
 export const AIRPORTS = [
-  { id: 'kkia_t1', name: 'King Khalid Intl — Terminal 1', lat: 24.9576, lng: 46.7012 },
-  { id: 'kkia_t2', name: 'King Khalid Intl — Terminal 2', lat: 24.9618, lng: 46.6952 },
-  { id: 'kkia_t5', name: 'King Khalid Intl — Terminal 5', lat: 24.9489, lng: 46.7026 },
+  { id: 'kkia_t1', name: tr('King Khalid Intl — Terminal 1'), lat: 24.9576, lng: 46.7012 },
+  { id: 'kkia_t2', name: tr('King Khalid Intl — Terminal 2'), lat: 24.9618, lng: 46.6952 },
+  { id: 'kkia_t5', name: tr('King Khalid Intl — Terminal 5'), lat: 24.9489, lng: 46.7026 },
 ];
 
 /** Dropdown options with terminal name prominent and airport as secondary line. */
@@ -77,15 +78,15 @@ export const RIYADH_CENTER = { lat: 24.7136, lng: 46.6753 };
 
 // Human-friendly labels + colors for booking statuses.
 export const BOOKING_STATUS = {
-  pending_payment: { label: 'Awaiting payment', tone: 'amber' },
-  payment_under_review: { label: 'Payment under review', tone: 'amber' },
-  confirmed: { label: 'Finding your driver', tone: 'blue' },
-  driver_assigned: { label: 'Driver assigned', tone: 'blue' },
-  driver_on_the_way: { label: 'Driver on the way', tone: 'blue' },
-  arrived: { label: 'Driver has arrived', tone: 'green' },
-  in_progress: { label: 'On the trip', tone: 'green' },
-  completed: { label: 'Completed', tone: 'green' },
-  cancelled: { label: 'Cancelled', tone: 'red' },
+  pending_payment: { label: tr('Awaiting payment'), tone: 'amber' },
+  payment_under_review: { label: tr('Payment under review'), tone: 'amber' },
+  confirmed: { label: tr('Finding your driver'), tone: 'blue' },
+  driver_assigned: { label: tr('Driver assigned'), tone: 'blue' },
+  driver_on_the_way: { label: tr('Driver on the way'), tone: 'blue' },
+  arrived: { label: tr('Driver has arrived'), tone: 'green' },
+  in_progress: { label: tr('On the trip'), tone: 'green' },
+  completed: { label: tr('Completed'), tone: 'green' },
+  cancelled: { label: tr('Cancelled'), tone: 'red' },
 };
 
 export const TONE_CLASSES = {
@@ -97,27 +98,27 @@ export const TONE_CLASSES = {
 };
 
 export function statusMeta(bookingStatus) {
-  return BOOKING_STATUS[bookingStatus] || { label: bookingStatus || 'Unknown', tone: 'grey' };
+  return BOOKING_STATUS[bookingStatus] || { label: bookingStatus || tr('Unknown'), tone: 'grey' };
 }
 
 // Human-friendly labels + colors for Pick & Drop payment statuses (mirrors
 // the payment_status enum in the DB). Used by the Transaction Records hub.
 export const RIDE_PAYMENT_STATUS = {
-  awaiting_proof: { label: 'Awaiting payment', tone: 'amber' },
-  proof_uploaded: { label: 'Payment under review', tone: 'amber' },
-  under_review: { label: 'Payment under review', tone: 'amber' },
-  verified: { label: 'Paid', tone: 'green' },
-  rejected: { label: 'Payment rejected', tone: 'red' },
-  refunded: { label: 'Refunded', tone: 'grey' },
+  awaiting_proof: { label: tr('Awaiting payment'), tone: 'amber' },
+  proof_uploaded: { label: tr('Payment under review'), tone: 'amber' },
+  under_review: { label: tr('Payment under review'), tone: 'amber' },
+  verified: { label: tr('Paid'), tone: 'green' },
+  rejected: { label: tr('Payment rejected'), tone: 'red' },
+  refunded: { label: tr('Refunded'), tone: 'grey' },
 };
 
 export function ridePaymentMeta(status, method) {
   // Cash rides carry no online proof: until the driver collects the fare
   // (which marks the booking verified), show a cash-specific pending label.
   if (method === 'cash' && status !== 'verified') {
-    return { label: 'Cash — pay driver', tone: 'blue' };
+    return { label: tr('Cash — pay driver'), tone: 'blue' };
   }
-  return RIDE_PAYMENT_STATUS[status] || { label: status || 'Unknown', tone: 'grey' };
+  return RIDE_PAYMENT_STATUS[status] || { label: status || tr('Unknown'), tone: 'grey' };
 }
 
 // Build a WhatsApp deep link from a phone number (strips non-digits).
@@ -190,7 +191,9 @@ export const MERCHANT_CREDIT_ALERT = 240; // 80% of the 300 SAR limit
 
 // Currency shown as `SAR 30.00` consistently across the food screens.
 export function fmtSAR(amount) {
-  return `SAR ${Number(amount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return tr('SAR {amount}', {
+    amount: Number(amount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  });
 }
 
 // Merchant-uploaded photos only. Bundled `/products/*.svg` cartoons and
@@ -211,7 +214,7 @@ export function formatDateTime(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString('en-GB', {
+  return d.toLocaleString(LOCALE || 'en-GB', {
     timeZone: 'Asia/Riyadh',
     day: '2-digit',
     month: 'short',
@@ -230,10 +233,10 @@ export function formatDateTime(iso) {
 // dropdown all render it — an unmapped value shows no badge at all, so a
 // second copy is a badge that silently stops appearing on one surface.
 export const BADGE_LABELS = {
-  top_rated: 'Top Rated',
-  popular: 'Popular',
-  new: 'New',
-  trending: 'Trending',
+  top_rated: tr('Top Rated'),
+  popular: tr('Popular'),
+  new: tr('New'),
+  trending: tr('Trending'),
 };
 
 // --- Delivery fee copy -----------------------------------------------
@@ -259,7 +262,7 @@ function deliveryBaseFee(terms) {
 
 export function deliveryFeeFromLabel(terms) {
   const fee = deliveryBaseFee(terms);
-  return fee == null ? null : `From ${fmtSAR(fee)}`;
+  return fee == null ? null : tr('From {fee}', { fee: fmtSAR(fee) });
 }
 
 // The rule in one line, for the page header rather than every card.
@@ -270,37 +273,36 @@ export function deliveryFeeNote(terms) {
   if (!Number.isFinite(Number(freeRadiusKm)) || !Number.isFinite(Number(surchargePerKm))) {
     return null;
   }
-  return (
-    `${fmtSAR(fee)} delivery within ${freeRadiusKm} km, ` +
-    `then ${fmtSAR(surchargePerKm)} per km`
-  );
+  return tr('{fee} delivery within {km} km, then {extra} per km', {
+    fee: fmtSAR(fee), km: freeRadiusKm, extra: fmtSAR(surchargePerKm),
+  });
 }
 
 // Human-friendly labels + colors for food order statuses.
 export const FOOD_ORDER_STATUS = {
-  pending: { label: 'Pending', tone: 'amber' },
-  accepted: { label: 'Accepted', tone: 'blue' },
-  preparing: { label: 'Preparing', tone: 'blue' },
-  ready: { label: 'Ready', tone: 'blue' },
-  out_for_delivery: { label: 'Out for delivery', tone: 'blue' },
-  delivered: { label: 'Delivered', tone: 'green' },
-  cancelled: { label: 'Cancelled', tone: 'red' },
-  rejected: { label: 'Rejected', tone: 'red' },
+  pending: { label: tr('Pending'), tone: 'amber' },
+  accepted: { label: tr('Accepted'), tone: 'blue' },
+  preparing: { label: tr('Preparing'), tone: 'blue' },
+  ready: { label: tr('Ready'), tone: 'blue' },
+  out_for_delivery: { label: tr('Out for delivery'), tone: 'blue' },
+  delivered: { label: tr('Delivered'), tone: 'green' },
+  cancelled: { label: tr('Cancelled'), tone: 'red' },
+  rejected: { label: tr('Rejected'), tone: 'red' },
 };
 
 export const FOOD_PAYMENT_STATUS = {
-  awaiting: { label: 'Awaiting payment', tone: 'amber' },
-  paid: { label: 'Paid', tone: 'green' },
-  failed: { label: 'Payment failed', tone: 'red' },
-  refunded: { label: 'Refunded', tone: 'grey' },
+  awaiting: { label: tr('Awaiting payment'), tone: 'amber' },
+  paid: { label: tr('Paid'), tone: 'green' },
+  failed: { label: tr('Payment failed'), tone: 'red' },
+  refunded: { label: tr('Refunded'), tone: 'grey' },
 };
 
 export function foodStatusMeta(status) {
-  return FOOD_ORDER_STATUS[status] || { label: status || 'Unknown', tone: 'grey' };
+  return FOOD_ORDER_STATUS[status] || { label: status || tr('Unknown'), tone: 'grey' };
 }
 
 export function foodPaymentMeta(status) {
-  return FOOD_PAYMENT_STATUS[status] || { label: status || 'Unknown', tone: 'grey' };
+  return FOOD_PAYMENT_STATUS[status] || { label: status || tr('Unknown'), tone: 'grey' };
 }
 
 // The fulfillment ladder shown on the tracking stepper. `desc` is the
@@ -315,19 +317,19 @@ export function foodPaymentMeta(status) {
 // the data to tell them apart was already there unused.
 // See trackStepIndex() below for how the two sources are merged.
 export const FOOD_TRACK_STEPS = [
-  { id: 'pending', label: 'Order placed', desc: 'Waiting for the restaurant to confirm your order.' },
-  { id: 'accepted', label: 'Confirmed', desc: 'The restaurant confirmed your order.' },
-  { id: 'preparing', label: 'Preparing', desc: 'The restaurant is preparing your order.' },
-  { id: 'ready', label: 'Ready', desc: 'Your order is ready and waiting for the rider.' },
-  { id: 'rider_to_restaurant', label: 'Rider on the way to the restaurant', desc: 'Your rider is heading to the restaurant to collect your order.' },
-  { id: 'out_for_delivery', label: 'Picked up — heading to you', desc: 'Your rider has your order and is on the way.' },
-  { id: 'delivered', label: 'Delivered', desc: 'Enjoy your meal.' },
+  { id: 'pending', label: tr('Order placed'), desc: tr('Waiting for the restaurant to confirm your order.') },
+  { id: 'accepted', label: tr('Confirmed'), desc: tr('The restaurant confirmed your order.') },
+  { id: 'preparing', label: tr('Preparing'), desc: tr('The restaurant is preparing your order.') },
+  { id: 'ready', label: tr('Ready'), desc: tr('Your order is ready and waiting for the rider.') },
+  { id: 'rider_to_restaurant', label: tr('Rider on the way to the restaurant'), desc: tr('Your rider is heading to the restaurant to collect your order.') },
+  { id: 'out_for_delivery', label: tr('Picked up — heading to you'), desc: tr('Your rider has your order and is on the way.') },
+  { id: 'delivered', label: tr('Delivered'), desc: tr('Enjoy your meal.') },
 ];
 
 export const FOOD_PAYMENT_METHODS = {
-  stcpay: 'STC Pay / bank transfer',
-  tap: 'Card',
-  cash: 'Cash on delivery',
+  stcpay: tr('STC Pay / bank transfer'),
+  tap: tr('Card'),
+  cash: tr('Cash on delivery'),
 };
 
 // --- Ecommerce ("shop") ----------------------------------------------
@@ -340,19 +342,19 @@ export const SHOP_DELIVERY_FEE = 15;
 export const SHOP_RADIUS_KM = 15;
 
 export const SHOP_ORDER_STATUS = {
-  pending: { label: 'Pending', tone: 'amber' },
-  accepted: { label: 'Accepted', tone: 'blue' },
-  packing: { label: 'Packing', tone: 'blue' },
-  ready: { label: 'Ready', tone: 'blue' },
-  out_for_delivery: { label: 'Out for delivery', tone: 'blue' },
-  delivered: { label: 'Delivered', tone: 'green' },
-  cancelled: { label: 'Cancelled', tone: 'red' },
-  rejected: { label: 'Rejected', tone: 'red' },
+  pending: { label: tr('Pending'), tone: 'amber' },
+  accepted: { label: tr('Accepted'), tone: 'blue' },
+  packing: { label: tr('Packing'), tone: 'blue' },
+  ready: { label: tr('Ready'), tone: 'blue' },
+  out_for_delivery: { label: tr('Out for delivery'), tone: 'blue' },
+  delivered: { label: tr('Delivered'), tone: 'green' },
+  cancelled: { label: tr('Cancelled'), tone: 'red' },
+  rejected: { label: tr('Rejected'), tone: 'red' },
 };
 
 // Payment statuses are the same enum as food (fd_payment_status is shared).
 export function shopStatusMeta(status) {
-  return SHOP_ORDER_STATUS[status] || { label: status || 'Unknown', tone: 'grey' };
+  return SHOP_ORDER_STATUS[status] || { label: status || tr('Unknown'), tone: 'grey' };
 }
 
 export const shopPaymentMeta = foodPaymentMeta;
@@ -360,13 +362,13 @@ export const shopPaymentMeta = foodPaymentMeta;
 // The fulfillment ladder shown on the tracking stepper.
 // Same shape and same derived rider step as FOOD_TRACK_STEPS above.
 export const SHOP_TRACK_STEPS = [
-  { id: 'pending', label: 'Order placed', desc: 'Waiting for the store to confirm your order.' },
-  { id: 'accepted', label: 'Confirmed', desc: 'The store confirmed your order.' },
-  { id: 'packing', label: 'Packing', desc: 'The store is packing your items.' },
-  { id: 'ready', label: 'Ready', desc: 'Your order is packed and waiting for the rider.' },
-  { id: 'rider_to_restaurant', label: 'Rider on the way to the store', desc: 'Your rider is heading to the store to collect your order.' },
-  { id: 'out_for_delivery', label: 'Picked up — heading to you', desc: 'Your rider has your order and is on the way.' },
-  { id: 'delivered', label: 'Delivered', desc: 'Thanks for shopping with Smart Mappia.' },
+  { id: 'pending', label: tr('Order placed'), desc: tr('Waiting for the store to confirm your order.') },
+  { id: 'accepted', label: tr('Confirmed'), desc: tr('The store confirmed your order.') },
+  { id: 'packing', label: tr('Packing'), desc: tr('The store is packing your items.') },
+  { id: 'ready', label: tr('Ready'), desc: tr('Your order is packed and waiting for the rider.') },
+  { id: 'rider_to_restaurant', label: tr('Rider on the way to the store'), desc: tr('Your rider is heading to the store to collect your order.') },
+  { id: 'out_for_delivery', label: tr('Picked up — heading to you'), desc: tr('Your rider has your order and is on the way.') },
+  { id: 'delivered', label: tr('Delivered'), desc: tr('Thanks for shopping with Smart Mappia.') },
 ];
 
 // Where the stepper's highlight sits, merging the order status with the
@@ -387,9 +389,9 @@ export function trackStepIndex(steps, orderStatus, deliveryStatus) {
 }
 
 export const SHOP_PAYMENT_METHODS = {
-  stcpay: 'STC Pay / bank transfer',
-  tap: 'Card',
-  cash: 'Cash on delivery',
+  stcpay: tr('STC Pay / bank transfer'),
+  tap: tr('Card'),
+  cash: tr('Cash on delivery'),
 };
 
 // --- Saved cards -----------------------------------------------------
@@ -405,7 +407,7 @@ export const CARD_BRANDS = {
 };
 
 export function cardBrandLabel(brand) {
-  return CARD_BRANDS[String(brand || '').toLowerCase()] || 'Card';
+  return CARD_BRANDS[String(brand || '').toLowerCase()] || tr('Card');
 }
 
 // "08/29". Returns '' when the gateway gave us no expiry rather than
@@ -427,9 +429,9 @@ export function savedCardLabel(method) {
 // instead, because an exact count polled over time reveals a store's sales
 // velocity per SKU. These are the only three values a storefront ever sees.
 export const AVAILABILITY = {
-  in_stock: { label: 'In stock', tone: 'green' },
-  low: { label: 'Only a few left', tone: 'amber' },
-  out: { label: 'Out of stock', tone: 'red' },
+  in_stock: { label: tr('In stock'), tone: 'green' },
+  low: { label: tr('Only a few left'), tone: 'amber' },
+  out: { label: tr('Out of stock'), tone: 'red' },
 };
 
 export function availabilityMeta(band) {

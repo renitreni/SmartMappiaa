@@ -11,43 +11,44 @@ import {
   UtensilsCrossed,
   Zap,
 } from "lucide-react";
+import { tr } from '../lib/i18n.js';
 
 const steps = [
   {
     step: "01",
     Icon: Smartphone,
-    title: "Download & sign in",
-    desc: "Get the app on iOS or Android. Create your account in under a minute.",
-    tags: ["Free app", "Quick setup"],
+    title: tr('Download & sign in'),
+    desc: tr('Get the app on iOS or Android. Create your account in under a minute.'),
+    tags: [tr('Free app'), tr('Quick setup')],
     accent: "from-brand-orange to-brand-red",
   },
   {
     step: "02",
     Icon: Sparkles,
-    title: "Choose what you need",
-    desc: "Pick from food delivery, online shopping, or airport pick & drop, all in one place.",
+    title: tr('Choose what you need'),
+    desc: tr('Pick from food delivery, online shopping, or airport pick & drop, all in one place.'),
     services: [
-      { Icon: UtensilsCrossed, label: "Food" },
-      { Icon: ShoppingBag, label: "Shop" },
-      { Icon: PlaneTakeoff, label: "Ride" },
+      { Icon: UtensilsCrossed, label: tr('Food') },
+      { Icon: ShoppingBag, label: tr('Shop') },
+      { Icon: PlaneTakeoff, label: tr('Ride') },
     ],
     accent: "from-orange-400 to-brand-orange",
   },
   {
     step: "03",
     Icon: MapPin,
-    title: "Track it live",
-    desc: "Follow your order on the map with real-time updates until it reaches your door.",
-    tags: ["Live GPS", "Instant alerts"],
+    title: tr('Track it live'),
+    desc: tr('Follow your order on the map with real-time updates until it reaches your door.'),
+    tags: [tr('Live GPS'), tr('Instant alerts')],
     accent: "from-brand-red to-orange-500",
   },
 ];
 
 const perks = [
-  { Icon: Zap, label: "Fast delivery" },
-  { Icon: MapPin, label: "Live tracking" },
-  { Icon: Shield, label: "Secure payments" },
-  { Icon: Clock, label: "24/7 support" },
+  { Icon: Zap, label: tr('Fast delivery') },
+  { Icon: MapPin, label: tr('Live tracking') },
+  { Icon: Shield, label: tr('Secure payments') },
+  { Icon: Clock, label: tr('24/7 support') },
 ];
 
 const cardVariants = {
@@ -70,8 +71,8 @@ const HowItWorks = () => {
       className="relative w-full bg-white px-8 md:px-20 py-24 border-t border-brand-border overflow-hidden"
     >
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-20 right-0 w-[460px] h-[460px] bg-brand-orange/6 rounded-full blur-[110px]" />
-        <div className="absolute bottom-0 -left-24 w-[320px] h-[320px] bg-brand-red/5 rounded-full blur-[90px]" />
+        <div className="absolute -top-20 end-0 w-[460px] h-[460px] bg-brand-orange/6 rounded-full blur-[110px]" />
+        <div className="absolute bottom-0 -start-24 w-[320px] h-[320px] bg-brand-red/5 rounded-full blur-[90px]" />
       </div>
 
       <div className="max-w-7xl mx-auto relative">
@@ -84,17 +85,16 @@ const HowItWorks = () => {
             className="max-w-xl"
           >
             <span className="text-brand-orange text-sm font-bold tracking-widest uppercase">
-              How It Works
+              {tr('How It Works')}
             </span>
             <h2 className="text-3xl md:text-5xl font-black tracking-tight text-brand-black mt-2 leading-tight">
-              Your daily essentials,{" "}
+              {tr('Your daily essentials,')}{" "}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
-                three easy steps.
+                {tr('three easy steps.')}
               </span>
             </h2>
             <p className="text-brand-grey text-sm md:text-base mt-4 font-medium leading-relaxed">
-              No complicated menus or long forms. Just open the app, place your
-              order, and watch it come to you.
+              {tr('No complicated menus or long forms. Just open the app, place your order, and watch it come to you.')}
             </p>
           </motion.div>
 
@@ -125,7 +125,7 @@ const HowItWorks = () => {
           className="relative bg-brand-muted/80 border border-brand-border rounded-[2rem] p-6 md:p-10 lg:p-12"
         >
           <div
-            className="hidden lg:block absolute top-[4.25rem] left-[12%] right-[12%] h-px bg-linear-to-r from-brand-orange/20 via-brand-orange/50 to-brand-red/20"
+            className="hidden lg:block absolute top-[4.25rem] start-[12%] end-[12%] h-px bg-linear-to-r from-brand-orange/20 via-brand-orange/50 to-brand-red/20"
             aria-hidden="true"
           />
 
@@ -149,15 +149,15 @@ const HowItWorks = () => {
                 </div>
 
                 <div className="flex-1 bg-white border border-brand-border rounded-3xl p-6 md:p-7 shadow-sm transition-all duration-300 hover:border-brand-orange/25 hover:shadow-xl hover:shadow-brand-orange/8 group">
-                  <div className="absolute top-5 right-5 text-5xl font-black text-brand-orange/8 group-hover:text-brand-orange/15 transition-colors select-none pointer-events-none">
+                  <div className="absolute top-5 end-5 text-5xl font-black text-brand-orange/8 group-hover:text-brand-orange/15 transition-colors select-none pointer-events-none">
                     {item.step}
                   </div>
 
                   <span className="inline-block text-[10px] font-black uppercase tracking-widest text-brand-orange mb-3">
-                    Step {item.step}
+                    {tr('Step {step}', { step: item.step })}
                   </span>
 
-                  <h3 className="text-xl font-black text-brand-black tracking-tight mb-2 pr-8">
+                  <h3 className="text-xl font-black text-brand-black tracking-tight mb-2 pe-8">
                     {item.title}
                   </h3>
 

@@ -389,6 +389,18 @@ async function releaseFoodDelivery(
   return true;
 }
 
+// When this server first saw each rider holding each job. A rider an admin
+// picked by hand may not have the app open yet, so silence only counts from
+// here; without it the job is taken back seconds after being assigned.
+const heldSince = { food: new Map(), shop: new Map() };
+function noteHeldJobs(kind, rows) {
+  const seen = heldSince[kind];
+  const keys = new Set(rows.map((row) => `${row.order_id}:${row.driver_id}`));
+  for (const key of seen.keys()) if (!keys.has(key)) seen.delete(key);
+  for (const key of keys) if (!seen.has(key)) seen.set(key, Date.now());
+  return (row) => seen.get(`${row.order_id}:${row.driver_id}`);
+}
+
 // Watchdog: a rider who accepted but whose GPS has gone silent past
 // abandonMinutes (and hasn't picked up yet) is treated as disconnected — the
 // order is released and re-offered. Runs in-process on shared hosting alongside the
@@ -402,6 +414,7 @@ async function sweepAbandonedDeliveries() {
     console.error('sweepAbandonedDeliveries error:', error);
     return;
   }
+  const since = noteHeldJobs('food', rows || []);
   for (const row of rows || []) {
     let loc;
     try {
@@ -412,7 +425,7 @@ async function sweepAbandonedDeliveries() {
       console.error('sweepAbandonedDeliveries location lookup error:', locError);
       continue;
     }
-    const lastSeen = loc ? new Date(loc.recorded_at).getTime() : 0;
+    const lastSeen = Math.max(since(row), loc ? new Date(loc.recorded_at).getTime() : 0);
     if (lastSeen < staleBefore) {
       await releaseFoodDelivery(row.order_id, {
         previousDriverId: row.driver_id,
@@ -495,6 +508,7 @@ async function sweepAbandonedShopDeliveries() {
     console.error('sweepAbandonedShopDeliveries error:', error);
     return;
   }
+  const since = noteHeldJobs('shop', rows || []);
   for (const row of rows || []) {
     let loc;
     try {
@@ -505,7 +519,7 @@ async function sweepAbandonedShopDeliveries() {
       console.error('sweepAbandonedShopDeliveries location lookup error:', locError);
       continue;
     }
-    const lastSeen = loc ? new Date(loc.recorded_at).getTime() : 0;
+    const lastSeen = Math.max(since(row), loc ? new Date(loc.recorded_at).getTime() : 0);
     if (lastSeen < staleBefore) {
       await releaseShopDelivery(row.order_id, {
         previousDriverId: row.driver_id,

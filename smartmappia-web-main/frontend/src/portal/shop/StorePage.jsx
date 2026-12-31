@@ -19,6 +19,7 @@ import { fmtSAR, availabilityMeta, TONE_CLASSES, liveProductImage } from '../lib
 import { PortalShell, Card, Spinner, btnPrimary, btnGhost } from '../components/ui';
 import { aboveBottomNav } from '../lib/platformView';
 import OpeningHoursCard, { ClosedBanner } from '../components/OpeningHours';
+import { tr } from '../../lib/i18n.js';
 
 function AvailabilityPill({ band }) {
   if (band === 'in_stock') return null; // the common case needs no shouting
@@ -59,7 +60,7 @@ function ProductCard({ product, onAdd, busy, closed = false }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="font-bold text-brand-black leading-tight truncate">{product.name}</p>
+            <p dir="auto" className="font-bold text-brand-black leading-tight truncate">{product.name}</p>
             {(product.brand || product.unit) && (
               <p className="text-xs text-brand-grey mt-0.5">
                 {[product.brand, product.unit].filter(Boolean).join(' · ')}
@@ -75,7 +76,7 @@ function ProductCard({ product, onAdd, busy, closed = false }) {
 
         <div className="flex items-center justify-between mt-2">
           <p className="font-black text-brand-orange">
-            {hasVariants && <span className="text-xs font-bold text-brand-grey mr-1">from</span>}
+            {hasVariants && <span className="text-xs font-bold text-brand-grey me-1">{tr('from')}</span>}
             {fmtSAR(displayPrice)}
           </p>
           <button
@@ -84,7 +85,7 @@ function ProductCard({ product, onAdd, busy, closed = false }) {
             className={btnPrimary + ' !py-1.5 !px-3 text-sm disabled:opacity-50'}
           >
             {busy ? <Spinner className="!border-white/40 !border-t-white !w-4 !h-4" /> : <Plus className="w-4 h-4" />}
-            {hasVariants ? 'Options' : 'Add'}
+            {hasVariants ? tr('Options') : tr('Add')}
           </button>
         </div>
       </div>
@@ -123,14 +124,14 @@ function VariantPickerSheet({ product, onClose, onConfirm, busy }) {
       >
         <SheetHandle onClose={onClose} />
         <p className="font-black text-brand-black">{product.name}</p>
-        <p className="text-sm text-brand-grey mb-4">Choose an option</p>
+        <p className="text-sm text-brand-grey mb-4">{tr('Choose an option')}</p>
 
         <div className="space-y-2">
           {options.map((o) => (
             <button
               key={o.id}
               onClick={() => setSelected(o.id)}
-              className={`w-full flex items-center justify-between p-3 rounded-xl border text-left transition-colors ${
+              className={`w-full flex items-center justify-between p-3 rounded-xl border text-start transition-colors ${
                 selected === o.id
                   ? 'border-brand-orange bg-brand-warm'
                   : 'border-brand-border bg-white'
@@ -148,21 +149,21 @@ function VariantPickerSheet({ product, onClose, onConfirm, busy }) {
           ))}
           {options.length === 0 && (
             <p className="text-sm text-brand-grey text-center py-6">
-              Every option is out of stock right now.
+              {tr('Every option is out of stock right now.')}
             </p>
           )}
         </div>
 
         <div className="flex gap-2 mt-5">
           <button onClick={onClose} className={btnGhost + ' flex-1'}>
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             onClick={event => onConfirm(chosen, event.currentTarget.getBoundingClientRect())}
             disabled={!chosen || busy}
             className={btnPrimary + ' flex-1 disabled:opacity-50'}
           >
-            {busy ? <Spinner className="!border-white/40 !border-t-white" /> : `Add ${chosen ? fmtSAR(chosen.price) : ''}`}
+            {busy ? <Spinner className="!border-white/40 !border-t-white" /> : tr('Add {s}', { s: chosen ? fmtSAR(chosen.price) : '' })}
           </button>
         </div>
       </motion.div>
@@ -240,7 +241,7 @@ export default function StorePage() {
 
   if (waiting || loading) {
     return (
-      <PortalShell title="Shop">
+      <PortalShell title={tr('Shop')}>
         <ScreenSkeleton kind="menu" />
       </PortalShell>
     );
@@ -248,11 +249,11 @@ export default function StorePage() {
 
   if (error) {
     return (
-      <PortalShell title="Shop" onBack={() => navigate('/shop')}>
+      <PortalShell title={tr('Shop')} onBack={() => navigate('/shop')}>
         <Card className="p-8 text-center">
           <p className="font-bold text-brand-black">{error}</p>
           <Link to="/shop" className={btnPrimary + ' mt-4 inline-flex'}>
-            <ArrowLeft className="w-4 h-4" /> Back to stores
+            <ArrowLeft className="w-4 h-4" /> {tr('Back to stores')}
           </Link>
         </Card>
       </PortalShell>
@@ -262,15 +263,15 @@ export default function StorePage() {
   const store = data.store;
 
   return (
-    <PortalShell title="Shop" onBack={() => navigate('/shop')} wide>
+    <PortalShell title={tr('Shop')} onBack={() => navigate('/shop')} wide>
       <h1 className="text-2xl font-black tracking-tight wrap-anywhere">{store.name}</h1>
       {store.cuisine_type && <p className="text-sm text-brand-grey">{store.cuisine_type}</p>}
       {store.address && <p className="text-sm text-brand-grey mb-4">{store.address}</p>}
 
       {store.previewOnly ? (
         <Card className="p-4 mb-4 border-amber-300 bg-amber-50">
-          <p className="font-bold text-brand-dark text-sm">Catalog preview</p>
-          <p className="text-xs text-brand-grey mt-0.5">Browse this shop's products. Ordering is unavailable until prices and the pickup location are confirmed.</p>
+          <p className="font-bold text-brand-dark text-sm">{tr('Catalog preview')}</p>
+          <p className="text-xs text-brand-grey mt-0.5">{tr('Browse this shop\'s products. Ordering is unavailable until prices and the pickup location are confirmed.')}</p>
         </Card>
       ) : (
         <><ClosedBanner merchant={store} noun="store" /><OpeningHoursCard merchant={store} /></>
@@ -285,7 +286,7 @@ export default function StorePage() {
               : 'bg-white text-brand-grey border-brand-border'
           }`}
         >
-          All
+          {tr('All')}
         </button>
         {(data.categories || []).map((c) => (
           <button
@@ -304,8 +305,8 @@ export default function StorePage() {
 
       {visible.length === 0 && !(activeCat === 'all' && data.productPreviews?.length > 0) ? (
         <Card className="p-8 text-center">
-          <p className="font-bold text-brand-black">Nothing here yet</p>
-          <p className="text-sm text-brand-grey mt-1">This store has no products in that category.</p>
+          <p className="font-bold text-brand-black">{tr('Nothing here yet')}</p>
+          <p className="text-sm text-brand-grey mt-1">{tr('This store has no products in that category.')}</p>
         </Card>
       ) : (
         <div className="listing-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3 pb-6">
@@ -322,16 +323,16 @@ export default function StorePage() {
       )}
 
       {activeCat === 'all' && data.productPreviews?.length > 0 && (
-        <section className="mt-8 pb-6" aria-label="Products awaiting prices">
-          <h2 className="text-lg font-bold text-brand-black mb-2">Products awaiting prices</h2>
-          <p className="text-sm text-brand-grey mb-4">These products are shown for preview. Ordering opens after their prices are confirmed.</p>
+        <section className="mt-8 pb-6" aria-label={tr('Products awaiting prices')}>
+          <h2 className="text-lg font-bold text-brand-black mb-2">{tr('Products awaiting prices')}</h2>
+          <p className="text-sm text-brand-grey mb-4">{tr('These products are shown for preview. Ordering opens after their prices are confirmed.')}</p>
           <div className="listing-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {data.productPreviews.map((item) => (
               <div key={item.id} className="flex gap-3 rounded-xl border border-brand-border bg-white p-3">
                 {item.imageUrl && <img src={item.imageUrl} alt={item.name} className="h-24 w-24 shrink-0 rounded-lg object-contain" />}
                 <div><p className="font-bold text-brand-black">{item.name}</p>
                   <p className="text-xs text-brand-grey">{item.category}</p>
-                  <p className="text-sm font-semibold text-amber-800 mt-2">Price pending · Unavailable to order</p></div>
+                  <p className="text-sm font-semibold text-amber-800 mt-2">{tr('Price pending · Unavailable to order')}</p></div>
               </div>
             ))}
           </div>
@@ -343,12 +344,12 @@ export default function StorePage() {
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
             <div>
               <p className="text-xs text-brand-grey">
-                {itemCount} item{itemCount === 1 ? '' : 's'}
+                {tr('{itemCount} item{s}', { itemCount, s: itemCount === 1 ? '' : 's' })}
               </p>
               <p className="font-black text-brand-black">{fmtSAR(cart?.subtotal || 0)}</p>
             </div>
             <Link to={`/shop/cart?s=${id}`} className={btnPrimary}>
-              <ShoppingCart className="w-4 h-4" /> View cart
+              <ShoppingCart className="w-4 h-4" /> {tr('View cart')}
             </Link>
           </div>
         </div>

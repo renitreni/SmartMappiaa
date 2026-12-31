@@ -6,11 +6,12 @@ import { useMarketingPartners } from '../lib/useMarketingPartners';
 import { deliveryFeeFromLabel, fmtSAR, FOOD_MIN_ORDER } from '../portal/lib/constants';
 import { notifyMenuUnavailable } from '../portal/lib/notify';
 import FoodRestaurantCard, { FoodRestaurantCardSkeleton } from '../pages/services/food/FoodRestaurantCard';
+import { isRTL, tr } from '../lib/i18n.js';
 
 function compactSar(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n)) return null;
-  return n % 1 === 0 ? `SAR ${n}` : fmtSAR(n);
+  return n % 1 === 0 ? tr('SAR {amount}', { amount: n }) : fmtSAR(n);
 }
 
 export default function PopularNearYou() {
@@ -19,7 +20,7 @@ export default function PopularNearYou() {
   const { partners, loading, failed, delivery, minOrder } = useMarketingPartners();
 
   const minOrderAmount = Number.isFinite(Number(minOrder)) ? Number(minOrder) : FOOD_MIN_ORDER;
-  const minOrderLabel = `Min. ${compactSar(minOrderAmount)}`;
+  const minOrderLabel = tr('Min. {minOrderAmount}', { minOrderAmount: compactSar(minOrderAmount) });
   const preview = partners.slice(0, 12);
 
   function openRestaurant(listing) {
@@ -34,7 +35,7 @@ export default function PopularNearYou() {
     const el = railRef.current;
     if (!el) return;
     const step = Math.max(220, Math.round(el.clientWidth * 0.75));
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+    el.scrollBy({ left: (isRTL ? -dir : dir) * step, behavior: 'smooth' });
   }
 
   if (!loading && failed) return null;
@@ -45,18 +46,18 @@ export default function PopularNearYou() {
       <div className="max-w-7xl mx-auto">
         <div className="flex items-end justify-between gap-4 mb-6">
           <div>
-            <p className="text-brand-orange text-xs font-bold tracking-widest uppercase">Marketplace</p>
+            <p className="text-brand-orange text-xs font-bold tracking-widest uppercase">{tr('Marketplace')}</p>
             <h2 className="text-2xl sm:text-3xl font-black text-brand-black tracking-tight mt-1">
-              Popular near you
+              {tr('Popular near you')}
             </h2>
             <p className="text-sm text-brand-grey font-medium mt-1.5 max-w-lg">
-              Browse partner restaurants and stores with live prices, delivery fees, and one-tap ordering.
+              {tr('Browse partner restaurants and stores with live prices, delivery fees, and one-tap ordering.')}
             </p>
           </div>
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             <button
               type="button"
-              aria-label="Slide back"
+              aria-label={tr('Slide back')}
               onClick={() => slide(-1)}
               className="w-9 h-9 rounded-full border border-brand-border bg-white flex items-center justify-center text-brand-dark hover:border-brand-orange/40 hover:text-brand-orange cursor-pointer"
             >
@@ -64,7 +65,7 @@ export default function PopularNearYou() {
             </button>
             <button
               type="button"
-              aria-label="Slide forward"
+              aria-label={tr('Slide forward')}
               onClick={() => slide(1)}
               className="w-9 h-9 rounded-full border border-brand-border bg-white flex items-center justify-center text-brand-dark hover:border-brand-orange/40 hover:text-brand-orange cursor-pointer"
             >
@@ -90,7 +91,7 @@ export default function PopularNearYou() {
                 <FoodRestaurantCard
                   listing={{
                     ...listing,
-                    fee: listing.fee ? `${listing.fee} delivery` : listing.fee,
+                    fee: listing.fee ? tr('{fee} delivery', { fee: listing.fee }) : listing.fee,
                   }}
                   minOrderLabel={minOrderLabel}
                   favorite={false}
@@ -111,12 +112,12 @@ export default function PopularNearYou() {
             to="/services/food"
             className="inline-flex items-center gap-2 bg-brand-orange hover:bg-brand-orange/90 text-white font-black text-sm px-6 py-3 rounded-xl shadow-md shadow-brand-orange/20 transition-colors"
           >
-            Browse marketplace
+            {tr('Browse marketplace')}
             <ArrowRight className="w-4 h-4" />
           </Link>
           {!loading && partners.length > 0 && (
             <span className="text-xs font-bold text-brand-grey">
-              {partners.length} partners · delivery {deliveryFeeFromLabel(delivery) || 'from checkout'}
+              {tr('{length} partners · delivery {delivery}', { length: partners.length, delivery: deliveryFeeFromLabel(delivery) || tr('from checkout') })}
             </span>
           )}
         </motion.div>

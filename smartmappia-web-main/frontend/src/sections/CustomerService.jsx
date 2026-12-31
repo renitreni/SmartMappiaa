@@ -14,14 +14,15 @@ import { COMPANY } from "../config/company";
 import { openSupportEmail, supportMailto, WHATSAPP_HREF } from "../lib/supportContact";
 import { useAuth } from "../portal/lib/AuthProvider";
 import { notifySuccess, notifyWarning } from "../portal/lib/notify";
+import { tr } from '../lib/i18n.js';
 
 const TOPICS = [
-  "Food order",
-  "Shop order",
-  "Airport ride",
-  "Payment",
-  "Account",
-  "Other",
+  tr('Food order'),
+  tr('Shop order'),
+  tr('Airport ride'),
+  tr('Payment'),
+  tr('Account'),
+  tr('Other'),
 ];
 
 const fieldClass = (bad) =>
@@ -51,28 +52,28 @@ function EmailForm() {
     const missing = [];
     const nextInvalid = {};
     if (!name.trim()) {
-      missing.push("your name");
+      missing.push(tr('your name'));
       nextInvalid.name = true;
     }
     if (!reply.trim()) {
-      missing.push("your email");
+      missing.push(tr('your email'));
       nextInvalid.reply = true;
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reply.trim())) {
-      missing.push("a valid email address");
+      missing.push(tr('a valid email address'));
       nextInvalid.reply = true;
     }
     if (!message.trim()) {
-      missing.push("your message");
+      missing.push(tr('your message'));
       nextInvalid.message = true;
     }
     setInvalid(nextInvalid);
 
     if (missing.length) {
       await notifyWarning(
-        "Please complete all fields",
+        tr('Please complete all fields'),
         missing.length === 1
-          ? `Add ${missing[0]} before sending.`
-          : `Add ${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]} before sending.`
+          ? tr('Add {value} before sending.', { value: missing[0] })
+          : tr('Add {join} and {value} before sending.', { join: missing.slice(0, -1).join(", "), value: missing[missing.length - 1] })
       );
       return;
     }
@@ -80,7 +81,7 @@ function EmailForm() {
     const { href, subject, body } = supportMailto({ name, reply, topic, message });
     openSupportEmail(href);
 
-    const copied = [`To: ${COMPANY.email}`, `Subject: ${subject}`, "", body].join("\n");
+    const copied = [tr('To: {email}', { email: COMPANY.email }), tr('Subject: {subject}', { subject }), "", body].join("\n");
     try {
       await navigator.clipboard.writeText(copied);
     } catch {
@@ -89,8 +90,8 @@ function EmailForm() {
 
     setSent(true);
     notifySuccess(
-      "Email ready to send",
-      `Your mail app should open to ${COMPANY.email}. If it does not, the message was copied so you can paste it.`
+      tr('Email ready to send'),
+      tr('Your mail app should open to {email}. If it does not, the message was copied so you can paste it.', { email: COMPANY.email })
     );
   }
 
@@ -101,19 +102,17 @@ function EmailForm() {
           <CheckCircle2 className="w-6 h-6 text-white" strokeWidth={2.25} />
         </span>
         <h3 className="text-2xl font-black tracking-tight text-brand-black mt-4">
-          Your message is ready
+          {tr('Your message is ready')}
         </h3>
         <p className="text-sm text-brand-grey mt-2 leading-relaxed">
-          Your email app should open addressed to{" "}
-          <span className="font-bold text-brand-orange">{COMPANY.email}</span>.
-          Send it from there and we will get back to you.
+          {tr('Your email app should open addressed to {span}. Send it from there and we will get back to you.', { span: <span className="font-bold text-brand-orange">{COMPANY.email}</span> })}
         </p>
         <button
           type="button"
           onClick={() => setSent(false)}
           className="mt-6 text-sm font-bold text-brand-orange hover:underline cursor-pointer"
         >
-          Write another message
+          {tr('Write another message')}
         </button>
       </div>
     );
@@ -123,7 +122,7 @@ function EmailForm() {
     <form onSubmit={submit} noValidate>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="block">
-          <span className="text-xs font-bold text-brand-dark">Your name</span>
+          <span className="text-xs font-bold text-brand-dark">{tr('Your name')}</span>
           <input
             type="text"
             value={name}
@@ -131,12 +130,12 @@ function EmailForm() {
               setName(e.target.value);
               setInvalid((v) => ({ ...v, name: false }));
             }}
-            placeholder="Full name"
+            placeholder={tr('Full name')}
             className={fieldClass(invalid.name)}
           />
         </label>
         <label className="block">
-          <span className="text-xs font-bold text-brand-dark">Your email</span>
+          <span className="text-xs font-bold text-brand-dark">{tr('Your email')}</span>
           <input
             type="email"
             value={reply}
@@ -151,7 +150,7 @@ function EmailForm() {
       </div>
 
       <fieldset className="mt-4">
-        <legend className="text-xs font-bold text-brand-dark">Topic</legend>
+        <legend className="text-xs font-bold text-brand-dark">{tr('Topic')}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {TOPICS.map((item) => {
             const active = topic === item;
@@ -174,7 +173,7 @@ function EmailForm() {
       </fieldset>
 
       <label className="mt-4 block">
-        <span className="text-xs font-bold text-brand-dark">Message</span>
+        <span className="text-xs font-bold text-brand-dark">{tr('Message')}</span>
         <textarea
           rows={4}
           value={message}
@@ -182,7 +181,7 @@ function EmailForm() {
             setMessage(e.target.value);
             setInvalid((v) => ({ ...v, message: false }));
           }}
-          placeholder="Tell us what happened. Include your booking or order code if you have one."
+          placeholder={tr('Tell us what happened. Include your booking or order code if you have one.')}
           className={`${fieldClass(invalid.message)} resize-y min-h-24`}
         />
       </label>
@@ -191,7 +190,7 @@ function EmailForm() {
         type="submit"
         className="mt-5 inline-flex items-center justify-center gap-2 w-full rounded-2xl py-3.5 text-sm font-black text-white bg-linear-to-r from-brand-orange to-brand-red shadow-md shadow-brand-orange/25 hover:shadow-lg transition-shadow cursor-pointer"
       >
-        Send email
+        {tr('Send email')}
         <ArrowRight className="w-4 h-4" />
       </button>
     </form>
@@ -201,9 +200,9 @@ function EmailForm() {
 async function copyWhatsApp() {
   try {
     await navigator.clipboard.writeText(COMPANY.whatsappDisplay);
-    notifySuccess("Number copied", COMPANY.whatsappDisplay);
+    notifySuccess(tr('Number copied'), COMPANY.whatsappDisplay);
   } catch {
-    notifyWarning("Could not copy", "Please copy the number by hand.");
+    notifyWarning(tr('Could not copy'), tr('Please copy the number by hand.'));
   }
 }
 
@@ -211,8 +210,8 @@ const CustomerService = () => {
   return (
     <section className="relative w-full bg-brand-warm overflow-hidden">
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-24 right-0 w-[480px] h-[480px] rounded-full bg-brand-orange/12 blur-[120px]" />
-        <div className="absolute bottom-0 -left-24 w-[360px] h-[360px] rounded-full bg-brand-red/8 blur-[100px]" />
+        <div className="absolute -top-24 end-0 w-[480px] h-[480px] rounded-full bg-brand-orange/12 blur-[120px]" />
+        <div className="absolute bottom-0 -start-24 w-[360px] h-[360px] rounded-full bg-brand-red/8 blur-[100px]" />
       </div>
 
       <div className="relative max-w-5xl mx-auto px-6 md:px-10 lg:px-12 pt-14 md:pt-16 pb-20">
@@ -224,20 +223,19 @@ const CustomerService = () => {
         >
           <span className="inline-flex items-center gap-2 bg-white border border-brand-orange/20 text-brand-orange text-xs font-bold tracking-widest uppercase px-3.5 py-1.5 rounded-full">
             <Headphones className="w-3.5 h-3.5" strokeWidth={2.5} />
-            Customer Service
+            {tr('Customer Service')}
           </span>
           <h1 className="text-3xl md:text-5xl font-black tracking-tight text-brand-black mt-4 leading-tight">
-            How can we help?
+            {tr('How can we help?')}
           </h1>
           <p className="text-brand-grey text-base mt-3 font-medium leading-relaxed">
-            Message us on WhatsApp, or send an email. Have your booking or order
-            code ready so we can help you faster.
+            {tr('Message us on WhatsApp, or send an email. Have your booking or order code ready so we can help you faster.')}
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <div className="inline-flex items-center gap-2 rounded-full bg-white border border-brand-border px-3.5 py-1.5">
               <Clock className="w-3.5 h-3.5 text-brand-orange" strokeWidth={2.25} />
-              <span className="text-xs font-bold text-brand-dark">{COMPANY.hours}</span>
+              <span className="text-xs font-bold text-brand-dark">{tr(COMPANY.hours)}</span>
             </div>
             <div className="inline-flex items-center gap-2 rounded-full bg-white border border-brand-border px-3.5 py-1.5">
               <MapPin className="w-3.5 h-3.5 text-brand-orange" strokeWidth={2.25} />
@@ -261,14 +259,14 @@ const CustomerService = () => {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-xl font-black tracking-tight text-brand-black">
-                    WhatsApp
+                    {tr('WhatsApp')}
                   </h2>
                   <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-brand-warm text-brand-orange border border-brand-orange/15">
-                    Fastest reply
+                    {tr('Fastest reply')}
                   </span>
                 </div>
                 <p className="text-sm text-brand-grey mt-1">
-                  Chat with a real person. Most questions are answered in a few minutes.
+                  {tr('Chat with a real person. Most questions are answered in a few minutes.')}
                 </p>
                 <a
                   href={WHATSAPP_HREF}
@@ -289,7 +287,7 @@ const CustomerService = () => {
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-sm font-black text-white bg-[#25D366] hover:bg-[#1EBE57] shadow-sm cursor-pointer"
                 >
-                  Start a chat
+                  {tr('Start a chat')}
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <button
@@ -298,7 +296,7 @@ const CustomerService = () => {
                   className="inline-flex items-center justify-center gap-2 rounded-2xl py-3 px-4 text-sm font-bold text-brand-dark bg-brand-muted border border-brand-border hover:border-brand-orange/40 cursor-pointer"
                 >
                   <Copy className="w-4 h-4 text-brand-orange" />
-                  Copy number
+                  {tr('Copy number')}
                 </button>
               </div>
             </div>
@@ -318,10 +316,10 @@ const CustomerService = () => {
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-xl font-black tracking-tight text-brand-black">
-                      Email
+                      {tr('Email')}
                     </h2>
                     <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-brand-warm text-brand-orange border border-brand-orange/15">
-                      Written record
+                      {tr('Written record')}
                     </span>
                   </div>
                   <p className="text-sm text-brand-grey mt-1 break-all">

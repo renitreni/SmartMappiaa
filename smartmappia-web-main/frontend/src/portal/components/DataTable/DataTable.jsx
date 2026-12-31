@@ -11,6 +11,7 @@ import { DataTableRow } from './DataTableRow';
 import { DataTableHeaderCell, DataTableSelectionHeader } from './DataTableCell';
 import { DataTableSkeleton, DataTableEmptyState, DataTableErrorState } from './DataTableSkeleton';
 import { useDataTable } from './useDataTable';
+import { tr } from '../../../lib/i18n.js';
 
 export function DataTable({
   columns,
@@ -61,7 +62,7 @@ export function DataTable({
   filterFields = [],
   maxHeight,
   stickyHeader = true,
-  emptyMessage = 'No data found',
+  emptyMessage = tr('No data found'),
   emptyIcon,
   containerClassName,
   tableClassName,
@@ -187,7 +188,7 @@ export function DataTable({
 
   const renderTable = () => (
     <div className={cn('overflow-x-auto', maxHeight && 'overflow-y-auto')} style={{ maxHeight }}>
-      <table className={cn('ac-rows w-full min-w-max', tableClassName)} role="grid" aria-label="Data table">
+      <table className={cn('ac-rows w-full min-w-max', tableClassName)} role="grid" aria-label={tr('Data table')}>
         <thead className={cn(stickyHeader && 'sticky top-0 z-10')}>
           <tr className="bg-muted/50 border-b border-border">
             {selectable && (
