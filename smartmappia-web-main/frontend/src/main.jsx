@@ -9,6 +9,7 @@ import { ViewModeProvider } from './portal/lib/ViewModeProvider.jsx'
 import RequireAuth from './portal/components/RequireAuth.jsx'
 import RouteTitle from './components/RouteTitle.jsx'
 import PushNotificationPrompt from './portal/components/PushNotificationPrompt.jsx'
+import UpdatePrompt from './components/UpdatePrompt.jsx'
 import LoginPage from './portal/auth/LoginPage.jsx'
 import SignupPage from './portal/auth/SignupPage.jsx'
 import ForgotPasswordPage from './portal/auth/ForgotPasswordPage.jsx'
@@ -166,6 +167,7 @@ createRoot(document.getElementById('root')).render(
           <ScrollToHash />
           <RouteTitle />
           <PushNotificationPrompt />
+          <UpdatePrompt />
         </ViewModeProvider>
       </AuthProvider>
     </BrowserRouter>

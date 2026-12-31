@@ -1,3 +1,4 @@
+import { tr } from '../../../lib/i18n.js';
 export function getAuthErrorMessage(error) {
   const message = error?.message || '';
   const lower = message.toLowerCase();
@@ -5,28 +6,28 @@ export function getAuthErrorMessage(error) {
   if (lower.includes('invalid login credentials')) {
     return {
       field: 'password',
-      text: 'The email or password you entered is incorrect. Please try again.',
+      text: tr('The email or password you entered is incorrect. Please try again.'),
     };
   }
 
   if (lower.includes('email not confirmed')) {
     return {
       field: 'email',
-      text: 'Please confirm your email before signing in — check your inbox for the link we sent.',
+      text: tr('Please confirm your email before signing in — check your inbox for the link we sent.'),
     };
   }
 
   if (lower.includes('too many requests') || lower.includes('rate limit')) {
     return {
       field: 'banner',
-      text: 'Too many attempts. Please wait a moment before trying again.',
+      text: tr('Too many attempts. Please wait a moment before trying again.'),
     };
   }
 
   if (lower.includes('failed to fetch') || lower.includes('network')) {
     return {
       field: 'banner',
-      text: 'Network error: could not reach the server. Please check your connection.',
+      text: tr('Network error: could not reach the server. Please check your connection.'),
     };
   }
 
@@ -34,6 +35,6 @@ export function getAuthErrorMessage(error) {
   // least strip Supabase's raw technical phrasing where possible.
   return {
     field: 'banner',
-    text: message || 'Something went wrong. Please try again.',
+    text: message || tr('Something went wrong. Please try again.'),
   };
 }

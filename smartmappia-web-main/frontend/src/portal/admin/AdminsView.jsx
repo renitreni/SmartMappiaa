@@ -28,6 +28,7 @@ import { notifySuccess, notifyError } from '../lib/notify';
 import { toCsv, downloadCsv } from '../lib/csv';
 import { Card, Field, Badge, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
 import PasswordInput from '../components/PasswordInput';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 const EMPTY_ADMIN = {
   email: '',
@@ -39,7 +40,7 @@ const EMPTY_ADMIN = {
 
 function fmtWhen(ts) {
   if (!ts) return '--';
-  return new Date(ts).toLocaleString();
+  return new Date(ts).toLocaleString(LOCALE);
 }
 
 // A generated password is shown once and never again — we do not store it.
@@ -53,10 +54,10 @@ function ResetPasswordModal({ email, onClose, onSave }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!password) return setError('Password is required.');
-    if (password.length < 8) return setError('Password must be at least 8 characters.');
-    if (password.length > 128) return setError('Password must be at most 128 characters.');
-    if (password !== confirmPassword) return setError('Passwords do not match.');
+    if (!password) return setError(tr('Password is required.'));
+    if (password.length < 8) return setError(tr('Password must be at least 8 characters.'));
+    if (password.length > 128) return setError(tr('Password must be at most 128 characters.'));
+    if (password !== confirmPassword) return setError(tr('Passwords do not match.'));
 
     setError('');
     setSaving(true);
@@ -78,9 +79,9 @@ function ResetPasswordModal({ email, onClose, onSave }) {
             <Lock className="w-5 h-5 text-brand-orange" />
           </div>
           <div>
-            <h3 className="text-lg font-black text-brand-black">Reset password for {email}</h3>
+            <h3 className="text-lg font-black text-brand-black">{tr('Reset password for {email}', { email })}</h3>
             <p className="text-sm text-brand-grey mt-1">
-              Enter a new password for this admin account.
+              {tr('Enter a new password for this admin account.')}
             </p>
           </div>
         </div>
@@ -90,22 +91,22 @@ function ResetPasswordModal({ email, onClose, onSave }) {
               {error}
             </p>
           )}
-          <Field label="New password">
+          <Field label={tr('New password')}>
             <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
-              placeholder="Enter new password"
+              placeholder={tr('Enter new password')}
               required
               hasError={!!error}
             />
           </Field>
-          <Field label="Confirm password">
+          <Field label={tr('Confirm password')}>
             <PasswordInput
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               autoComplete="new-password"
-              placeholder="Confirm new password"
+              placeholder={tr('Confirm new password')}
               required
               hasError={!!error}
             />
@@ -117,10 +118,10 @@ function ResetPasswordModal({ email, onClose, onSave }) {
               disabled={saving}
               className={btnGhost + ' flex-1'}
             >
-              Cancel
+              {tr('Cancel')}
             </button>
             <button type="submit" disabled={saving} className={btnPrimary + ' flex-1'}>
-              {saving ? 'Saving...' : 'Reset password'}
+              {saving ? tr('Saving...') : tr('Reset password')}
             </button>
           </div>
         </form>
@@ -136,11 +137,11 @@ function AdminForm({ initial, isNew, busy, onSave, onCancel }) {
 
   function submit(e) {
     e.preventDefault();
-    if (!form.full_name.trim()) return notifyError('Name is required.');
-    if (isNew && !form.email.trim()) return notifyError('Email is required.');
-    if (isNew && !form.password) return notifyError('Password is required.');
-    if (isNew && form.password.length < 8) return notifyError('Password must be at least 8 characters.');
-    if (isNew && form.password.length > 128) return notifyError('Password must be at most 128 characters.');
+    if (!form.full_name.trim()) return notifyError(tr('Name is required.'));
+    if (isNew && !form.email.trim()) return notifyError(tr('Email is required.'));
+    if (isNew && !form.password) return notifyError(tr('Password is required.'));
+    if (isNew && form.password.length < 8) return notifyError(tr('Password must be at least 8 characters.'));
+    if (isNew && form.password.length > 128) return notifyError(tr('Password must be at most 128 characters.'));
     const payload = {
       full_name: form.full_name.trim(),
       mobile_number: form.mobile_number.trim() || null,
@@ -157,10 +158,10 @@ function AdminForm({ initial, isNew, busy, onSave, onCancel }) {
   return (
     <Card className="p-4">
       <form onSubmit={submit} className="space-y-4">
-        <h3 className="font-semibold">{isNew ? 'New admin' : `Edit ${initial.full_name}`}</h3>
+        <h3 className="font-semibold">{isNew ? tr('New admin') : tr('Edit {full_name}', { full_name: initial.full_name })}</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           {isNew && (
-            <Field label="Email">
+            <Field label={tr('Email')}>
               <input
                 type="email"
                 className={inputClass}
@@ -171,24 +172,24 @@ function AdminForm({ initial, isNew, busy, onSave, onCancel }) {
               />
             </Field>
           )}
-          <Field label="Full name">
+          <Field label={tr('Full name')}>
             <input className={inputClass} value={form.full_name} onChange={set('full_name')} required maxLength={MAX_NAME_LENGTH} />
           </Field>
-          <Field label="Mobile">
+          <Field label={tr('Mobile')}>
             <input className={inputClass} value={form.mobile_number} onChange={set('mobile_number')} />
           </Field>
-          <Field label="WhatsApp">
+          <Field label={tr('WhatsApp')}>
             <input className={inputClass} value={form.whatsapp_number} onChange={set('whatsapp_number')} />
           </Field>
         </div>
 
         {isNew && (
-          <Field label="Password">
+          <Field label={tr('Password')}>
             <PasswordInput
               value={form.password}
               onChange={set('password')}
               autoComplete="new-password"
-              placeholder="Enter password (min 8 chars)"
+              placeholder={tr('Enter password (min 8 chars)')}
               required
             />
           </Field>
@@ -202,27 +203,25 @@ function AdminForm({ initial, isNew, busy, onSave, onCancel }) {
             onChange={set('is_super_admin')}
           />
           <span className="text-sm">
-            <span className="font-medium">Super admin</span>
+            <span className="font-medium">{tr('Super admin')}</span>
             <span className="block text-gray-500">
-              Can manage other admins and change platform settings. Give this to as few people as
-              possible.
+              {tr('Can manage other admins and change platform settings. Give this to as few people as possible.')}
             </span>
           </span>
         </label>
 
         {isNew && (
           <p className="text-sm text-gray-500">
-            Enter a password for the new admin account. If the email already belongs to an account,
-            that account is promoted to admin and its password is reset to the value you provide.
+            {tr('Enter a password for the new admin account. If the email already belongs to an account, that account is promoted to admin and its password is reset to the value you provide.')}
           </p>
         )}
 
         <div className="flex gap-2">
           <button type="submit" className={btnPrimary} disabled={busy}>
-            {busy ? 'Saving...' : isNew ? 'Create admin' : 'Save changes'}
+            {busy ? tr('Saving...') : isNew ? tr('Create admin') : tr('Save changes')}
           </button>
           <button type="button" className={btnGhost} onClick={onCancel} disabled={busy}>
-            Cancel
+            {tr('Cancel')}
           </button>
         </div>
       </form>
@@ -251,10 +250,10 @@ function AdminsSection({ admins, loading, onChanged }) {
     try {
       if (editing === 'new') {
         await api.adminCreateAdmin(payload);
-        notifySuccess('Admin created.');
+        notifySuccess(tr('Admin created.'));
       } else {
         await api.adminUpdateAdmin(editing.id, payload);
-        notifySuccess('Admin updated.');
+        notifySuccess(tr('Admin updated.'));
       }
       setEditing(null);
       onChanged();
@@ -270,7 +269,7 @@ function AdminsSection({ admins, loading, onChanged }) {
       admin: a,
       onSave: async (password) => {
         await api.adminResetAdminPassword(a.id, password);
-        notifySuccess('Password reset.');
+        notifySuccess(tr('Password reset.'));
         onChanged();
       },
     });
@@ -281,7 +280,7 @@ function AdminsSection({ admins, loading, onChanged }) {
     try {
       if (active) await api.adminReactivateAdmin(a.id);
       else await api.adminDeactivateAdmin(a.id);
-      notifySuccess(active ? 'Account reactivated.' : 'Account deactivated.');
+      notifySuccess(active ? tr('Account reactivated.') : tr('Account deactivated.'));
       onChanged();
     } catch {
       /* surfaced — includes the last-super-admin and ADMIN_EMAILS refusals */
@@ -302,17 +301,17 @@ function AdminsSection({ admins, loading, onChanged }) {
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <Search className="w-4 h-4 absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
-            className={`${inputClass} pl-9`}
-            placeholder="Search by name or email"
+            className={`${inputClass} ps-9`}
+            placeholder={tr('Search by name or email')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <button type="button" className={btnPrimary} onClick={() => setEditing('new')}>
-          <Plus className="w-4 h-4 inline mr-1" />
-          New admin
+          <Plus className="w-4 h-4 inline me-1" />
+          {tr('New admin')}
         </button>
       </div>
 
@@ -332,45 +331,45 @@ function AdminsSection({ admins, loading, onChanged }) {
         </Card>
       ) : visible.length === 0 ? (
         <Card className="p-4">
-          <p className="text-gray-500">Hey! No admins match that search.</p>
+          <p className="text-gray-500">{tr('Hey! No admins match that search.')}</p>
         </Card>
       ) : (
-        <Card className="p-4 overflow-x-auto">
-          <table className="w-full text-sm">
+        <Card className="ac-fit sm:p-4 overflow-x-auto">
+          <table className="ac-rows w-full text-sm">
             <thead>
-              <tr className="text-left text-gray-500 border-b">
-                <th className="py-2 pr-3">Name</th>
-                <th className="py-2 pr-3">Email</th>
-                <th className="py-2 pr-3">Tier</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2 pr-3 text-right">Actions</th>
+              <tr className="text-start text-gray-500 border-b">
+                <th className="py-2 pe-3">{tr('Name')}</th>
+                <th className="py-2 pe-3">{tr('Email')}</th>
+                <th className="py-2 pe-3">{tr('Tier')}</th>
+                <th className="py-2 pe-3">{tr('Status')}</th>
+                <th className="py-2 pe-3 text-end">{tr('Actions')}</th>
               </tr>
             </thead>
             <tbody>
               {visible.map((a) => (
                 <tr key={a.id} className="border-b last:border-0">
-                  <td className="py-2 pr-3 font-medium">{a.full_name || '--'}</td>
-                  <td className="py-2 pr-3 text-gray-600 break-all">{a.email}</td>
-                  <td className="py-2 pr-3">
+                  <td data-card="title" className="py-2 pe-3 font-medium">{a.full_name || '--'}</td>
+                  <td data-label="Email" data-card="wide" className="py-2 pe-3 text-gray-600 break-all">{a.email}</td>
+                  <td data-label="Tier" className="py-2 pe-3">
                     {a.is_super_admin ? (
-                      <Badge tone="green">Super admin</Badge>
+                      <Badge tone="green">{tr('Super admin')}</Badge>
                     ) : (
-                      <Badge tone="grey">Admin</Badge>
+                      <Badge tone="grey">{tr('Admin')}</Badge>
                     )}
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-label="Status" className="py-2 pe-3">
                     {a.disabled_at ? (
-                      <Badge tone="red">Deactivated</Badge>
+                      <Badge tone="red">{tr('Deactivated')}</Badge>
                     ) : (
-                      <Badge tone="green">Active</Badge>
+                      <Badge tone="green">{tr('Active')}</Badge>
                     )}
                   </td>
-                  <td className="py-2 pr-3">
+                  <td data-card="action" className="py-2 pe-3">
                     <div className="flex justify-end gap-1 flex-wrap">
                       <button
                         type="button"
                         className={btnGhost}
-                        title="Edit"
+                        title={tr('Edit')}
                         onClick={() => setEditing(a)}
                         disabled={busy}
                       >
@@ -379,7 +378,7 @@ function AdminsSection({ admins, loading, onChanged }) {
                       <button
                         type="button"
                         className={btnGhost}
-                        title="Reset password"
+                        title={tr('Reset password')}
                         onClick={() => handleResetPassword(a)}
                         disabled={busy}
                       >
@@ -389,7 +388,7 @@ function AdminsSection({ admins, loading, onChanged }) {
                         <button
                           type="button"
                           className={btnGhost}
-                          title="Reactivate"
+                          title={tr('Reactivate')}
                           onClick={() => setActive(a, true)}
                           disabled={busy}
                         >
@@ -399,13 +398,14 @@ function AdminsSection({ admins, loading, onChanged }) {
                         <button
                           type="button"
                           className={btnGhost}
+                          aria-label={tr('Deactivate')}
                           // env_managed accounts cannot be deactivated cleanly:
                           // the sync guard would lock them out instead. Say so
                           // rather than leaving a button that always fails.
                           title={
                             a.env_managed
-                              ? 'Listed in ADMIN_EMAILS — remove it from the server environment first'
-                              : 'Deactivate'
+                              ? tr('Listed in ADMIN_EMAILS — remove it from the server environment first')
+                              : tr('Deactivate')
                           }
                           onClick={() => setActive(a, false)}
                           disabled={busy || a.env_managed}
@@ -459,18 +459,18 @@ function LoginActivitySection() {
 
   function exportCsv() {
     const csv = toCsv(events, [
-      { key: 'occurred_at', header: 'When' },
-      { key: 'email', header: 'Admin' },
+      { key: 'occurred_at', header: tr('When') },
+      { key: 'email', header: tr('Admin') },
       { key: 'ip', header: 'IP' },
-      { key: 'user_agent', header: 'Device' },
+      { key: 'user_agent', header: tr('Device') },
     ]);
     downloadCsv(`admin-logins-${new Date().toISOString().slice(0, 10)}.csv`, csv);
   }
 
   const stats = [
-    { label: 'Sign-ins', value: summary?.total_logins ?? '--' },
-    { label: 'Admins signing in', value: summary?.distinct_admins ?? '--' },
-    { label: 'Active last 24h', value: summary?.active_last_24h ?? '--' },
+    { label: tr('Sign-ins'), value: summary?.total_logins ?? '--' },
+    { label: tr('Admins signing in'), value: summary?.distinct_admins ?? '--' },
+    { label: tr('Active last 24h'), value: summary?.active_last_24h ?? '--' },
   ];
 
   return (
@@ -495,16 +495,16 @@ function LoginActivitySection() {
               setOffset(0);
             }}
           >
-            Last {d} days
+            {tr('Last {d} days', { d })}
           </button>
         ))}
         <div className="flex-1" />
         <button type="button" className={btnGhost} onClick={load} disabled={loading}>
-          <RefreshCw className="w-4 h-4 inline mr-1" />
-          Refresh
+          <RefreshCw className="w-4 h-4 inline me-1" />
+          {tr('Refresh')}
         </button>
         <button type="button" className={btnGhost} onClick={exportCsv} disabled={!events.length}>
-          <Download className="w-4 h-4 inline mr-1" />
+          <Download className="w-4 h-4 inline me-1" />
           CSV
         </button>
       </div>
@@ -512,8 +512,8 @@ function LoginActivitySection() {
       {summary?.admins?.length > 0 && (
         <Card className="p-4">
           <h3 className="font-semibold mb-3">
-            <UserCheck className="w-4 h-4 inline mr-1" />
-            Who has been signing in
+            <UserCheck className="w-4 h-4 inline me-1" />
+            {tr('Who has been signing in')}
           </h3>
           <div className="space-y-2">
             {summary.admins.map((a) => (
@@ -523,7 +523,7 @@ function LoginActivitySection() {
               >
                 <span className="font-medium break-all">{a.email}</span>
                 <span className="text-gray-500">
-                  {a.logins} sign-in{a.logins === 1 ? '' : 's'} &middot; last {fmtWhen(a.last_login)}
+                  {tr('{logins} sign-in{s} · last {last_login}', { logins: a.logins, s: a.logins === 1 ? '' : 's', last_login: fmtWhen(a.last_login) })}
                 </span>
               </div>
             ))}
@@ -538,27 +538,27 @@ function LoginActivitySection() {
       ) : events.length === 0 ? (
         <Card className="p-4">
           <p className="text-gray-500">
-            No admin sign-ins recorded yet. Rows appear here from the next time an admin logs in.
+            {tr('No admin sign-ins recorded yet. Rows appear here from the next time an admin logs in.')}
           </p>
         </Card>
       ) : (
-        <Card className="p-4 overflow-x-auto">
-          <table className="w-full text-sm">
+        <Card className="ac-fit sm:p-4 overflow-x-auto">
+          <table className="ac-rows w-full text-sm">
             <thead>
-              <tr className="text-left text-gray-500 border-b">
-                <th className="py-2 pr-3">When</th>
-                <th className="py-2 pr-3">Admin</th>
-                <th className="py-2 pr-3">IP</th>
-                <th className="py-2 pr-3">Device</th>
+              <tr className="text-start text-gray-500 border-b">
+                <th className="py-2 pe-3">{tr('When')}</th>
+                <th className="py-2 pe-3">{tr('Admin')}</th>
+                <th className="py-2 pe-3">IP</th>
+                <th className="py-2 pe-3">{tr('Device')}</th>
               </tr>
             </thead>
             <tbody>
               {events.map((e) => (
                 <tr key={e.id} className="border-b last:border-0">
-                  <td className="py-2 pr-3 whitespace-nowrap">{fmtWhen(e.occurred_at)}</td>
-                  <td className="py-2 pr-3 break-all">{e.email || '--'}</td>
-                  <td className="py-2 pr-3 font-mono text-xs">{e.ip || '--'}</td>
-                  <td className="py-2 pr-3 text-xs text-gray-500 max-w-xs truncate" title={e.user_agent}>
+                  <td data-label="When" className="py-2 pe-3 whitespace-nowrap">{fmtWhen(e.occurred_at)}</td>
+                  <td data-label="Admin" data-card="title" className="py-2 pe-3 break-all">{e.email || '--'}</td>
+                  <td data-label="IP" className="py-2 pe-3 font-mono text-xs">{e.ip || '--'}</td>
+                  <td data-label="Device" data-card="wide" className="py-2 pe-3 text-xs text-gray-500 max-w-xs truncate" title={e.user_agent}>
                     {e.user_agent || '--'}
                   </td>
                 </tr>
@@ -576,10 +576,10 @@ function LoginActivitySection() {
             onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
             disabled={offset === 0 || loading}
           >
-            Previous
+            {tr('Previous')}
           </button>
           <span className="text-sm text-gray-500">
-            {offset + 1}-{Math.min(offset + PAGE_SIZE, total)} of {total}
+            {offset + 1}-{tr('{offset} of {total}', { offset: Math.min(offset + PAGE_SIZE, total), total })}
           </span>
           <button
             type="button"
@@ -587,7 +587,7 @@ function LoginActivitySection() {
             onClick={() => setOffset((o) => o + PAGE_SIZE)}
             disabled={offset + PAGE_SIZE >= total || loading}
           >
-            Next
+            {tr('Next')}
           </button>
         </div>
       )}
@@ -609,7 +609,7 @@ export default function AdminsView() {
       const res = await api.adminAdmins();
       setAdmins(res.data || []);
     } catch (err) {
-      setLoadError(err.message || 'Failed to load admins');
+      setLoadError(err.message || tr('Failed to load admins'));
       setAdmins([]);
     } finally {
       setLoading(false);
@@ -628,14 +628,14 @@ export default function AdminsView() {
           className={section === 'admins' ? btnPrimary : btnGhost}
           onClick={() => setSection('admins')}
         >
-          Admins
+          {tr('Admins')}
         </button>
         <button
           type="button"
           className={section === 'activity' ? btnPrimary : btnGhost}
           onClick={() => setSection('activity')}
         >
-          Login activity
+          {tr('Login activity')}
         </button>
       </div>
 
@@ -644,13 +644,13 @@ export default function AdminsView() {
           <div className="flex items-start gap-3">
             <span className="w-5 h-5 text-red-600 mt-0.5 shrink-0">!</span>
             <div className="text-sm text-red-800">
-              <strong>Error loading admins:</strong> {loadError}
+              <strong>{tr('Error loading admins:')}</strong> {loadError}
               <button
                 type="button"
-                className="ml-2 text-red-700 underline hover:text-red-900"
+                className="ms-2 text-red-700 underline hover:text-red-900"
                 onClick={load}
               >
-                Retry
+                {tr('Retry')}
               </button>
             </div>
           </div>

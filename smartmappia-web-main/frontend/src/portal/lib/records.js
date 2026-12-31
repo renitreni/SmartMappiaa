@@ -1,11 +1,12 @@
 // Shared by the record pop-ups (components/RecordDialog.jsx).
 import { useEffect, useState } from 'react';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
-export const when = (date) => new Date(date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+export const when = (date) => new Date(date).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
 
 export const placeText = ({ address, street, building, terminal }) => [
-  terminal && `Terminal ${String(terminal).replace(/^terminal\s*/i, '')}`,
-  address, street, building && `Building ${building}`,
+  terminal && tr('Terminal {replace}', { replace: String(terminal).replace(/^terminal\s*/i, '') }),
+  address, street, building && tr('Building {building}', { building }),
 ].filter(Boolean).join(', ');
 
 // Loads what a pop-up or a page of a list shows. `load` must stay the same
@@ -19,7 +20,7 @@ export function useDetails(load) {
     const done = (result) => { if (alive) setState({ ...result, load, attempt }); };
     load()
       .then((data) => done({ data }))
-      .catch((err) => done({ error: err.message || 'Could not load the details.' }));
+      .catch((err) => done({ error: err.message || tr('Could not load the details.') }));
     return () => { alive = false; };
   }, [load, attempt]);
   const loading = state.load !== load || state.attempt !== attempt;

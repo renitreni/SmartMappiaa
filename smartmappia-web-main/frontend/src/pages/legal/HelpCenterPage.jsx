@@ -4,52 +4,53 @@ import { Clock, Headphones, Mail, MessageCircle } from 'lucide-react';
 import { COMPANY } from '../../config/company';
 import { WHATSAPP_HREF } from '../../lib/supportContact';
 import LegalLayout from './LegalLayout';
+import { tr, isRTL } from '../../lib/i18n.js';
 
 const CHANNELS = [
   {
     key: 'whatsapp',
     Icon: MessageCircle,
-    eyebrow: 'Fastest reply',
-    title: 'WhatsApp us',
+    eyebrow: tr('Fastest reply'),
+    title: tr('WhatsApp us'),
     value: COMPANY.whatsappDisplay,
-    hint: 'Chat with a real person. Most questions are answered within a few minutes.',
-    cta: 'Start a chat',
+    hint: tr('Chat with a real person. Most questions are answered within a few minutes.'),
+    cta: tr('Start a chat'),
     featured: true,
     href: WHATSAPP_HREF,
   },
   {
     key: 'email',
     Icon: Mail,
-    eyebrow: 'Written record',
-    title: 'Email us',
+    eyebrow: tr('Written record'),
+    title: tr('Email us'),
     value: COMPANY.email,
-    hint: 'Best for receipts, refunds, and anything you want in writing.',
-    cta: 'Send an email',
+    hint: tr('Best for receipts, refunds, and anything you want in writing.'),
+    cta: tr('Send an email'),
     featured: false,
-    href: `mailto:${COMPANY.email}?subject=${encodeURIComponent('Customer service')}`,
+    href: `mailto:${COMPANY.email}?subject=${encodeURIComponent(tr('Customer service'))}`,
   },
 ];
 
 const FAQS = [
   {
-    q: 'How do I book an airport transfer?',
-    a: 'Sign in, open Book, choose whether you are heading to or from the airport, pick your district and terminal, then confirm. The fare is fixed and shown before you confirm.',
+    q: tr('How do I book an airport transfer?'),
+    a: tr('Sign in, open Book, choose whether you are heading to or from the airport, pick your district and terminal, then confirm. The fare is fixed and shown before you confirm.'),
   },
   {
-    q: 'How do I pay?',
-    a: 'Pay with a saved card or through the in-app payment options. Your booking or order is confirmed once the payment goes through.',
+    q: tr('How do I pay?'),
+    a: tr('Pay with a saved card or through the in-app payment options. Your booking or order is confirmed once the payment goes through.'),
   },
   {
-    q: 'Can I track my driver?',
-    a: 'Yes. Once a driver is assigned, the tracking screen shows their position on the live map along with an estimated arrival time.',
+    q: tr('Can I track my driver?'),
+    a: tr('Yes. Once a driver is assigned, the tracking screen shows their position on the live map along with an estimated arrival time.'),
   },
   {
-    q: 'How do I cancel or get a refund?',
-    a: `Message us on WhatsApp or email ${COMPANY.email} with your booking or order code. Cancellations follow our published guidelines and Saudi consumer protection rules.`,
+    q: tr('How do I cancel or get a refund?'),
+    a: tr('Message us on WhatsApp or email {email} with your booking or order code. Cancellations follow our published guidelines and Saudi consumer protection rules.', { email: COMPANY.email }),
   },
   {
-    q: 'How do I delete my account?',
-    a: 'Open Profile and use Delete Account at the bottom of the screen. If you have already uninstalled the app, see the account deletion page.',
+    q: tr('How do I delete my account?'),
+    a: tr('Open Profile and use Delete Account at the bottom of the screen. If you have already uninstalled the app, see the account deletion page.'),
   },
 ];
 
@@ -102,7 +103,7 @@ function ChannelCard({ channel }) {
         <button
           type="button"
           onClick={channel.onAction}
-          className="mt-0.5 text-sm font-bold text-brand-orange break-all hover:underline text-left cursor-pointer"
+          className="mt-0.5 text-sm font-bold text-brand-orange break-all hover:underline text-start cursor-pointer"
         >
           {channel.value}
         </button>
@@ -120,7 +121,7 @@ function ChannelCard({ channel }) {
         }`}
       >
         {channel.cta}
-        <span>→</span>
+        <span>{isRTL ? '←' : '→'}</span>
       </Action>
     </div>
   );
@@ -133,7 +134,7 @@ function FaqItem({ q, a, open, onToggle }) {
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="w-full py-4 flex items-center justify-between gap-4 text-left"
+        className="w-full py-4 flex items-center justify-between gap-4 text-start"
       >
         <span className={`text-sm font-bold ${open ? 'text-brand-orange' : 'text-brand-black'}`}>
           {q}
@@ -159,21 +160,21 @@ export default function HelpCenterPage() {
   const [openIndex, setOpenIndex] = useState(null);
 
   return (
-    <LegalLayout title="Customer Service">
+    <LegalLayout title={tr('Customer Service')}>
       <section className="rounded-3xl bg-brand-warm border border-brand-orange/15 p-5 mb-6">
         <p className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-brand-orange">
           <Headphones className="w-3.5 h-3.5" strokeWidth={2.5} />
-          We are here to help
+          {tr('We are here to help')}
         </p>
         <h2 className="text-2xl font-black text-brand-black mt-2 tracking-tight">
-          Need a hand with an order or ride?
+          {tr('Need a hand with an order or ride?')}
         </h2>
         <p className="text-sm text-brand-grey mt-2 leading-relaxed">
-          Reach us on WhatsApp or email. Have your booking or order code ready so we can help you faster.
+          {tr('Reach us on WhatsApp or email. Have your booking or order code ready so we can help you faster.')}
         </p>
         <div className="mt-4 inline-flex items-center gap-2 rounded-2xl bg-white border border-brand-orange/15 px-3 py-2">
           <Clock className="w-4 h-4 text-brand-orange" strokeWidth={2.25} />
-          <span className="text-xs font-bold text-brand-black">{COMPANY.hours}</span>
+          <span className="text-xs font-bold text-brand-black">{tr(COMPANY.hours)}</span>
         </div>
       </section>
 
@@ -184,7 +185,7 @@ export default function HelpCenterPage() {
       </section>
 
       <section className="mt-8 rounded-3xl bg-white border border-brand-border px-5">
-        <h2 className="font-black text-brand-black pt-5 pb-1">Quick answers</h2>
+        <h2 className="font-black text-brand-black pt-5 pb-1">{tr('Quick answers')}</h2>
         {FAQS.map((faq, index) => (
           <FaqItem
             key={faq.q}
@@ -196,16 +197,16 @@ export default function HelpCenterPage() {
       </section>
 
       <section className="mt-8 space-y-2 text-sm text-brand-grey">
-        <h2 className="font-black text-brand-black">Legal</h2>
+        <h2 className="font-black text-brand-black">{tr('Legal')}</h2>
         <div className="flex flex-wrap gap-4">
           <Link to="/privacy-policy" className="underline hover:text-brand-orange">
-            Privacy Policy
+            {tr('Privacy Policy')}
           </Link>
           <Link to="/terms-of-service" className="underline hover:text-brand-orange">
-            Terms of Service
+            {tr('Terms of Service')}
           </Link>
           <Link to="/account-deletion" className="underline hover:text-brand-orange">
-            Delete your account
+            {tr('Delete your account')}
           </Link>
         </div>
       </section>

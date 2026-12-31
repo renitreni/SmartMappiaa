@@ -4,11 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import BottomDrawer from './BottomDrawer';
 import { usePickerDrawer } from '../lib/useMediaQuery';
+import { LOCALE, tr } from '../lib/i18n.js';
 
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const WEEKDAYS = [tr('Su'), tr('Mo'), tr('Tu'), tr('We'), tr('Th'), tr('Fr'), tr('Sa')];
 const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  tr('January'), tr('February'), tr('March'), tr('April'), tr('May'), tr('June'),
+  tr('July'), tr('August'), tr('September'), tr('October'), tr('November'), tr('December'),
 ];
 const PANEL_HEIGHT = 360;
 const PANEL_WIDTH = 340;
@@ -39,7 +40,7 @@ function isSameDay(a, b) {
 function formatDisplay(value) {
   const d = parseDateOnly(value);
   if (!d) return '';
-  return d.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return d.toLocaleString(LOCALE || 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function getCalendarDays(year, month) {
@@ -87,7 +88,7 @@ function CalendarPanel({
             type="button"
             onClick={() => goMonth(-1)}
             className="p-2 rounded-xl hover:bg-brand-surface text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
-            aria-label="Previous month"
+            aria-label={tr('Previous month')}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -98,7 +99,7 @@ function CalendarPanel({
             type="button"
             onClick={() => goMonth(1)}
             className="p-2 rounded-xl hover:bg-brand-surface text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
-            aria-label="Next month"
+            aria-label={tr('Next month')}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -149,7 +150,7 @@ function CalendarPanel({
             onClick={onClear}
             className="text-sm font-bold text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
           >
-            Clear
+            {tr('Clear')}
           </button>
         )}
         <button
@@ -157,7 +158,7 @@ function CalendarPanel({
           onClick={onToday}
           className="text-sm font-black text-brand-orange hover:text-brand-orange/80 transition-colors cursor-pointer"
         >
-          Today
+          {tr('Today')}
         </button>
       </div>
     </div>
@@ -169,8 +170,8 @@ export default function DatePicker({
   onChange,
   min,
   max,
-  placeholder = 'Pick a date',
-  drawerTitle = 'Choose a date',
+  placeholder = tr('Pick a date'),
+  drawerTitle = tr('Choose a date'),
   allowClear = false,
   className = '',
 }) {
@@ -295,7 +296,7 @@ export default function DatePicker({
         }`}
       >
         <Calendar className={`w-4 h-4 shrink-0 ${open || value ? 'text-brand-orange' : 'text-brand-grey'}`} />
-        <span className={`flex-1 text-left truncate ${value ? 'font-semibold text-brand-dark' : 'text-brand-grey'}`}>
+        <span className={`flex-1 text-start truncate ${value ? 'font-semibold text-brand-dark' : 'text-brand-grey'}`}>
           {display || placeholder}
         </span>
       </button>

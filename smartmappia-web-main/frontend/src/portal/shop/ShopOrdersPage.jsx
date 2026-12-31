@@ -9,6 +9,7 @@ import { ShoppingBag, ChevronRight } from 'lucide-react';
 import { api } from '../lib/api';
 import { SHOP_ORDER_STATUS, fmtSAR, shopStatusMeta, shopPaymentMeta, TONE_CLASSES } from '../lib/constants';
 import { PortalShell, Card, btnPrimary } from '../components/ui';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 function Pill({ tone, children }) {
   return (
@@ -34,14 +35,14 @@ export default function ShopOrdersPage() {
 
   if (waiting) {
     return (
-      <PortalShell title="My shop orders">
+      <PortalShell title={tr('My shop orders')}>
         <ScreenSkeleton kind="orders" />
       </PortalShell>
     );
   }
 
   return (
-    <PortalShell title="My shop orders" onBack={() => navigate('/shop')}>
+    <PortalShell title={tr('My shop orders')} onBack={() => navigate('/shop')}>
       {error && (
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
           {error}
@@ -51,9 +52,9 @@ export default function ShopOrdersPage() {
       {orders && orders.length === 0 && (
         <Card className="p-8 text-center">
           <ShoppingBag className="w-8 h-8 text-brand-grey/40 mx-auto mb-3" />
-          <p className="font-bold text-brand-black">No orders yet</p>
+          <p className="font-bold text-brand-black">{tr('No orders yet')}</p>
           <Link to="/shop" className={btnPrimary + ' mt-4 inline-flex'}>
-            Start shopping
+            {tr('Start shopping')}
           </Link>
         </Card>
       )}
@@ -69,7 +70,7 @@ export default function ShopOrdersPage() {
                 <div className="order-summary flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-bold text-brand-black truncate">
-                      {o.merchants?.name || 'Store'}
+                      {o.merchants?.name || tr('Store')}
                     </p>
                     <p className="text-xs font-mono wrap-anywhere text-brand-grey mt-0.5">{o.order_code}</p>
                     <div className="flex flex-wrap gap-1.5 mt-2 max-md:col-span-full max-md:gap-2">
@@ -77,10 +78,10 @@ export default function ShopOrdersPage() {
                       <Pill tone={payment.tone}>{payment.label}</Pill>
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
+                  <div className="text-end shrink-0">
                     <p className="font-black text-brand-black">{fmtSAR(o.total)}</p>
                     <p className="text-xs text-brand-grey mt-0.5">
-                      {new Date(o.created_at).toLocaleDateString()}
+                      {new Date(o.created_at).toLocaleDateString(LOCALE)}
                     </p>
                     <ChevronRight className="w-4 h-4 text-brand-grey inline-block mt-1" />
                   </div>

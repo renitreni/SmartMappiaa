@@ -9,6 +9,7 @@ import { ArrowRight, ShoppingBag } from "lucide-react";
 import { useMarketingStores } from "../lib/useMarketingPartners";
 import { deliveryFeeFromLabel } from "../portal/lib/constants";
 import MarketingListingGrid from "../components/MarketingListingCard";
+import { tr } from '../lib/i18n.js';
 
 const Shop = () => {
   const navigate = useNavigate();
@@ -16,8 +17,8 @@ const Shop = () => {
 
   const unknown = loading || failed;
   const stats = [
-    { value: unknown ? "—" : String(total), label: "Partner stores" },
-    { value: (unknown ? null : deliveryFeeFromLabel(delivery)) ?? "—", label: "Delivery" },
+    { value: unknown ? "—" : String(total), label: tr('Partner stores') },
+    { value: (unknown ? null : deliveryFeeFromLabel(delivery)) ?? "—", label: tr('Delivery') },
   ];
 
   return (
@@ -26,7 +27,7 @@ const Shop = () => {
       className="relative w-full bg-brand-muted px-8 md:px-20 py-24 border-t border-brand-border overflow-hidden"
     >
       <div
-        className="absolute top-0 right-0 w-[520px] h-[520px] bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none"
+        className="absolute top-0 end-0 w-[520px] h-[520px] bg-brand-orange/5 rounded-full blur-[120px] pointer-events-none"
         aria-hidden="true"
       />
 
@@ -41,26 +42,25 @@ const Shop = () => {
           >
             <span className="inline-flex items-center gap-2 text-brand-orange text-sm font-bold tracking-widest uppercase">
               <ShoppingBag className="w-4 h-4" strokeWidth={2.5} />
-              SmartMappia E-commerce
+              {tr('SmartMappia E-commerce')}
             </span>
 
             <h2 className="text-3xl md:text-5xl font-black tracking-tight text-brand-black mt-3 leading-tight">
-              Groceries from trusted stores.{" "}
+              {tr('Groceries from trusted stores.')}{" "}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
-                At your doorstep.
+                {tr('At your doorstep.')}
               </span>
             </h2>
 
             <p className="text-brand-grey text-sm md:text-base mt-4 font-medium leading-relaxed">
-              Browse products from listed partner stores near you, with live
-              delivery tracking.
+              {tr('Browse products from listed partner stores near you, with live delivery tracking.')}
             </p>
 
             <Link
               to="/shop"
               className="inline-flex items-center gap-2 mt-5 text-sm font-bold text-brand-orange hover:gap-3 transition-all"
             >
-              See all stores
+              {tr('See all stores')}
               <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
             </Link>
           </motion.div>
@@ -73,7 +73,7 @@ const Shop = () => {
             className="flex flex-wrap gap-6 lg:gap-8"
           >
             {stats.map((stat) => (
-              <div key={stat.label} className="text-center lg:text-right">
+              <div key={stat.label} className="text-center lg:text-end">
                 <p className="text-2xl md:text-3xl font-black text-brand-black">
                   {stat.value}
                 </p>
@@ -92,7 +92,7 @@ const Shop = () => {
           columns="sm:grid-cols-2 lg:grid-cols-3"
           ctaLabel="Shop Now"
           onOpen={(store) => navigate(`/shop/s/${store.id}`)}
-          emptyText="No stores are listed yet. New partners appear here the moment they go live."
+          emptyText={tr('No stores are listed yet. New partners appear here the moment they go live.')}
         />
       </div>
     </section>

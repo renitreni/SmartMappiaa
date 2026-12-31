@@ -3,94 +3,44 @@
 // ---------------------------------------------------------------------
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Check,
-  X,
-  ExternalLink,
+  ChevronDown,
   FileText,
-  ShieldCheck,
-  ShieldX,
   UserPlus,
   UserCheck,
   Users,
-  Search,
-  Phone,
-  Car,
   Wallet,
   Inbox,
   Sparkles,
-  Camera,
-  Shield,
-  IdCard,
-  BadgeCheck,
-  AlertTriangle,
-  Bike,
 } from 'lucide-react';
 import { api } from '../lib/api';
-import { Card, Badge, Spinner, btnPrimary } from '../components/ui';
+import { Card, btnGhost, btnPrimary } from '../components/ui';
 import DriverPayPanel from './DriverPayPanel';
+import DriverDocuments from './DriverDocuments';
 import { DataTable, createColumn } from '../components/DataTable';
 import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
-
-const DOC_LABELS = {
-  national_id: 'National ID / Iqama',
-  license: 'Driving license',
-  vehicle_registration: 'Vehicle registration (Istimara)',
-  insurance: 'Vehicle insurance',
-  tga_permit: 'TGA ride-hailing permit',
-  profile_photo: 'Driver photo',
-  vehicle_photo: 'Vehicle photo + plate',
-};
-
-const DOC_ICONS = {
-  national_id: IdCard,
-  license: IdCard,
-  vehicle_registration: FileText,
-  insurance: Shield,
-  tga_permit: BadgeCheck,
-  profile_photo: Camera,
-  vehicle_photo: Car,
-};
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 const FILTERS = [
-  { id: 'pending', label: 'Waiting', hint: 'Cannot go online yet', icon: UserPlus },
-  { id: 'all', label: 'All', hint: 'Every driver account', icon: Users },
-  { id: 'approved', label: 'Approved', hint: 'Can take rides', icon: UserCheck },
+  { id: 'pending', label: tr('Waiting'), hint: tr('Cannot go online yet'), icon: UserPlus },
+  { id: 'all', label: tr('All'), hint: tr('Every driver account'), icon: Users },
+  { id: 'approved', label: tr('Approved'), hint: tr('Can take rides'), icon: UserCheck },
 ];
 
 const EMPTY = {
-  pending: { title: 'No one waiting', desc: 'New driver signups show up here until you verify their documents and approve them.', icon: Sparkles },
-  all: { title: 'No drivers yet', desc: 'When someone signs up as a driver, they will appear in this list.', icon: Inbox },
-  approved: { title: 'No approved drivers', desc: 'Drivers you approve can go online and take pick & drop rides.', icon: UserCheck },
+  pending: { title: tr('No one waiting'), desc: tr('New driver signups show up here until you verify their documents and approve them.'), icon: Sparkles },
+  all: { title: tr('No drivers yet'), desc: tr('When someone signs up as a driver, they will appear in this list.'), icon: Inbox },
+  approved: { title: tr('No approved drivers'), desc: tr('Drivers you approve can go online and take pick & drop rides.'), icon: UserCheck },
 };
 
 function money(n) {
   const v = Number(n) || 0;
-  return `SAR ${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return tr('SAR {amount}', { amount: v.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
 }
 
 function initials(name, email) {
   const source = String(name || email || '?').trim();
   const parts = source.split(/\s+/).slice(0, 2);
   return parts.map((part) => part[0]).join('').toUpperCase() || '?';
-}
-
-function docStatus(status) {
-  if (status === 'verified') return { label: 'Verified', tone: 'green' };
-  if (status === 'rejected') return { label: 'Rejected', tone: 'red' };
-  return { label: 'Waiting', tone: 'amber' };
-}
-
-function EmptyState({ icon: Icon, title, desc, action }) {
-  return (
-    <div className="flex flex-col items-center justify-center text-center px-5 py-10 sm:py-14">
-      <div className="w-14 h-14 rounded-2xl bg-brand-warm text-brand-orange flex items-center justify-center mb-4">
-        <Icon className="w-6 h-6" />
-      </div>
-      <p className="font-black text-brand-black">{title}</p>
-      <p className="text-sm text-brand-grey mt-1.5 max-w-xs leading-relaxed">{desc}</p>
-      {action}
-    </div>
-  );
 }
 
 function StatCard({ icon: Icon, label, value, hint, accent, onClick }) {
@@ -111,7 +61,7 @@ function StatCard({ icon: Icon, label, value, hint, accent, onClick }) {
       {hint && <p className="text-[11px] text-brand-grey mt-1">{hint}</p>}
     </>
   );
-  const cls = 'p-4 min-w-0 text-left w-full h-full';
+  const cls = 'p-4 min-w-0 text-start w-full h-full';
   if (onClick) {
     return (
       <Card className="overflow-hidden min-w-0">
@@ -122,82 +72,6 @@ function StatCard({ icon: Icon, label, value, hint, accent, onClick }) {
     );
   }
   return <Card className={cls}>{inner}</Card>;
-}
-
-function Pill({ tone, children }) {
-  const TONE_CLASSES = {
-    green: 'bg-green-100 text-green-800 border-green-200',
-    red: 'bg-red-100 text-red-800 border-red-200',
-    amber: 'bg-amber-100 text-amber-800 border-amber-200',
-    grey: 'bg-gray-100 text-gray-800 border-gray-200',
-  };
-  return (
-    <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${TONE_CLASSES[tone] || TONE_CLASSES.grey}`}>
-      {children}
-    </span>
-  );
-}
-
-function DriverDocsPanel({ driverId, onReviewed }) {
-  const [docs, setDocs] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    api.adminDriverDocuments(driverId)
-      .then(res => { if (!cancelled) { setDocs(res.documents || []); setLoading(false); } })
-      .catch(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [driverId]);
-
-  const handleReview = async (docId, status) => {
-    const reason = status === 'rejected' ? prompt('Rejection reason:') : null;
-    if (status === 'rejected' && !reason) return;
-    
-    try {
-      await api.adminReviewDoc(driverId, docId, { status, rejection_reason: reason });
-      notifySuccess(`Document ${status}`);
-      onReviewed();
-    } catch {
-      notifyError('Failed to review document');
-    }
-  };
-
-  if (loading) return <div className="p-4 text-center"><Spinner className="mx-auto" /></div>;
-  if (!docs.length) return <div className="p-4 text-center text-brand-grey">No documents uploaded yet.</div>;
-
-  return (
-    <div className="space-y-2 mt-4 p-4 bg-brand-muted rounded-xl">
-      <p className="font-bold text-brand-black mb-2">Documents</p>
-      {docs.map((doc) => {
-        const Icon = DOC_ICONS[doc.doc_type] || FileText;
-        return (
-          <div key={doc.id} className="flex items-center justify-between p-3 bg-white rounded-lg border">
-            <div className="flex items-center gap-3">
-              <Icon className="w-5 h-5 text-brand-grey" />
-            <div>
-              <p className="font-medium">{DOC_LABELS[doc.doc_type] || doc.doc_type}</p>
-              <p className="text-xs text-brand-grey">{doc.file_name}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Pill tone={docStatus(doc.status).tone}>{docStatus(doc.status).label}</Pill>
-            {(doc.url || doc.downloadUrl) && (
-              <a href={(doc.url || doc.downloadUrl)} target="_blank" rel="noreferrer" className="text-xs text-brand-orange hover:underline">View</a>
-            )}
-            {doc.status !== 'verified' && (
-              <button onClick={() => handleReview(doc.id, 'verified')} className="px-3 py-1 text-xs font-bold bg-emerald-100 text-emerald-700 rounded hover:bg-emerald-200">Verify</button>
-            )}
-            {doc.status !== 'rejected' && (
-              <button onClick={() => handleReview(doc.id, 'rejected')} className="px-3 py-1 text-xs font-bold bg-red-100 text-red-700 rounded hover:bg-red-200">Reject</button>
-            )}
-          </div>
-        </div>
-      )
-    })}
-    </div>
-  );
 }
 
 export default function DriversViewV2({ scope, setScope }) {
@@ -219,19 +93,19 @@ export default function DriversViewV2({ scope, setScope }) {
 
   const columns = useMemo(() => [
     createColumn('id', { header: 'ID', width: '80px', sticky: 'left', className: 'font-mono text-xs' }),
-    createColumn('full_name', { header: 'Name', width: '200px', render: (v, row) => (
+    createColumn('full_name', { header: tr('Name'), width: '200px', card: 'title', render: (v, row) => (
       <div className="flex items-center gap-3">
         <div className="w-8 h-8 rounded-full bg-brand-orange/20 flex items-center justify-center font-bold text-sm">{initials(row.full_name, row.email)}</div>
         <div className="min-w-0">
-          <p className="font-bold text-brand-black truncate">{row.full_name || 'Unnamed driver'}</p>
+          <p className="font-bold text-brand-black truncate">{row.full_name || tr('Unnamed driver')}</p>
           <p className="text-xs text-brand-grey truncate">{row.email}</p>
         </div>
       </div>
     )}),
-    createColumn('phone', { header: 'Phone', type: 'phone', width: '140px' }),
-    createColumn('vehicle_type', { header: 'Vehicle', width: '140px', render: (v, row) => v ? `${v} ${row.vehicle_plate || ''}`.trim() : '—' }),
+    createColumn('phone', { header: tr('Phone'), type: 'phone', width: '140px' }),
+    createColumn('vehicle_type', { header: tr('Vehicle'), width: '140px', render: (v, row) => v ? `${tr(v)} ${row.vehicle_plate || ''}`.trim() : '—' }),
     createColumn('status', {
-      header: 'Status',
+      header: tr('Status'),
       type: 'badge',
       width: '130px',
       badgeMap: {
@@ -240,7 +114,7 @@ export default function DriversViewV2({ scope, setScope }) {
       },
     }),
     createColumn('verification_status', {
-      header: 'Verification',
+      header: tr('Verification'),
       type: 'badge',
       width: '130px',
       badgeMap: {
@@ -252,33 +126,36 @@ export default function DriversViewV2({ scope, setScope }) {
         none: 'neutral',
       },
     }),
-    createColumn('cash_owed', { header: 'Cash Owed', type: 'currency', width: '130px', render: (value) => money(value) }),
-    createColumn('created_at', { header: 'Joined', type: 'date', format: 'relative', width: '130px' }),
+    createColumn('cash_owed', { header: tr('Cash Owed'), type: 'currency', width: '130px', render: (value) => money(value) }),
+    createColumn('created_at', { header: tr('Joined'), type: 'date', format: 'relative', width: '130px' }),
     createColumn('actions', {
-      header: 'Actions',
+      header: tr('Actions'),
       type: 'actions',
       width: '160px',
       sticky: 'right',
-      actions: [
-        {
-          label: 'View Documents',
-          icon: FileText,
-          onClick: (row) => setExpandedId(current => current === row.id ? null : row.id),
-        },
-      ],
+      render: (_value, row) => {
+        const open = expandedId === row.id;
+        return (
+          <button type="button" aria-expanded={open} onClick={() => setExpandedId(open ? null : row.id)}
+            className={`${btnGhost} !px-3 !py-2 !text-xs whitespace-nowrap`}>
+            <FileText className="w-4 h-4" /> {open ? tr('Hide documents') : tr('Check documents')}
+            <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+          </button>
+        );
+      },
     }),
-  ], []);
+  ], [expandedId]);
 
   const filterFields = useMemo(() => [
-    { key: 'driver_approved', label: 'Approved', filterType: 'boolean' },
-    { key: 'driver_verification_status', label: 'Verification', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'approved', label: 'Approved' },
-      { value: 'submitted', label: 'Submitted' },
-      { value: 'pending', label: 'Pending' },
-      { value: 'rejected', label: 'Rejected' },
-      { value: 'expired', label: 'Expired' },
-      { value: 'none', label: 'None' },
+    { key: 'driver_approved', label: tr('Approved'), filterType: 'boolean' },
+    { key: 'driver_verification_status', label: tr('Verification'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'approved', label: tr('Approved') },
+      { value: 'submitted', label: tr('Submitted') },
+      { value: 'pending', label: tr('Pending') },
+      { value: 'rejected', label: tr('Rejected') },
+      { value: 'expired', label: tr('Expired') },
+      { value: 'none', label: tr('None') },
     ]},
   ], []);
 
@@ -306,9 +183,9 @@ export default function DriversViewV2({ scope, setScope }) {
     try {
       await api.adminApproveDriver(driverId, approved);
       setRevision(n => n + 1);
-      notifySuccess(approved ? 'Driver approved' : 'Driver approval revoked');
+      notifySuccess(approved ? tr('Driver approved') : tr('Driver approval revoked'));
     } catch {
-      notifyError('Failed to update approval');
+      notifyError(tr('Failed to update approval'));
     } finally {
       setBusyId(null);
     }
@@ -322,10 +199,10 @@ export default function DriversViewV2({ scope, setScope }) {
   return (
     <div className="space-y-4">
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <StatCard icon={UserPlus} label="Waiting" value={stats?.pending ?? '\u2014'} hint="Need review" accent="amber" />
-        <StatCard icon={UserCheck} label="Approved" value={stats?.approved ?? '\u2014'} hint="Can take rides" accent="green" />
-        <StatCard icon={Wallet} label="Cash Owed" value={cash == null ? '\u2014' : money(cash)} hint="To collect" accent="orange" />
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-sm:[&>:last-child]:col-span-2">
+        <StatCard icon={UserPlus} label={tr('Waiting')} value={stats?.pending ?? '\u2014'} hint={tr('Need review')} accent="amber" />
+        <StatCard icon={UserCheck} label={tr('Approved')} value={stats?.approved ?? '\u2014'} hint={tr('Can take rides')} accent="green" />
+        <StatCard icon={Wallet} label={tr('Cash Owed')} value={cash == null ? '\u2014' : money(cash)} hint={tr('To collect')} accent="orange" />
       </div>
 
       <DriverPayPanel onChange={() => setRevision(n => n + 1)} />
@@ -340,8 +217,7 @@ export default function DriversViewV2({ scope, setScope }) {
             className={`snap-start shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold border cursor-pointer ${filter === filterTab.id ? 'bg-brand-black text-white border-brand-black' : 'bg-white text-brand-grey border-brand-border'}`}
           >
             <filterTab.icon className="w-4 h-4" />
-            <span className="sm:hidden">{filterTab.short || filterTab.label}</span>
-            <span className="hidden sm:inline">{filterTab.label}</span>
+            <span>{filterTab.label}</span>
           </button>
         ))}
       </div>
@@ -369,9 +245,18 @@ export default function DriversViewV2({ scope, setScope }) {
         expandable={true}
         expandedRows={expandedId ? new Set([expandedId]) : new Set()}
         onToggleExpand={(id) => setExpandedId(expandedId === id ? null : id)}
-        renderExpanded={(row) => <div className="p-3"><button className="rounded-lg bg-brand-orange px-4 py-2 font-bold" disabled={busyId !== null} onClick={async () => {
-          if (await confirmAction({ title: row.driver_approved ? 'Revoke driver approval?' : 'Approve driver?', text: row.full_name || row.email })) handleApproval(row.id, !row.driver_approved);
-        }}>{row.driver_approved ? 'Revoke approval' : 'Approve driver'}</button><DriverDocsPanel key={revision} driverId={row.id} onReviewed={() => setRevision(n => n + 1)} /></div>}
+        renderExpanded={(row) => (
+          <div className="space-y-5 whitespace-normal">
+            <DriverDocuments driverId={row.id} driverName={row.full_name || row.email}
+              onChanged={() => setRevision(n => n + 1)} />
+            <button type="button" className={`${row.driver_approved ? btnGhost : btnPrimary} w-full sm:w-auto`} disabled={busyId !== null}
+              onClick={async () => {
+                if (await confirmAction({ title: row.driver_approved ? tr('Revoke driver approval?') : tr('Approve driver?'), text: row.full_name || row.email })) handleApproval(row.id, !row.driver_approved);
+              }}>
+              {row.driver_approved ? tr('Revoke approval') : tr('Approve driver')}
+            </button>
+          </div>
+        )}
       />
     </div>
   );

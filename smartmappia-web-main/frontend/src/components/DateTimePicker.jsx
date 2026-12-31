@@ -9,16 +9,17 @@ import { Calendar, ChevronLeft, ChevronRight, ChevronDown, Clock, Check } from '
 import BottomDrawer from './BottomDrawer';
 
 import { usePickerDrawer } from '../lib/useMediaQuery';
+import { LOCALE, tr } from '../lib/i18n.js';
 
 
 
-const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+const WEEKDAYS = [tr('Su'), tr('Mo'), tr('Tu'), tr('We'), tr('Th'), tr('Fr'), tr('Sa')];
 
 const MONTHS = [
 
-  'January', 'February', 'March', 'April', 'May', 'June',
+  tr('January'), tr('February'), tr('March'), tr('April'), tr('May'), tr('June'),
 
-  'July', 'August', 'September', 'October', 'November', 'December',
+  tr('July'), tr('August'), tr('September'), tr('October'), tr('November'), tr('December'),
 
 ];
 
@@ -88,15 +89,15 @@ function formatDisplay(value) {
 
   const d = parseValue(value);
 
-  if (!d) return { date: 'Select date', time: 'Select time' };
+  if (!d) return { date: tr('Select date'), time: tr('Select time') };
 
-  const weekday = d.toLocaleString('en-GB', { weekday: 'short' });
+  const weekday = d.toLocaleString(LOCALE || 'en-GB', { weekday: 'short' });
 
-  const dayMonth = d.toLocaleString('en-GB', { day: 'numeric', month: 'short' });
+  const dayMonth = d.toLocaleString(LOCALE || 'en-GB', { day: 'numeric', month: 'short' });
 
   const yearSuffix = d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : '';
 
-  const time = d.toLocaleString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const time = d.toLocaleString(LOCALE || 'en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
 
   return { date: `${weekday}, ${dayMonth}${yearSuffix}`, time };
 
@@ -110,11 +111,11 @@ function formatPreview(year, month, day, hour12, minute, period) {
 
   const d = new Date(year, month, day, hour24, minute);
 
-  const weekday = d.toLocaleString('en-GB', { weekday: 'short' });
+  const weekday = d.toLocaleString(LOCALE || 'en-GB', { weekday: 'short' });
 
-  const date = d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const date = d.toLocaleString(LOCALE || 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-  const time = d.toLocaleString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const time = d.toLocaleString(LOCALE || 'en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
 
   return `${weekday}, ${date} · ${time}`;
 
@@ -388,7 +389,7 @@ function PickerPanel({
 
         <p className="text-[10px] font-bold text-brand-grey uppercase tracking-wider mb-0.5">
 
-          Selected pickup
+          {tr('Selected pickup')}
 
         </p>
 
@@ -410,7 +411,7 @@ function PickerPanel({
 
             className="p-2 rounded-xl hover:bg-brand-surface text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
 
-            aria-label="Previous month"
+            aria-label={tr('Previous month')}
 
           >
 
@@ -432,7 +433,7 @@ function PickerPanel({
 
             className="p-2 rounded-xl hover:bg-brand-surface text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
 
-            aria-label="Next month"
+            aria-label={tr('Next month')}
 
           >
 
@@ -530,7 +531,7 @@ function PickerPanel({
 
         <p className="text-[10px] font-bold text-brand-grey uppercase tracking-wider mb-2">
 
-          Pickup time
+          {tr('Pickup time')}
 
         </p>
 
@@ -538,7 +539,7 @@ function PickerPanel({
 
           <TimeSelect
 
-            label="Hour"
+            label={tr('Hour')}
 
             value={hour12}
 
@@ -558,7 +559,7 @@ function PickerPanel({
 
           <TimeSelect
 
-            label="Minute"
+            label={tr('Minute')}
 
             value={minute}
 
@@ -630,7 +631,7 @@ function PickerPanel({
 
         >
 
-          Clear
+          {tr('Clear')}
 
         </button>
 
@@ -644,7 +645,7 @@ function PickerPanel({
 
         >
 
-          Now
+          {tr('Now')}
 
         </button>
 
@@ -658,7 +659,7 @@ function PickerPanel({
 
         >
 
-          Done
+          {tr('Done')}
 
         </button>
 
@@ -672,7 +673,7 @@ function PickerPanel({
 
 
 
-export default function DateTimePicker({ value, onChange, minDate, drawerTitle = 'Pickup date & time' }) {
+export default function DateTimePicker({ value, onChange, minDate, drawerTitle = tr('Pickup date & time') }) {
 
   const ref = useRef(null);
 
@@ -1012,7 +1013,7 @@ export default function DateTimePicker({ value, onChange, minDate, drawerTitle =
 
         <Calendar className={`w-4 h-4 shrink-0 ${open || value ? 'text-brand-orange' : 'text-brand-grey'}`} />
 
-        <span className="flex-1 text-left leading-tight">
+        <span className="flex-1 text-start leading-tight">
 
           {value ? (
 
@@ -1026,7 +1027,7 @@ export default function DateTimePicker({ value, onChange, minDate, drawerTitle =
 
           ) : (
 
-            <span className="text-brand-grey">Pick date &amp; time</span>
+            <span className="text-brand-grey">{tr('Pick date & time')}</span>
 
           )}
 

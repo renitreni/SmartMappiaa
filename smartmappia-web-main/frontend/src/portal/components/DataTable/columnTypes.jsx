@@ -11,12 +11,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { LOCALE, tr } from '../../../lib/i18n.js';
 
 export function formatCurrency(value, currency = 'SAR') {
   if (value === null || value === undefined || value === '') return '-';
   const number = Number(value);
   if (Number.isNaN(number)) return '-';
-  return new Intl.NumberFormat('en-SA', {
+  return new Intl.NumberFormat(LOCALE || 'en-SA', {
     style: 'currency',
     currency,
     minimumFractionDigits: number % 1 === 0 ? 0 : 2,
@@ -28,7 +29,7 @@ export function formatDate(value, options = {}) {
   if (!value) return '-';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleDateString('en-GB', {
+  return date.toLocaleDateString(LOCALE || 'en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -40,7 +41,7 @@ export function formatDateTime(value, options = {}) {
   if (!value) return '-';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleString('en-GB', {
+  return date.toLocaleString(LOCALE || 'en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -60,10 +61,10 @@ export function formatRelativeTime(value) {
   const diffHours = Math.floor(diffMinutes / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffSeconds < 45) return 'Just now';
-  if (diffMinutes < 60) return `${diffMinutes}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffSeconds < 45) return tr('Just now');
+  if (diffMinutes < 60) return tr('{n}m ago', { n: diffMinutes });
+  if (diffHours < 24) return tr('{n}h ago', { n: diffHours });
+  if (diffDays < 7) return tr('{n}d ago', { n: diffDays });
   return formatDate(value);
 }
 
@@ -126,7 +127,7 @@ export const ColumnRenderers = {
   ),
 
   currency: ({ value, column }) => (
-    <span className={cn('font-mono tabular-nums text-right', column.className)} title={formatCurrency(value, column.currency)}>
+    <span className={cn('font-mono tabular-nums text-end', column.className)} title={formatCurrency(value, column.currency)}>
       {formatCurrency(value, column.currency)}
     </span>
   ),
@@ -147,21 +148,21 @@ export const ColumnRenderers = {
     const tone = getBadgeTone(value, column.badgeMap);
     return (
       <Badge variant={badgeVariantForTone(tone)} className={cn('whitespace-nowrap', column.className)}>
-        {column.badgeLabel?.[value] || String(value || '-')}
+        {column.badgeLabel?.[value] || tr(String(value || '-'))}
       </Badge>
     );
   },
 
   boolean: ({ value, column }) => (
     <span className={cn('font-medium', value ? 'text-green-700' : 'text-gray-400', column.className)}>
-      {value ? 'Yes' : 'No'}
+      {value ? tr('Yes') : tr('No')}
     </span>
   ),
 
   image: ({ value, column }) => {
     if (!value) return '-';
     return (
-      <a href={value} target="_blank" rel="noopener noreferrer" className="block" title="Open image">
+      <a href={value} target="_blank" rel="noopener noreferrer" className="block" title={tr('Open image')}>
         <img
           src={value}
           alt=""
@@ -205,7 +206,7 @@ export const ColumnRenderers = {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Row actions">
+          <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label={tr('Actions')}>
             <MoreHorizontal className="w-4 h-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -217,7 +218,7 @@ export const ColumnRenderers = {
               disabled={typeof action.disabled === 'function' ? action.disabled(row) : action.disabled}
               className={cn((action.destructive || action.variant === 'destructive') && 'text-red-600 focus:bg-red-50')}
             >
-              {action.icon && <action.icon className="mr-2 h-4 w-4" />}
+              {action.icon && <action.icon className="me-2 h-4 w-4" />}
               {action.label}
             </DropdownMenuItem>
           ))}
@@ -281,11 +282,11 @@ export function createColumn(key, overrides = {}) {
 }
 
 export const ColumnPresets = {
-  id: createColumn('id', { header: 'ID', type: 'text', width: '80px', maxWidth: 120, sticky: 'left', className: 'font-mono text-xs' }),
-  email: createColumn('email', { header: 'Email', type: 'email', width: '250px', maxWidth: 280, sticky: 'left' }),
-  name: createColumn('full_name', { header: 'Name', type: 'text', width: '200px', maxWidth: 240 }),
+  id: createColumn('id', { header: tr('ID'), type: 'text', width: '80px', maxWidth: 120, sticky: 'left', className: 'font-mono text-xs' }),
+  email: createColumn('email', { header: tr('Email'), type: 'email', width: '250px', maxWidth: 280, sticky: 'left' }),
+  name: createColumn('full_name', { header: tr('Name'), type: 'text', width: '200px', maxWidth: 240 }),
   role: createColumn('role', {
-    header: 'Role',
+    header: tr('Role'),
     type: 'badge',
     width: '120px',
     badgeMap: {
@@ -296,7 +297,7 @@ export const ColumnPresets = {
     },
   }),
   status: createColumn('status', {
-    header: 'Status',
+    header: tr('Status'),
     type: 'badge',
     width: '120px',
     badgeMap: {
@@ -309,9 +310,9 @@ export const ColumnPresets = {
       verified: 'success',
     },
   }),
-  createdAt: createColumn('created_at', { header: 'Created', type: 'date', width: '140px', format: 'relative' }),
-  updatedAt: createColumn('updated_at', { header: 'Updated', type: 'date', width: '140px', format: 'relative' }),
-  lastLogin: createColumn('last_login_at', { header: 'Last Login', type: 'date', width: '140px', format: 'relative' }),
-  amount: createColumn('amount', { header: 'Amount', type: 'currency', width: '130px' }),
-  actions: (actions) => createColumn('actions', { header: 'Actions', type: 'actions', actions, width: '120px', sticky: 'right' }),
+  createdAt: createColumn('created_at', { header: tr('Created'), type: 'date', width: '140px', format: 'relative' }),
+  updatedAt: createColumn('updated_at', { header: tr('Updated'), type: 'date', width: '140px', format: 'relative' }),
+  lastLogin: createColumn('last_login_at', { header: tr('Last Login'), type: 'date', width: '140px', format: 'relative' }),
+  amount: createColumn('amount', { header: tr('Amount'), type: 'currency', width: '130px' }),
+  actions: (actions) => createColumn('actions', { header: tr('Actions'), type: 'actions', actions, width: '120px', sticky: 'right' }),
 };

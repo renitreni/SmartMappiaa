@@ -10,17 +10,18 @@ import {
   FareSummary,
   LegalConsentNote,
 } from "../components/booking/BookingUI";
+import { tr } from '../lib/i18n.js';
 
 const FARE = fareBreakdown();
 const DISTRICTS = ["Malaz", "Sulamania", "Olaya", "Batha"];
 
 const AIRPORT_OPTIONS = airportDropdownOptions();
-const DISTRICT_OPTIONS = DISTRICTS.map((dist) => ({ value: dist, label: `${dist} District` }));
+const DISTRICT_OPTIONS = DISTRICTS.map((dist) => ({ value: dist, label: tr('{dist} District', { dist }) }));
 
 const perks = [
-  { Icon: MapPin, text: "Olaya, Sulamania, Malaz & Batha" },
-  { Icon: Shield, text: "Fixed rates, no hidden fees" },
-  { Icon: Clock, text: "24/7 secure app access" },
+  { Icon: MapPin, text: tr('Olaya, Sulamania, Malaz & Batha') },
+  { Icon: Shield, text: tr('Fixed rates, no hidden fees') },
+  { Icon: Clock, text: tr('24/7 secure app access') },
 ];
 
 const PickDrop = () => {
@@ -39,8 +40,8 @@ const PickDrop = () => {
 
   return (
     <section id="pick-drop" className="w-full bg-brand-muted px-6 md:px-16 lg:px-20 py-20 md:py-28 border-t border-brand-border relative overflow-hidden">
-      <div className="absolute -top-32 -right-32 w-96 h-96 bg-brand-orange/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-brand-orange/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-32 -end-32 w-96 h-96 bg-brand-orange/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -start-24 w-72 h-72 bg-brand-orange/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
@@ -53,14 +54,13 @@ const PickDrop = () => {
           >
             <span className="inline-flex items-center gap-2 text-brand-orange text-xs font-bold tracking-widest uppercase bg-brand-warm border border-brand-orange/20 rounded-full px-3 py-1">
               <Sparkles size={14} />
-              Premium Airport Transfer
+              {tr('Premium Airport Transfer')}
             </span>
             <h2 className="text-3xl md:text-5xl font-black tracking-tight text-brand-black mt-5 leading-[1.1]">
-              Book your airport<br />
-              <span className="text-brand-orange">Pick & Drop</span> in seconds
+              {tr('Book your airport{br}{span} in seconds', { br: <br />, span: <span className="text-brand-orange">{tr('Pick & Drop')}</span> })}
             </h2>
             <p className="text-brand-grey text-base md:text-lg mt-5 leading-relaxed max-w-lg">
-              Door-to-terminal rides across Riyadh. Choose your direction, see your fare instantly, and book with confidence.
+              {tr('Door-to-terminal rides across Riyadh. Choose your direction, see your fare instantly, and book with confidence.')}
             </p>
 
             <div className="mt-8 grid gap-3">
@@ -77,17 +77,17 @@ const PickDrop = () => {
             <div className="mt-8 hidden lg:flex items-center gap-3 text-sm text-brand-grey">
               <span className="flex items-center gap-1.5 font-bold text-brand-dark">
                 <span className="w-6 h-6 rounded-full bg-brand-orange text-white text-xs flex items-center justify-center">1</span>
-                Estimate
+                {tr('Estimate')}
               </span>
               <ArrowRight size={14} />
               <span className="flex items-center gap-1.5 font-bold text-brand-dark">
                 <span className="w-6 h-6 rounded-full bg-brand-surface text-brand-grey text-xs flex items-center justify-center border border-brand-border">2</span>
-                Book
+                {tr('Book')}
               </span>
               <ArrowRight size={14} />
               <span className="flex items-center gap-1.5 font-bold text-brand-dark">
                 <span className="w-6 h-6 rounded-full bg-brand-surface text-brand-grey text-xs flex items-center justify-center border border-brand-border">3</span>
-                Track live
+                {tr('Track live')}
               </span>
             </div>
           </motion.div>
@@ -100,18 +100,18 @@ const PickDrop = () => {
             className="bg-white border border-brand-border rounded-3xl shadow-xl shadow-brand-orange/5 overflow-visible"
           >
             <div className="px-6 md:px-8 pt-7 pb-5 border-b border-brand-border bg-gradient-to-br from-brand-warm/80 to-white">
-              <h3 className="text-lg font-black text-brand-black tracking-tight">Quick fare estimate</h3>
-              <p className="text-xs text-brand-grey mt-1">Select your trip and the price updates instantly</p>
+              <h3 className="text-lg font-black text-brand-black tracking-tight">{tr('Quick fare estimate')}</h3>
+              <p className="text-xs text-brand-grey mt-1">{tr('Select your trip and the price updates instantly')}</p>
             </div>
 
             <div className="px-6 md:px-8 py-6 space-y-6 overflow-visible">
               <div>
-                <p className="text-[10px] font-bold text-brand-grey uppercase tracking-widest mb-3">Trip direction</p>
+                <p className="text-[10px] font-bold text-brand-grey uppercase tracking-widest mb-3">{tr('Trip direction')}</p>
                 <DirectionToggle value={serviceType} onChange={setServiceType} variant="inline" />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4 overflow-visible">
-                <Field label="Airport terminal">
+                <Field label={tr('Airport terminal')}>
                   <CustomDropdown
                     value={airportId}
                     onChange={setAirportId}
@@ -119,7 +119,7 @@ const PickDrop = () => {
                     allowEmpty={false}
                   />
                 </Field>
-                <Field label="Your district">
+                <Field label={tr('Your district')}>
                   <CustomDropdown
                     value={district}
                     onChange={setDistrict}
@@ -138,11 +138,11 @@ const PickDrop = () => {
                 to={bookUrl}
                 className="flex w-full items-center justify-center gap-2 bg-brand-orange hover:bg-brand-orange/90 text-white font-black py-4 rounded-xl transition-all duration-300 shadow-lg shadow-brand-orange/25 text-sm cursor-pointer group"
               >
-                Continue to booking
+                {tr('Continue to booking')}
                 <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
               <p className="text-center text-[11px] text-brand-grey mt-3">
-                Takes about 2 minutes · Pay securely via STC Pay
+                {tr('Takes about 2 minutes · Pay securely via STC Pay')}
               </p>
             </div>
           </motion.div>

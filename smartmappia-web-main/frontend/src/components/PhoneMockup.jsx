@@ -25,11 +25,12 @@ import {
   Phone,
 } from "lucide-react";
 import { restaurants, flashingRestaurants } from "../data/restaurants";
+import { tr } from '../lib/i18n.js';
 
 const screens = [
-  { id: "food", label: "Food", Icon: UtensilsCrossed },
-  { id: "track", label: "Pick & Drop", Icon: MapPin },
-  { id: "shop", label: "Shop", Icon: ShoppingBag },
+  { id: "food", label: tr('Food'), Icon: UtensilsCrossed },
+  { id: "track", label: tr('Pick & Drop'), Icon: MapPin },
+  { id: "shop", label: tr('Shop'), Icon: ShoppingBag },
 ];
 
 const shopPartners = [
@@ -52,35 +53,35 @@ const shopPartners = [
 ];
 
 const shopProducts = [
-  { name: "Jasmine Rice 25kg", price: "189", emoji: "🍚", store: "Pinas", tint: "#EAF1FE", image: "/products/jasmine-rice.jpg" },
-  { name: "Dried Mangoes", price: "28", emoji: "🥭", store: "Pinas", tint: "#EAF1FE", image: "/products/dried-mangoes.jpg" },
-  { name: "Banana Ketchup", price: "12", emoji: "🍅", store: "Pinas", tint: "#EAF1FE", image: "/products/banana-ketchup.jpg" },
-  { name: "Pancit Canton (10s)", price: "22", emoji: "🍜", store: "Pinas", tint: "#EAF1FE", image: "/products/pancit-canton.jpg" },
-  { name: "Coconut Milk", price: "9", emoji: "🥥", store: "Pinas", tint: "#EAF1FE", image: "/products/coconut-milk.jpg" },
-  { name: "3-in-1 Coffee", price: "18", emoji: "☕", store: "Pinas", tint: "#EAF1FE", image: "/products/instant-coffee.jpg" },
-  { name: "Calamansi Juice 1L", price: "15", emoji: "🍋", store: "Pinas", tint: "#EAF1FE", image: "/products/calamansi-juice.jpg" },
-  { name: "Ube Halaya Jar", price: "35", emoji: "🍠", store: "Pinas", tint: "#EAF1FE", image: "/products/ube-halaya.jpg" },
-  { name: "Fresh Ajwa Dates", price: "45", emoji: "🌴", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-dates.jpg" },
-  { name: "Basmati Rice 5kg", price: "55", emoji: "🍚", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-rice.jpg" },
-  { name: "Sunflower Oil 1.5L", price: "28", emoji: "🫒", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-oil.jpg" },
-  { name: "Fresh Laban 1L", price: "7", emoji: "🥛", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-laban.jpg" },
-  { name: "Arabic Coffee", price: "32", emoji: "☕", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-coffee.jpg" },
-  { name: "Mixed Nuts Tin", price: "60", emoji: "🥜", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-nuts.jpg" },
-  { name: "Fresh Pita Bread", price: "8", emoji: "🫓", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-pita.jpg" },
-  { name: "Vegetables Box", price: "38", emoji: "🥗", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-vegetables.jpg" },
+  { name: tr('Jasmine Rice 25kg'), price: "189", emoji: "🍚", store: "Pinas", tint: "#EAF1FE", image: "/products/jasmine-rice.jpg" },
+  { name: tr('Dried Mangoes'), price: "28", emoji: "🥭", store: "Pinas", tint: "#EAF1FE", image: "/products/dried-mangoes.jpg" },
+  { name: tr('Banana Ketchup'), price: "12", emoji: "🍅", store: "Pinas", tint: "#EAF1FE", image: "/products/banana-ketchup.jpg" },
+  { name: tr('Pancit Canton (10s)'), price: "22", emoji: "🍜", store: "Pinas", tint: "#EAF1FE", image: "/products/pancit-canton.jpg" },
+  { name: tr('Coconut Milk'), price: "9", emoji: "🥥", store: "Pinas", tint: "#EAF1FE", image: "/products/coconut-milk.jpg" },
+  { name: tr('3-in-1 Coffee'), price: "18", emoji: "☕", store: "Pinas", tint: "#EAF1FE", image: "/products/instant-coffee.jpg" },
+  { name: tr('Calamansi Juice 1L'), price: "15", emoji: "🍋", store: "Pinas", tint: "#EAF1FE", image: "/products/calamansi-juice.jpg" },
+  { name: tr('Ube Halaya Jar'), price: "35", emoji: "🍠", store: "Pinas", tint: "#EAF1FE", image: "/products/ube-halaya.jpg" },
+  { name: tr('Fresh Ajwa Dates'), price: "45", emoji: "🌴", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-dates.jpg" },
+  { name: tr('Basmati Rice 5kg'), price: "55", emoji: "🍚", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-rice.jpg" },
+  { name: tr('Sunflower Oil 1.5L'), price: "28", emoji: "🫒", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-oil.jpg" },
+  { name: tr('Fresh Laban 1L'), price: "7", emoji: "🥛", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-laban.jpg" },
+  { name: tr('Arabic Coffee'), price: "32", emoji: "☕", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-coffee.jpg" },
+  { name: tr('Mixed Nuts Tin'), price: "60", emoji: "🥜", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-nuts.jpg" },
+  { name: tr('Fresh Pita Bread'), price: "8", emoji: "🫓", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-pita.jpg" },
+  { name: tr('Vegetables Box'), price: "38", emoji: "🥗", store: "Al Wafa", tint: "#E7F6EE", image: "/products/al-wafa-vegetables.jpg" },
 ];
 
 const categories = [
-  { label: "Food", Icon: UtensilsCrossed, active: true },
-  { label: "Shop", Icon: ShoppingBag, active: false },
-  { label: "Ride", Icon: Plane, active: false },
+  { label: tr('Food'), Icon: UtensilsCrossed, active: true },
+  { label: tr('Shop'), Icon: ShoppingBag, active: false },
+  { label: tr('Ride'), Icon: Plane, active: false },
 ];
 
 const bottomNavItems = [
-  { Icon: Home, label: "Home", active: true },
-  { Icon: Search, label: "Search", active: false },
-  { Icon: Package, label: "Orders", active: false },
-  { Icon: User, label: "Profile", active: false },
+  { Icon: Home, label: tr('Home'), active: true },
+  { Icon: Search, label: tr('Search'), active: false },
+  { Icon: Package, label: tr('Orders'), active: false },
+  { Icon: User, label: tr('Profile'), active: false },
 ];
 
 function FoodScreen() {
@@ -122,7 +123,7 @@ function FoodScreen() {
           {/* Illustrative, like the rest of this mockup — but it still has to
               be a claim we would honour. We do not deliver free. */}
           <span className="text-[10px] font-bold uppercase tracking-wider text-white bg-brand-orange px-2 py-0.5 rounded-full mb-1.5 w-fit shadow-sm">
-            Fast delivery
+            {tr('Fast delivery')}
           </span>
           <p className="text-sm font-black leading-tight text-white drop-shadow">
             {flash.name}: {flash.tagline}
@@ -133,9 +134,9 @@ function FoodScreen() {
       <div className="px-3 pt-3 pb-2">
         <div className="flex items-center justify-between mb-2.5">
           <div>
-            <p className="text-[11px] text-brand-grey">Deliver to</p>
+            <p className="text-[11px] text-brand-grey">{tr('Deliver to')}</p>
             <p className="text-sm font-bold text-brand-black flex items-center gap-1">
-              Riyadh, Al Olaya
+              {tr('Riyadh, Al Olaya')}
               <ChevronDown className="w-3.5 h-3.5 text-brand-grey" strokeWidth={2.5} />
             </p>
           </div>
@@ -145,7 +146,7 @@ function FoodScreen() {
         </div>
         <div className="flex items-center gap-2.5 bg-white border border-brand-border rounded-2xl px-4 py-3 shadow-sm">
           <Search className="w-4 h-4 text-brand-grey shrink-0" strokeWidth={2} />
-          <span className="text-brand-grey text-sm">Search restaurants...</span>
+          <span className="text-brand-grey text-sm">{tr('Search restaurants...')}</span>
         </div>
       </div>
 
@@ -167,7 +168,7 @@ function FoodScreen() {
 
       <div className="px-3 mb-2 flex items-center gap-1.5">
         <Flame className="w-4 h-4 text-brand-orange" strokeWidth={2.25} />
-        <p className="text-sm font-black text-brand-black">Popular near you</p>
+        <p className="text-sm font-black text-brand-black">{tr('Popular near you')}</p>
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 space-y-3 pb-3">
@@ -232,7 +233,7 @@ function TrackScreen() {
           <div>
             <p className="text-sm font-black text-brand-black flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-brand-orange" strokeWidth={2.25} />
-              Order on the way!
+              {tr('Order on the way!')}
             </p>
             <p className="text-xs text-brand-grey mt-0.5">Chowking • #SM-2847</p>
           </div>
@@ -274,14 +275,14 @@ function TrackScreen() {
         <motion.div
           animate={{ scale: [1, 1.15, 1] }}
           transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute top-[35%] left-[55%] w-12 h-12 rounded-full bg-brand-orange/15 border-2 border-brand-orange flex items-center justify-center shadow-md shadow-brand-orange/20"
+          className="absolute top-[35%] start-[55%] w-12 h-12 rounded-full bg-brand-orange/15 border-2 border-brand-orange flex items-center justify-center shadow-md shadow-brand-orange/20"
         >
           <Bike className="w-6 h-6 text-brand-orange" strokeWidth={2.25} />
         </motion.div>
 
-        <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md rounded-xl px-3 py-2 border border-brand-border shadow-sm">
-          <p className="text-[10px] text-brand-grey">Est. arrival</p>
-          <p className="text-2xl font-black text-brand-orange">8 min</p>
+        <div className="absolute top-4 start-4 bg-white/90 backdrop-blur-md rounded-xl px-3 py-2 border border-brand-border shadow-sm">
+          <p className="text-[10px] text-brand-grey">{tr('Est. arrival')}</p>
+          <p className="text-2xl font-black text-brand-orange">{tr('8 min')}</p>
         </div>
       </div>
 
@@ -291,8 +292,8 @@ function TrackScreen() {
             <UserCircle className="w-7 h-7 text-brand-orange" strokeWidth={1.75} />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-black text-brand-black">Ahmed is delivering</p>
-            <p className="text-xs text-brand-grey">Toyota Camry • ABC 1234</p>
+            <p className="text-sm font-black text-brand-black">{tr('Ahmed is delivering')}</p>
+            <p className="text-xs text-brand-grey">{tr('Toyota Camry • ABC 1234')}</p>
           </div>
           <button className="bg-brand-orange text-white p-2.5 rounded-xl shadow-md shadow-brand-orange/25">
             <Phone className="w-4 h-4" strokeWidth={2.25} />
@@ -300,7 +301,7 @@ function TrackScreen() {
         </div>
 
         <div className="mt-4 flex gap-1">
-          {["Preparing", "On the way", "Delivered"].map((step, i) => (
+          {[tr('Preparing'), tr('On the way'), tr('Delivered')].map((step, i) => (
             <div key={step} className="flex-1">
               <div
                 className={`h-2 rounded-full ${i < 2 ? "bg-brand-orange" : "bg-brand-surface"}`}
@@ -339,19 +340,19 @@ function ShopScreen() {
           className="max-h-[55%] max-w-[55%] object-contain"
         />
         <div className="absolute inset-0 bg-linear-to-t from-ink/70 via-ink/20 to-transparent" />
-        <div className="absolute bottom-3 left-4">
+        <div className="absolute bottom-3 start-4">
           <p className="text-xs font-bold flex items-center gap-1" style={{ color: partner.accent }}>
             <ShoppingBag className="w-3.5 h-3.5" strokeWidth={2.25} />
             {partner.name}
           </p>
-          <p className="text-base font-black text-white">Partner store picks</p>
+          <p className="text-base font-black text-white">{tr('Partner store picks')}</p>
         </div>
       </div>
 
       <div className="px-3 pt-3 pb-2">
         <div className="flex items-center gap-2.5 bg-white border border-brand-border rounded-2xl px-4 py-3 shadow-sm">
           <Search className="w-4 h-4 text-brand-grey shrink-0" strokeWidth={2} />
-          <span className="text-brand-grey text-sm">Search products...</span>
+          <span className="text-brand-grey text-sm">{tr('Search products...')}</span>
         </div>
       </div>
 
@@ -402,7 +403,7 @@ function ShopScreen() {
                 <p className="text-xs font-bold text-brand-black truncate">{p.name}</p>
                 <p className="text-[9px] text-brand-grey truncate">{p.store}</p>
                 <div className="flex items-center justify-between mt-1">
-                  <p className="text-sm text-brand-orange font-black">SAR {p.price}</p>
+                  <p className="text-sm text-brand-orange font-black">{tr('SAR {amount}', { amount: p.price })}</p>
                   <span className="w-7 h-7 rounded-lg bg-brand-warm border border-brand-orange/20 flex items-center justify-center">
                     <Plus className="w-4 h-4 text-brand-orange" strokeWidth={2.5} />
                   </span>
@@ -417,12 +418,12 @@ function ShopScreen() {
         <div>
           <p className="text-xs font-black text-brand-black flex items-center gap-1.5">
             <Gift className="w-4 h-4 text-brand-orange" strokeWidth={2.25} />
-            Smart Rewards
+            {tr('Smart Rewards')}
           </p>
-          <p className="text-[10px] text-brand-grey">Earn on every purchase</p>
+          <p className="text-[10px] text-brand-grey">{tr('Earn on every purchase')}</p>
         </div>
         <span className="text-sm font-black text-brand-orange bg-white border border-brand-orange/20 px-3 py-1.5 rounded-xl">
-          +120 pts
+          {tr('+120 pts')}
         </span>
       </div>
     </div>
@@ -450,7 +451,7 @@ const PhoneMockup = () => {
   return (
     <div className="relative w-full max-w-[480px] mx-auto lg:max-w-none">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] h-[85%] bg-brand-orange/20 rounded-full blur-[80px] pointer-events-none" />
-      <div className="absolute top-1/4 right-0 w-32 h-32 bg-orange-400/10 rounded-full blur-[60px] pointer-events-none" />
+      <div className="absolute top-1/4 end-0 w-32 h-32 bg-orange-400/10 rounded-full blur-[60px] pointer-events-none" />
 
       <motion.div
         animate={{ y: [0, -14, 0] }}
@@ -461,14 +462,14 @@ const PhoneMockup = () => {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.5 }}
-          className="absolute -top-2 right-0 sm:right-4 z-30 bg-white text-brand-dark rounded-2xl px-4 py-3 shadow-xl border border-brand-border flex items-center gap-3 max-w-[200px]"
+          className="absolute -top-2 end-0 sm:end-4 z-30 bg-white text-brand-dark rounded-2xl px-4 py-3 shadow-xl border border-brand-border flex items-center gap-3 max-w-[200px]"
         >
           <div className="w-10 h-10 rounded-xl bg-brand-orange flex items-center justify-center shrink-0 shadow-sm shadow-brand-orange/25">
             <Check className="w-5 h-5 text-white" strokeWidth={3} />
           </div>
           <div>
-            <p className="text-xs font-black leading-tight">Order confirmed!</p>
-            <p className="text-[10px] text-brand-grey mt-0.5">Arriving in 8 min</p>
+            <p className="text-xs font-black leading-tight">{tr('Order confirmed!')}</p>
+            <p className="text-[10px] text-brand-grey mt-0.5">{tr('Arriving in 8 min')}</p>
           </div>
         </motion.div>
 
@@ -476,18 +477,18 @@ const PhoneMockup = () => {
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.7 }}
-          className="absolute left-0 sm:-left-6 top-[30%] z-30 bg-white border border-brand-border rounded-2xl px-5 py-4 shadow-xl hidden md:block"
+          className="absolute start-0 sm:-start-6 top-[30%] z-30 bg-white border border-brand-border rounded-2xl px-5 py-4 shadow-xl hidden md:block"
         >
-          <p className="text-xs text-brand-grey font-medium">Orders today</p>
+          <p className="text-xs text-brand-grey font-medium">{tr('Orders today')}</p>
           <p className="text-3xl font-black text-brand-black mt-1">2,847</p>
-          <p className="text-[10px] text-brand-orange font-bold mt-1">↑ 12% vs yesterday</p>
+          <p className="text-[10px] text-brand-orange font-bold mt-1">{tr('↑ 12% vs yesterday')}</p>
         </motion.div>
 
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.9 }}
-          className="absolute right-0 sm:-right-4 bottom-[28%] z-30 bg-brand-orange rounded-2xl px-5 py-4 shadow-2xl shadow-brand-orange/40 hidden md:block"
+          className="absolute end-0 sm:-end-4 bottom-[28%] z-30 bg-brand-orange rounded-2xl px-5 py-4 shadow-2xl shadow-brand-orange/40 hidden md:block"
         >
           <p className="text-white text-3xl font-black leading-none">4.9</p>
           <div className="flex gap-0.5 mt-1">
@@ -499,7 +500,7 @@ const PhoneMockup = () => {
               />
             ))}
           </div>
-          <p className="text-white/60 text-[10px] mt-1">50k+ reviews</p>
+          <p className="text-white/60 text-[10px] mt-1">{tr('50k+ reviews')}</p>
         </motion.div>
 
         <div
@@ -551,9 +552,9 @@ const PhoneMockup = () => {
               </div>
             </div>
 
-            <div className="absolute right-[-4px] top-28 w-1.5 h-14 bg-brand-dark rounded-r-md" />
-            <div className="absolute left-[-4px] top-24 w-1.5 h-8 bg-brand-dark rounded-l-md" />
-            <div className="absolute left-[-4px] top-36 w-1.5 h-14 bg-brand-dark rounded-l-md" />
+            <div className="absolute end-[-4px] top-28 w-1.5 h-14 bg-brand-dark rounded-e-md" />
+            <div className="absolute start-[-4px] top-24 w-1.5 h-8 bg-brand-dark rounded-s-md" />
+            <div className="absolute start-[-4px] top-36 w-1.5 h-14 bg-brand-dark rounded-s-md" />
           </motion.div>
         </div>
 
@@ -569,7 +570,7 @@ const PhoneMockup = () => {
                     ? "bg-brand-orange text-white shadow-md shadow-brand-orange/25 scale-105"
                     : "text-brand-grey hover:text-brand-dark hover:bg-brand-surface"
                 }`}
-                aria-label={`Show ${screen.label} screen`}
+                aria-label={tr('Show {label} screen', { label: screen.label })}
               >
                 <TabIcon
                   className="w-4 h-4"

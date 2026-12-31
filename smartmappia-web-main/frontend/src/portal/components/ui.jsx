@@ -3,16 +3,18 @@
 // ---------------------------------------------------------------------
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut, UserCircle, History, ChevronDown, CreditCard, Moon, Sun, Wallet } from 'lucide-react';
+import { ArrowLeft, Languages, LogOut, UserCircle, History, ChevronDown, CreditCard, Moon, Sun, Wallet } from 'lucide-react';
 import { TONE_CLASSES, isWorkOnlyRole } from '../lib/constants';
 import { useAuth } from '../lib/AuthProvider';
 import NotificationBell from './NotificationBell';
 import SoundToggle from './SoundToggle';
 import ThemeToggle from './ThemeToggle';
+import LanguageToggle from './LanguageToggle';
 import CartButton from './CartButton';
 import { useTheme } from '../lib/theme';
 import MobileBottomNav from './MobileBottomNav';
 import { isAndroidPreview } from '../lib/platformView';
+import { setLang, tr, OTHER_LANGUAGE } from '../../lib/i18n.js';
 
 function initialsOf(name, email) {
   const source = (name || email || '?').trim();
@@ -38,21 +40,21 @@ export function UserMenu() {
 
   if (!user) return null;
 
-  const displayName = profile?.fullName || user.email?.split('@')[0] || 'Account';
+  const displayName = profile?.fullName || user.email?.split('@')[0] || tr('Account');
   const firstName = displayName.split(/\s+/)[0];
   const avatarUrl = profile?.avatarUrl || null;
 
   const go = (to) => { setOpen(false); navigate(to); };
 
   const itemClass =
-    'w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-bold text-brand-dark hover:bg-brand-surface cursor-pointer text-left';
+    'w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-bold text-brand-dark hover:bg-brand-surface cursor-pointer text-start';
 
   return (
     <div className="relative" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 pl-1.5 pr-2 py-1.5 rounded-full hover:bg-brand-surface cursor-pointer transition-colors"
+        className="flex items-center gap-2 ps-1.5 pe-2 py-1.5 rounded-full hover:bg-brand-surface cursor-pointer transition-colors"
         title={displayName}
       >
         <span className="w-8 h-8 rounded-full overflow-hidden bg-brand-orange-deep flex items-center justify-center shrink-0">
@@ -67,35 +69,38 @@ export function UserMenu() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-60 bg-white border border-brand-border rounded-2xl shadow-xl overflow-hidden z-50">
+        <div className="absolute end-0 top-full mt-2 w-60 bg-white border border-brand-border rounded-2xl shadow-xl overflow-hidden z-50">
           <div className="px-4 py-3 border-b border-brand-border">
             <p className="font-black text-brand-black text-sm truncate">{displayName}</p>
             <p className="text-xs text-brand-grey truncate">{user.email}</p>
           </div>
           <button type="button" onClick={() => go('/profile')} className={itemClass}>
-            <UserCircle className="w-4 h-4 text-brand-orange-deep" /> My Profile
+            <UserCircle className="w-4 h-4 text-brand-orange-deep" /> {tr('My Profile')}
           </button>
           {role === 'driver' && (
             <button type="button" onClick={() => go('/driver/earnings')} className={itemClass}>
-              <Wallet className="w-4 h-4 text-brand-orange-deep" /> My earnings
+              <Wallet className="w-4 h-4 text-brand-orange-deep" /> {tr('My earnings')}
             </button>
           )}
           <button type="button" onClick={() => go('/transactions')} className={itemClass}>
-            <History className="w-4 h-4 text-brand-orange-deep" /> Order History
+            <History className="w-4 h-4 text-brand-orange-deep" /> {tr('Order History')}
           </button>
           <button type="button" onClick={() => go('/payment-methods')} className={itemClass}>
-            <CreditCard className="w-4 h-4 text-brand-orange-deep" /> Payment methods
+            <CreditCard className="w-4 h-4 text-brand-orange-deep" /> {tr('Payment methods')}
           </button>
           <button type="button" onClick={() => setPref(isDark ? 'light' : 'dark')} className={itemClass}>
             {isDark ? <Sun className="w-4 h-4 text-brand-orange-deep" /> : <Moon className="w-4 h-4 text-brand-orange-deep" />}
-            {isDark ? 'Light mode' : 'Dark mode'}
+            {isDark ? tr('Light mode') : tr('Dark mode')}
+          </button>
+          <button type="button" lang={OTHER_LANGUAGE.id} onClick={() => setLang(OTHER_LANGUAGE.id)} className={itemClass}>
+            <Languages className="w-4 h-4 text-brand-orange-deep" /> {OTHER_LANGUAGE.label}
           </button>
           <button
             type="button"
             onClick={() => { setOpen(false); signOut(); }}
             className={itemClass + ' border-t border-brand-border !text-red-600'}
           >
-            <LogOut className="w-4 h-4" /> Logout
+            <LogOut className="w-4 h-4" /> {tr('Logout')}
           </button>
         </div>
       )}
@@ -117,8 +122,8 @@ export function PortalShell({ title, subtitle, right, onBack, children, wide = f
             {onBack && (
               <button
                 onClick={onBack}
-                title="Back"
-                className="p-2 -ml-1 rounded-lg hover:bg-brand-surface cursor-pointer text-brand-dark"
+                title={tr('Back')}
+                className="p-2 -ms-1 rounded-lg hover:bg-brand-surface cursor-pointer text-brand-dark"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
@@ -139,7 +144,8 @@ export function PortalShell({ title, subtitle, right, onBack, children, wide = f
           <div className="shrink-0 flex items-center gap-1">
             {right}
             {!isWorkOnlyRole(role) && <CartButton />}
-            {/* Signed-in phones have the same switch in the account menu. */}
+            {/* Signed-in phones have the same two switches in the account menu. */}
+            <LanguageToggle className={user ? 'max-sm:hidden' : ''} />
             <ThemeToggle className={user ? 'max-sm:hidden' : ''} />
             {user && (
               <>
@@ -214,7 +220,7 @@ export const inputClass =
 // Styled <input type="file"> — orange "choose file" button + standard input look.
 export const fileInputClass =
   inputClass +
-  ' cursor-pointer file:mr-3 file:rounded-lg file:border-0 file:bg-brand-orange-deep ' +
+  ' cursor-pointer file:me-3 file:rounded-lg file:border-0 file:bg-brand-orange-deep ' +
   'file:text-white file:px-3 file:py-1.5 file:font-bold';
 
 export const btnPrimary =

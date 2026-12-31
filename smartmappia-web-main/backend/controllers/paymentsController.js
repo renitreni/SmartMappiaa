@@ -15,6 +15,7 @@ const { addTrackingEvent } = require('../lib/tracking');
 const { verifyBookingPayment } = require('../lib/payments');
 const { pushBookingStatus, pingAdmin } = require('../lib/realtime');
 const { transferPaymentInfo } = require('../lib/manualTransfer');
+const { notifyReceipt } = require('../lib/notifications');
 const {
   buildProofPath,
   createProofUploadUrl,
@@ -196,6 +197,10 @@ async function recordPaymentProof(req, res) {
         autoVerified: true,
       });
     }
+
+    notifyReceipt('ride', {
+      code: booking.booking_code, amount: payableAmount(booking), bookingId: booking.id,
+    });
 
     return res.status(201).json({
       bookingCode: booking.booking_code,

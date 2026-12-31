@@ -1,27 +1,28 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { tr } from '../lib/i18n.js';
 
 const faqs = [
   {
-    question: "What is SmartMappia?",
+    question: tr('What is SmartMappia?'),
     answer:
-      "SmartMappia is an all-in-one app for Riyadh. Order food from local restaurants, shop everyday essentials, send packages, and book airport pick & drop rides, all with real-time tracking and Smart Rewards.",
+      tr('SmartMappia is an all-in-one app for Riyadh. Order food from local restaurants, shop everyday essentials, send packages, and book airport pick & drop rides, all with real-time tracking and Smart Rewards.'),
   },
   {
-    question: "Is the airport transfer rate fixed?",
+    question: tr('Is the airport transfer rate fixed?'),
     answer:
-      "Yes, our rates are fully transparent. Whether you're arriving or departing, prices range from 80 to 100 SR depending on the terminal, with no hidden charges, ever.",
+      tr('Yes, our rates are fully transparent. Whether you\'re arriving or departing, prices range from 80 to 100 SR depending on the terminal, with no hidden charges, ever.'),
   },
   {
-    question: "Which districts in Riyadh do you cover?",
+    question: tr('Which districts in Riyadh do you cover?'),
     answer:
-      "We're currently active in Malaz, Sulamania, Olaya, and Batha, and constantly expanding to serve more areas soon.",
+      tr('We\'re currently active in Malaz, Sulamania, Olaya, and Batha, and constantly expanding to serve more areas soon.'),
   },
   {
-    question: "Can I track my order in real-time?",
+    question: tr('Can I track my order in real-time?'),
     answer:
-      "Absolutely. Once your order or ride is confirmed, you can track your driver's exact location via live GPS integration inside the app.",
+      tr('Absolutely. Once your order or ride is confirmed, you can track your driver\'s exact location via live GPS integration inside the app.'),
   },
 ];
 
@@ -31,7 +32,7 @@ const FAQItem = ({ question, answer, isOpen, onToggle }) => {
       <button
         onClick={onToggle}
         aria-expanded={isOpen}
-        className="w-full py-6 flex items-center justify-between gap-6 text-left group"
+        className="w-full py-6 flex items-center justify-between gap-6 text-start group"
       >
         <span
           className={`text-base md:text-lg font-bold tracking-tight transition-colors duration-200 ${
@@ -99,17 +100,16 @@ const FAQ = () => {
           className="text-center mb-14"
         >
           <span className="text-brand-orange text-sm font-bold tracking-widest uppercase">
-            FAQ
+            {tr('FAQ')}
           </span>
           <h2 className="text-3xl md:text-5xl font-black tracking-tight text-brand-black mt-2">
-            Know{" "}
+            {tr('Know')}{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
               SmartMappia.
             </span>
           </h2>
           <p className="text-brand-grey text-base mt-4 font-medium max-w-xl mx-auto">
-            Quick answers about what the app does, where it works, and how it helps
-            you across Riyadh.
+            {tr('Quick answers about what the app does, where it works, and how it helps you across Riyadh.')}
           </p>
         </motion.div>
 
@@ -131,12 +131,12 @@ const FAQ = () => {
         </motion.div>
 
         <p className="text-center text-sm text-brand-grey mt-8 font-medium">
-          Still need help?{" "}
+          {tr('Still need help?')}{" "}
           <Link
             to="/support"
             className="font-bold text-brand-orange hover:underline"
           >
-            Contact customer service →
+            {tr('Contact customer service →')}
           </Link>
         </p>
       </div>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n.js';
 // ---------------------------------------------------------------------
 // Presenting opening hours. The decision "is this merchant open" is the
 // backend's (lib/storeHours.js, migration 0038) — it owns the platform
@@ -12,13 +13,13 @@
 
 // weekday 0 = Sunday, matching Postgres extract(dow) and JS getDay().
 export const DAYS = [
-  { id: 0, label: 'Sunday', short: 'Sun' },
-  { id: 1, label: 'Monday', short: 'Mon' },
-  { id: 2, label: 'Tuesday', short: 'Tue' },
-  { id: 3, label: 'Wednesday', short: 'Wed' },
-  { id: 4, label: 'Thursday', short: 'Thu' },
-  { id: 5, label: 'Friday', short: 'Fri' },
-  { id: 6, label: 'Saturday', short: 'Sat' },
+  { id: 0, label: tr('Sunday'), short: tr('Sun') },
+  { id: 1, label: tr('Monday'), short: tr('Mon') },
+  { id: 2, label: tr('Tuesday'), short: tr('Tue') },
+  { id: 3, label: tr('Wednesday'), short: tr('Wed') },
+  { id: 4, label: tr('Thursday'), short: tr('Thu') },
+  { id: 5, label: tr('Friday'), short: tr('Fri') },
+  { id: 6, label: tr('Saturday'), short: tr('Sat') },
 ];
 
 // Postgres times arrive as 'HH:MM:SS' from the merchant/admin endpoints.
@@ -68,9 +69,9 @@ export function todayWindows(merchant) {
 // The one-line "delivery hours" a discovery card shows, open or closed.
 export function todayHoursLabel(merchant) {
   if (!hasSchedule(merchant)) return null;
-  if (isAlwaysOpen(merchant)) return 'Open 24/7';
+  if (isAlwaysOpen(merchant)) return tr('Open 24/7');
   const today = todayWindows(merchant);
-  if (!today.length) return 'Closed today';
+  if (!today.length) return tr('Closed today');
   return today.map(windowText).join(', ');
 }
 
@@ -83,15 +84,15 @@ export function todayHoursLabel(merchant) {
 export function reopensLabel(merchant) {
   if (!merchant || merchant.isOpen !== false) return null;
   const next = merchant.opensNext;
-  if (!next) return 'Closed right now';
-  if (next.daysAhead === 0) return `Opens today ${next.opensAt}`;
-  if (next.daysAhead === 1) return `Opens tomorrow ${next.opensAt}`;
+  if (!next) return tr('Closed right now');
+  if (next.daysAhead === 0) return tr('Opens today {opensAt}', { opensAt: next.opensAt });
+  if (next.daysAhead === 1) return tr('Opens tomorrow {opensAt}', { opensAt: next.opensAt });
   const day = DAYS.find((d) => d.id === Number(next.weekday));
   const name = day ? day.short : '';
   // daysAhead 7 lands back on today's weekday — "Opens Sun 09:00" on a Sunday
   // reads as nine hours away when it is seven days.
-  if (next.daysAhead === 7) return `Opens next ${name} ${next.opensAt}`.trim();
-  return `Opens ${name} ${next.opensAt}`.trim();
+  if (next.daysAhead === 7) return tr('Opens next {name} {opensAt}', { name, opensAt: next.opensAt }).trim();
+  return tr('Opens {name} {opensAt}', { name, opensAt: next.opensAt }).trim();
 }
 
 // The full week, every day present, for a store/restaurant profile. Windows
@@ -105,7 +106,7 @@ export function weeklyHours(merchant) {
     return {
       id: day.id,
       label: day.label,
-      text: alwaysOpen ? 'Open 24 hours' : windows.length ? windows.map(windowText).join(', ') : 'Closed',
+      text: alwaysOpen ? tr('Open 24 hours') : windows.length ? windows.map(windowText).join(', ') : tr('Closed'),
       isToday: Number(merchant?.todayWeekday) === day.id,
     };
   });

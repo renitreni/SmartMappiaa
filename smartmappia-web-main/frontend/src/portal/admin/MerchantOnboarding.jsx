@@ -4,6 +4,7 @@ import { Field, btnPrimary, btnGhost, inputClass } from '../components/ui';
 import PasswordInput from '../components/PasswordInput';
 import MerchantForm from './MerchantForm';
 import { saveBusiness, saveOwner } from './merchantOnboarding';
+import { tr } from '../../lib/i18n.js';
 
 export default function MerchantOnboarding({ vertical, initial, onClose, onRefresh }) {
   const dialog = useRef(null);
@@ -66,56 +67,56 @@ export default function MerchantOnboarding({ vertical, initial, onClose, onRefre
       onCancel={(e) => { e.preventDefault(); if (!busy) onClose(); }}
       className="m-auto w-[min(96vw,36rem)] max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-5 sm:p-6 text-brand-dark backdrop:bg-brand-dark/50">
       <h2 id="merchant-title" className="text-xl font-bold mb-3">
-        {business ? business.name : 'Add ' + noun.toLowerCase()}
+        {business ? business.name : `${tr('Add')} ` + tr(noun).toLowerCase()}
       </h2>
       {!business ? (
         <>
-          <p className="mb-4 text-sm">Step 1 of 2 · Save as inactive, then link the owner.</p>
+          <p className="mb-4 text-sm">{tr('Step 1 of 2 · Save as inactive, then link the owner.')}</p>
           <MerchantForm noun={noun} onboarding busy={busy} onSave={create} onCancel={onClose}
-            categoryLabel={vertical === 'shop' ? 'Store category' : 'Cuisine type'}
-            categoryPlaceholder={vertical === 'shop' ? 'e.g. Groceries' : 'e.g. Lebanese'} />
+            categoryLabel={vertical === 'shop' ? tr('Store category') : tr('Cuisine type')}
+            categoryPlaceholder={vertical === 'shop' ? tr('e.g. Groceries') : tr('e.g. Lebanese')} />
         </>
       ) : success ? (
         <div className="space-y-4">
           <p role="status" className="rounded-xl p-4 bg-green-100 text-green-800">{success}</p>
-          {!business.is_active && <p>Still inactive. Use Edit to list it when ready.</p>}
-          <button className={btnPrimary} onClick={onClose}>Done</button>
+          {!business.is_active && <p>{tr('Still inactive. Use Edit to list it when ready.')}</p>}
+          <button className={btnPrimary} onClick={onClose}>{tr('Done')}</button>
         </div>
       ) : (
         <form onSubmit={submitOwner} autoComplete="off" className="space-y-4">
-          <p className="text-sm">{reset ? 'Reset password for ' + (business.owner?.email || 'the linked owner')
-            : initial ? 'Link an owner to this saved business.' : 'Step 2 of 2 · Saved as inactive. Link the owner.'}</p>
+          <p className="text-sm">{reset ? `${tr('Reset password for')} ` + (business.owner?.email || tr('the linked owner'))
+            : initial ? tr('Link an owner to this saved business.') : tr('Step 2 of 2 · Saved as inactive. Link the owner.')}</p>
           <fieldset disabled={busy} className="space-y-4 min-w-0">
             {!reset && <>
-              <Field label="Owner email"><input name="email" required type="email" maxLength={200}
+              <Field label={tr('Owner email')}><input name="email" required type="email" maxLength={200}
                 className={inputClass} onChange={() => { setConfirmation(null); setError(''); }} /></Field>
-              <Field label="Owner name"><input name="full_name" required maxLength={120} className={inputClass} /></Field>
-              <Field label="Phone"><input name="phone" type="tel" required maxLength={40} className={inputClass} /></Field>
+              <Field label={tr('Owner name')}><input name="full_name" required maxLength={120} className={inputClass} /></Field>
+              <Field label={tr('Phone')}><input name="phone" type="tel" required maxLength={40} className={inputClass} /></Field>
             </>}
-            <Field label={reset ? 'New password' : 'Initial password'}>
+            <Field label={reset ? tr('New password') : tr('Initial password')}>
               <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password" placeholder="8 to 128 characters" />
+                autoComplete="new-password" placeholder={tr('8 to 128 characters')} />
             </Field>
-            <p className="text-sm">Give the password to the owner in person.</p>
+            <p className="text-sm">{tr('Give the password to the owner in person.')}</p>
             {confirmation && (
               <div role="alert" className="rounded-xl p-4 bg-brand-peach text-brand-rust">
-                <strong>{confirmation.email} already has an account.</strong>
-                <p>Linking it resets its password, enables sign-in, replaces its name and phone, and changes its role to merchant.</p>
+                <strong>{tr('{email} already has an account.', { email: confirmation.email })}</strong>
+                <p>{tr('Linking it resets its password, enables sign-in, replaces its name and phone, and changes its role to merchant.')}</p>
                 <label className="mt-3 flex gap-2 items-start font-bold">
-                  <input type="checkbox" required className="mt-1" /> I confirm reuse and password reset for this account.
+                  <input type="checkbox" required className="mt-1" /> {tr('I confirm reuse and password reset for this account.')}
                 </label>
               </div>
             )}
           </fieldset>
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={busy} className={btnPrimary}>
-              {busy ? 'Saving…' : reset ? 'Set new password' : confirmation ? 'Reset password and link' : 'Link owner'}
+              {busy ? tr('Saving…') : reset ? tr('Set new password') : confirmation ? tr('Reset password and link') : tr('Link owner')}
             </button>
             <button type="button" disabled={busy} onClick={onClose} className={btnGhost}>
-              {reset ? 'Cancel' : 'Finish later'}
+              {reset ? tr('Cancel') : tr('Finish later')}
             </button>
           </div>
-          {!reset && <p className="text-sm">You can resume from “Set up owner” in the business row.</p>}
+          {!reset && <p className="text-sm">{tr('You can resume from “Set up owner” in the business row.')}</p>}
         </form>
       )}
       {error && <p role="alert" className="mt-3 rounded-xl bg-red-100 text-red-800 p-3">{error}</p>}

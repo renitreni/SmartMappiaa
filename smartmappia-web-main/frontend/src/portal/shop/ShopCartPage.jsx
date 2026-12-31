@@ -13,6 +13,7 @@ import { Minus, Plus, Trash2, ShoppingBag, AlertTriangle } from 'lucide-react';
 import { api } from '../lib/api';
 import { fmtSAR, availabilityMeta, TONE_CLASSES } from '../lib/constants';
 import { PortalShell, Card, btnPrimary } from '../components/ui';
+import { tr } from '../../lib/i18n.js';
 
 const MAX_QTY = 50;
 
@@ -39,7 +40,7 @@ function QtyControl({ value, onChange, disabled }) {
         onClick={() => onChange(Math.max(0, value - 1))}
         disabled={disabled}
         className="px-2 py-1.5 hover:bg-brand-surface disabled:opacity-40"
-        aria-label="Decrease quantity"
+        aria-label={tr('Decrease quantity')}
       >
         <Minus className="w-3.5 h-3.5" />
       </button>
@@ -54,7 +55,7 @@ function QtyControl({ value, onChange, disabled }) {
         onClick={() => onChange(Math.min(MAX_QTY, value + 1))}
         disabled={disabled}
         className="px-2 py-1.5 hover:bg-brand-surface disabled:opacity-40"
-        aria-label="Increase quantity"
+        aria-label={tr('Increase quantity')}
       >
         <Plus className="w-3.5 h-3.5" />
       </button>
@@ -121,7 +122,7 @@ export default function ShopCartPage() {
 
   if (waiting || loading) {
     return (
-      <PortalShell title="Your cart">
+      <PortalShell title={tr('Your cart')}>
         <ScreenSkeleton kind="cart" />
       </PortalShell>
     );
@@ -131,13 +132,13 @@ export default function ShopCartPage() {
 
   if (!storeId || items.length === 0) {
     return (
-      <PortalShell title="Your cart" onBack={goBack}>
+      <PortalShell title={tr('Your cart')} onBack={goBack}>
         <Card className="p-8 text-center">
           <ShoppingBag className="w-8 h-8 text-brand-grey/40 mx-auto mb-3" />
-          <p className="font-bold text-brand-black">Your cart is empty</p>
-          <p className="text-sm text-brand-grey mt-1">Browse the stores and add something.</p>
+          <p className="font-bold text-brand-black">{tr('Your cart is empty')}</p>
+          <p className="text-sm text-brand-grey mt-1">{tr('Browse the stores and add something.')}</p>
           <Link to="/shop" className={btnPrimary + ' mt-4 inline-flex'}>
-            Browse stores
+            {tr('Browse stores')}
           </Link>
         </Card>
       </PortalShell>
@@ -145,7 +146,7 @@ export default function ShopCartPage() {
   }
 
   return (
-    <PortalShell title="Your cart" onBack={goBack}>
+    <PortalShell title={tr('Your cart')} onBack={goBack}>
       {error && (
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
           {error}
@@ -168,7 +169,7 @@ export default function ShopCartPage() {
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold text-brand-black leading-tight truncate">{line.name}</p>
+                  <p dir="auto" className="font-bold text-brand-black leading-tight truncate">{line.name}</p>
                   <p className="text-xs text-brand-grey mt-0.5">
                     {[line.variantLabel, line.brand, line.unit].filter(Boolean).join(' · ')}
                   </p>
@@ -184,7 +185,7 @@ export default function ShopCartPage() {
                         onClick={() => removeLine(line)}
                         disabled={busyId === line.id}
                         className="p-1.5 text-brand-grey hover:text-red-600 disabled:opacity-40"
-                        aria-label="Remove"
+                        aria-label={tr('Remove')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -195,12 +196,12 @@ export default function ShopCartPage() {
 
               {!line.isAvailable && (
                 <p className="mt-2 text-xs font-bold text-red-700 flex items-center gap-1">
-                  <AlertTriangle className="w-3.5 h-3.5" /> No longer available — remove it to continue.
+                  <AlertTriangle className="w-3.5 h-3.5" /> {tr('No longer available — remove it to continue.')}
                 </p>
               )}
               {line.isAvailable && line.availability === 'out' && (
                 <p className="mt-2 text-xs font-bold text-red-700 flex items-center gap-1">
-                  <AlertTriangle className="w-3.5 h-3.5" /> Out of stock — remove it to continue.
+                  <AlertTriangle className="w-3.5 h-3.5" /> {tr('Out of stock — remove it to continue.')}
                 </p>
               )}
               {line.isAvailable && line.availability === 'low' && (
@@ -216,11 +217,11 @@ export default function ShopCartPage() {
       <aside>
       <Card className="p-4 space-y-2 text-sm">
         <div className="flex justify-between">
-          <span className="text-brand-grey">Subtotal</span>
+          <span className="text-brand-grey">{tr('Subtotal')}</span>
           <span className="font-bold"><span className="inline-block price-change" key={cart.subtotal}>{fmtSAR(cart.subtotal)}</span></span>
         </div>
         <div className="flex justify-between">
-          <span className="text-brand-grey">Delivery</span>
+          <span className="text-brand-grey">{tr('Delivery')}</span>
           <span className="font-bold"><span className="inline-block price-change" key={cart.deliveryFee}>{fmtSAR(cart.deliveryFee)}</span></span>
         </div>
         {cart.vatAmount != null && (
@@ -230,7 +231,7 @@ export default function ShopCartPage() {
           </div>
         )}
         <div className="flex justify-between pt-2 border-t border-brand-border">
-          <span className="font-black text-brand-black">Total</span>
+          <span className="font-black text-brand-black">{tr('Total')}</span>
           <span className="font-black text-brand-orange"><span className="inline-block price-change" key={cart.total}>{fmtSAR(cart.total)}</span></span>
         </div>
       </Card>
@@ -238,7 +239,7 @@ export default function ShopCartPage() {
       <MinimumProgress cart={cart} />
       {!cart.meetsMinimum && (
         <p className="mt-3 text-sm text-amber-700 font-medium text-center">
-          Add {fmtSAR(cart.shortfall)} more to reach the {fmtSAR(cart.minOrder)} minimum.
+          {tr('Add {shortfall} more to reach the {minOrder} minimum.', { shortfall: fmtSAR(cart.shortfall), minOrder: fmtSAR(cart.minOrder) })}
         </p>
       )}
 
@@ -247,7 +248,7 @@ export default function ShopCartPage() {
         disabled={!cart.meetsMinimum || cart.hasBlockingLine}
         className={btnPrimary + ' w-full mt-4 disabled:opacity-50'}
       >
-        Go to checkout
+        {tr('Go to checkout')}
       </button>
       </aside>
       </div>

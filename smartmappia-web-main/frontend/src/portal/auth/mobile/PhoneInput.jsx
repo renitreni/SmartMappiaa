@@ -4,12 +4,13 @@
 import { useRef, useState, useEffect } from 'react';
 
 import { PhoneIcon, ChevronDownIcon } from './icons';
+import { tr } from '../../../lib/i18n.js';
 
 const COUNTRY_CODES = [
-  { code: '+966', flag: '🇸🇦', label: 'Saudi Arabia' },
+  { code: '+966', flag: '🇸🇦', label: tr('Saudi Arabia') },
   { code: '+971', flag: '🇦🇪', label: 'UAE' },
-  { code: '+20', flag: '🇪🇬', label: 'Egypt' },
-  { code: '+1', flag: '🇺🇸', label: 'United States' },
+  { code: '+20', flag: '🇪🇬', label: tr('Egypt') },
+  { code: '+1', flag: '🇺🇸', label: tr('United States') },
 ];
 
 export default function PhoneInput({ value, onChange, countryCode, onCountryChange }) {
@@ -61,7 +62,7 @@ export default function PhoneInput({ value, onChange, countryCode, onCountryChan
       <PhoneIcon className="auth-phone-icon" />
       <input
         type="tel"
-        placeholder="Optional"
+        placeholder={tr('Optional')}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="auth-phone-input"

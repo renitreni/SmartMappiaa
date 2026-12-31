@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import Footer from "../../sections/Footer";
 import { Button } from "../../components/ui/button";
+import { tr } from '../../lib/i18n.js';
 
 const ServiceDetailLayout = ({ children }) => {
   return (
@@ -13,7 +14,7 @@ const ServiceDetailLayout = ({ children }) => {
         <Button asChild variant="ghost" size="sm" className="text-brand-grey hover:text-brand-orange">
           <Link to="/services">
             <ArrowLeft className="w-4 h-4" />
-            Back to Services
+            {tr('Back to Services')}
           </Link>
         </Button>
       </div>

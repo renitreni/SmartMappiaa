@@ -170,8 +170,11 @@ async function reviewDriverDocument({driverId,docId,status,reason,adminId,requir
     const docs=await client.query('SELECT doc_type,status FROM public.driver_documents WHERE driver_id=$1',[driverId]);
     const verified=new Set(docs.rows.filter((row)=>row.status==='verified').map((row)=>row.doc_type));
     const allRequiredVerified=requiredTypes.every((type)=>verified.has(type));
-    const driverApproved=status!=='rejected'&&allRequiredVerified;
-    const verificationStatus=status==='rejected'?'rejected':driverApproved?'approved':'submitted';
+    // Verifying one document must not take away an approval the driver already
+    // has. Only a rejection does.
+    const current=await client.query('SELECT driver_approved FROM public.profiles WHERE id=$1',[driverId]);
+    const driverApproved=status!=='rejected'&&(allRequiredVerified||!!current.rows[0]?.driver_approved);
+    const verificationStatus=status==='rejected'?'rejected':allRequiredVerified?'approved':'submitted';
     await client.query(`UPDATE public.profiles SET driver_verification_status=$1,driver_approved=$2 WHERE id=$3`,
       [verificationStatus,driverApproved,driverId]);
     return {...updated.rows[0],driverApproved,verificationStatus,allRequiredVerified};

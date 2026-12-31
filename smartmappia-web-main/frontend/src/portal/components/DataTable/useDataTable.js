@@ -3,6 +3,7 @@
 // Handles pagination, sorting, filtering, selection, and data fetching.
 // ---------------------------------------------------------------------
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { tr } from '../../../lib/i18n.js';
 
 export function useDataTable({
   fetchFn,
@@ -18,7 +19,8 @@ export function useDataTable({
   onError,
 } = {}) {
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // Starts true, so a list never says "nothing found" before it has loaded.
+  const [loading, setLoading] = useState(serverSide && typeof fetchFn === 'function');
   const [error, setError] = useState(null);
 
   const [page, setPage] = useState(initialPage);
@@ -99,7 +101,7 @@ export function useDataTable({
     } catch (err) {
       if (!mountedRef.current || controller.signal.aborted || err.name === 'AbortError' || err.name === 'CancellationError') return;
       console.error('DataTable fetch error:', err);
-      setError(err.message || 'Failed to fetch data');
+      setError(err.message || tr('Failed to fetch data'));
       setData([]);
       onError?.(err);
     } finally {

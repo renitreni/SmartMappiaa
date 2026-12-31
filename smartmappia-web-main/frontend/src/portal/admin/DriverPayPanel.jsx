@@ -10,6 +10,7 @@ import { fmtSAR } from '../lib/constants';
 import { notifySuccess } from '../lib/notify';
 import { Card, Field, inputClass, btnPrimary, btnGhost } from '../components/ui';
 import DriverRecord from '../components/DriverRecord';
+import { tr } from '../../lib/i18n.js';
 
 function PayoutForm({ driver, onSaved }) {
   const most = Math.max(0, driver.balance);
@@ -25,10 +26,10 @@ function PayoutForm({ driver, onSaved }) {
     setError('');
     try {
       await api.adminDriverPayout(driver.id, { amount: Number(amount), method, reference: reference.trim() || null });
-      notifySuccess('Payout recorded.');
+      notifySuccess(tr('Payout recorded.'));
       onSaved();
     } catch (err) {
-      setError(err.message || 'Could not record the payout.');
+      setError(err.message || tr('Could not record the payout.'));
       setBusy(false);
     }
   }
@@ -37,26 +38,26 @@ function PayoutForm({ driver, onSaved }) {
     <form onSubmit={save} className="space-y-3 rounded-xl border border-brand-border p-4">
       <p className="text-sm text-brand-dark">
         {driver.cashOwed > 0
-          ? `Owed ${fmtSAR(driver.owed)}, less ${fmtSAR(Math.min(driver.owed, driver.cashOwed))} cash the driver holds. Send ${fmtSAR(most)}.`
-          : `Send ${fmtSAR(most)}.`}
-        {' '}Send the money first, then record it here.
+          ? tr('Owed {owed}, less {owed2} cash the driver holds. Send {most}.', { owed: fmtSAR(driver.owed), owed2: fmtSAR(Math.min(driver.owed, driver.cashOwed)), most: fmtSAR(most) })
+          : tr('Send {most}.', { most: fmtSAR(most) })}
+        {' '}{tr('Send the money first, then record it here.')}
       </p>
-      <Field label="Amount sent (SAR)">
+      <Field label={tr('Amount sent (SAR)')}>
         <input className={inputClass} type="number" min="0" max={most} step="0.01" required
           value={amount} onChange={(e) => setAmount(e.target.value)} />
       </Field>
-      <Field label="Sent by">
+      <Field label={tr('Sent by')}>
         <select className={inputClass} value={method} onChange={(e) => setMethod(e.target.value)}>
-          <option value="bank_transfer">Bank transfer</option>
-          <option value="stcpay">STC Pay</option>
-          <option value="cash">Cash</option>
+          <option value="bank_transfer">{tr('Bank transfer')}</option>
+          <option value="stcpay">{tr('STC Pay')}</option>
+          <option value="cash">{tr('Cash')}</option>
         </select>
       </Field>
-      <Field label="Transfer reference (optional)">
+      <Field label={tr('Transfer reference (optional)')}>
         <input className={inputClass} maxLength={120} value={reference} onChange={(e) => setReference(e.target.value)} />
       </Field>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button type="submit" disabled={busy} className={btnPrimary}>{busy ? 'Saving...' : 'Record payout'}</button>
+      <button type="submit" disabled={busy} className={btnPrimary}>{busy ? tr('Saving...') : tr('Record payout')}</button>
     </form>
   );
 }
@@ -72,10 +73,10 @@ function CashForm({ driver, onSaved }) {
     setError('');
     try {
       await api.adminSettleDriverCash(driver.id, { amount: Number(amount) });
-      notifySuccess('Cash received recorded.');
+      notifySuccess(tr('Cash received recorded.'));
       onSaved();
     } catch (err) {
-      setError(err.message || 'Could not record the cash.');
+      setError(err.message || tr('Could not record the cash.'));
       setBusy(false);
     }
   }
@@ -83,14 +84,14 @@ function CashForm({ driver, onSaved }) {
   return (
     <form onSubmit={save} className="space-y-3 rounded-xl border border-brand-border p-4">
       <p className="text-sm text-brand-dark">
-        The driver holds {fmtSAR(driver.cashOwed)} from cash jobs. If they handed some over, record it here.
+        {tr('The driver holds {cashOwed} from cash jobs. If they handed some over, record it here.', { cashOwed: fmtSAR(driver.cashOwed) })}
       </p>
-      <Field label="Cash received (SAR)">
+      <Field label={tr('Cash received (SAR)')}>
         <input className={inputClass} type="number" min="0.01" max={driver.cashOwed} step="0.01" required
           value={amount} onChange={(e) => setAmount(e.target.value)} />
       </Field>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button type="submit" disabled={busy} className={btnGhost}>{busy ? 'Saving...' : 'Record cash received'}</button>
+      <button type="submit" disabled={busy} className={btnGhost}>{busy ? tr('Saving...') : tr('Record cash received')}</button>
     </form>
   );
 }
@@ -113,7 +114,7 @@ export default function DriverPayPanel({ onChange }) {
     onChange?.();
   }
 
-  if (failed) return <Card className="p-4"><p role="alert" className="text-sm text-red-700">Could not load driver pay.</p></Card>;
+  if (failed) return <Card className="p-4"><p role="alert" className="text-sm text-red-700">{tr('Could not load driver pay.')}</p></Card>;
   if (!drivers || drivers.length === 0) return null;
 
   return (
@@ -123,8 +124,8 @@ export default function DriverPayPanel({ onChange }) {
           <HandCoins className="w-5 h-5" />
         </span>
         <div className="min-w-0">
-          <p className="font-black text-brand-black">Driver pay</p>
-          <p className="text-xs text-brand-grey mt-0.5">What each driver is owed, and a record of what you sent.</p>
+          <p className="font-black text-brand-black">{tr('Driver pay')}</p>
+          <p className="text-xs text-brand-grey mt-0.5">{tr('What each driver is owed, and a record of what you sent.')}</p>
         </div>
       </div>
       <div className="divide-y divide-brand-border border-t border-brand-border">
@@ -132,14 +133,14 @@ export default function DriverPayPanel({ onChange }) {
           <div key={d.id} className="p-4 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-bold text-brand-dark text-sm truncate">{d.fullName || 'Driver'}</p>
+                <p className="font-bold text-brand-dark text-sm truncate">{d.fullName || tr('Driver')}</p>
                 <p className="text-xs text-brand-grey tabular-nums">
-                  {d.balance >= 0 ? `To pay ${fmtSAR(d.balance)}` : `Owes SmartMappia ${fmtSAR(-d.balance)}`}
+                  {d.balance >= 0 ? tr('To pay {balance}', { balance: fmtSAR(d.balance) }) : tr('Owes SmartMappia {fmtSAR}', { fmtSAR: fmtSAR(-d.balance) })}
                 </p>
               </div>
               <button type="button" onClick={() => setOpenId(openId === d.id ? null : d.id)} aria-expanded={openId === d.id}
                 className={btnGhost + ' !py-2 !px-3.5 !text-xs shrink-0'}>
-                {openId === d.id ? 'Close' : 'View and pay'}
+                {openId === d.id ? tr('Close') : tr('View and pay')}
               </button>
             </div>
             {openId === d.id && (

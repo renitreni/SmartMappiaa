@@ -34,7 +34,7 @@ const { merchantOpenState, CLOSED_RESPONSE } = require('../../lib/storeHours');
 const { findSizeOption } = require('../../lib/foodSizes');
 const { logFoodEvent } = require('../../lib/foodEvents');
 const { logAudit } = require('../../lib/audit');
-const { logNotification, notifyAdmins } = require('../../lib/notifications');
+const { logNotification, notifyAdmins, notifyReceipt } = require('../../lib/notifications');
 const { pushFoodOrderStatus, pushMerchantFeed, pingFoodAdmin } = require('../../lib/realtime');
 const { buildProofPath, createProofUploadUrl, deliveryPhotoUrls } = require('../../lib/storage');
 
@@ -692,6 +692,7 @@ async function recordPayment(req, res) {
       paymentStatus: 'awaiting',
     });
     pingFoodAdmin(order.order_code);
+    notifyReceipt('food', { code: order.order_code, amount: order.total, orderId: order.id });
 
     return res.status(201).json({
       orderCode: order.order_code,

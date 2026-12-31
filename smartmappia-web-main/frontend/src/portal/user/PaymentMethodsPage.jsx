@@ -15,6 +15,7 @@ import { CreditCard, Trash2, Star, ShieldCheck } from 'lucide-react';
 import { api } from '../lib/api';
 import { savedCardLabel } from '../lib/constants';
 import { PortalShell, Card, Badge, btnGhost, Spinner } from '../components/ui';
+import { tr } from '../../lib/i18n.js';
 
 export default function PaymentMethodsPage() {
   const navigate = useNavigate();
@@ -64,8 +65,8 @@ export default function PaymentMethodsPage() {
 
   return (
     <PortalShell
-      title="Payment methods"
-      subtitle="Your saved cards"
+      title={tr('Payment methods')}
+      subtitle={tr('Your saved cards')}
       onBack={() => navigate('/profile')}
     >
       <div className="max-w-xl mx-auto space-y-4">
@@ -82,10 +83,9 @@ export default function PaymentMethodsPage() {
         {methods !== null && methods.length === 0 && (
           <Card className="p-8 text-center">
             <CreditCard className="w-10 h-10 mx-auto text-brand-grey/40 mb-3" />
-            <p className="font-black text-brand-black mb-1">No saved cards yet</p>
+            <p className="font-black text-brand-black mb-1">{tr('No saved cards yet')}</p>
             <p className="text-sm text-brand-grey">
-              Next time you pay by card, tick "Save this card for faster checkout" and it will
-              appear here.
+              {tr('Next time you pay by card, tick "Save this card for faster checkout" and it will appear here.')}
             </p>
           </Card>
         )}
@@ -101,9 +101,9 @@ export default function PaymentMethodsPage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-brand-dark truncate">{savedCardLabel(m)}</p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      {m.is_default && <Badge tone="green">Default</Badge>}
-                      {m.expired && <Badge tone="red">Expired</Badge>}
-                      {!m.expired && m.expiringSoon && <Badge tone="amber">Expires soon</Badge>}
+                      {m.is_default && <Badge tone="green">{tr('Default')}</Badge>}
+                      {m.expired && <Badge tone="red">{tr('Expired')}</Badge>}
+                      {!m.expired && m.expiringSoon && <Badge tone="amber">{tr('Expires soon')}</Badge>}
                     </div>
                   </div>
                 </div>
@@ -115,7 +115,7 @@ export default function PaymentMethodsPage() {
                       disabled={busyId === m.id}
                       className={btnGhost + ' flex-1 !py-2 text-sm'}
                     >
-                      <Star className="w-4 h-4" /> Make default
+                      <Star className="w-4 h-4" /> {tr('Make default')}
                     </button>
                   )}
                   {confirmId === m.id ? (
@@ -125,13 +125,13 @@ export default function PaymentMethodsPage() {
                         disabled={busyId === m.id}
                         className="flex-1 py-2 px-4 rounded-xl bg-red-600 text-white text-sm font-bold flex items-center justify-center gap-2"
                       >
-                        {busyId === m.id ? <Spinner className="!border-white/40 !border-t-white" /> : 'Yes, remove'}
+                        {busyId === m.id ? <Spinner className="!border-white/40 !border-t-white" /> : tr('Yes, remove')}
                       </button>
                       <button
                         onClick={() => setConfirmId(null)}
                         className={btnGhost + ' !py-2 text-sm'}
                       >
-                        Cancel
+                        {tr('Cancel')}
                       </button>
                     </>
                   ) : (
@@ -140,7 +140,7 @@ export default function PaymentMethodsPage() {
                       disabled={busyId === m.id}
                       className={btnGhost + ' flex-1 !py-2 text-sm !text-red-600'}
                     >
-                      <Trash2 className="w-4 h-4" /> Remove
+                      <Trash2 className="w-4 h-4" /> {tr('Remove')}
                     </button>
                   )}
                 </div>
@@ -150,9 +150,7 @@ export default function PaymentMethodsPage() {
             <div className="flex items-start gap-2.5 px-1 text-xs text-brand-grey leading-relaxed">
               <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-green-600" />
               <p>
-                Smart Mappia never stores your card number or security code. We keep only a secure
-                reference from our payment provider, plus the brand and last four digits so you can
-                recognise the card.
+                {tr('Smart Mappia never stores your card number or security code. We keep only a secure reference from our payment provider, plus the brand and last four digits so you can recognise the card.')}
               </p>
             </div>
           </>

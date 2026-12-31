@@ -148,6 +148,11 @@ const USER_ROLE_BODY = {
 
 router.get('/users', supers.listAllUsers);
 router.patch('/users/:id/role', validateBody(USER_ROLE_BODY), supers.updateUserRole);
+router.patch(
+  '/users/:id/receipt-alerts',
+  validateBody({ email: { type: 'string', maxLength: 200, nullable: true, required: true } }),
+  supers.setReceiptAlerts
+);
 router.post('/users/:id/deactivate', supers.deactivateUser);
 router.post('/users/:id/reactivate', supers.reactivateUser);
 router.post('/users/:id/password', supers.resetUserPassword);

@@ -8,6 +8,7 @@ import { useBroadcast } from '../lib/useBroadcast';
 import { realtimeEnabled } from '../lib/gatewayClient';
 import { statusMeta } from '../lib/constants';
 import { Spinner } from '../components/ui';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 const STATUS_COLORS = {
   pending_payment: '#F59E0B',
@@ -31,20 +32,20 @@ function Breakdown({ segments, total, rate }) {
   });
   return <div className="ac-breakdown">
     <div className="ac-ring" style={{ background: total && stops.length ? 'conic-gradient(' + stops.join(',') + ')' : 'var(--color-brand-muted)' }}>
-      <div><strong>{total ? rate + '%' : '\u2014'}</strong>Completed</div>
+      <div><strong>{total ? rate + '%' : '\u2014'}</strong>{tr('Completed')}</div>
     </div>
     <div className="ac-key">
       {segments.filter(item => item.value > 0).map(item => (
-        <div key={item.key}><i style={{ background: item.color }} />{item.label}<b>{item.value.toLocaleString()}</b></div>
+        <div key={item.key}><i style={{ background: item.color }} />{item.label}<b>{item.value.toLocaleString(LOCALE)}</b></div>
       ))}
-      {!total && <p>No bookings yet</p>}
+      {!total && <p>{tr('No bookings yet')}</p>}
     </div>
   </div>;
 }
 
 function money(n) {
   const v = Number(n) || 0;
-  return v.toLocaleString(undefined, { minimumFractionDigits: v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+  return v.toLocaleString(LOCALE, { minimumFractionDigits: v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
 }
 
 export default function Dashboard({ onNavigate }) {
@@ -76,14 +77,14 @@ export default function Dashboard({ onNavigate }) {
     return (
       <div className="flex flex-col items-center justify-center py-28 gap-3">
         <Spinner className="!w-9 !h-9" />
-        <p className="text-sm font-medium text-brand-grey">Loading your dashboard…</p>
+        <p className="text-sm font-medium text-brand-grey">{tr('Loading your dashboard…')}</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="ac-panel" role="alert">{error} <button className="underline" onClick={load}>Retry</button></div>
+      <div className="ac-panel" role="alert">{error} <button className="underline" onClick={load}>{tr('Retry')}</button></div>
     );
   }
 
@@ -94,19 +95,19 @@ export default function Dashboard({ onNavigate }) {
   const completionRate = t.bookings > 0 ? Math.round((t.completed / t.bookings) * 100) : 0;
 
   const metrics = [
-    ['Verified fares', money(t.revenue), Wallet, 'reports', 'rust'],
-    ['Total bookings', t.bookings, ClipboardList, 'bookings', 'orange', 'all'],
-    ['Active rides', t.active, Car, 'bookings', 'red', 'active'],
-    ['Approved drivers', d.approved, UserCheck, 'drivers', 'charcoal', 'approved'],
+    [tr('Verified fares'), money(t.revenue), Wallet, 'reports', 'rust'],
+    [tr('Total bookings'), t.bookings, ClipboardList, 'bookings', 'orange', 'all'],
+    [tr('Active rides'), t.active, Car, 'bookings', 'red', 'active'],
+    [tr('Approved drivers'), d.approved, UserCheck, 'drivers', 'charcoal', 'approved'],
   ];
   const reviews = [
-    ['Payment proofs', t.needsReview, FileCheck, 'bookings', 'orange'],
-    ['Driver applications', d.pending, UserPlus, 'drivers', 'red'],
-    ['Unpaid bookings', t.awaitingPayment, Hourglass, 'bookings', 'amber', 'pending'],
+    [tr('Payment proofs'), t.needsReview, FileCheck, 'bookings', 'orange'],
+    [tr('Driver applications'), d.pending, UserPlus, 'drivers', 'red'],
+    [tr('Unpaid bookings'), t.awaitingPayment, Hourglass, 'bookings', 'amber', 'pending'],
   ];
   const shortcuts = [
-    ['Restaurant orders', 'restaurant', ChefHat], ['Food delivery', 'food', UtensilsCrossed],
-    ['Shop', 'shop', ShoppingBag], ['Reports', 'reports', BarChart3],
+    [tr('Restaurant orders'), 'restaurant', ChefHat], [tr('Food delivery'), 'food', UtensilsCrossed],
+    [tr('Shop'), 'shop', ShoppingBag], [tr('Reports'), 'reports', BarChart3],
   ];
   const trend = stats.revenueTrend || [];
   const peak = Math.max(1, ...trend.map(m => m.revenue));
@@ -116,36 +117,38 @@ export default function Dashboard({ onNavigate }) {
       {metrics.map(([label, value, Icon, tab, tone, scope]) =>
         <button key={label} className={'ac-panel ac-metric ' + tone} onClick={() => onNavigate(tab, scope)}>
           <span><i><Icon size={18} /></i>{label}</span>
-          <strong>{tab === 'reports' && <small>SAR </small>}{value.toLocaleString()}</strong>
+          <strong>{tab === 'reports'
+            ? tr('{currency} {amount}', { currency: <small>{tr('SAR')}</small>, amount: value.toLocaleString(LOCALE) })
+            : value.toLocaleString(LOCALE)}</strong>
           <ArrowUpRight size={17} />
         </button>)}
     </div>
     <div className="ac-columns">
       <section className="ac-panel">
-        <h2>Booking status <button onClick={() => onNavigate('bookings', 'all')}>View all <ChevronRight size={15} /></button></h2>
+        <h2>{tr('Booking status')} <button onClick={() => onNavigate('bookings', 'all')}>{tr('View all')} <ChevronRight size={15} /></button></h2>
         <Breakdown segments={segments} total={t.bookings} rate={completionRate} />
         <div className="ac-summary">
-          {[[t.today, 'Booked today'], [t.completed, 'Completed'], [t.cancelled, 'Cancelled']].map(([count, label]) =>
-            <div key={label}>{label}<strong>{count.toLocaleString()}</strong></div>)}
+          {[[t.today, tr('Booked today')], [t.completed, tr('Completed')], [t.cancelled, tr('Cancelled')]].map(([count, label]) =>
+            <div key={label}>{label}<strong>{count.toLocaleString(LOCALE)}</strong></div>)}
         </div>
       </section>
       <section className="ac-panel ac-review">
-        <h2>Needs attention <span>{t.needsReview + d.pending + t.awaitingPayment}</span></h2>
+        <h2>{tr('Needs attention')} <span>{t.needsReview + d.pending + t.awaitingPayment}</span></h2>
         {reviews.map(([label, count, Icon, tab, tone, scope]) =>
           <button key={label} className={tone} onClick={() => onNavigate(tab, scope)}>
-            <i><Icon size={19} /></i>{label}<b>{count.toLocaleString()}</b><ChevronRight size={16} />
+            <i><Icon size={19} /></i>{label}<b>{count.toLocaleString(LOCALE)}</b><ChevronRight size={16} />
           </button>)}
       </section>
     </div>
     <section className="ac-panel">
-      <h2>Quick access</h2>
+      <h2>{tr('Quick access')}</h2>
       <div className="ac-links">
         {shortcuts.map(([label, tab, Icon]) =>
           <button key={tab} onClick={() => onNavigate(tab)}><Icon size={19} />{label}<ArrowUpRight size={15} /></button>)}
       </div>
     </section>
     {trend.length > 0 && <section className="ac-panel">
-      <h2>Monthly revenue (SAR)</h2>
+      <h2>{tr('Monthly revenue (SAR)')}</h2>
       <div className="ac-trend">
         {trend.map(m => <div key={m.bucket}>{money(m.revenue)}
           <div style={{height: m.revenue / peak * 100}} />{m.label}</div>)}

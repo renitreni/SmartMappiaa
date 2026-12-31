@@ -21,14 +21,15 @@ import OwnerDetailsDialog from './OwnerDetailsDialog.jsx';
 import MerchantOnboarding from './MerchantOnboarding.jsx';
 import { businessRow } from './merchantOnboarding.js';
 import { DataTable, createColumn } from '../components/DataTable';
+import { isRTL, LOCALE, tr } from '../../lib/i18n.js';
 
 const SECTIONS = [
-  { id: 'stores', label: 'Stores', icon: Store },
-  { id: 'catalogue', label: 'Catalogue', icon: Package },
-  { id: 'orders', label: 'Orders', icon: ClipboardList },
-  { id: 'inventory', label: 'Inventory', icon: Boxes },
-  { id: 'refunds', label: 'Refunds', icon: Undo2 },
-  { id: 'settlement', label: 'Settlement', icon: Receipt },
+  { id: 'stores', label: tr('Stores'), icon: Store },
+  { id: 'catalogue', label: tr('Catalogue'), icon: Package },
+  { id: 'orders', label: tr('Orders'), icon: ClipboardList },
+  { id: 'inventory', label: tr('Inventory'), icon: Boxes },
+  { id: 'refunds', label: tr('Refunds'), icon: Undo2 },
+  { id: 'settlement', label: tr('Settlement'), icon: Receipt },
 ];
 
 function Stat({ label, value, tone, icon: Icon, hint, onClick }) {
@@ -47,7 +48,7 @@ function Stat({ label, value, tone, icon: Icon, hint, onClick }) {
       {hint && <p className="text-[11px] text-brand-grey mt-1">{hint}</p>}
     </>
   );
-  const cls = 'p-4 min-w-0 text-left w-full h-full';
+  const cls = 'p-4 min-w-0 text-start w-full h-full';
   if (onClick) {
     return (
       <Card className="overflow-hidden min-w-0">
@@ -61,7 +62,7 @@ function Stat({ label, value, tone, icon: Icon, hint, onClick }) {
 }
 
 function StatusBadge({ status }) {
-  const meta = shopStatusMeta[status] || { label: status, tone: 'muted' };
+  const meta = shopStatusMeta[status] || { label: tr(status), tone: 'muted' };
   return <Badge variant={meta.tone} className="gap-1">{meta.icon && <meta.icon className="w-3 h-3" />}{meta.label}</Badge>;
 }
 
@@ -110,44 +111,44 @@ function SettlementTab() {
       <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="flex flex-wrap gap-2">
           <label className="flex items-center gap-2 text-sm font-medium">
-            From
+            {tr('From')}
             <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={inputClass + ' w-40' } />
           </label>
           <label className="flex items-center gap-2 text-sm font-medium">
-            To
+            {tr('To')}
             <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={inputClass + ' w-40' } />
           </label>
-          <button onClick={() => setRevision(n => n + 1)} disabled={loading || !valid} className={btnPrimary}><RefreshCw className="w-4 h-4" /> Load</button>
+          <button onClick={() => setRevision(n => n + 1)} disabled={loading || !valid} className={btnPrimary}><RefreshCw className="w-4 h-4" /> {tr('Load')}</button>
         </div>
       </div>
 
-      {!valid ? <p>Choose a valid date range.</p> : loading ? <Spinner /> : !report ?
-        <p role="alert">Could not load settlement. Try loading again.</p> : <>
-      <p>{report.orders.length} orders</p>
+      {!valid ? <p>{tr('Choose a valid date range.')}</p> : loading ? <Spinner /> : !report ?
+        <p role="alert">{tr('Could not load settlement. Try loading again.')}</p> : <>
+      <p>{tr('{length} orders', { length: report.orders.length })}</p>
       <Card>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="ac-fit overflow-x-auto">
+          <table className="ac-rows w-full text-sm">
             <thead>
               <tr className="border-b border-brand-border bg-brand-surface/50">
                 {['Code', 'Date', 'Store', 'Subtotal', 'Delivery', 'Driver Fee', 'Platform', 'VAT', 'Total', 'Method', 'Payment'].map((h) => (
-                  <th key={h} className="p-3 text-left font-semibold text-brand-grey">{h}</th>
+                  <th key={h} className="p-3 text-start font-semibold text-brand-grey">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {report.orders.map((o) => (
                 <tr key={o.orderCode} className="border-b border-brand-border/50 hover:bg-brand-surface/30">
-                  <td className="p-3 font-mono">{o.orderCode}</td>
-                  <td className="p-3">{new Date(o.date).toLocaleDateString()}</td>
-                  <td className="p-3">{o.store || '—'}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.subtotal)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.deliveryCharge)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.driverFee)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.platformMarkup)}</td>
-                  <td className="p-3 tabular-nums">{fmtSAR(o.vat)}</td>
-                  <td className="p-3 tabular-nums font-bold">{fmtSAR(o.total)}</td>
-                  <td className="p-3">{o.paymentMethod}</td>
-                  <td className="p-3"><PaymentBadge status={o.paymentStatus} /></td>
+                  <td data-label="Code" data-card="wide" className="p-3 font-mono">{o.orderCode}</td>
+                  <td data-label="Date" className="p-3">{new Date(o.date).toLocaleDateString(LOCALE)}</td>
+                  <td data-label="Store" data-card="title" className="p-3">{o.store || '—'}</td>
+                  <td data-label="Subtotal" className="p-3 tabular-nums">{fmtSAR(o.subtotal)}</td>
+                  <td data-label="Delivery" className="p-3 tabular-nums">{fmtSAR(o.deliveryCharge)}</td>
+                  <td data-label="Driver Fee" className="p-3 tabular-nums">{fmtSAR(o.driverFee)}</td>
+                  <td data-label="Platform" className="p-3 tabular-nums">{fmtSAR(o.platformMarkup)}</td>
+                  <td data-label="VAT" className="p-3 tabular-nums">{fmtSAR(o.vat)}</td>
+                  <td data-label="Total" className="p-3 tabular-nums font-bold">{fmtSAR(o.total)}</td>
+                  <td data-label="Method" className="p-3">{tr(o.paymentMethod)}</td>
+                  <td data-label="Payment" className="p-3"><PaymentBadge status={o.paymentStatus} /></td>
                 </tr>
               ))}
             </tbody>
@@ -157,10 +158,10 @@ function SettlementTab() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: 'Online Owed to Store', value: fmtSAR(report.totals.onlineOwedToStore) },
-          { label: 'Online Markup Kept', value: fmtSAR(report.totals.onlineMarkupKept) },
-          { label: 'Cash Collected by Rider', value: fmtSAR(report.totals.cashCollectedByRider) },
-          { label: 'Cash Store Payout', value: fmtSAR(report.totals.cashStorePayout) },
+          { label: tr('Online Owed to Store'), value: fmtSAR(report.totals.onlineOwedToStore) },
+          { label: tr('Online Markup Kept'), value: fmtSAR(report.totals.onlineMarkupKept) },
+          { label: tr('Cash Collected by Rider'), value: fmtSAR(report.totals.cashCollectedByRider) },
+          { label: tr('Cash Store Payout'), value: fmtSAR(report.totals.cashStorePayout) },
         ].map((s) => (
           <Stat key={s.label} label={s.label} value={s.value} icon={DollarSign} />
         ))}
@@ -191,7 +192,7 @@ export default function ShopAdmin() {
     try {
       await api.adminShopUpdateProduct(id, fields);
       setProduct(null);
-      notifySuccess('Product updated');
+      notifySuccess(tr('Product updated'));
     } catch (error) {
       notifyError(error.message);
     } finally {
@@ -216,14 +217,14 @@ export default function ShopAdmin() {
   }, [tick, activeTab]);
 
   const storeColumns = useMemo(() => [
-    createColumn({ key: 'name', header: 'Name', cell: (s) => <strong>{s.name}</strong> }),
-    createColumn({ key: 'cuisine_type', header: 'Category', cell: (s) => s.cuisine_type || '—' }),
-    createColumn({ key: 'status', header: 'Status', cell: (s) => (
+    createColumn({ key: 'name', card: 'title', header: tr('Name'), cell: (s) => <strong>{s.name}</strong> }),
+    createColumn({ key: 'cuisine_type', header: tr('Category'), cell: (s) => s.cuisine_type || '—' }),
+    createColumn({ key: 'status', header: tr('Status'), cell: (s) => (
       <Badge variant={s.status === 'suspended' ? 'destructive' : s.is_active ? 'success' : 'secondary'}>
-        {s.status === 'suspended' ? 'Suspended' : s.is_active ? 'Active' : 'Inactive'}
+        {s.status === 'suspended' ? tr('Suspended') : s.is_active ? tr('Active') : tr('Inactive')}
       </Badge>
     )}),
-    createColumn({ key: 'credit', header: 'Credit', cell: (s) => (
+    createColumn({ key: 'credit', header: tr('Credit'), cell: (s) => (
       <div className="flex items-center gap-1">
         <span className={`text-[11px] font-bold ${Number(s.credit_used) >= Number(s.credit_limit) ? 'text-red-600' : Number(s.credit_used) >= Number(s.credit_limit) * 0.8 ? 'text-amber-600' : 'text-emerald-600'}`}>
           {fmtSAR(s.credit_used)} / {fmtSAR(s.credit_limit)}
@@ -235,32 +236,32 @@ export default function ShopAdmin() {
         )}
       </div>
     )}),
-    createColumn({ key: 'products_count', header: 'Products', cell: (s) => s.products_count ?? '\u2014' }),
-    createColumn({ key: 'categories_count', header: 'Categories', cell: (s) => s.categories_count ?? '\u2014' }),
-    createColumn({ key: 'owner', header: 'Owner', cell: (s) => s.owner ? (
+    createColumn({ key: 'products_count', header: tr('Products'), cell: (s) => s.products_count ?? '\u2014' }),
+    createColumn({ key: 'categories_count', header: tr('Categories'), cell: (s) => s.categories_count ?? '\u2014' }),
+    createColumn({ key: 'owner', card: 'wide', header: tr('Owner'), cell: (s) => s.owner ? (
       <div>
         {s.owner.full_name && <p className="font-medium">{s.owner.full_name}</p>}
         <p className="text-sm">{s.owner.email}</p>
         {s.canEditOwner === true && s.ownerId && (
           <button type="button" className="mt-1 text-xs font-bold text-brand-orange-deep hover:underline"
             onClick={event => { event.stopPropagation(); setEditingOwner(s); }}>
-            Edit owner details
+            {tr('Edit owner details')}
           </button>
         )}
       </div>
     ) : (
-      <button className={btnGhost} onClick={() => setOnboarding({ business: s })}>Set up owner</button>
+      <button className={btnGhost} onClick={() => setOnboarding({ business: s })}>{tr('Set up owner')}</button>
     )}),
-    createColumn({ key: 'actions', header: 'Actions', cell: (s) => (
+    createColumn({ key: 'actions', header: tr('Actions'), cell: (s) => (
       <div className="flex gap-1">
-        <button onClick={() => { setEditingStore(s); setStoreForm({ name: s.name, cuisine_type: s.cuisine_type || '', description: s.description || '', address: s.address || '', street: s.street || '', building_number: s.building_number || '', lat: s.lat, lng: s.lng, is_active: s.is_active, is_featured: s.is_featured, badge: s.badge || '', credit_limit: s.credit_limit }); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Edit"><Pencil className="w-3.5 h-3.5" /></button>
-        <button onClick={async () => { if (await confirmAction({ title: s.status === 'suspended' ? 'Reactivate Store' : 'Suspend Store', text: s.status === 'suspended' ? `Reactivate ${s.name}?` : `Suspend ${s.name}? They cannot accept new orders.`, confirmText: s.status === 'suspended' ? 'Reactivate' : 'Suspend', variant: s.status === 'suspended' ? 'default' : 'destructive' })) { setBusyId(s.id); try { await (s.status === 'suspended' ? api.adminShopReactivate(s.id) : api.adminShopSuspend(s.id, 'Suspended by admin')); notifySuccess(s.status === 'suspended' ? 'Store reactivated' : 'Store suspended'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === s.id} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={s.status === 'suspended' ? 'Reactivate' : 'Suspend'}>
+        <button onClick={() => { setEditingStore(s); setStoreForm({ name: s.name, cuisine_type: s.cuisine_type || '', description: s.description || '', address: s.address || '', street: s.street || '', building_number: s.building_number || '', lat: s.lat, lng: s.lng, is_active: s.is_active, is_featured: s.is_featured, badge: s.badge || '', credit_limit: s.credit_limit }); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={tr('Edit')}><Pencil className="w-3.5 h-3.5" /></button>
+        <button onClick={async () => { if (await confirmAction({ title: s.status === 'suspended' ? tr('Reactivate Store') : tr('Suspend Store'), text: s.status === 'suspended' ? tr('Reactivate {name}?', { name: s.name }) : tr('Suspend {name}? They cannot accept new orders.', { name: s.name }), confirmText: s.status === 'suspended' ? tr('Reactivate') : tr('Suspend'), variant: s.status === 'suspended' ? 'default' : 'destructive' })) { setBusyId(s.id); try { await (s.status === 'suspended' ? api.adminShopReactivate(s.id) : api.adminShopSuspend(s.id, 'Suspended by admin')); notifySuccess(s.status === 'suspended' ? tr('Store reactivated') : tr('Store suspended')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === s.id} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={s.status === 'suspended' ? tr('Reactivate') : tr('Suspend')}>
           {s.status === 'suspended' ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldX className="w-3.5 h-3.5" />}
         </button>
-        <button onClick={() => { setCatalogueStore(s); setActiveTab('catalogue'); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Catalogue"><PackageIcon className="w-3.5 h-3.5" /></button>
-        <button onClick={() => setOnboarding({ business: s })} className={btnGhost + " !py-1.5 !px-2.5 !text-xs"} title="Owner" aria-label="Manage owner"><User className="w-3.5 h-3.5" /></button>
-        <button onClick={async () => { if (await confirmAction({ title: 'Replenish Credit', text: `Add credit to ${s.name}?`, confirmText: 'Replenish' })) { setBusyId(s.id); try { await api.adminShopCredit(s.id, { amount: 300 }); notifySuccess('Credit replenished'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Credit"><Coins className="w-3.5 h-3.5" /></button>
-        <button onClick={() => setHoursStore(s)} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Hours"><Clock className="w-3.5 h-3.5" /></button>
+        <button onClick={() => { setCatalogueStore(s); setActiveTab('catalogue'); }} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={tr('Catalogue')}><PackageIcon className="w-3.5 h-3.5" /></button>
+        <button onClick={() => setOnboarding({ business: s })} className={btnGhost + " !py-1.5 !px-2.5 !text-xs"} title={tr('Owner')} aria-label={tr('Manage owner')}><User className="w-3.5 h-3.5" /></button>
+        <button onClick={async () => { if (await confirmAction({ title: tr('Replenish Credit'), text: tr('Add credit to {name}?', { name: s.name }), confirmText: tr('Replenish') })) { setBusyId(s.id); try { await api.adminShopCredit(s.id, { amount: 300 }); notifySuccess(tr('Credit replenished')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={tr('Credit')}><Coins className="w-3.5 h-3.5" /></button>
+        <button onClick={() => setHoursStore(s)} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={tr('Hours')}><Clock className="w-3.5 h-3.5" /></button>
       </div>
     )}),
   ], []);
@@ -278,16 +279,16 @@ export default function ShopAdmin() {
   }, []);
 
   const catalogueColumns = useMemo(() => [
-    createColumn({ key: 'name', header: 'Product', cell: (p) => <strong>{p.name}</strong> }),
-    createColumn({ key: 'category', header: 'Category', cell: (p) => p.category?.name || '—' }),
-    createColumn({ key: 'brand', header: 'Brand', cell: (p) => p.brand || '—' }),
-    createColumn({ key: 'netPrice', header: 'Net Price', cell: (p) => (
+    createColumn({ key: 'name', card: 'title', header: tr('Product'), cell: (p) => <strong>{p.name}</strong> }),
+    createColumn({ key: 'category', header: tr('Category'), cell: (p) => p.category?.name || '—' }),
+    createColumn({ key: 'brand', header: tr('Brand'), cell: (p) => p.brand || '—' }),
+    createColumn({ key: 'netPrice', header: tr('Net Price'), cell: (p) => (
       <input
         type="number"
         step="0.01"
         defaultValue={p.net_price ?? ''}
         key={String(p.net_price) + '-' + tick}
-        min="0.01" max="1000000" aria-label={'Net price for ' + p.name}
+        min="0.01" max="1000000" aria-label={`${tr('Net price for')} ` + p.name}
         disabled={saving}
         onBlur={event => {
           const input = event.currentTarget;
@@ -295,23 +296,23 @@ export default function ShopAdmin() {
           const price = input.value === '' ? null : input.valueAsNumber;
           if (price !== (p.net_price == null ? null : Number(p.net_price))) saveProduct(p.id, { net_price: price });
         }}
-        className={inputClass + ' w-24 text-right'}
+        className={inputClass + ' w-24 text-end'}
         placeholder="—"
       />
     )}),
-    createColumn({ key: 'price', header: 'List Price', cell: (p) => <span className="tabular-nums">{fmtSAR(p.price)}</span> }),
-    createColumn({ key: 'markup', header: 'Markup', cell: (p) => {
+    createColumn({ key: 'price', header: tr('List Price'), cell: (p) => <span className="tabular-nums">{fmtSAR(p.price)}</span> }),
+    createColumn({ key: 'markup', header: tr('Markup'), cell: (p) => {
       if (!p.net_price) return <span className="text-brand-grey">—</span>;
       const markup = Number(p.price) - Number(p.net_price);
       return <span className={`tabular-nums font-medium ${markup >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{fmtSAR(markup)}</span>;
     }}),
-    createColumn({ key: 'stock', header: 'Stock', cell: (p) => (
+    createColumn({ key: 'stock', header: tr('Stock'), cell: (p) => (
       <span className={`tabular-nums font-medium ${p.track_stock && p.stock_quantity <= p.low_stock_threshold ? 'text-red-600' : p.track_stock && p.stock_quantity === 0 ? 'text-red-600' : ''}`}>
         {p.track_stock ? `${p.stock_quantity}` : '∞'}
       </span>
     )}),
-    createColumn({ key: 'lowStock', header: 'Low Threshold', cell: (p) => p.track_stock ? p.low_stock_threshold : '—' }),
-    createColumn({ key: 'trackStock', header: 'Track', cell: (p) => (
+    createColumn({ key: 'lowStock', header: tr('Low Threshold'), cell: (p) => p.track_stock ? p.low_stock_threshold : '—' }),
+    createColumn({ key: 'trackStock', header: tr('Track'), cell: (p) => (
       <label className="flex items-center gap-2 cursor-pointer">
         <input
           type="checkbox"
@@ -321,7 +322,7 @@ export default function ShopAdmin() {
         />
       </label>
     )}),
-    createColumn({ key: 'available', header: 'Available', cell: (p) => (
+    createColumn({ key: 'available', header: tr('Available'), cell: (p) => (
       <label className="flex items-center gap-2 cursor-pointer">
         <input
           type="checkbox"
@@ -331,25 +332,25 @@ export default function ShopAdmin() {
         />
       </label>
     )}),
-    createColumn({ key: 'actions', header: 'Actions', cell: (p) => (
+    createColumn({ key: 'actions', header: tr('Actions'), cell: (p) => (
       <div className="flex gap-1">
-        <button onClick={() => setProduct(p)} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title="Edit"><Pencil className="w-3.5 h-3.5" /></button>
-        <button onClick={async () => { if (await confirmAction({ title: 'Delete Product', text: `Delete ${p.name}? This cannot be undone.`, confirmText: 'Delete', variant: 'destructive' })) { try { await api.adminShopDeleteProduct(p.id); notifySuccess('Product deleted'); setTick(t => t + 1); } catch {} }}} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs text-red-600 hover:bg-red-50'} title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
+        <button onClick={() => setProduct(p)} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs'} title={tr('Edit')}><Pencil className="w-3.5 h-3.5" /></button>
+        <button onClick={async () => { if (await confirmAction({ title: tr('Delete Product'), text: tr('Delete {name}? This cannot be undone.', { name: p.name }), confirmText: tr('Delete'), variant: 'destructive' })) { try { await api.adminShopDeleteProduct(p.id); notifySuccess(tr('Product deleted')); setTick(t => t + 1); } catch {} }}} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs text-red-600 hover:bg-red-50'} title={tr('Delete')}><Trash2 className="w-3.5 h-3.5" /></button>
       </div>
     )}),
   ], [saveProduct, saving, tick]);
 
   const catalogueFilterFields = useMemo(() => [
-    { key: 'category_id', label: 'Category', filterType: 'select', options: [{ value: '', label: 'All' }, ...categories.map(c => ({ value: c.id, label: c.name }))] },
-    { key: 'is_available', label: 'Availability', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'true', label: 'Available' },
-      { value: 'false', label: 'Hidden' },
+    { key: 'category_id', label: tr('Category'), filterType: 'select', options: [{ value: '', label: tr('All') }, ...categories.map(c => ({ value: c.id, label: c.name }))] },
+    { key: 'is_available', label: tr('Availability'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'true', label: tr('Available') },
+      { value: 'false', label: tr('Hidden') },
     ]},
-    { key: 'track_stock', label: 'Track Stock', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'true', label: 'Yes' },
-      { value: 'false', label: 'No' },
+    { key: 'track_stock', label: tr('Track Stock'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'true', label: tr('Yes') },
+      { value: 'false', label: tr('No') },
     ]},
   ], [categories]);
 
@@ -366,45 +367,45 @@ export default function ShopAdmin() {
   }, [catalogueStore]);
 
   const orderColumns = useMemo(() => [
-    createColumn({ key: 'details', header: 'Order', sortable: false, cell: o => (
+    createColumn({ key: 'details', card: 'action', header: tr('Order'), sortable: false, cell: o => (
       <button type="button" aria-expanded={expandedCode === o.order_code}
         className="font-bold underline" onClick={() => toggleOrder(o.order_code)}>
-        {expandedCode === o.order_code ? 'Hide' : 'Details'}
+        {expandedCode === o.order_code ? tr('Hide') : tr('Details')}
       </button>
     ) }),
-    createColumn({ key: 'orderCode', header: 'Code', cell: (o) => <code className="font-mono text-xs">{o.order_code}</code> }),
-    createColumn({ key: 'merchant', header: 'Store', cell: (o) => o.merchant?.name || '—' }),
-    createColumn({ key: 'customer', header: 'Customer', cell: (o) => o.customer?.name || '—' }),
-    createColumn({ key: 'status', header: 'Status', cell: (o) => <StatusBadge status={o.status} /> }),
-    createColumn({ key: 'paymentStatus', header: 'Payment', cell: (o) => (
+    createColumn({ key: 'orderCode', card: 'wide', header: tr('Code'), cell: (o) => <code className="font-mono text-xs">{o.order_code}</code> }),
+    createColumn({ key: 'merchant', card: 'title', header: tr('Store'), cell: (o) => o.merchant?.name || '—' }),
+    createColumn({ key: 'customer', header: tr('Customer'), cell: (o) => o.customer?.name || '—' }),
+    createColumn({ key: 'status', header: tr('Status'), cell: (o) => <StatusBadge status={o.status} /> }),
+    createColumn({ key: 'paymentStatus', card: 'wide', header: tr('Payment'), cell: (o) => (
       <div className="flex flex-wrap items-center gap-2">
-        {o.proofUrl ? <span className="text-xs font-bold text-amber-800">Proof submitted</span> : <PaymentBadge status={o.payment_status} />}
+        {o.proofUrl ? <span className="text-xs font-bold text-amber-800">{tr('Proof submitted')}</span> : <PaymentBadge status={o.payment_status} />}
         <PaymentProof order={o} />
       </div>
     ) }),
-    createColumn({ key: 'itemsCount', header: 'Items', cell: (o) => o.items?.reduce((sum, item) => sum + Number(item.quantity ?? item.qty ?? 1), 0) ?? 0 }),
-    createColumn({ key: 'total', header: 'Total', cell: (o) => <span className="tabular-nums font-medium">{fmtSAR(o.total)}</span> }),
-    createColumn({ key: 'createdAt', header: 'Created', cell: (o) => new Date(o.created_at).toLocaleString() }),
+    createColumn({ key: 'itemsCount', header: tr('Items'), cell: (o) => o.items?.reduce((sum, item) => sum + Number(item.quantity ?? item.qty ?? 1), 0) ?? 0 }),
+    createColumn({ key: 'total', header: tr('Total'), cell: (o) => <span className="tabular-nums font-medium">{fmtSAR(o.total)}</span> }),
+    createColumn({ key: 'createdAt', header: tr('Created'), cell: (o) => new Date(o.created_at).toLocaleString(LOCALE) }),
   ], [expandedCode, toggleOrder]);
 
   const orderFilterFields = useMemo(() => [
-    { key: 'status', label: 'Status', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'pending', label: 'Pending' },
-      { value: 'accepted', label: 'Accepted' },
-      { value: 'packing', label: 'Packing' },
-      { value: 'ready', label: 'Ready' },
-      { value: 'out_for_delivery', label: 'Out for delivery' },
-      { value: 'delivered', label: 'Delivered' },
-      { value: 'cancelled', label: 'Cancelled' },
-      { value: 'rejected', label: 'Rejected' },
+    { key: 'status', label: tr('Status'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'pending', label: tr('Pending') },
+      { value: 'accepted', label: tr('Accepted') },
+      { value: 'packing', label: tr('Packing') },
+      { value: 'ready', label: tr('Ready') },
+      { value: 'out_for_delivery', label: tr('Out for delivery') },
+      { value: 'delivered', label: tr('Delivered') },
+      { value: 'cancelled', label: tr('Cancelled') },
+      { value: 'rejected', label: tr('Rejected') },
     ]},
-    { key: 'payment_status', label: 'Payment', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'awaiting', label: 'Awaiting' },
-      { value: 'paid', label: 'Paid' },
-      { value: 'failed', label: 'Failed' },
-      { value: 'refunded', label: 'Refunded' },
+    { key: 'payment_status', label: tr('Payment'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'awaiting', label: tr('Awaiting') },
+      { value: 'paid', label: tr('Paid') },
+      { value: 'failed', label: tr('Failed') },
+      { value: 'refunded', label: tr('Refunded') },
     ]},
   ], []);
 
@@ -418,7 +419,7 @@ export default function ShopAdmin() {
         payment_status: o.paymentStatus ?? o.payment_status,
         payment_method: o.paymentMethod ?? o.payment_method,
         created_at: o.createdAt ?? o.created_at,
-        driver: o.driverId ? { name: o.riderName || 'Assigned' } : o.driver,
+        driver: o.driverId ? { name: o.riderName || tr('Assigned') } : o.driver,
         merchant: o.store ? { name: o.store } : o.merchants,
         customer: o.customer ?? { name: o.customerName },
       })),
@@ -427,18 +428,18 @@ export default function ShopAdmin() {
   }, []);
 
   const inventoryColumns = useMemo(() => [
-    createColumn({ key: 'name', header: 'Product', cell: (p) => <strong>{p.name}</strong> }),
-    createColumn({ key: 'merchantName', header: 'Store', cell: (p) => p.merchantName || '—' }),
-    createColumn({ key: 'stockQuantity', header: 'Stock', cell: (p) => (
+    createColumn({ key: 'name', card: 'title', header: tr('Product'), cell: (p) => <strong>{p.name}</strong> }),
+    createColumn({ key: 'merchantName', header: tr('Store'), cell: (p) => p.merchantName || '—' }),
+    createColumn({ key: 'stockQuantity', header: tr('Stock'), cell: (p) => (
       <span className={`tabular-nums font-medium ${p.isLowStock ? 'text-red-600' : ''}`}>
         {p.stockQuantity}
       </span>
     )}),
-    createColumn({ key: 'lowStockThreshold', header: 'Low Threshold', cell: (p) => p.lowStockThreshold }),
+    createColumn({ key: 'lowStockThreshold', header: tr('Low Threshold'), cell: (p) => p.lowStockThreshold }),
     createColumn({ key: 'trackStock', header: 'Track', cell: (p) => p.trackStock ? 'Yes' : 'No' }),
     createColumn({ key: 'isAvailable', header: 'Available', cell: (p) => p.isAvailable ? 'Yes' : 'No' }),
-    createColumn({ key: 'price', header: 'Price', cell: (p) => <span className="tabular-nums">{fmtSAR(p.price)}</span> }),
-    createColumn({ key: 'netPrice', header: 'Net Price', cell: (p) => p.netPrice ? fmtSAR(p.netPrice) : '—' }),
+    createColumn({ key: 'price', header: tr('Price'), cell: (p) => <span className="tabular-nums">{fmtSAR(p.price)}</span> }),
+    createColumn({ key: 'netPrice', header: tr('Net Price'), cell: (p) => p.netPrice ? fmtSAR(p.netPrice) : '—' }),
   ], []);
 
   const [stores, setStores] = useState([]);
@@ -454,16 +455,16 @@ export default function ShopAdmin() {
       }
       if (active) setStores(all);
     }
-    loadStores().catch(() => { if (active) notifyError('Could not load the store list'); });
+    loadStores().catch(() => { if (active) notifyError(tr('Could not load the store list')); });
     return () => { active = false; };
   }, [activeTab]);
 
   const inventoryFilterFields = useMemo(() => [
-    { key: 'merchantId', label: 'Store', filterType: 'select', options: [{ value: '', label: 'All' }, ...stores.map(s => ({ value: s.id, label: s.name }))] },
-    { key: 'lowStockOnly', label: 'Low Stock Only', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'true', label: 'Yes' },
-      { value: 'false', label: 'No' },
+    { key: 'merchantId', label: tr('Store'), filterType: 'select', options: [{ value: '', label: tr('All') }, ...stores.map(s => ({ value: s.id, label: s.name }))] },
+    { key: 'lowStockOnly', label: tr('Low Stock Only'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'true', label: tr('Yes') },
+      { value: 'false', label: tr('No') },
     ]},
   ], [stores]);
 
@@ -476,15 +477,15 @@ export default function ShopAdmin() {
   }, []);
 
   const refundColumns = useMemo(() => [
-    createColumn({ key: 'orderCode', header: 'Code', cell: (r) => <code className="font-mono text-xs">{r.orderCode}</code> }),
-    createColumn({ key: 'store', header: 'Store', cell: (r) => r.store || '—' }),
-    createColumn({ key: 'customer', header: 'Customer', cell: (r) => r.customer || '—' }),
-    createColumn({ key: 'total', header: 'Amount', cell: (r) => <span className="tabular-nums font-medium text-red-600">{fmtSAR(r.total)}</span> }),
-    createColumn({ key: 'reason', header: 'Reason', cell: (r) => r.reason || '—' }),
-    createColumn({ key: 'cancelledBy', header: 'Cancelled By', cell: (r) => r.cancelledBy || '—' }),
-    createColumn({ key: 'cancelledAt', header: 'Date', cell: (r) => r.cancelledAt ? new Date(r.cancelledAt).toLocaleString() : '—' }),
-    createColumn({ key: 'actions', header: 'Action', cell: (r) => (
-      <button onClick={async () => { if (await confirmAction({ title: 'Process Refund', text: `Refund ${fmtSAR(r.total)} for order ${r.orderCode}?`, confirmText: 'Refund', variant: 'destructive' })) { setBusyId(r.orderCode); try { await api.adminShopRefund(r.orderCode); notifySuccess('Refund processed'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === r.orderCode} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs text-red-600 hover:bg-red-50'} title="Process Refund">
+    createColumn({ key: 'orderCode', card: 'wide', header: tr('Code'), cell: (r) => <code className="font-mono text-xs">{r.orderCode}</code> }),
+    createColumn({ key: 'store', card: 'title', header: tr('Store'), cell: (r) => r.store || '—' }),
+    createColumn({ key: 'customer', header: tr('Customer'), cell: (r) => r.customer || '—' }),
+    createColumn({ key: 'total', header: tr('Amount'), cell: (r) => <span className="tabular-nums font-medium text-red-600">{fmtSAR(r.total)}</span> }),
+    createColumn({ key: 'reason', card: 'wide', header: tr('Reason'), cell: (r) => r.reason || '—' }),
+    createColumn({ key: 'cancelledBy', header: tr('Cancelled By'), cell: (r) => r.cancelledBy || '—' }),
+    createColumn({ key: 'cancelledAt', header: tr('Date'), cell: (r) => r.cancelledAt ? new Date(r.cancelledAt).toLocaleString(LOCALE) : '—' }),
+    createColumn({ key: 'actions', header: tr('Action'), cell: (r) => (
+      <button onClick={async () => { if (await confirmAction({ title: tr('Process Refund'), text: tr('Refund {total} for order {orderCode}?', { total: fmtSAR(r.total), orderCode: r.orderCode }), confirmText: tr('Refund'), variant: 'destructive' })) { setBusyId(r.orderCode); try { await api.adminShopRefund(r.orderCode); notifySuccess(tr('Refund processed')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === r.orderCode} className={btnGhost + ' !py-1.5 !px-2.5 !text-xs text-red-600 hover:bg-red-50'} title={tr('Process Refund')}>
         <Undo2 className="w-3.5 h-3.5" />
       </button>
     )}),
@@ -504,71 +505,71 @@ export default function ShopAdmin() {
   }, []);
 
   const renderStoreExpanded = (row) => (
-    <div className="p-4 border-t border-brand-border bg-brand-surface/30">
+    <div className="sm:p-4 sm:border-t border-brand-border sm:bg-brand-surface/30">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div>
-          <p className="text-xs text-brand-grey uppercase tracking-wider">Credit Limit</p>
+          <p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Credit Limit')}</p>
           <p className="font-bold">{fmtSAR(row.credit_limit)}</p>
         </div>
         <div>
-          <p className="text-xs text-brand-grey uppercase tracking-wider">Credit Used</p>
+          <p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Credit Used')}</p>
           <p className="font-bold text-red-600">{fmtSAR(row.credit_used)}</p>
         </div>
         <div>
-          <p className="text-xs text-brand-grey uppercase tracking-wider">Status</p>
-          <p className="font-bold">{row.status || (row.is_active ? 'Active' : 'Inactive')}</p>
+          <p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Status')}</p>
+          <p className="font-bold">{row.status || (row.is_active ? tr('Active') : tr('Inactive'))}</p>
         </div>
         <div>
-          <p className="text-xs text-brand-grey uppercase tracking-wider">Owner</p>
+          <p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Owner')}</p>
           <p className="font-bold">{row.owner?.full_name || row.owner?.email || '—'}</p>
         </div>
       </div>
       <div className="mt-3 pt-3 border-t border-brand-border">
-        <p className="text-xs text-brand-grey uppercase tracking-wider mb-2">Address</p>
+        <p className="text-xs text-brand-grey uppercase tracking-wider mb-2">{tr('Address')}</p>
         <p className="text-sm">{formatAddressDetail(row.address, row.street, row.building_number, null, null, null)}</p>
       </div>
     </div>
   );
 
   const renderOrderExpanded = (row) => (
-    <div className="p-4 border-t border-brand-border bg-brand-surface/30 space-y-3">
+    <div className="sm:p-4 sm:border-t border-brand-border sm:bg-brand-surface/30 space-y-3">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Order Code</p><p className="font-mono font-bold">{row.order_code}</p></div>
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Status</p><p><StatusBadge status={row.status} /></p></div>
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Payment</p><p><PaymentBadge status={row.payment_status} /></p></div>
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Total</p><p className="font-bold">{fmtSAR(row.total)}</p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Order Code')}</p><p className="font-mono font-bold break-all">{row.order_code}</p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Status')}</p><p><StatusBadge status={row.status} /></p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Payment')}</p><p><PaymentBadge status={row.payment_status} /></p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Total')}</p><p className="font-bold">{fmtSAR(row.total)}</p></div>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Customer</p><p>{row.customer?.name || '—'}</p></div>
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Phone</p><p>{row.customer?.phone || '—'}</p></div>
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Store</p><p>{row.merchant?.name || '—'}</p></div>
-        <div><p className="text-xs text-brand-grey uppercase tracking-wider">Driver</p><p>{row.driver?.name || 'Unassigned'}</p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Customer')}</p><p>{row.customer?.name || '—'}</p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Phone')}</p><p>{row.customer?.phone || '—'}</p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Store')}</p><p>{row.merchant?.name || '—'}</p></div>
+        <div><p className="text-xs text-brand-grey uppercase tracking-wider">{tr('Driver')}</p><p>{row.driver?.name || tr('Unassigned')}</p></div>
       </div>
       <div className="flex flex-wrap gap-2">
         <PaymentProof order={row} />
         {row.status === 'pending' && (row.payment_method === 'cash' || row.payment_status === 'paid') && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Accept Order', text: 'Accept this order on behalf of the store?', confirmText: 'Accept' })) { setBusyId(row.order_code); try { await api.adminShopAcceptOrder(row.order_code); notifySuccess('Order accepted'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><Check className="w-3.5 h-3.5 mr-1" /> Accept</button>
+          <button onClick={async () => { if (await confirmAction({ title: tr('Accept Order'), text: tr('Accept this order on behalf of the store?'), confirmText: tr('Accept') })) { setBusyId(row.order_code); try { await api.adminShopAcceptOrder(row.order_code); notifySuccess(tr('Order accepted')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><Check className="w-3.5 h-3.5 me-1" /> {tr('Accept')}</button>
         )}
         {row.status === 'pending' && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Reject Order', text: 'Reject this order? The customer will be notified.', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRejectOrder(row.order_code, 'Rejected by admin'); notifySuccess('Order rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><X className="w-3.5 h-3.5 mr-1" /> Reject</button>
+          <button onClick={async () => { if (await confirmAction({ title: tr('Reject Order'), text: tr('Reject this order? The customer will be notified.'), confirmText: tr('Reject'), variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRejectOrder(row.order_code, 'Rejected by admin'); notifySuccess(tr('Order rejected')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><X className="w-3.5 h-3.5 me-1" /> {tr('Reject')}</button>
         )}
         {row.payment_status === 'awaiting' && row.payment_method !== 'cash' && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Verify Payment', text: 'Mark payment as verified?', confirmText: 'Verify' })) { setBusyId(row.order_code); try { await api.adminShopVerifyPayment(row.order_code); notifySuccess('Payment verified'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><ShieldCheck className="w-3.5 h-3.5 mr-1" /> Verify</button>
+          <button onClick={async () => { if (await confirmAction({ title: tr('Verify Payment'), text: tr('Mark payment as verified?'), confirmText: tr('Verify') })) { setBusyId(row.order_code); try { await api.adminShopVerifyPayment(row.order_code); notifySuccess(tr('Payment verified')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><ShieldCheck className="w-3.5 h-3.5 me-1" /> {tr('Verify')}</button>
         )}
         {row.payment_status === 'awaiting' && row.payment_method !== 'cash' && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Reject Payment', text: 'Reject this payment proof?', confirmText: 'Reject', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRejectPayment(row.order_code, 'Rejected by admin'); notifySuccess('Payment rejected'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><ShieldX className="w-3.5 h-3.5 mr-1" /> Reject Payment</button>
+          <button onClick={async () => { if (await confirmAction({ title: tr('Reject Payment'), text: tr('Reject this payment proof?'), confirmText: tr('Reject'), variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRejectPayment(row.order_code, 'Rejected by admin'); notifySuccess(tr('Payment rejected')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><ShieldX className="w-3.5 h-3.5 me-1" /> {tr('Reject Payment')}</button>
         )}
         {['accepted', 'packing', 'ready'].includes(row.status) && !row.driver && (
-          <button onClick={() => setViewingOrder(row)} className={btnGhost + ' !text-xs'}><Bike className="w-3.5 h-3.5 mr-1" /> Assign Driver</button>
+          <button onClick={() => setViewingOrder(row)} className={btnGhost + ' !text-xs'}><Bike className="w-3.5 h-3.5 me-1" /> {tr('Assign Driver')}</button>
         )}
         {['accepted', 'packing', 'ready', 'out_for_delivery'].includes(row.status) && (
-          <button onClick={async () => { const next = { accepted: 'packing', packing: 'ready', ready: 'out_for_delivery', out_for_delivery: 'delivered' }[row.status]; if (next) { setBusyId(row.order_code); try { await api.adminShopOrderStatus(row.order_code, next); notifySuccess(`Order status updated to ${next}`); setTick(t => t + 1); } catch {} finally { setBusyId(null); } } }} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><RotateCcw className="w-3.5 h-3.5 mr-1" /> Advance</button>
+          <button onClick={async () => { const next = { accepted: 'packing', packing: 'ready', ready: 'out_for_delivery', out_for_delivery: 'delivered' }[row.status]; if (next) { setBusyId(row.order_code); try { await api.adminShopOrderStatus(row.order_code, next); notifySuccess(tr('Order status updated to {next}', { next: isRTL ? shopStatusMeta(next).label : next })); setTick(t => t + 1); } catch {} finally { setBusyId(null); } } }} disabled={busyId === row.order_code} className={btnPrimary + ' !text-xs'}><RotateCcw className="w-3.5 h-3.5 me-1" /> {tr('Advance')}</button>
         )}
         {['pending', 'accepted', 'packing', 'ready'].includes(row.status) && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Cancel Order', text: 'Cancel this order? This will refund the customer if paid.', confirmText: 'Cancel', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopCancelOrder(row.order_code, 'Cancelled by admin'); notifySuccess('Order cancelled'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Trash2 className="w-3.5 h-3.5 mr-1" /> Cancel</button>
+          <button onClick={async () => { if (await confirmAction({ title: tr('Cancel Order'), text: tr('Cancel this order? This will refund the customer if paid.'), confirmText: tr('Cancel'), variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopCancelOrder(row.order_code, 'Cancelled by admin'); notifySuccess(tr('Order cancelled')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Trash2 className="w-3.5 h-3.5 me-1" /> {tr('Cancel')}</button>
         )}
         {['cancelled', 'rejected'].includes(row.status) && row.payment_status === 'paid' && (
-          <button onClick={async () => { if (await confirmAction({ title: 'Refund Order', text: `Refund ${fmtSAR(row.total)} to the customer?`, confirmText: 'Refund', variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRefund(row.order_code); notifySuccess('Refund processed'); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Undo2 className="w-3.5 h-3.5 mr-1" /> Refund</button>
+          <button onClick={async () => { if (await confirmAction({ title: tr('Refund Order'), text: tr('Refund {total} to the customer?', { total: fmtSAR(row.total) }), confirmText: tr('Refund'), variant: 'destructive' })) { setBusyId(row.order_code); try { await api.adminShopRefund(row.order_code); notifySuccess(tr('Refund processed')); setTick(t => t + 1); } catch {} finally { setBusyId(null); } }}} disabled={busyId === row.order_code} className={btnGhost + ' !text-xs text-red-600 hover:bg-red-50'}><Undo2 className="w-3.5 h-3.5 me-1" /> {tr('Refund')}</button>
         )}
       </div>
     </div>
@@ -576,12 +577,12 @@ export default function ShopAdmin() {
 
   return (
     <div className="space-y-4">
-      {hoursStore && <AdminActionDialog title={'Store hours for ' + hoursStore.name} close={() => { setHoursStore(null); setTick(n => n + 1); }}>
+      {hoursStore && <AdminActionDialog title={`${tr('Store hours for')} ` + hoursStore.name} close={() => { setHoursStore(null); setTick(n => n + 1); }}>
         <StoreHoursEditor load={() => api.adminShopHours(hoursStore.id)}
           save={hours => api.adminShopSetHours(hoursStore.id, hours)}
           setAccepting={accepting => api.adminShopSetAccepting(hoursStore.id, accepting)} />
       </AdminActionDialog>}
-      {product && <AdminActionDialog title="Edit product" close={() => setProduct(null)}>
+      {product && <AdminActionDialog title={tr('Edit product')} close={() => setProduct(null)}>
         <form className="space-y-3" onSubmit={event => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -589,21 +590,21 @@ export default function ShopAdmin() {
           if (product.track_stock) changes.stock_quantity = Number(form.get('stock'));
           saveProduct(product.id, changes);
         }}>
-          <label className="block">Name<input className={inputClass} name="name" required maxLength={200} defaultValue={product.name} /></label>
-          <label className="block">Price (SAR)<input className={inputClass} name="price" type="number" required min="0.01" step="0.01" defaultValue={product.price} /></label>
-          {product.track_stock && <label className="block">Stock<input className={inputClass} name="stock" type="number" required min="0" defaultValue={product.stock_quantity} /></label>}
-          <button className={btnPrimary} disabled={saving}>Save product</button>
+          <label className="block">{tr('Name')}<input className={inputClass} name="name" required maxLength={200} defaultValue={product.name} /></label>
+          <label className="block">{tr('Price (SAR)')}<input className={inputClass} name="price" type="number" required min="0.01" step="0.01" defaultValue={product.price} /></label>
+          {product.track_stock && <label className="block">{tr('Stock')}<input className={inputClass} name="stock" type="number" required min="0" defaultValue={product.stock_quantity} /></label>}
+          <button className={btnPrimary} disabled={saving}>{tr('Save product')}</button>
         </form>
       </AdminActionDialog>}
       {viewingOrder && <AssignDriverDialog code={viewingOrder.order_code}
         assign={api.adminShopAssignDriver} close={() => setViewingOrder(null)}
         saved={() => { setViewingOrder(null); setTick(n => n + 1); }} />}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-tick={tick}>
-        <Stat label="Stores" value={overview?.stores ?? "—"} icon={Store} />
-        <Stat label="Live Orders" value={overview?.liveOrders ?? "—"} onClick={() => showList('orders', 'live')} tone="orange" accent icon={ClipboardList} />
-        <Stat label="Payments to Verify" value={overview?.paymentsToVerify ?? "—"} onClick={() => showList('orders', 'review')} icon={ShieldCheck} />
-        <Stat label="Refunds Owed" onClick={() => showList('refunds')} value={overview?.refundsOwed ?? "—"} tone="red" icon={Undo2} />
-        <Stat onClick={() => showList('inventory', 'outOfStock')} label="Out of Stock" value={overview?.outOfStockProducts ?? "—"} tone="red" icon={AlertTriangle} />
+        <Stat label={tr('Stores')} value={overview?.stores ?? "—"} icon={Store} />
+        <Stat label={tr('Live Orders')} value={overview?.liveOrders ?? "—"} onClick={() => showList('orders', 'live')} tone="orange" accent icon={ClipboardList} />
+        <Stat label={tr('Payments to Verify')} value={overview?.paymentsToVerify ?? "—"} onClick={() => showList('orders', 'review')} icon={ShieldCheck} />
+        <Stat label={tr('Refunds Owed')} onClick={() => showList('refunds')} value={overview?.refundsOwed ?? "—"} tone="red" icon={Undo2} />
+        <Stat onClick={() => showList('inventory', 'outOfStock')} label={tr('Out of Stock')} value={overview?.outOfStockProducts ?? "—"} tone="red" icon={AlertTriangle} />
       </div>
 
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-3 px-3 sm:-mx-5 sm:px-5 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 xl:mx-0 xl:px-0 no-scrollbar">
@@ -622,7 +623,7 @@ export default function ShopAdmin() {
 
       {activeTab === 'stores' && (
         <div className="flex justify-end">
-          <button type="button" className={btnPrimary} onClick={() => setOnboarding({ business: null })}>Add store</button>
+          <button type="button" className={btnPrimary} onClick={() => setOnboarding({ business: null })}>{tr('Add store')}</button>
         </div>
       )}
       {activeTab === 'stores' && (
@@ -640,7 +641,7 @@ export default function ShopAdmin() {
           showExport={true}
           exportFilename="stores"
           maxHeight="70vh"
-          emptyMessage="No stores found"
+          emptyMessage={tr('No stores found')}
           emptyIcon={Store}
           expandable={true}
           renderExpanded={renderStoreExpanded}
@@ -649,9 +650,9 @@ export default function ShopAdmin() {
 
       {activeTab === 'catalogue' && (
         <div className="space-y-3">
-          <select aria-label="Select a store" className={inputClass} value={catalogueStore?.id ?? ''}
+          <select aria-label={tr('Select a store')} className={inputClass} value={catalogueStore?.id ?? ''}
             onChange={event => setCatalogueStore(stores.find(s => s.id === event.target.value) ?? null)}>
-            <option value="">Select a store</option>
+            <option value="">{tr('Select a store')}</option>
             {stores.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
           {catalogueStore && (
@@ -659,9 +660,9 @@ export default function ShopAdmin() {
               <PackageIcon className="w-5 h-5 text-brand-orange" />
               <div className="flex-1">
                 <p className="font-semibold">{catalogueStore.name}</p>
-                <p className="text-sm text-brand-grey">Managing products and net prices</p>
+                <p className="text-sm text-brand-grey">{tr('Managing products and net prices')}</p>
               </div>
-              <button onClick={() => { setActiveTab('stores'); setCatalogueStore(null); }} className={btnGhost + ' !text-xs'}><X className="w-3.5 h-3.5" /> Close</button>
+              <button onClick={() => { setActiveTab('stores'); setCatalogueStore(null); }} className={btnGhost + ' !text-xs'}><X className="w-3.5 h-3.5" /> {tr('Close')}</button>
             </div>
           )}
           {catalogueStore ? (
@@ -681,22 +682,22 @@ export default function ShopAdmin() {
               exportFilename="catalogue"
               filterFields={catalogueFilterFields}
               maxHeight="70vh"
-              emptyMessage="No products found"
+              emptyMessage={tr('No products found')}
               emptyIcon={PackageIcon}
             />
           ) : (
             <EmptyState
               icon={PackageIcon}
-              title="Select a store"
-              desc="Choose a store above to manage its products and net prices."
+              title={tr('Select a store')}
+              desc={tr('Choose a store above to manage its products and net prices.')}
             />
           )}
         </div>
       )}
 
       {scope && <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-peach px-4 py-2">
-        <strong>{{ live: 'Live orders', review: 'Payments to verify', outOfStock: 'Out of stock' }[scope]}</strong>
-        <button className={btnGhost} onClick={() => setScope('')}>Show all</button>
+        <strong>{{ live: tr('Live orders'), review: tr('Payments to verify'), outOfStock: tr('Out of stock') }[scope]}</strong>
+        <button className={btnGhost} onClick={() => setScope('')}>{tr('Show all')}</button>
       </div>}
       {activeTab === 'orders' && (
         <DataTable
@@ -717,7 +718,7 @@ export default function ShopAdmin() {
           exportFilename="shop-orders"
           filterFields={orderFilterFields}
           maxHeight="70vh"
-          emptyMessage="No orders found"
+          emptyMessage={tr('No orders found')}
           emptyIcon={Inbox}
           expandable={true}
           renderExpanded={renderOrderExpanded}
@@ -740,7 +741,7 @@ export default function ShopAdmin() {
           exportFilename="inventory"
           filterFields={inventoryFilterFields}
           maxHeight="70vh"
-          emptyMessage="No inventory items found"
+          emptyMessage={tr('No inventory items found')}
           emptyIcon={Boxes}
         />
       )}
@@ -760,7 +761,7 @@ export default function ShopAdmin() {
           showExport={true}
           exportFilename="shop-refunds"
           maxHeight="70vh"
-          emptyMessage="No refunds pending"
+          emptyMessage={tr('No refunds pending')}
           emptyIcon={Undo2}
         />
       )}
@@ -771,29 +772,29 @@ export default function ShopAdmin() {
 
       {editingStore && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-auto bg-white rounded-2xl shadow-xl animate-in fade-in zoom-in-95">
+          <div className="w-full max-w-2xl max-h-[90dvh] overflow-auto bg-white rounded-2xl shadow-xl animate-in fade-in zoom-in-95">
             <div className="sticky top-0 bg-white border-b border-brand-border p-4 rounded-t-2xl flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Edit Store</h2>
+              <h2 className="text-lg font-semibold">{tr('Edit Store')}</h2>
               <button onClick={() => setEditingStore(null)} className="p-2 rounded-lg hover:bg-brand-surface"><X className="w-5 h-5" /></button>
             </div>
-            <form onSubmit={async (e) => { e.preventDefault(); if (storeForm.is_active && (!Number.isFinite(Number(storeForm.lat)) || !Number.isFinite(Number(storeForm.lng)) || storeForm.lat === null || storeForm.lng === null || storeForm.lat === '' || storeForm.lng === '')) { notifyError('Set the real store latitude and longitude before activating it.'); return; } setStoreFormBusy(true); try { await api.adminShopUpdateStore(editingStore.id, { ...storeForm, lat: storeForm.lat === '' ? null : Number(storeForm.lat), lng: storeForm.lng === '' ? null : Number(storeForm.lng), badge: storeForm.badge || null }); notifySuccess('Store updated'); setEditingStore(null); setTick(t => t + 1); } catch (err) { notifyError(err.details?.length ? err.details.map(detail => typeof detail === 'string' ? detail : JSON.stringify(detail)).join('; ') : err.message); } finally { setStoreFormBusy(false); }}} className="p-4 space-y-4">
+            <form onSubmit={async (e) => { e.preventDefault(); if (storeForm.is_active && (!Number.isFinite(Number(storeForm.lat)) || !Number.isFinite(Number(storeForm.lng)) || storeForm.lat === null || storeForm.lng === null || storeForm.lat === '' || storeForm.lng === '')) { notifyError(tr('Set the real store latitude and longitude before activating it.')); return; } setStoreFormBusy(true); try { await api.adminShopUpdateStore(editingStore.id, { ...storeForm, lat: storeForm.lat === '' ? null : Number(storeForm.lat), lng: storeForm.lng === '' ? null : Number(storeForm.lng), badge: storeForm.badge || null }); notifySuccess(tr('Store updated')); setEditingStore(null); setTick(t => t + 1); } catch (err) { notifyError(err.details?.length ? err.details.map(detail => typeof detail === 'string' ? detail : JSON.stringify(detail)).join('; ') : err.message); } finally { setStoreFormBusy(false); }}} className="p-4 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Name"><input value={storeForm.name} onChange={(e) => setStoreForm(f => ({ ...f, name: e.target.value }))} className={inputClass} required /></Field>
-                <Field label="Category"><input value={storeForm.cuisine_type} onChange={(e) => setStoreForm(f => ({ ...f, cuisine_type: e.target.value }))} className={inputClass} /></Field>
-                <Field label="Description" colSpan={2}><textarea value={storeForm.description} onChange={(e) => setStoreForm(f => ({ ...f, description: e.target.value }))} className={inputClass} rows={3} /></Field>
-                <Field label="Address" colSpan={2}><input value={storeForm.address} onChange={(e) => setStoreForm(f => ({ ...f, address: e.target.value }))} className={inputClass} /></Field>
-                <Field label="Street"><input value={storeForm.street} onChange={(e) => setStoreForm(f => ({ ...f, street: e.target.value }))} className={inputClass} /></Field>
-                <Field label="Building #"><input value={storeForm.building_number} onChange={(e) => setStoreForm(f => ({ ...f, building_number: e.target.value }))} className={inputClass} /></Field>
-                <Field label="Latitude"><input type="number" step="any" value={storeForm.lat} onChange={(e) => setStoreForm(f => ({ ...f, lat: e.target.value }))} className={inputClass} /></Field>
-                <Field label="Longitude"><input type="number" step="any" value={storeForm.lng} onChange={(e) => setStoreForm(f => ({ ...f, lng: e.target.value }))} className={inputClass} /></Field>
-                <Field label="Credit Limit"><input type="number" value={storeForm.credit_limit} onChange={(e) => setStoreForm(f => ({ ...f, credit_limit: Number(e.target.value) }))} className={inputClass} /></Field>
-                <Field label="Active"><label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={storeForm.is_active} onChange={(e) => setStoreForm(f => ({ ...f, is_active: e.target.checked }))} /> Yes</label></Field>
-                <Field label="Featured"><label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={storeForm.is_featured} onChange={(e) => setStoreForm(f => ({ ...f, is_featured: e.target.checked }))} /> Yes</label></Field>
-                <Field label="Badge"><input value={storeForm.badge} onChange={(e) => setStoreForm(f => ({ ...f, badge: e.target.value }))} className={inputClass} placeholder="e.g. Popular, New" /></Field>
+                <Field label={tr('Name')}><input value={storeForm.name} onChange={(e) => setStoreForm(f => ({ ...f, name: e.target.value }))} className={inputClass} required /></Field>
+                <Field label={tr('Category')}><input value={storeForm.cuisine_type} onChange={(e) => setStoreForm(f => ({ ...f, cuisine_type: e.target.value }))} className={inputClass} /></Field>
+                <Field label={tr('Description')} colSpan={2}><textarea value={storeForm.description} onChange={(e) => setStoreForm(f => ({ ...f, description: e.target.value }))} className={inputClass} rows={3} /></Field>
+                <Field label={tr('Address')} colSpan={2}><input value={storeForm.address} onChange={(e) => setStoreForm(f => ({ ...f, address: e.target.value }))} className={inputClass} /></Field>
+                <Field label={tr('Street')}><input value={storeForm.street} onChange={(e) => setStoreForm(f => ({ ...f, street: e.target.value }))} className={inputClass} /></Field>
+                <Field label={tr('Building #')}><input value={storeForm.building_number} onChange={(e) => setStoreForm(f => ({ ...f, building_number: e.target.value }))} className={inputClass} /></Field>
+                <Field label={tr('Latitude')}><input type="number" step="any" value={storeForm.lat} onChange={(e) => setStoreForm(f => ({ ...f, lat: e.target.value }))} className={inputClass} /></Field>
+                <Field label={tr('Longitude')}><input type="number" step="any" value={storeForm.lng} onChange={(e) => setStoreForm(f => ({ ...f, lng: e.target.value }))} className={inputClass} /></Field>
+                <Field label={tr('Credit Limit')}><input type="number" value={storeForm.credit_limit} onChange={(e) => setStoreForm(f => ({ ...f, credit_limit: Number(e.target.value) }))} className={inputClass} /></Field>
+                <Field label={tr('Active')}><label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={storeForm.is_active} onChange={(e) => setStoreForm(f => ({ ...f, is_active: e.target.checked }))} /> {tr('Yes')}</label></Field>
+                <Field label={tr('Featured')}><label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={storeForm.is_featured} onChange={(e) => setStoreForm(f => ({ ...f, is_featured: e.target.checked }))} /> {tr('Yes')}</label></Field>
+                <Field label={tr('Badge')}><input value={storeForm.badge} onChange={(e) => setStoreForm(f => ({ ...f, badge: e.target.value }))} className={inputClass} placeholder={tr('e.g. Popular, New')} /></Field>
               </div>
               <div className="pt-4 border-t border-brand-border flex justify-end gap-2">
-                <button type="button" onClick={() => setEditingStore(null)} className={btnGhost}>Cancel</button>
-                <button type="submit" disabled={storeFormBusy} className={btnPrimary}><Spinner className="w-4 h-4" /> Save</button>
+                <button type="button" onClick={() => setEditingStore(null)} className={btnGhost}>{tr('Cancel')}</button>
+                <button type="submit" disabled={storeFormBusy} className={btnPrimary}><Spinner className="w-4 h-4" /> {tr('Save')}</button>
               </div>
             </form>
           </div>

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n.js';
 // ---------------------------------------------------------------------
 // Client-side image downscaling for anything we put in Supabase storage.
 //
@@ -33,7 +34,7 @@ function loadImage(file) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Could not read the image'));
+      reject(new Error(tr('Could not read the image')));
     };
     img.src = url;
   });

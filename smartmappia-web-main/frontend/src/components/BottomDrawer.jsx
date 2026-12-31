@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { tr } from '../lib/i18n.js';
 
 export default function BottomDrawer({ open, onClose, title, children }) {
   useEffect(() => {
@@ -35,7 +36,7 @@ export default function BottomDrawer({ open, onClose, title, children }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="absolute inset-0 bg-black/45 backdrop-blur-[2px] cursor-pointer"
-            aria-label="Close"
+            aria-label={tr('Close')}
             onClick={onClose}
           />
           <motion.div
@@ -59,8 +60,8 @@ export default function BottomDrawer({ open, onClose, title, children }) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-2 -mr-1 rounded-xl text-brand-grey hover:text-brand-dark hover:bg-brand-surface transition-colors cursor-pointer"
-                  aria-label="Close"
+                  className="p-2 -me-1 rounded-xl text-brand-grey hover:text-brand-dark hover:bg-brand-surface transition-colors cursor-pointer"
+                  aria-label={tr('Close')}
                 >
                   <X className="w-5 h-5" />
                 </button>

@@ -12,6 +12,7 @@ import {
   PASSWORD_STRENGTH_TEXT,
   passwordsMatch,
 } from '../lib/passwordValidation';
+import { tr } from '../../lib/i18n.js';
 
 function RequirementItem({ met, label }) {
   return (
@@ -41,7 +42,7 @@ function PasswordStrengthIndicator({ strength }) {
         ))}
       </div>
       <p className={`text-xs font-bold ${PASSWORD_STRENGTH_TEXT[strength]}`}>
-        Password strength: {PASSWORD_STRENGTH_LABELS[strength]}
+        {tr('Password strength: {strength}', { strength: PASSWORD_STRENGTH_LABELS[strength] })}
       </p>
     </div>
   );
@@ -61,12 +62,12 @@ function PasswordMatchIndicator({ password, confirmPassword }) {
       {match ? (
         <>
           <Check className="w-3.5 h-3.5 shrink-0" />
-          Passwords match
+          {tr('Passwords match')}
         </>
       ) : (
         <>
           <X className="w-3.5 h-3.5 shrink-0" />
-          Passwords do not match
+          {tr('Passwords do not match')}
         </>
       )}
     </p>
@@ -88,26 +89,26 @@ export default function PasswordFields({
 
   return (
     <>
-      <Field label="Password *">
+      <Field label={tr('Password *')}>
         <PasswordInput
           value={password}
           onChange={(e) => onPasswordChange(e.target.value)}
-          placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
+          placeholder={tr('At least {MIN_PASSWORD_LENGTH} characters', { MIN_PASSWORD_LENGTH })}
           autoComplete="new-password"
           hasError={passwordError || passwordInvalid}
         />
         <ul className="mt-2 space-y-1">
-          <RequirementItem met={hasMinLength(password)} label={`Minimum ${MIN_PASSWORD_LENGTH} characters`} />
-          <RequirementItem met={hasNumberOrSpecial(password)} label="At least 1 number or special character" />
+          <RequirementItem met={hasMinLength(password)} label={tr('Minimum {MIN_PASSWORD_LENGTH} characters', { MIN_PASSWORD_LENGTH })} />
+          <RequirementItem met={hasNumberOrSpecial(password)} label={tr('At least 1 number or special character')} />
         </ul>
         <PasswordStrengthIndicator strength={strength} />
       </Field>
 
-      <Field label="Confirm password *">
+      <Field label={tr('Confirm password *')}>
         <PasswordInput
           value={confirmPassword}
           onChange={(e) => onConfirmPasswordChange(e.target.value)}
-          placeholder="Re-enter your password"
+          placeholder={tr('Re-enter your password')}
           autoComplete="new-password"
           hasError={confirmError || confirmMismatch}
         />

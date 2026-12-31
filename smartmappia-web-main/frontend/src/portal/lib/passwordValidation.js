@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n.js';
 export const MIN_PASSWORD_LENGTH = 8;
 
 const HAS_NUMBER = /\d/;
@@ -23,10 +24,10 @@ export function passwordsMatch(password, confirmPassword) {
 
 export function getPasswordValidationError(password) {
   if (!hasMinLength(password)) {
-    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`;
+    return tr('Password must be at least {MIN_PASSWORD_LENGTH} characters.', { MIN_PASSWORD_LENGTH });
   }
   if (!hasNumberOrSpecial(password)) {
-    return 'Password must include at least one number or special character.';
+    return tr('Password must include at least one number or special character.');
   }
   return null;
 }
@@ -50,9 +51,9 @@ export function getPasswordStrength(password) {
 }
 
 export const PASSWORD_STRENGTH_LABELS = {
-  weak: 'Weak',
-  medium: 'Medium',
-  strong: 'Strong',
+  weak: tr('Weak'),
+  medium: tr('Medium'),
+  strong: tr('Strong'),
 };
 
 export const PASSWORD_STRENGTH_COLORS = {

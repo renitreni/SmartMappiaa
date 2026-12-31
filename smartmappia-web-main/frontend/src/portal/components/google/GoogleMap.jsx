@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { RIYADH_CENTER } from '../../lib/constants';
 import { haversineKm, pathMetrics, projectOnPath, pointAlongPath } from '../../lib/geo';
 import { buildPinEl, refreshPinEl, updateDriverHeading, pinSignature } from '../map/pinHtml';
+import { tr } from '../../../lib/i18n.js';
 
 const BROWSER_KEY = import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY;
 const MAP_ID = import.meta.env.VITE_GOOGLE_MAP_ID;
@@ -460,7 +461,7 @@ export default function GoogleMap({
     return (
       <div className="w-full h-full flex items-center justify-center" style={{ background: 'var(--color-brand-surface)' }}>
         <p className="text-sm font-bold text-brand-grey px-6 text-center">
-          The live map could not be loaded. Please check your connection and try again.
+          {tr('The live map could not be loaded. Please check your connection and try again.')}
         </p>
       </div>
     );

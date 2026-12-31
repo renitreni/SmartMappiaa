@@ -1,11 +1,12 @@
 import React, { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Play, Pause } from "lucide-react";
+import { tr } from '../lib/i18n.js';
 
 const highlights = [
-  "Order food, shop, or book rides in one app",
-  "Real-time GPS tracking on every delivery",
-  "Secure payments and instant notifications",
+  tr('Order food, shop, or book rides in one app'),
+  tr('Real-time GPS tracking on every delivery'),
+  tr('Secure payments and instant notifications'),
 ];
 
 const VideoShowcase = () => {
@@ -51,8 +52,8 @@ const VideoShowcase = () => {
       className="relative w-full bg-ink px-8 md:px-20 py-24 border-t border-white/5 overflow-hidden"
     >
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-32 right-0 w-[480px] h-[480px] rounded-full bg-brand-orange/10 blur-[120px]" />
-        <div className="absolute bottom-0 -left-32 w-[360px] h-[360px] rounded-full bg-brand-red/8 blur-[100px]" />
+        <div className="absolute -top-32 end-0 w-[480px] h-[480px] rounded-full bg-brand-orange/10 blur-[120px]" />
+        <div className="absolute bottom-0 -start-32 w-[360px] h-[360px] rounded-full bg-brand-red/8 blur-[100px]" />
       </div>
 
       <div className="max-w-7xl mx-auto relative grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -64,19 +65,18 @@ const VideoShowcase = () => {
           className="flex flex-col gap-6"
         >
           <span className="text-brand-orange text-sm font-bold tracking-widest uppercase">
-            See It In Action
+            {tr('See It In Action')}
           </span>
 
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
-            Watch SmartMappia{" "}
+            {tr('Watch SmartMappia')}{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
-              work for you
+              {tr('work for you')}
             </span>
           </h2>
 
           <p className="text-brand-grey text-base md:text-lg leading-relaxed max-w-lg">
-            From browsing restaurants to live order tracking, see how
-            SmartMappia makes everyday delivery and booking effortless.
+            {tr('From browsing restaurants to live order tracking, see how SmartMappia makes everyday delivery and booking effortless.')}
           </p>
 
           <ul className="space-y-3">
@@ -119,7 +119,7 @@ const VideoShowcase = () => {
 
             <button
               onClick={togglePlay}
-              aria-label={isPlaying ? "Pause video" : "Play video"}
+              aria-label={isPlaying ? tr('Pause video') : tr('Play video')}
               className="absolute inset-0 flex items-center justify-center cursor-pointer group/play"
             >
               <span
@@ -132,7 +132,7 @@ const VideoShowcase = () => {
                 {isPlaying ? (
                   <Pause className="w-6 h-6 md:w-7 md:h-7 fill-current" />
                 ) : (
-                  <Play className="w-6 h-6 md:w-7 md:h-7 fill-current ml-0.5" />
+                  <Play className="w-6 h-6 md:w-7 md:h-7 fill-current ms-0.5" />
                 )}
               </span>
             </button>

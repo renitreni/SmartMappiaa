@@ -17,6 +17,8 @@ import { notifySuccess, notifyError, confirmAction } from '../lib/notify';
 import { getPasswordValidationError } from '../lib/passwordValidation';
 import { PortalShell, Card, Field, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
 import { ThemeChoice } from '../components/ThemeToggle';
+import { LanguageChoice } from '../components/LanguageToggle';
+import { tr } from '../../lib/i18n.js';
 
 function initialsOf(name, email) {
   const source = (name || email || '?').trim();
@@ -58,7 +60,7 @@ export default function ProfilePage() {
         address: form.address.trim() || null,
       });
       await refreshProfile();
-      notifySuccess('Profile updated', 'Your information was saved.');
+      notifySuccess(tr('Profile updated'), tr('Your information was saved.'));
     } catch {
       /* api.js already showed the error popup */
     } finally {
@@ -80,12 +82,12 @@ export default function ProfilePage() {
         file_name: image.name,
         mime_type: image.type,
       });
-      if (image.size > maxBytes) throw new Error('The image is too large (max 5 MB).');
+      if (image.size > maxBytes) throw new Error(tr('The image is too large (max 5 MB).'));
       await uploadProofFile(bucket, path, token, image);
       await api.updateProfile({ avatar_url: publicUrl });
       setAvatarPreview(publicUrl);
       await refreshProfile();
-      notifySuccess('Photo updated', 'Your profile picture was saved.');
+      notifySuccess(tr('Photo updated'), tr('Your profile picture was saved.'));
     } catch (err) {
       if (err?.message && !err.status) notifyError(err.message);
     } finally {
@@ -109,7 +111,7 @@ export default function ProfilePage() {
       }
     }
     if (wantsPassword && password !== password2) {
-      notifyError('Passwords do not match.');
+      notifyError(tr('Passwords do not match.'));
       return;
     }
     setSavingSecurity(true);
@@ -118,12 +120,12 @@ export default function ProfilePage() {
       setPassword('');
       setPassword2('');
       notifySuccess(
-        'Account updated',
-        'Your password was changed. Please sign in again on this device.'
+        tr('Account updated'),
+        tr('Your password was changed. Please sign in again on this device.')
       );
       await signOut();
     } catch (err) {
-      notifyError(err.message || 'Could not update your account.');
+      notifyError(err.message || tr('Could not update your account.'));
     } finally {
       setSavingSecurity(false);
     }
@@ -134,9 +136,9 @@ export default function ProfilePage() {
   // error popup api.js raises is the right thing for the user to read.
   async function deleteAccount() {
     const confirmed = await confirmAction({
-      title: 'Delete your account?',
-      text: 'This removes your profile, contact details and saved addresses, and cannot be undone. Records of past payments are kept in anonymised form as required by tax law.',
-      confirmText: 'Delete permanently',
+      title: tr('Delete your account?'),
+      text: tr('This removes your profile, contact details and saved addresses, and cannot be undone. Records of past payments are kept in anonymised form as required by tax law.'),
+      confirmText: tr('Delete permanently'),
       danger: true,
       requireText: 'DELETE',
     });
@@ -145,7 +147,7 @@ export default function ProfilePage() {
     setDeleting(true);
     try {
       await api.deleteAccount();
-      notifySuccess('Account deleted', 'Your account has been removed.');
+      notifySuccess(tr('Account deleted'), tr('Your account has been removed.'));
       await signOut();
       navigate('/', { replace: true });
     } catch {
@@ -158,13 +160,13 @@ export default function ProfilePage() {
   const avatarUrl = avatarPreview || profile?.avatarUrl || null;
 
   return (
-    <PortalShell title="My profile" subtitle="Manage your account" onBack={() => navigate('/home')}>
+    <PortalShell title={tr('My profile')} subtitle={tr('Manage your account')} onBack={() => navigate('/home')}>
       <div className="max-w-2xl mx-auto space-y-5 pb-10">
         <Card className="p-6 flex flex-col sm:flex-row items-center gap-5">
           <div className="relative shrink-0">
             <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-brand-orange to-brand-red flex items-center justify-center ring-4 ring-brand-orange/15">
               {avatarUrl ? (
-                <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+                <img src={avatarUrl} alt={tr('Profile')} className="w-full h-full object-cover" />
               ) : (
                 <span className="text-white text-2xl font-black">
                   {initialsOf(profile?.fullName, user?.email)}
@@ -175,8 +177,8 @@ export default function ProfilePage() {
               type="button"
               disabled={uploadingAvatar}
               onClick={() => fileRef.current?.click()}
-              className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-brand-orange text-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-brand-orange/90 disabled:opacity-60"
-              title="Change photo"
+              className="absolute -bottom-1 -end-1 w-9 h-9 rounded-full bg-brand-orange text-white flex items-center justify-center shadow-lg cursor-pointer hover:bg-brand-orange/90 disabled:opacity-60"
+              title={tr('Change photo')}
             >
               {uploadingAvatar ? (
                 <Spinner className="!w-4 !h-4 !border-white/40 !border-t-white" />
@@ -192,9 +194,9 @@ export default function ProfilePage() {
               onChange={pickAvatar}
             />
           </div>
-          <div className="text-center sm:text-left min-w-0">
+          <div className="text-center sm:text-start min-w-0">
             <p className="font-black text-brand-black text-xl truncate">
-              {profile?.fullName || 'Add your name'}
+              {profile?.fullName || tr('Add your name')}
             </p>
             <p className="text-sm text-brand-grey truncate">{user?.email}</p>
             <button
@@ -202,101 +204,106 @@ export default function ProfilePage() {
               onClick={() => navigate('/transactions')}
               className={btnGhost + ' !py-2 !px-3.5 !text-xs mt-3'}
             >
-              <History className="w-3.5 h-3.5" /> Order history
+              <History className="w-3.5 h-3.5" /> {tr('Order history')}
             </button>
           </div>
         </Card>
 
         <Card className="p-6">
-          <p className="font-black text-brand-black mb-4">Appearance</p>
+          <p className="font-black text-brand-black mb-4">{tr('Appearance')}</p>
           <ThemeChoice />
         </Card>
 
         <Card className="p-6">
+          <p className="font-black text-brand-black mb-4">{tr('Language')}</p>
+          <LanguageChoice />
+        </Card>
+
+        <Card className="p-6">
           <p className="font-black text-brand-black mb-4 flex items-center gap-2">
-            <User className="w-4 h-4 text-brand-orange" /> Personal information
+            <User className="w-4 h-4 text-brand-orange" /> {tr('Personal information')}
           </p>
           <form onSubmit={saveInfo} className="space-y-3">
-            <Field label="Full name">
-              <input value={form.fullName} onChange={set('fullName')} className={inputClass} placeholder="Your name" maxLength={MAX_NAME_LENGTH} />
+            <Field label={tr('Full name')}>
+              <input value={form.fullName} onChange={set('fullName')} className={inputClass} placeholder={tr('Your name')} maxLength={MAX_NAME_LENGTH} />
             </Field>
             <div className="grid sm:grid-cols-2 gap-3">
-              <Field label="Mobile number">
+              <Field label={tr('Mobile number')}>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-brand-grey absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input value={form.mobile} onChange={set('mobile')} className={inputClass + ' !pl-10'} placeholder="05XXXXXXXX" />
+                  <Phone className="w-4 h-4 text-brand-grey absolute start-3.5 top-1/2 -translate-y-1/2" />
+                  <input value={form.mobile} onChange={set('mobile')} className={inputClass + ' !ps-10'} placeholder="05XXXXXXXX" />
                 </div>
               </Field>
-              <Field label="WhatsApp number">
+              <Field label={tr('WhatsApp number')}>
                 <div className="relative">
-                  <Phone className="w-4 h-4 text-brand-grey absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input value={form.whatsapp} onChange={set('whatsapp')} className={inputClass + ' !pl-10'} placeholder="05XXXXXXXX" />
+                  <Phone className="w-4 h-4 text-brand-grey absolute start-3.5 top-1/2 -translate-y-1/2" />
+                  <input value={form.whatsapp} onChange={set('whatsapp')} className={inputClass + ' !ps-10'} placeholder="05XXXXXXXX" />
                 </div>
               </Field>
             </div>
-            <Field label="Delivery address">
+            <Field label={tr('Delivery address')}>
               <div className="relative">
-                <MapPin className="w-4 h-4 text-brand-grey absolute left-3.5 top-3.5" />
+                <MapPin className="w-4 h-4 text-brand-grey absolute start-3.5 top-3.5" />
                 <textarea
                   value={form.address}
                   onChange={set('address')}
                   rows={2}
-                  className={inputClass + ' !pl-10 resize-none'}
-                  placeholder="Building, street, district, city"
+                  className={inputClass + ' !ps-10 resize-none'}
+                  placeholder={tr('Building, street, district, city')}
                 />
               </div>
             </Field>
             <button type="submit" disabled={savingInfo} className={btnPrimary + ' w-full'}>
-              {savingInfo ? <Spinner className="!border-white/40 !border-t-white" /> : (<><Save className="w-4 h-4" /> Save changes</>)}
+              {savingInfo ? <Spinner className="!border-white/40 !border-t-white" /> : (<><Save className="w-4 h-4" /> {tr('Save changes')}</>)}
             </button>
           </form>
         </Card>
 
         <Card className="p-6" id="settings">
           <p className="font-black text-brand-black mb-4 flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-brand-orange" /> Account &amp; security
+            <KeyRound className="w-4 h-4 text-brand-orange" /> {tr('Account & security')}
           </p>
           <form onSubmit={saveSecurity} className="space-y-3">
-            <Field label="Email address (contact support to change)">
+            <Field label={tr('Email address (contact support to change)')}>
               <div className="relative">
-                <Mail className="w-4 h-4 text-brand-grey absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input type="email" value={email} disabled className={inputClass + ' !pl-10 opacity-70'} />
+                <Mail className="w-4 h-4 text-brand-grey absolute start-3.5 top-1/2 -translate-y-1/2" />
+                <input type="email" value={email} disabled className={inputClass + ' !ps-10 opacity-70'} />
               </div>
             </Field>
             <div className="grid sm:grid-cols-2 gap-3">
-              <Field label="New password">
+              <Field label={tr('New password')}>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className={inputClass}
-                  placeholder="Leave blank to keep"
+                  placeholder={tr('Leave blank to keep')}
                   autoComplete="new-password"
                 />
               </Field>
-              <Field label="Confirm new password">
+              <Field label={tr('Confirm new password')}>
                 <input
                   type="password"
                   value={password2}
                   onChange={(e) => setPassword2(e.target.value)}
                   className={inputClass}
-                  placeholder="Repeat the password"
+                  placeholder={tr('Repeat the password')}
                   autoComplete="new-password"
                 />
               </Field>
             </div>
             <button type="submit" disabled={savingSecurity} className={btnPrimary + ' w-full'}>
-              {savingSecurity ? <Spinner className="!border-white/40 !border-t-white" /> : (<><Save className="w-4 h-4" /> Update account</>)}
+              {savingSecurity ? <Spinner className="!border-white/40 !border-t-white" /> : (<><Save className="w-4 h-4" /> {tr('Update account')}</>)}
             </button>
           </form>
         </Card>
 
         <Card className="p-6 border-red-200">
           <p className="font-black text-red-600 mb-2 flex items-center gap-2">
-            <Trash2 className="w-4 h-4" /> Delete account
+            <Trash2 className="w-4 h-4" /> {tr('Delete account')}
           </p>
           <p className="text-sm text-brand-grey mb-4">
-            Permanently delete your account and personal data. This cannot be undone.
+            {tr('Permanently delete your account and personal data. This cannot be undone.')}
           </p>
           <button
             type="button"
@@ -304,7 +311,7 @@ export default function ProfilePage() {
             disabled={deleting}
             className={btnGhost + ' w-full !text-red-600 hover:!bg-red-50 disabled:opacity-50'}
           >
-            {deleting ? <Spinner /> : (<><Trash2 className="w-4 h-4" /> Delete my account</>)}
+            {deleting ? <Spinner /> : (<><Trash2 className="w-4 h-4" /> {tr('Delete my account')}</>)}
           </button>
         </Card>
       </div>

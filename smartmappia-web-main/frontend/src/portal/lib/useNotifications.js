@@ -13,6 +13,7 @@ import { useAuth } from './AuthProvider';
 import { api } from './api';
 import { notifyAlert } from './notify';
 import { notificationMeta } from './notifications';
+import { tr } from '../../lib/i18n.js';
 
 const SEEN_KEY = 'sm_notifications_seen_at';
 const POLL_MS = 30000;
@@ -63,7 +64,7 @@ export function useNotifications() {
         // returns a burst, and N overlapping chimes is noise, not information.
         const meta = notificationMeta(fresh[0].type, fresh[0].code);
         notifyAlert(
-          fresh.length === 1 ? meta.title : `${fresh.length} new notifications`,
+          fresh.length === 1 ? meta.title : tr('{length} new notifications', { length: fresh.length }),
           { icon: meta.tone === 'red' ? 'error' : 'success' }
         );
       }

@@ -14,6 +14,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Clock, Flame, Star } from 'lucide-react';
 import { reopensLabel, todayHoursLabel } from '../portal/lib/storeHours';
 import { MAX_GRID_CARDS } from '../lib/useMarketingPartners';
+import { tr } from '../lib/i18n.js';
 
 const cardVariants = {
   hidden: { opacity: 0, y: 40 },
@@ -41,7 +42,7 @@ export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
   const media = listing.logo ? (
     <img
       src={listing.logo}
-      alt={`${listing.name} logo`}
+      alt={tr('{name} logo', { name: listing.name })}
       loading="lazy"
       className={`absolute inset-0 w-full h-full object-contain p-5 sm:p-6 transition-transform duration-500 ${
         closed ? 'grayscale' : 'group-hover:scale-110'
@@ -71,7 +72,7 @@ export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
 
         {listing.tag && !closed && (
           <span
-            className={`absolute top-4 left-4 text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-md ${
+            className={`absolute top-4 start-4 text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-md ${
               tagStyles[listing.tag] || 'bg-white/95 text-brand-dark'
             }`}
           >
@@ -81,7 +82,7 @@ export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
 
         {/* No rating until real customers have left one — never a placeholder. */}
         {listing.rating != null && (
-          <div className="absolute top-4 right-4 flex items-center gap-1 bg-white/95 backdrop-blur-sm text-brand-black text-xs font-black px-2.5 py-1.5 rounded-full shadow-md">
+          <div className="absolute top-4 end-4 flex items-center gap-1 bg-white/95 backdrop-blur-sm text-brand-black text-xs font-black px-2.5 py-1.5 rounded-full shadow-md">
             <Star className="w-3.5 h-3.5 text-brand-orange fill-brand-orange" strokeWidth={0} />
             {listing.rating}
           </div>
@@ -90,17 +91,17 @@ export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
         {closed && (
           <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/50 px-4 text-center">
             <span className="px-3 py-1 rounded-full bg-white text-brand-dark text-xs font-black uppercase tracking-wider">
-              Closed
+              {tr('Closed')}
             </span>
             <span className="text-white text-xs font-bold">{reopens}</span>
           </span>
         )}
         {listing.previewOnly && (
-          <span className="absolute bottom-4 left-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-amber-800">Catalog preview</span>
+          <span className="absolute bottom-4 start-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-amber-800">{tr('Catalog preview')}</span>
         )}
 
         {!closed && (
-          <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
+          <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-2">
             {hours && (
               <span className="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-sm text-brand-dark text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
                 <Clock className="w-3.5 h-3.5 text-brand-orange" strokeWidth={2.5} />
@@ -136,7 +137,7 @@ export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
           {listing.reviews ? (
             <span className="inline-flex items-center gap-1 text-xs text-brand-grey font-medium">
               <Flame className="w-3.5 h-3.5 text-brand-orange" strokeWidth={2.5} />
-              {listing.reviews} reviews
+              {tr('{reviews} reviews', { reviews: listing.reviews })}
             </span>
           ) : (
             <span />
@@ -163,7 +164,7 @@ export function MarketingListingCard({ listing, index, ctaLabel, onOpen }) {
   }
 
   return (
-    <button type="button" onClick={() => onOpen(listing)} className="block w-full h-full text-left cursor-pointer">
+    <button type="button" onClick={() => onOpen(listing)} className="block w-full h-full text-start cursor-pointer">
       {inner}
     </button>
   );
@@ -213,9 +214,9 @@ export default function MarketingListingGrid({
   if (failed) {
     return (
       <div className="rounded-3xl border border-dashed border-brand-border bg-white/60 px-6 py-14 text-center">
-        <p className="text-brand-dark text-sm font-bold">Listings could not be loaded right now</p>
+        <p className="text-brand-dark text-sm font-bold">{tr('Listings could not be loaded right now')}</p>
         <p className="text-brand-grey text-sm font-medium mt-1">
-          This is a problem on our side, not an empty catalogue. Please try again shortly.
+          {tr('This is a problem on our side, not an empty catalogue. Please try again shortly.')}
         </p>
       </div>
     );

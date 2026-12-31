@@ -3,6 +3,15 @@
 // ---------------------------------------------------------------------
 import { cn } from '@/lib/utils';
 import { ColumnRenderers } from './columnTypes';
+import { tr } from '../../../lib/i18n.js';
+
+// Where a value goes when a narrow screen shows each row as a card (see
+// .ac-rows in admin.css). Views can set `card` on a column.
+function cardPlace(column) {
+  if (column.card) return column.card;
+  if (column.key === 'id') return 'hide';
+  return column.key === 'actions' ? 'action' : undefined;
+}
 
 export function DataTableCell({ column, row, rowIndex }) {
   const value = row[column.key];
@@ -11,8 +20,8 @@ export function DataTableCell({ column, row, rowIndex }) {
   const baseClasses = cn(
     'px-4 py-3 align-top',
     column.className,
-    column.sticky === 'left' && 'sticky left-0 z-20 bg-white',
-    column.sticky === 'right' && 'sticky right-0 z-20 bg-white'
+    column.sticky === 'left' && 'sticky start-0 z-20 bg-white',
+    column.sticky === 'right' && 'sticky end-0 z-20 bg-white'
   );
 
   const style = {
@@ -26,6 +35,8 @@ export function DataTableCell({ column, row, rowIndex }) {
       className={baseClasses}
       style={style}
       data-column={column.key}
+      data-label={column.header}
+      data-card={cardPlace(column)}
       data-row-index={rowIndex}
     >
       {typeof column.render === 'function'
@@ -46,12 +57,12 @@ export function DataTableHeaderCell({ column, onSort, sortedColumn, sortOrder })
   };
 
   const baseClasses = cn(
-    'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground',
+    'px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-muted-foreground',
     'bg-muted/50 border-b border-border',
     'select-none',
     isSortable && 'cursor-pointer hover:bg-muted/70 transition-colors',
-    column.sticky === 'left' && 'sticky left-0 z-30',
-    column.sticky === 'right' && 'sticky right-0 z-30',
+    column.sticky === 'left' && 'sticky start-0 z-30',
+    column.sticky === 'right' && 'sticky end-0 z-30',
     column.headerClassName
   );
 
@@ -102,7 +113,7 @@ export function DataTableHeaderCell({ column, onSort, sortedColumn, sortOrder })
 export function DataTableSelectionHeader({ onToggleSelectAll, selected, indeterminate, disabled }) {
   return (
     <th
-      className="px-4 py-3 border-b border-border bg-muted/50 sticky left-0 z-30"
+      className="px-4 py-3 border-b border-border bg-muted/50 sticky start-0 z-30"
       style={{ width: '56px', minWidth: '56px', maxWidth: '56px' }}
       scope="col"
     >
@@ -114,7 +125,7 @@ export function DataTableSelectionHeader({ onToggleSelectAll, selected, indeterm
           onChange={onToggleSelectAll}
           disabled={disabled}
           className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          aria-label="Select all rows"
+          aria-label={tr('Select all rows')}
         />
       </div>
     </th>
@@ -124,7 +135,7 @@ export function DataTableSelectionHeader({ onToggleSelectAll, selected, indeterm
 export function DataTableSelectionCell({ row, rowKey, selected, onToggle, disabled }) {
   return (
     <td
-      className="px-4 py-3 align-top sticky left-0 z-20 bg-white"
+      className="px-4 py-3 align-top sticky start-0 z-20 bg-white"
       style={{ width: '56px', minWidth: '56px', maxWidth: '56px' }}
     >
       <div className="flex items-center justify-center">
@@ -134,7 +145,7 @@ export function DataTableSelectionCell({ row, rowKey, selected, onToggle, disabl
           onChange={() => onToggle(rowKey)}
           disabled={disabled}
           className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          aria-label={`Select row ${rowKey}`}
+          aria-label={tr('Select row {rowKey}', { rowKey })}
         />
       </div>
     </td>

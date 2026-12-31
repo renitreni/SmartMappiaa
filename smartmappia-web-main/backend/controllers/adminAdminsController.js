@@ -29,7 +29,8 @@ const profileRepository = require('../repositories/profileRepository');
 const { hashPassword } = require('../lib/passwords');
 const { config } = require('../lib/config');
 const { logAudit } = require('../lib/audit');
-const { passwordError, isColumnName } = require('../lib/validate');
+const { passwordError, emailError, isColumnName } = require('../lib/validate');
+const mailer = require('../lib/mailer');
 const {
   getMaxDistanceKm,
   setMaxDistanceKm,
@@ -47,7 +48,7 @@ const ADMIN_SELECT =
 // Select fields for all users (includes driver_approved for drivers)
 const USER_SELECT =
   'id, email, full_name, mobile_number, whatsapp_number, role, is_super_admin, ' +
-  'driver_approved, driver_verification_status, disabled_at, disabled_by, created_at, ' +
+  'driver_approved, driver_verification_status, disabled_at, disabled_by, created_at, receipt_alert_email, ' +
   '(SELECT MAX(occurred_at) FROM public.admin_login_events ale WHERE ale.profile_id = p.id) AS last_login_at';
 
 // An admin listed in ADMIN_EMAILS cannot be demoted or deactivated here.
@@ -776,6 +777,44 @@ async function updateUserRole(req, res) {
 }
 
 // --- Deactivate User --------------------------------------------------
+// Receipt alerts for one admin: an email address turns them on, null turns them off.
+async function setReceiptAlerts(req, res) {
+  try {
+    const profile = await profileRepository.getProfileById(req.params.id);
+    if (!profile) return res.status(404).json({ error: 'User not found' });
+    if (profile.role !== 'admin') {
+      return res.status(409).json({ error: 'Only admins can get receipt alerts' });
+    }
+    const email = req.body.email === null ? null : String(req.body.email ?? '').trim();
+    const badEmail = email === null ? null : emailError(email);
+    if (badEmail) return res.status(400).json({ error: badEmail });
+
+    await profileRepository.updateProfile(profile.id, { receipt_alert_email: email });
+    logAudit({
+      actorId: req.adminId,
+      action: 'admin.receipt_alerts',
+      resourceType: 'profile',
+      resourceId: profile.id,
+      meta: { on: email !== null },
+    });
+
+    const emailReady = mailer.isReady();
+    let emailSent = false;
+    if (email && emailReady) {
+      try {
+        await mailer.sendReceiptAlertsOn(email);
+        emailSent = true;
+      } catch (err) {
+        console.error('receipt alerts email error:', err.message || err);
+      }
+    }
+    return res.json({ receipt_alert_email: email, emailReady, emailSent });
+  } catch (err) {
+    console.error('setReceiptAlerts error:', err);
+    return res.status(500).json({ error: 'Unexpected server error' });
+  }
+}
+
 async function deactivateUser(req, res) {
   try {
     const { id } = req.params;
@@ -886,6 +925,7 @@ module.exports = {
   loginEventSummary,
   listAllUsers,
   updateUserRole,
+  setReceiptAlerts,
   deactivateUser,
   reactivateUser,
   resetUserPassword,

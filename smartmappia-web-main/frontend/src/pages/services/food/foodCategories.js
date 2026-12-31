@@ -1,3 +1,5 @@
+import { BADGE_LABELS } from '../../../portal/lib/constants.js';
+
 export const HERO_FOOD_IMAGE =
   'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=80';
 
@@ -86,12 +88,12 @@ export function cuisineTokens(cuisine) {
 
 export function listingsForDeals(partners) {
   const tagged = (partners || []).filter(
-    (p) => p.featured || p.tag === 'Popular' || p.tag === 'Trending' || p.tag === 'Top Rated'
+    (p) => p.featured || [BADGE_LABELS.popular, BADGE_LABELS.trending, BADGE_LABELS.top_rated].includes(p.tag)
   );
   return tagged.length ? tagged : partners || [];
 }
 
 export function listingsForTrending(partners) {
-  const tagged = (partners || []).filter((p) => p.tag === 'New' || p.tag === 'Trending');
+  const tagged = (partners || []).filter((p) => p.tag === BADGE_LABELS.new || p.tag === BADGE_LABELS.trending);
   return tagged.length ? tagged : partners || [];
 }

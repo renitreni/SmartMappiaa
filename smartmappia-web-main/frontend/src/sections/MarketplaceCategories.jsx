@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { UtensilsCrossed, ShoppingBag, Store, Percent } from 'lucide-react';
+import { tr } from '../lib/i18n.js';
 
 const CATEGORIES = [
   {
     id: 'food',
-    label: 'Food',
-    hint: 'Restaurants',
+    label: tr('Food'),
+    hint: tr('Restaurants'),
     to: '/services/food',
     Icon: UtensilsCrossed,
     bg: 'bg-orange-50',
@@ -15,8 +16,8 @@ const CATEGORIES = [
   },
   {
     id: 'groceries',
-    label: 'Groceries',
-    hint: 'Essentials',
+    label: tr('Groceries'),
+    hint: tr('Essentials'),
     to: '/services/food?tab=groceries',
     Icon: ShoppingBag,
     bg: 'bg-emerald-50',
@@ -25,8 +26,8 @@ const CATEGORIES = [
   },
   {
     id: 'shops',
-    label: 'Shops',
-    hint: 'Retail',
+    label: tr('Shops'),
+    hint: tr('Retail'),
     to: '/services/food?tab=shops',
     Icon: Store,
     bg: 'bg-violet-50',
@@ -35,8 +36,8 @@ const CATEGORIES = [
   },
   {
     id: 'deals',
-    label: 'Deals',
-    hint: 'Save more',
+    label: tr('Deals'),
+    hint: tr('Save more'),
     to: '/services/food?tab=deals',
     Icon: Percent,
     bg: 'bg-rose-50',
@@ -49,7 +50,7 @@ export default function MarketplaceCategories() {
   return (
     <div className="w-full max-w-xl">
       <p className="text-[11px] font-black uppercase tracking-wider text-brand-grey mb-2.5">
-        Shop by category
+        {tr('Shop by category')}
       </p>
       <div className="grid grid-cols-4 gap-2 sm:gap-3">
         {CATEGORIES.map((cat, i) => (

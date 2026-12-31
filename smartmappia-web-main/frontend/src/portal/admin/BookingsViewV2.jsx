@@ -31,30 +31,31 @@ import { Card, Badge, Spinner } from '../components/ui';
 import { DataTable, createColumn } from '../components/DataTable';
 import { notifySuccess, notifyError } from '../lib/notify';
 import { toCsv, downloadCsv } from '../lib/csv';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 const FILTERS = [
-  { id: 'review', label: 'Needs review', short: 'Review', hint: 'Receipts waiting on you', icon: FileCheck },
-  { id: 'active', label: 'Active rides', icon: ClipboardList },
-  { id: 'all', label: 'All', short: 'All', hint: 'Every ride request', icon: ClipboardList },
-  { id: 'verified', label: 'Paid', short: 'Paid', hint: 'Payment already verified', icon: CircleCheck },
-  { id: 'pending', label: 'Unpaid', short: 'Unpaid', hint: 'Passenger has not paid', icon: Hourglass },
+  { id: 'review', label: tr('Needs review'), short: tr('Review'), hint: tr('Receipts waiting on you'), icon: FileCheck },
+  { id: 'active', label: tr('Active rides'), icon: ClipboardList },
+  { id: 'all', label: tr('All'), short: tr('All'), hint: tr('Every ride request'), icon: ClipboardList },
+  { id: 'verified', label: tr('Paid'), short: tr('Paid'), hint: tr('Payment already verified'), icon: CircleCheck },
+  { id: 'pending', label: tr('Unpaid'), short: tr('Unpaid'), hint: tr('Passenger has not paid'), icon: Hourglass },
 ];
 
 const EMPTY = {
-  review: { title: 'Nothing to review', desc: 'When a passenger uploads a payment receipt, it lands here for you to verify or reject.', icon: FileCheck },
-  active: { title: 'No active rides', icon: ClipboardList },
-  all: { title: 'No bookings yet', desc: 'Ride requests will show up here as soon as passengers start booking.', icon: Inbox },
-  verified: { title: 'No paid bookings', desc: 'Bookings you verify will appear in this list.', icon: CircleCheck },
-  pending: { title: 'No unpaid bookings', desc: 'Passengers who have not sent payment yet will appear here.', icon: Hourglass },
+  review: { title: tr('Nothing to review'), desc: tr('When a passenger uploads a payment receipt, it lands here for you to verify or reject.'), icon: FileCheck },
+  active: { title: tr('No active rides'), icon: ClipboardList },
+  all: { title: tr('No bookings yet'), desc: tr('Ride requests will show up here as soon as passengers start booking.'), icon: Inbox },
+  verified: { title: tr('No paid bookings'), desc: tr('Bookings you verify will appear in this list.'), icon: CircleCheck },
+  pending: { title: tr('No unpaid bookings'), desc: tr('Passengers who have not sent payment yet will appear here.'), icon: Hourglass },
 };
 
 const RIDE_STATUS_LABEL = {
-  assigned: 'Assigned',
-  accepted: 'Accepted',
-  on_the_way: 'On the way',
-  arrived: 'Arrived at pickup',
-  started: 'Trip started',
-  completed: 'Completed',
+  assigned: tr('Assigned'),
+  accepted: tr('Accepted'),
+  on_the_way: tr('On the way'),
+  arrived: tr('Arrived at pickup'),
+  started: tr('Trip started'),
+  completed: tr('Completed'),
 };
 
 function timeAgo(iso) {
@@ -62,16 +63,16 @@ function timeAgo(iso) {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return '—';
   const s = Math.round((Date.now() - then) / 1000);
-  if (s < 45) return 'Just now';
-  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  if (s < 86400 * 7) return `${Math.floor(s / 86400)}d ago`;
-  return new Date(iso).toLocaleDateString();
+  if (s < 45) return tr('Just now');
+  if (s < 3600) return tr('{n}m ago', { n: Math.max(1, Math.floor(s / 60)) });
+  if (s < 86400) return tr('{n}h ago', { n: Math.floor(s / 3600) });
+  if (s < 86400 * 7) return tr('{n}d ago', { n: Math.floor(s / 86400) });
+  return new Date(iso).toLocaleDateString(LOCALE);
 }
 
 function money(n) {
   const v = Number(n) || 0;
-  return `SAR ${v.toLocaleString(undefined, { minimumFractionDigits: v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })}`;
+  return tr('SAR {amount}', { amount: v.toLocaleString(LOCALE, { minimumFractionDigits: v % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) });
 }
 
 function initials(name) {
@@ -121,7 +122,7 @@ function ProofThumb({ proof }) {
       className="flex items-center gap-2 p-2 rounded-lg border border-brand-border hover:bg-brand-muted transition-colors"
     >
       {isImage ? (
-        <img src={proof.downloadUrl} alt="Proof" className="w-16 h-16 rounded object-cover" />
+        <img src={proof.downloadUrl} alt={tr('Proof')} className="w-16 h-16 rounded object-cover" />
       ) : (
         <ExternalLink className="w-5 h-5 text-brand-grey" />
       )}
@@ -134,33 +135,33 @@ function DetailPanel({ detail, onClose, onVerify, onReject, busy }) {
   if (!detail) return null;
 
   return (
-    <Card className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-3xl max-h-[90vh] bg-white rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95">
-        <div className="flex items-center justify-between p-4 border-b sticky top-0 bg-white z-10">
-          <h3 className="text-lg font-semibold">Booking {detail.booking.booking_code}</h3>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-brand-muted"><X className="w-5 h-5" /></button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label={tr('Booking {booking_code}', { booking_code: detail.booking.booking_code })} className="flex flex-col w-full max-w-3xl max-h-[90dvh] bg-white rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95">
+        <div className="flex items-center justify-between gap-3 p-4 border-b bg-white">
+          <h3 className="min-w-0 text-base sm:text-lg font-semibold break-all">{tr('Booking {booking_code}', { booking_code: detail.booking.booking_code })}</h3>
+          <button type="button" aria-label={tr('Close')} onClick={onClose} className="shrink-0 p-3 rounded-lg hover:bg-brand-muted"><X className="w-5 h-5" /></button>
         </div>
-        <div className="p-4 overflow-y-auto max-h-[70vh]">
+        <div className="min-h-0 flex-1 p-4 overflow-y-auto overscroll-contain">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div><p className="text-xs text-brand-grey">Booking Code</p><p className="font-mono font-bold">{detail.booking.booking_code}</p></div>
-            <div><p className="text-xs text-brand-grey">Type</p><p className="capitalize">{detail.booking.trip_type}</p></div>
-            <div><p className="text-xs text-brand-grey">Passenger</p><p className="font-bold">{detail.booking.passenger_name}</p></div>
-            <div><p className="text-xs text-brand-grey">Phone</p><p>{detail.booking.passenger_whatsapp}</p></div>
-            <div className="sm:col-span-2"><p className="text-xs text-brand-grey">Pickup</p><p>{detail.booking.pickup_address}</p></div>
-            <div className="sm:col-span-2"><p className="text-xs text-brand-grey">Dropoff</p><p>{detail.booking.dropoff_address}</p></div>
-            <div><p className="text-xs text-brand-grey">Scheduled</p><p>{new Date(detail.booking.pickup_datetime).toLocaleString()}</p></div>
-            <div><p className="text-xs text-brand-grey">Fare</p><p className="font-bold text-brand-orange">{money(detail.booking.fare_amount)}</p></div>
-            <div><p className="text-xs text-brand-grey">Payment Method</p><p className="capitalize">{detail.booking.payment_method}</p></div>
-            <div><p className="text-xs text-brand-grey">Payment Status</p><Badge tone={ridePaymentMeta(detail.booking.payment_status, detail.booking.payment_method)?.tone || 'grey'}>{ridePaymentMeta(detail.booking.payment_status, detail.booking.payment_method)?.label || detail.booking.payment_status}</Badge></div>
-            <div><p className="text-xs text-brand-grey">Booking Status</p><Badge tone={statusMeta(detail.booking.booking_status)?.tone || 'grey'}>{statusMeta(detail.booking.booking_status)?.label || detail.booking.booking_status}</Badge></div>
+            <div><p className="text-xs text-brand-grey">{tr('Booking Code')}</p><p className="font-mono font-bold">{detail.booking.booking_code}</p></div>
+            <div><p className="text-xs text-brand-grey">{tr('Type')}</p><p className="capitalize">{tr(detail.booking.trip_type)}</p></div>
+            <div><p className="text-xs text-brand-grey">{tr('Passenger')}</p><p className="font-bold">{detail.booking.passenger_name}</p></div>
+            <div><p className="text-xs text-brand-grey">{tr('Phone')}</p><p>{detail.booking.passenger_whatsapp}</p></div>
+            <div className="sm:col-span-2"><p className="text-xs text-brand-grey">{tr('Pickup')}</p><p>{detail.booking.pickup_address}</p></div>
+            <div className="sm:col-span-2"><p className="text-xs text-brand-grey">{tr('Dropoff')}</p><p>{detail.booking.dropoff_address}</p></div>
+            <div><p className="text-xs text-brand-grey">{tr('Scheduled')}</p><p>{new Date(detail.booking.pickup_datetime).toLocaleString(LOCALE)}</p></div>
+            <div><p className="text-xs text-brand-grey">{tr('Fare')}</p><p className="font-bold text-brand-orange">{money(detail.booking.fare_amount)}</p></div>
+            <div><p className="text-xs text-brand-grey">{tr('Payment Method')}</p><p className="capitalize">{tr(detail.booking.payment_method)}</p></div>
+            <div><p className="text-xs text-brand-grey">{tr('Payment Status')}</p><Badge tone={ridePaymentMeta(detail.booking.payment_status, detail.booking.payment_method)?.tone || 'grey'}>{ridePaymentMeta(detail.booking.payment_status, detail.booking.payment_method)?.label || detail.booking.payment_status}</Badge></div>
+            <div><p className="text-xs text-brand-grey">{tr('Booking Status')}</p><Badge tone={statusMeta(detail.booking.booking_status)?.tone || 'grey'}>{statusMeta(detail.booking.booking_status)?.label || detail.booking.booking_status}</Badge></div>
           </div>
           
           <div className="mt-4 p-3 rounded-xl bg-brand-muted">
-            <p className="font-bold mb-2">Driver Assignment</p>
+            <p className="font-bold mb-2">{tr('Driver Assignment')}</p>
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-full bg-brand-orange/20 flex items-center justify-center">{initials(detail.driver?.full_name)}</div>
               <div>
-                <p className="font-bold">{detail.driver?.full_name || 'Unassigned'}</p>
+                <p className="font-bold">{detail.driver?.full_name || tr('Unassigned')}</p>
                 <p className="text-xs text-brand-grey">{detail.driver?.mobile_number || detail.driver?.whatsapp_number}</p>
               </div>
             </div>
@@ -168,7 +169,7 @@ function DetailPanel({ detail, onClose, onVerify, onReject, busy }) {
 
           {detail.proofs?.length > 0 && (
             <div className="mt-4">
-              <p className="font-bold mb-2">Payment Proofs</p>
+              <p className="font-bold mb-2">{tr('Payment Proofs')}</p>
               <div className="space-y-2">
                 {detail.proofs.map((proof) => (
                   <ProofThumb key={proof.id} proof={proof} />
@@ -179,25 +180,25 @@ function DetailPanel({ detail, onClose, onVerify, onReject, busy }) {
 
           {detail.booking.payment_method === 'cash' ? (
             <div className="mt-4 p-4 rounded-xl bg-brand-warm border border-brand-peach2 text-brand-rust text-sm font-bold flex items-center gap-2">
-              <Banknote className="w-4 h-4" /> Cash booking — driver collects fare at pickup.
+              <Banknote className="w-4 h-4" /> {tr('Cash booking — driver collects fare at pickup.')}
             </div>
           ) : detail.booking.payment_status !== 'verified' ? (
             <div className="flex gap-3 mt-4">
               <button onClick={() => onVerify(detail.booking.booking_code)} disabled={busy} className="flex-1 px-4 py-2 bg-brand-orange text-white rounded-lg font-bold disabled:opacity-50">
-                {busy ? 'Verifying...' : 'Verify Payment'}
+                {busy ? tr('Verifying...') : tr('Verify Payment')}
               </button>
               <button onClick={() => onReject(detail.booking.booking_code)} disabled={busy} className="flex-1 px-4 py-2 border border-red-300 text-red-600 rounded-lg font-bold hover:bg-red-50 disabled:opacity-50">
-                Reject
+                {tr('Reject')}
               </button>
             </div>
           ) : (
             <div className="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold flex items-center gap-2">
-              <CircleCheck className="w-4 h-4" /> Payment verified — confirmed and open to drivers.
+              <CircleCheck className="w-4 h-4" /> {tr('Payment verified — confirmed and open to drivers.')}
             </div>
           )}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -241,16 +242,28 @@ export default function BookingsViewV2({ scope, setScope }) {
     return () => { active = false; };
   }, [revision]);
 
+  const openDetail = useCallback(async (row) => {
+    setBusy(true);
+    try {
+      const res = await api.adminDetail(row.booking_code);
+      setDetail(res);
+    } catch {
+      notifyError(tr('Failed to load booking details'));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   // Build columns
   const columns = useMemo(() => [
-    createColumn('booking_code', { header: 'Code', width: '130px', sticky: 'left', className: 'font-mono' }),
-    createColumn('passenger_name', { header: 'Passenger', width: '180px' }),
-    createColumn('trip_type', { header: 'Type', width: '120px', render: v => <span className="capitalize">{v}</span> }),
-    createColumn('pickup_datetime', { header: 'Scheduled', type: 'datetime', width: '160px' }),
-    createColumn('fare_amount', { header: 'Fare', type: 'currency', width: '120px' }),
-    createColumn('payment_method', { header: 'Pay Method', width: '120px', render: v => <span className="capitalize">{v}</span> }),
+    createColumn('booking_code', { header: tr('Code'), card: 'wide', width: '130px', sticky: 'left', className: 'font-mono' }),
+    createColumn('passenger_name', { header: tr('Passenger'), card: 'title', width: '180px' }),
+    createColumn('trip_type', { header: tr('Type'), width: '120px', render: v => <span className="capitalize">{tr(v)}</span> }),
+    createColumn('pickup_datetime', { header: tr('Scheduled'), type: 'datetime', width: '160px' }),
+    createColumn('fare_amount', { header: tr('Fare'), type: 'currency', width: '120px' }),
+    createColumn('payment_method', { header: tr('Pay Method'), width: '120px', render: v => <span className="capitalize">{tr(v)}</span> }),
     createColumn('payment_status', {
-      header: 'Payment',
+      header: tr('Payment'),
       type: 'badge',
       width: '130px',
       badgeMap: {
@@ -264,7 +277,7 @@ export default function BookingsViewV2({ scope, setScope }) {
       },
     }),
     createColumn('booking_status', {
-      header: 'Booking',
+      header: tr('Booking'),
       type: 'badge',
       width: '130px',
       badgeMap: {
@@ -277,31 +290,32 @@ export default function BookingsViewV2({ scope, setScope }) {
         cancelled: 'danger',
       },
     }),
-    createColumn('driver_ride_status', { header: 'Driver Status', width: '140px', render: v => v ? RIDE_STATUS_LABEL[v] || v : '—' }),
-    createColumn('created_at', { header: 'Created', type: 'date', format: 'relative', width: '130px' }),
-  ], []);
+    createColumn('driver_ride_status', { header: tr('Driver Status'), width: '140px', render: v => v ? RIDE_STATUS_LABEL[v] || v : '—' }),
+    createColumn('created_at', { header: tr('Created'), type: 'date', format: 'relative', width: '130px' }),
+    createColumn('actions', { header: tr('Actions'), type: 'actions', actions: [{ label: tr('View details'), icon: ExternalLink, onClick: (row) => openDetail(row) }] }),
+  ], [openDetail]);
 
   const filterFields = useMemo(() => [
-    { key: 'booking_status', label: 'Booking Status', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'pending_payment', label: 'Pending payment' },
-      { value: 'confirmed', label: 'Confirmed' },
-      { value: 'driver_assigned', label: 'Driver Assigned' },
-      { value: 'driver_on_the_way', label: 'On the Way' },
-      { value: 'arrived', label: 'Arrived' },
-      { value: 'in_progress', label: 'In Progress' },
-      { value: 'completed', label: 'Completed' },
-      { value: 'cancelled', label: 'Cancelled' },
+    { key: 'booking_status', label: tr('Booking Status'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'pending_payment', label: tr('Pending payment') },
+      { value: 'confirmed', label: tr('Confirmed') },
+      { value: 'driver_assigned', label: tr('Driver Assigned') },
+      { value: 'driver_on_the_way', label: tr('On the Way') },
+      { value: 'arrived', label: tr('Arrived') },
+      { value: 'in_progress', label: tr('In Progress') },
+      { value: 'completed', label: tr('Completed') },
+      { value: 'cancelled', label: tr('Cancelled') },
     ]},
-    { key: 'payment_status', label: 'Payment Status', filterType: 'select', options: [
-      { value: '', label: 'All' },
-      { value: 'awaiting_proof', label: 'Awaiting Proof' },
-      { value: 'proof_uploaded', label: 'Proof Uploaded' },
-      { value: 'verified', label: 'Verified' },
-      { value: 'rejected', label: 'Rejected' },
-      { value: 'pending', label: 'Pending' },
-      { value: 'rejected', label: 'Rejected' },
-      { value: 'refunded', label: 'Refunded' },
+    { key: 'payment_status', label: tr('Payment Status'), filterType: 'select', options: [
+      { value: '', label: tr('All') },
+      { value: 'awaiting_proof', label: tr('Awaiting Proof') },
+      { value: 'proof_uploaded', label: tr('Proof Uploaded') },
+      { value: 'verified', label: tr('Verified') },
+      { value: 'rejected', label: tr('Rejected') },
+      { value: 'pending', label: tr('Pending') },
+      { value: 'rejected', label: tr('Rejected') },
+      { value: 'refunded', label: tr('Refunded') },
     ]},
   ], []);
 
@@ -328,28 +342,15 @@ export default function BookingsViewV2({ scope, setScope }) {
     };
   }, [filter]);
 
-  // Handle row click to open detail
-  const handleRowClick = async (row) => {
-    setBusy(true);
-    try {
-      const res = await api.adminDetail(row.booking_code);
-      setDetail(res);
-    } catch {
-      notifyError('Failed to load booking details');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleVerify = async (code) => {
     setBusy(true);
     try {
       await api.adminVerify(code);
-      notifySuccess('Payment verified');
+      notifySuccess(tr('Payment verified'));
       setDetail(null);
       refresh();
     } catch {
-      notifyError('Failed to verify payment');
+      notifyError(tr('Failed to verify payment'));
     } finally {
       setBusy(false);
     }
@@ -359,11 +360,11 @@ export default function BookingsViewV2({ scope, setScope }) {
     setBusy(true);
     try {
       await api.adminReject(code, 'Rejected by admin');
-      notifySuccess('Payment rejected');
+      notifySuccess(tr('Payment rejected'));
       setDetail(null);
       refresh();
     } catch {
-      notifyError('Failed to reject payment');
+      notifyError(tr('Failed to reject payment'));
     } finally {
       setBusy(false);
     }
@@ -375,10 +376,10 @@ export default function BookingsViewV2({ scope, setScope }) {
     <div className="space-y-4">
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard icon={FileCheck} label="Needs Review" value={counts.review} hint="Receipts waiting" accent="amber" />
-        <StatCard icon={ClipboardList} label="All Bookings" value={counts.all} hint="Total requests" accent="orange" />
-        <StatCard icon={CircleCheck} label="Paid" value={counts.verified} hint="Verified payments" accent="green" />
-        <StatCard icon={Hourglass} label="Unpaid" value={counts.pending} hint="Awaiting payment" accent="amber" />
+        <StatCard icon={FileCheck} label={tr('Needs Review')} value={counts.review} hint={tr('Receipts waiting')} accent="amber" />
+        <StatCard icon={ClipboardList} label={tr('All Bookings')} value={counts.all} hint={tr('Total requests')} accent="orange" />
+        <StatCard icon={CircleCheck} label={tr('Paid')} value={counts.verified} hint={tr('Verified payments')} accent="green" />
+        <StatCard icon={Hourglass} label={tr('Unpaid')} value={counts.pending} hint={tr('Awaiting payment')} accent="amber" />
       </div>
 
       {/* Filter Tabs */}
@@ -406,7 +407,7 @@ export default function BookingsViewV2({ scope, setScope }) {
         maxHeight="70vh"
         emptyMessage={EMPTY[filter].title}
         emptyIcon={EMPTY[filter].icon}
-        onRowClick={handleRowClick}
+        onRowClick={openDetail}
       />
 
       {/* Detail Panel */}

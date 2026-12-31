@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tr } from '../../lib/i18n.js';
 
 export default function RiderPosition({ fix }) {
   const [now, setNow] = useState(Date.now);
@@ -11,8 +12,8 @@ export default function RiderPosition({ fix }) {
   const stale = seconds >= 60;
   return (
     <p className={`px-3 py-2 text-xs font-bold ${stale ? 'bg-amber-50 text-amber-800' : 'text-brand-dark'}`}>
-      {stale ? 'Last known rider location' : 'Rider location'} updated {stale ? Math.floor(seconds / 60) + ' min' : seconds + ' s'} ago
-      {fix.accuracy != null && ` (GPS accuracy about ${Math.ceil(fix.accuracy)} m)`}
+      {tr('{value} updated {value2} ago', { value: stale ? tr('Last known rider location') : tr('Rider location'), value2: stale ? Math.floor(seconds / 60) + ` ${tr('min')}` : seconds + ` ${tr('s')}` })}
+      {fix.accuracy != null && ` ${tr('(GPS accuracy about {accuracy} m)', { accuracy: Math.ceil(fix.accuracy) })}`}
     </p>
   );
 }

@@ -6,6 +6,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { RIYADH_CENTER } from '../../lib/constants';
 import { haversineKm, pathMetrics, pointAlongPath, projectOnPath } from '../../lib/geo';
 import { buildPinEl, pinSignature, refreshPinEl, updateDriverHeading } from '../map/pinHtml';
+import { tr } from '../../../lib/i18n.js';
 
 const ACCESS_TOKEN = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
 const STYLE_URL = import.meta.env.VITE_MAPBOX_STYLE || 'mapbox://styles/mapbox/streets-v12';
@@ -424,7 +425,7 @@ export default function MapboxMap({
     return (
       <div className="w-full h-full flex items-center justify-center" style={{ background: 'var(--color-brand-surface)' }}>
         <p className="text-sm font-bold text-brand-grey px-6 text-center">
-          The live map could not be loaded. Please check your connection and try again.
+          {tr('The live map could not be loaded. Please check your connection and try again.')}
         </p>
       </div>
     );

@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------------
 import { useState } from 'react';
 import { CheckCircle2, Copy } from 'lucide-react';
+import { tr } from '../../lib/i18n.js';
 
 const groupIban = (iban) => String(iban || '').replace(/(.{4})(?=.)/g, '$1 ');
 
@@ -29,7 +30,7 @@ function Row({ label, value, copy, mono = false }) {
         <button
           type="button"
           onClick={copyValue}
-          aria-label={copied ? `${label} copied` : `Copy ${label}`}
+          aria-label={copied ? tr('{label} copied', { label }) : tr('Copy {label}', { label })}
           className="shrink-0 p-2 rounded-lg text-brand-grey hover:text-brand-orange-deep hover:bg-brand-surface cursor-pointer"
         >
           {copied ? <CheckCircle2 size={16} className="text-green-600" /> : <Copy size={16} />}
@@ -48,27 +49,27 @@ export default function TransferDetails({ info }) {
     <div className="space-y-3">
       {stcOn && (
         <section className={box}>
-          <h3 className="text-sm font-extrabold text-brand-black">{stcIban ? 'STC Bank' : 'STC Pay'}</h3>
+          <h3 className="text-sm font-extrabold text-brand-black">{stcIban ? tr('STC Bank') : tr('STC Pay')}</h3>
           <Row
-            label={stcIban ? 'IBAN' : 'STC Pay number'}
+            label={stcIban ? 'IBAN' : tr('STC Pay number')}
             value={(stcIban ? groupIban(info.stcPay.number) : info.stcPay?.number) || 'Number pending'}
             copy={info.stcPay?.number}
             mono={stcIban}
           />
-          <Row label="Recipient" value={info.stcPay?.recipientName} />
+          <Row label={tr('Recipient')} value={info.stcPay?.recipientName} />
         </section>
       )}
-      {stcOn && bank && <p className="text-center text-xs font-bold text-brand-grey">or</p>}
+      {stcOn && bank && <p className="text-center text-xs font-bold text-brand-grey">{tr('or')}</p>}
       {bank && (
         <section className={box}>
-          <h3 className="text-sm font-extrabold text-brand-black">Bank transfer</h3>
-          <Row label="Bank" value={bank.bankName} />
-          <Row label="Account name" value={bank.accountName} />
+          <h3 className="text-sm font-extrabold text-brand-black">{tr('Bank transfer')}</h3>
+          <Row label={tr('Bank')} value={bank.bankName} />
+          <Row label={tr('Account name')} value={bank.accountName} />
           <Row label="IBAN" value={groupIban(bank.iban)} copy={bank.iban} mono />
         </section>
       )}
       <section className={box}>
-        <Row label="Reference (add as note)" value={info.reference} copy={info.reference} mono />
+        <Row label={tr('Reference (add as note)')} value={info.reference} copy={info.reference} mono />
       </section>
     </div>
   );

@@ -6,6 +6,8 @@
 // ---------------------------------------------------------------------
 const database = require('./database/pool');
 const { sendWebPush } = require('./webPush');
+const { config } = require('./config');
+const mailer = require('./mailer');
 
 const COPY = {
   ride_booking_created: {
@@ -171,4 +173,44 @@ async function notifyAdmins(notification) {
   await Promise.all(rows.map(({ id }) => logNotification({ ...notification, userId: id })));
 }
 
-module.exports = { logNotification, notifyAdmins };
+const RECEIPTS = {
+  food: { type: 'admin_food_receipt', title: 'Food order receipt to check', tab: 'restaurant' },
+  ride: { type: 'admin_ride_receipt', title: 'Ride receipt to check', tab: 'bookings' },
+  shop: { type: 'shop_payment_pending', title: 'Shop order receipt to check', tab: 'shop' },
+};
+const RECEIPT_REPEAT_MS = 5 * 60 * 1000;
+
+// A customer uploaded a payment receipt. Alerts the admins who have receipt
+// alerts on, in the app and by email. Never throws, so callers need not wait.
+async function notifyReceipt(kind, { code, amount, ...ids }) {
+  try {
+    const { type, title, tab } = RECEIPTS[kind];
+    // A customer replacing a blurry photo should not send a second alert.
+    const { rows: recent } = await database.query(
+      'SELECT id FROM public.notification_events WHERE type=$1 AND code=$2 AND created_at>$3 LIMIT 1',
+      [type, code, new Date(Date.now() - RECEIPT_REPEAT_MS).toISOString()],
+    );
+    if (recent.length) return;
+    const { rows: admins } = await database.query(
+      `SELECT id,receipt_alert_email FROM public.profiles
+        WHERE role='admin' AND disabled_at IS NULL AND receipt_alert_email IS NOT NULL`,
+    );
+    const url = `/admin?tab=${tab}`;
+    const body = `SAR ${Number(amount).toFixed(2)}. Check that the money arrived.`;
+    await Promise.all(admins.map(async (admin) => {
+      await logNotification({ ...ids, userId: admin.id, type, code, title, body, url });
+      if (!mailer.isReady()) return;
+      try {
+        await mailer.sendReceiptAlert(admin.receipt_alert_email, {
+          title, code, amount, url: config.publicUrls.web.replace(/\/$/, '') + url,
+        });
+      } catch (err) {
+        console.error('receipt alert email error:', err.message || err);
+      }
+    }));
+  } catch (err) {
+    console.error('notifyReceipt error:', err.message || err);
+  }
+}
+
+module.exports = { logNotification, notifyAdmins, notifyReceipt };

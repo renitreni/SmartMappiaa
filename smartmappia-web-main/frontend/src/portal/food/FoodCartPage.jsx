@@ -14,6 +14,7 @@ import { api } from '../lib/api';
 import { fmtSAR, vatLabel } from '../lib/constants';
 import { PortalShell, Card, Badge, Spinner, btnPrimary, btnGhost } from '../components/ui';
 import { aboveBottomNav } from '../lib/platformView';
+import { tr } from '../../lib/i18n.js';
 
 const MAX_QTY = 50;
 
@@ -50,7 +51,7 @@ function QtyControl({ line, busy, onChange }) {
         disabled={busy}
         onClick={() => { clearTimeout(timer.current); onChange(line, line.quantity - 1); }}
         className="w-8 h-8 rounded-lg border border-brand-border flex items-center justify-center text-brand-dark hover:bg-brand-surface cursor-pointer disabled:opacity-50"
-        title="Decrease"
+        title={tr('Decrease')}
       >
         <Minus className="w-3.5 h-3.5" />
       </button>
@@ -65,7 +66,7 @@ function QtyControl({ line, busy, onChange }) {
           onBlur={() => { clearTimeout(timer.current); commit(text); }}
           onKeyDown={(e) => { if (e.key === 'Enter') { clearTimeout(timer.current); commit(text); e.target.blur(); } }}
           className="w-11 h-8 text-center font-extrabold text-brand-dark tabular-nums rounded-lg border border-brand-border focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/20 outline-none"
-          aria-label="Quantity"
+          aria-label={tr('Quantity')}
         />
       )}
       <button
@@ -73,7 +74,7 @@ function QtyControl({ line, busy, onChange }) {
         disabled={busy || !line.isAvailable || line.quantity >= MAX_QTY}
         onClick={() => { clearTimeout(timer.current); onChange(line, line.quantity + 1); }}
         className="w-8 h-8 rounded-lg border border-brand-border flex items-center justify-center text-brand-dark hover:bg-brand-surface cursor-pointer disabled:opacity-50"
-        title="Increase"
+        title={tr('Increase')}
       >
         <Plus className="w-3.5 h-3.5" />
       </button>
@@ -133,12 +134,12 @@ export default function FoodCartPage() {
   // No merchant in the URL -> nothing to show but a path back to browsing.
   if (!merchantId) {
     return (
-      <PortalShell title="Your cart" onBack={goBack}>
+      <PortalShell title={tr('Your cart')} onBack={goBack}>
         <Card className="p-10 text-center max-w-md mx-auto">
           <ShoppingCart className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
-          <p className="font-bold text-brand-dark">Your cart is empty</p>
-          <p className="text-sm text-brand-grey mt-1 mb-4">Pick a restaurant to start an order.</p>
-          <Link to="/food" className={btnPrimary}>Browse restaurants</Link>
+          <p className="font-bold text-brand-dark">{tr('Your cart is empty')}</p>
+          <p className="text-sm text-brand-grey mt-1 mb-4">{tr('Pick a restaurant to start an order.')}</p>
+          <Link to="/food" className={btnPrimary}>{tr('Browse restaurants')}</Link>
         </Card>
       </PortalShell>
     );
@@ -149,7 +150,7 @@ export default function FoodCartPage() {
   const meetsMin = !!cart?.meetsMinimum;
 
   return (
-    <PortalShell title="Your cart" onBack={goBack}>
+    <PortalShell title={tr('Your cart')} onBack={goBack}>
       <div className="food-basket mx-auto pb-28">
         {error && (
           <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
@@ -164,9 +165,9 @@ export default function FoodCartPage() {
         {!waiting && cart && items.length === 0 && (
           <Card className="p-10 text-center">
             <ShoppingCart className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
-            <p className="font-bold text-brand-dark">Your cart is empty</p>
-            <p className="text-sm text-brand-grey mt-1 mb-4">Add some items from the menu first.</p>
-            <Link to={`/food/r/${merchantId}`} className={btnPrimary}>Back to the menu</Link>
+            <p className="font-bold text-brand-dark">{tr('Your cart is empty')}</p>
+            <p className="text-sm text-brand-grey mt-1 mb-4">{tr('Add some items from the menu first.')}</p>
+            <Link to={`/food/r/${merchantId}`} className={btnPrimary}>{tr('Back to the menu')}</Link>
           </Card>
         )}
 
@@ -177,21 +178,21 @@ export default function FoodCartPage() {
               {items.map((line) => (
                 <div key={line.id} className="p-4 flex flex-wrap sm:flex-nowrap items-center gap-3">
                   <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-                    <p className="font-bold text-brand-dark sm:truncate">{line.name}</p>
+                    <p dir="auto" className="font-bold text-brand-dark sm:truncate">{line.name}</p>
                     <p className="text-xs text-brand-grey">
                       {line.sizeLabel && (
-                        <span className="inline-block mr-1.5 px-1.5 py-0.5 rounded-md bg-brand-orange/10 text-brand-orange-deep font-bold text-[10px] uppercase tracking-wide">
+                        <span className="inline-block me-1.5 px-1.5 py-0.5 rounded-md bg-brand-orange/10 text-brand-orange-deep font-bold text-[10px] uppercase tracking-wide">
                           {line.sizeLabel}
                         </span>
                       )}
-                      {fmtSAR(line.unitPrice)} each
+                      {tr('{unitPrice} each', { unitPrice: fmtSAR(line.unitPrice) })}
                     </p>
                     {!line.isAvailable && (
-                      <Badge tone="red" className="mt-1">No longer available</Badge>
+                      <Badge tone="red" className="mt-1">{tr('No longer available')}</Badge>
                     )}
                   </div>
                   <QtyControl line={line} busy={busyId === line.id} onChange={changeQty} />
-                  <div className="ml-auto sm:ml-0 min-w-20 text-right font-bold text-brand-dark tabular-nums">
+                  <div className="ms-auto sm:ms-0 min-w-20 text-end font-bold text-brand-dark tabular-nums">
                     {fmtSAR(line.lineTotal)}
                   </div>
                   <button
@@ -199,7 +200,7 @@ export default function FoodCartPage() {
                     disabled={busyId === line.id}
                     onClick={() => removeLine(line)}
                     className="p-2 rounded-lg text-brand-grey hover:text-red-600 hover:bg-red-50 cursor-pointer"
-                    title="Remove"
+                    title={tr('Remove')}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -210,7 +211,7 @@ export default function FoodCartPage() {
             {hasUnavailable && (
               <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm font-medium flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                Some items became unavailable. Remove them to continue to checkout.
+                {tr('Some items became unavailable. Remove them to continue to checkout.')}
               </div>
             )}
 
@@ -218,11 +219,11 @@ export default function FoodCartPage() {
             <aside>
             <div className="sm-peach p-5 space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-brand-grey">Subtotal</span>
+                <span className="text-brand-grey">{tr('Subtotal')}</span>
                 <span className="font-mono font-bold tabular-nums"><span className="inline-block price-change" key={cart.subtotal}>{fmtSAR(cart.subtotal)}</span></span>
               </div>
               <div className="flex justify-between">
-                <span className="text-brand-grey">Delivery charge</span>
+                <span className="text-brand-grey">{tr('Delivery charge')}</span>
                 <span className="font-bold tabular-nums">{fmtSAR(cart.deliveryFee)}</span>
               </div>
               <div className="flex justify-between">
@@ -230,7 +231,7 @@ export default function FoodCartPage() {
                 <span className="font-mono font-bold tabular-nums"><span className="inline-block price-change" key={cart.vatAmount}>{fmtSAR(cart.vatAmount)}</span></span>
               </div>
               <div className="flex justify-between pt-2 border-t border-brand-border">
-                <span className="font-bold text-brand-dark">Total</span>
+                <span className="font-bold text-brand-dark">{tr('Total')}</span>
                 <span className="font-extrabold text-brand-orange-deep tabular-nums">
                   {fmtSAR(cart.total)}
                 </span>
@@ -243,10 +244,10 @@ export default function FoodCartPage() {
                 <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold text-amber-800 text-sm">
-                    Add {fmtSAR(cart.shortfall)} more to reach the {fmtSAR(cart.minOrder)} minimum
+                    {tr('Add {shortfall} more to reach the {minOrder} minimum', { shortfall: fmtSAR(cart.shortfall), minOrder: fmtSAR(cart.minOrder) })}
                   </p>
                   <p className="text-xs text-amber-700 mt-0.5">
-                    Orders below {fmtSAR(cart.minOrder)} cannot be checked out.
+                    {tr('Orders below {minOrder} cannot be checked out.', { minOrder: fmtSAR(cart.minOrder) })}
                   </p>
                 </div>
               </div>
@@ -261,19 +262,19 @@ export default function FoodCartPage() {
         <div className={`${aboveBottomNav()} fixed inset-x-0 z-40 p-3 bg-white/95 backdrop-blur border-t border-brand-border`}>
           <div className="max-w-2xl mx-auto flex gap-2">
             <Link to={`/food/r/${merchantId}`} className={btnGhost + ' shrink-0'}>
-              Add more
+              {tr('Add more')}
             </Link>
             <button
               type="button"
               disabled={!meetsMin || hasUnavailable}
               onClick={() => navigate(`/food/checkout?m=${merchantId}`, { state: { fromCart: true } })}
               className={btnPrimary + ' flex-1'}
-              title={!meetsMin ? `Minimum order is ${fmtSAR(cart.minOrder)}` : undefined}
+              title={!meetsMin ? tr('Minimum order is {minOrder}', { minOrder: fmtSAR(cart.minOrder) }) : undefined}
             >
               {meetsMin ? (
-                <>Checkout · <span className="inline-block price-change" key={cart.total}>{fmtSAR(cart.total)}</span> <ArrowRight className="w-4 h-4" /></>
+                <>{tr('Checkout ·')} <span className="inline-block price-change" key={cart.total}>{fmtSAR(cart.total)}</span> <ArrowRight className="w-4 h-4" /></>
               ) : (
-                <>Add {fmtSAR(cart.shortfall)} more to checkout</>
+                <>{tr('Add {shortfall} more to checkout', { shortfall: fmtSAR(cart.shortfall) })}</>
               )}
             </button>
           </div>

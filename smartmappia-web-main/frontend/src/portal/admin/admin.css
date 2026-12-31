@@ -22,7 +22,7 @@ body:has(.ac-drawer[open]) {overflow:hidden}
 .ac-brand {padding:22px 6px; font-size:21px; font-weight:800; line-height:1.2; letter-spacing:-.7px}
 .ac-brand img {width:45px; height:45px; object-fit:contain; padding:3px; background:white; border-radius:14px}
 .ac-brand small {display:block; font-size:11px; color:var(--muted); letter-spacing:.2px; font-weight:600; margin-top:3px}
-.ac-brand button {margin-left:auto; display:grid; place-items:center}
+.ac-brand button {margin-inline-start:auto; display:grid; place-items:center}
 .ac-search {border:var(--line); border-radius:10px; padding:0 12px; height:42px; font-size:13px; color:#ffffffcc; background:#ffffff14; border-color:#ffffff26}
 .ac-search input::placeholder {color:#ffffffb3}
 .ac-search:focus-within {border-color:var(--color-brand-orange)}
@@ -32,15 +32,16 @@ body:has(.ac-drawer[open]) {overflow:hidden}
 .ac-side nav button:hover {background:#ffffff18}
 .ac-header .ac-tools button:is([aria-label="Refresh dashboard"],[aria-label="Notifications"],[aria-label="Sound settings"]):hover {background:#ffffff30}
 .ac-side nav button[aria-current] {color:#301b0c; background:linear-gradient(105deg,var(--color-brand-orange),#ffb564); font-weight:750}
-.ac-side nav button[aria-current]::after {content:""; width:6px; height:6px; margin-left:auto; border-radius:50%; background:#80320a}
+.ac-side nav button[aria-current]::after {content:""; width:6px; height:6px; margin-inline-start:auto; border-radius:50%; background:#80320a}
 .ac-header {position:sticky; top:0; z-index:30; background:linear-gradient(110deg,var(--color-brand-rust),#51200f); border-bottom:var(--line); min-height:70px; padding:10px 32px}
 .ac-crumb {font-size:13px; color:#ffddc0}
 .ac-crumb strong,.ac-mobile-brand {color:white}
-.ac-tools {margin-left:auto; gap:7px}
+.ac-tools {margin-inline-start:auto; gap:7px}
 .ac-header :is(.ac-menu,.ac-collapse,.ac-tools>button,.ac-tools>div>button) {display:grid; place-items:center; width:38px; height:38px; min-width:38px; min-height:38px; color:white; border:1px solid #ffffff36; background:#ffffff10; border-radius:11px}
 .ac-header .ac-tools button[aria-label^="Enable sound"] {display:flex; justify-content:center; gap:0; padding:0; font-size:0; color:#994700; background:#fff7e6; border-color:#f7d49b}
+.ac-header .ac-tools button[data-language] {width:auto; padding-inline:9px}
 .ac-tools button[aria-label^="Enable sound"] svg {width:18px; height:18px}
-.ac-header .ac-tools button[data-profile] {color:white; background:linear-gradient(135deg,#ff8c32,#cf440b); border:0; border-radius:50%; margin-left:6px}
+.ac-header .ac-tools button[data-profile] {color:white; background:linear-gradient(135deg,#ff8c32,#cf440b); border:0; border-radius:50%; margin-inline-start:6px}
 .ac-shell .ac-header button.ac-menu,.ac-mobile-brand {display:none}
 .ac-main {padding:26px 32px 48px; max-width:1490px; margin:auto; min-width:0}
 .ac-title {justify-content:space-between; margin-bottom:22px}
@@ -69,11 +70,11 @@ body:has(.ac-drawer[open]) {overflow:hidden}
 .ac-dashboard .red {--ink:var(--text-color-red-700); --tint:var(--background-color-red-50)}
 .ac-dashboard .amber {--ink:var(--text-color-amber-800); --tint:var(--background-color-amber-50)}
 .ac-dashboard i {border-radius:11px; width:36px; height:36px; justify-content:center; flex:none; background:var(--tint); color:var(--ink)}
-.ac-dashboard .ac-metric {position:relative; align-items:flex-start; flex-direction:column; text-align:left; gap:16px; padding:18px; container-type:inline-size}
+.ac-dashboard .ac-metric {position:relative; align-items:flex-start; flex-direction:column; text-align:start; gap:16px; padding:18px; container-type:inline-size}
 .ac-metric span {font-weight:650; font-size:13px; color:white}
 .ac-metric strong {font-size:clamp(21px,14cqw,31px); font-weight:800; line-height:1.18; letter-spacing:-.04em; overflow-wrap:anywhere; max-width:100%}
 .ac-metric small {font-size:.56em; letter-spacing:0; font-weight:600}
-.ac-metric>svg {position:absolute; right:15px; bottom:22px; color:#ffffffcc}
+.ac-metric>svg {position:absolute; inset-inline-end:15px; bottom:22px; color:#ffffffcc}
 .ac-metric.rust {--start:#762410; --end:#ac3a16}
 .ac-metric.orange {--start:var(--color-brand-orange); --end:#ffab55}
 .ac-dashboard .ac-metric.orange {color:#351905; --ink:#351905; --tint:#ffffff55}
@@ -94,28 +95,28 @@ body:has(.ac-drawer[open]) {overflow:hidden}
 .ac-key {flex:1; max-width:290px; font-size:12px; color:var(--color-brand-grey)}
 .ac-key>div {padding:5px 0}
 .ac-key i {width:9px; height:9px}
-.ac-key b,.ac-review b {margin-left:auto; color:var(--color-brand-dark); font-size:14px}
+.ac-key b,.ac-review b {margin-inline-start:auto; color:var(--color-brand-dark); font-size:14px}
 .ac-summary {display:grid; grid-template-columns:repeat(3,1fr); padding-top:17px; border-top:var(--line); text-align:center; color:var(--muted); font-size:12px}
 .ac-summary div:first-child strong {color:var(--text-color-brand-rust)}
 .ac-summary div:nth-child(2) strong {color:var(--text-color-emerald-700)}
 .ac-summary div:last-child strong {color:var(--color-brand-red)}
-.ac-summary div+div {border-left:var(--line)}
+.ac-summary div+div {border-inline-start:var(--line)}
 .ac-summary strong {display:block; font-size:19px; margin-top:3px; color:var(--color-brand-dark)}
 .ac-review {display:flex; flex-direction:column; background:linear-gradient(var(--color-brand-peach),var(--background-color-white) 135px); border-color:var(--color-brand-border)}
 .ac-review h2 {margin-bottom:16px}
 .ac-review h2 span {font-size:13px; color:var(--accent); background:var(--color-brand-peach2); padding:4px 10px; border-radius:30px}
-.ac-review>button {flex:1; min-height:70px; font-size:13px; font-weight:650; text-align:left}
+.ac-review>button {flex:1; min-height:70px; font-size:13px; font-weight:650; text-align:start}
 .ac-review>button+button {border-top:1px solid var(--color-brand-border)}
 .ac-review b {background:var(--tint); color:var(--ink); padding:4px 9px; border-radius:9px}
 .ac-review>button>svg,.ac-links button svg:last-child {color:var(--color-brand-grey); flex:none}
 .ac-links {gap:12px; margin-top:16px}
-.ac-links button {border:var(--line); border-radius:11px; padding:15px 12px; font-size:13px; font-weight:650; text-align:left}
+.ac-links button {border:var(--line); border-radius:11px; padding:15px 12px; font-size:13px; font-weight:650; text-align:start}
 .ac-links button:nth-child(1) {background:var(--color-brand-peach2); color:var(--text-color-brand-rust)}
 .ac-links button:nth-child(2) {background:var(--color-brand-peach2); color:var(--color-brand-red)}
 .ac-links button:nth-child(3) {background:var(--color-brand-surface); color:var(--color-brand-dark)}
 .ac-links button:nth-child(4) {background:var(--color-brand-peach); color:var(--text-color-brand-rust)}
 .ac-links button svg:first-child {color:inherit; flex:none}
-.ac-links button svg:last-child {margin-left:auto}
+.ac-links button svg:last-child {margin-inline-start:auto}
 .ac-trend {display:flex; align-items:flex-end; gap:12px; margin-top:20px; overflow:auto; text-align:center; font-size:12px; color:var(--muted)}
 .ac-trend>div {flex:1; min-width:55px}
 .ac-trend>div>div {background:var(--color-brand-orange); border-radius:5px 5px 0 0; margin:5px auto; max-width:60px}
@@ -154,7 +155,7 @@ body:has(.ac-drawer[open]) {overflow:hidden}
   .ac-metric i {width:29px; height:29px; border-radius:9px}
   .ac-tools {gap:4px}
   .ac-header {padding-inline:10px; gap:7px}
-  .ac-tools .w-60.absolute {position:fixed; top:58px; right:12px}
+  .ac-tools .w-60.absolute {position:fixed; top:58px; inset-inline-end:12px}
   .ac-dashboard .ac-links button {font-size:12px; gap:7px; padding:12px 9px}
   .ac-summary {font-size:11px}
   .ac-key>div {gap:6px; font-size:11px}
@@ -177,7 +178,7 @@ body:has(.ac-drawer[open]) {overflow:hidden}
 .ac-main .ac-table button.border {border-color:var(--color-brand-border); border-radius:9px; background:var(--background-color-white); color:var(--color-brand-dark)}
 .ac-main .ac-table button.border:hover {background:var(--color-brand-muted)}
 .ac-main .ac-table td[colspan] {padding:0}
-.ac-table td[colspan]>div {position:sticky; left:0; width:100cqw; padding-block:30px}
+.ac-table td[colspan]>div {position:sticky; inset-inline-start:0; width:100cqw; padding-block:30px}
 .ac-table td[colspan]>div>div:empty {display:none}
 .ac-main .snap-start:has(svg) .hidden {display:inline}
 .ac-main .ac-table>div.overflow-x-auto {scrollbar-width:thin; scrollbar-color:#cebbab transparent}
@@ -205,4 +206,67 @@ body:has(.ac-drawer[open]) {overflow:hidden}
 }
 @media (max-width:1023px) {
   .ac-shell .ac-header button.ac-collapse {display:none}
+}
+/* Lists on a narrow screen: each row is a card with its labels, so nothing
+   needs scrolling sideways. Column options: card = title, wide, action, hide. */
+.ac-fit {container-type:inline-size}
+.ac-sort {display:none}
+.ac-main .snap-start:has(svg) .sm\:hidden {display:none}
+@container (max-width: 730px) {
+  .ac-main .ac-table>div.overflow-x-auto {max-height:none!important; overflow:visible}
+  .ac-main .ac-rows,.ac-main .ac-rows>tbody {display:block; width:100%; min-width:0}
+  .ac-main .ac-rows>thead {display:none}
+  .ac-main .ac-rows>tbody>tr {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,125px),1fr)); gap:12px;
+    padding:16px 14px; border-bottom:var(--line);
+  }
+  .ac-main .ac-rows>tbody>tr:has(>td[colspan]) {display:block; padding:0}
+  .ac-main .ac-rows>tbody>tr[aria-expanded=true] {border-bottom:0; background:var(--color-brand-warm)}
+  .ac-main .ac-rows>tbody>tr>td {
+    display:block; width:auto!important; min-width:0!important; max-width:none!important; padding:0;
+    text-align:start; font-size:14px; white-space:normal; overflow-wrap:anywhere; background:none;
+  }
+  .ac-main .ac-rows>tbody>tr>td[data-label]::before {
+    content:attr(data-label); display:block; margin-bottom:3px;
+    font-family:"Plus Jakarta Sans Variable",ui-sans-serif,system-ui,sans-serif; font-size:11px; font-weight:600; color:var(--color-brand-grey);
+  }
+  .ac-main .ac-rows .truncate {white-space:normal; overflow-wrap:anywhere}
+  .ac-main .ac-rows>tbody>tr>td:is([data-card=title],[data-card=wide],[data-card=action]) {grid-column:1/-1}
+  .ac-main .ac-rows>tbody>tr>td:is([data-card=title],[data-card=action])::before {display:none}
+  .ac-main .ac-rows>tbody>tr>td[data-card=title] {order:-1; font-size:16px; font-weight:700}
+  .ac-main .ac-rows>tbody>tr>td[data-card=action] {order:9}
+  .ac-main .ac-rows>tbody>tr>td[data-card=hide] {display:none}
+  .ac-main .ac-rows td[data-card=action]>div {display:flex; flex-wrap:wrap; justify-content:stretch; gap:8px}
+  .ac-main .ac-rows td[data-card=action] button {
+    flex:1 1 auto; width:auto; min-height:44px; padding:0 12px!important; display:inline-flex; align-items:center;
+    justify-content:center; gap:6px; border:var(--line); border-radius:10px; background:var(--background-color-white);
+    color:var(--color-brand-dark); font-size:13px!important; font-weight:700; text-decoration:none;
+  }
+  .ac-main .ac-rows td[data-card=action]>button {width:100%}
+  .ac-main .ac-rows td[data-card=action] button.text-red-600 {color:var(--text-color-red-600)}
+  /* Icon buttons get their name written next to them. */
+  .ac-main .ac-rows td[data-card=action] button:is([title],[aria-label])::after {content:attr(title)}
+  .ac-main .ac-rows td[data-card=action] button[aria-label]::after {content:attr(aria-label)}
+  .ac-main .ac-rows td button {min-height:40px}
+  .ac-main .ac-rows td button[role=switch] {min-height:0}
+  .ac-main .ac-rows td input[type=checkbox] {width:22px; height:22px}
+  .ac-main .ac-table>div:first-child button:not(.absolute),
+  .ac-main .ac-table>div:first-child input,.ac-main .ac-sort select {height:44px}
+  .ac-main .ac-table>div:first-child .ac-columns-button {display:none}
+  .ac-main .ac-table>div:first-child .ac-sort {display:flex; flex:1 0 100%; order:3; gap:6px}
+  .ac-main .ac-sort select {flex:1; min-width:0; padding:0 8px; border:1px solid var(--color-brand-border)}
+  .ac-main .ac-table>div:first-child .ac-sort button {flex:none; width:44px}
+  .ac-main .ac-table>div:last-child:not(.overflow-x-auto) button {width:44px; height:44px}
+  .ac-main .ac-table>div:last-child select {height:40px}
+  .ac-main .loading-surface td:nth-child(n+5) {display:none}
+}
+/* The admin header has one button more, so small phones need the room. */
+@media (max-width:399px) {
+  .ac-shell[data-portal="Admin"] .ac-mobile-brand {display:none}
+}
+@media (max-width:767px) {
+  .ac-mobile-brand {font-size:16px; line-height:1.05}
+  /* Show every tab at once instead of hiding some off the edge. */
+  .ac-main .overflow-x-auto:has(>button.snap-start) {flex-wrap:wrap; overflow:visible}
+  .ac-main button.snap-start {min-height:44px}
 }

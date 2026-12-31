@@ -13,6 +13,7 @@ import { getSessionToken, onSessionChange, setSessionToken } from './sessionStor
 import { ensureLocationPermission } from './geo';
 import { setDiagnosticsAudience } from './notify';
 import { unregisterCurrentWebPush } from './pushNotifications';
+import { tr } from '../../lib/i18n.js';
 
 const AuthCtx = createContext(null);
 const PENDING_KEY = 'sm_pending_profile';
@@ -25,6 +26,7 @@ export function AuthProvider({ children }) {
   const [signingIn, setSigningIn] = useState(false);
   const [loading, setLoading] = useState(true);
   const syncedFor = useRef(null);
+  const shown = useRef(null); // the profile on screen, readable after an await
   const navigate = useNavigate();
 
   // Set by signIn() and consumed by the sync effect below, so a login is
@@ -34,6 +36,11 @@ export function AuthProvider({ children }) {
   // would make the login log meaningless.
   const pendingLoginRecord = useRef(false);
 
+  function showProfile(p) {
+    shown.current = p;
+    setProfile(p);
+  }
+
   async function loadProfile() {
     setProfileLoading(true);
     setProfileError(null);
@@ -42,11 +49,11 @@ export function AuthProvider({ children }) {
       const pending = raw ? JSON.parse(raw) : {};
       const p = await api.authSync(pending);
       localStorage.removeItem(PENDING_KEY);
-      setProfile(p);
+      showProfile(p);
       return p;
     } catch (err) {
-      setProfile(null);
-      setProfileError(err.message || 'Could not load your profile.');
+      // A refresh that fails on a weak signal keeps the profile already shown.
+      if (!shown.current) setProfileError(err.message || tr('Could not load your profile.'));
       return null;
     } finally {
       setProfileLoading(false);
@@ -91,6 +98,7 @@ export function AuthProvider({ children }) {
     const uid = session?.user?.id;
     if (uid && syncedFor.current !== uid) {
       syncedFor.current = uid;
+      showProfile(null); // never carry one person's profile to the next
       loadProfile().then((p) => {
         // Proactively ask for location once, right after sign-in — only for the
         // roles that actually use it (passengers + drivers), never admin/merchant.
@@ -107,7 +115,7 @@ export function AuthProvider({ children }) {
       });
     } else if (!uid) {
       syncedFor.current = null;
-      setProfile(null);
+      showProfile(null);
       setDiagnosticsAudience(null); // signed out: back to the safe default
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -163,7 +171,7 @@ export function AuthProvider({ children }) {
       await api.authLogout().catch(() => {});
       setSessionToken(null);
       setSession(null);
-      setProfile(null);
+      showProfile(null);
       syncedFor.current = null;
       pendingLoginRecord.current = false;
       // Leave any role-protected page so a stale URL can't become ?next=/admin

@@ -11,6 +11,7 @@ import { DataTableRow } from './DataTableRow';
 import { DataTableHeaderCell, DataTableSelectionHeader } from './DataTableCell';
 import { DataTableSkeleton, DataTableEmptyState, DataTableErrorState } from './DataTableSkeleton';
 import { useDataTable } from './useDataTable';
+import { tr } from '../../../lib/i18n.js';
 
 export function DataTable({
   columns,
@@ -61,7 +62,7 @@ export function DataTable({
   filterFields = [],
   maxHeight,
   stickyHeader = true,
-  emptyMessage = 'No data found',
+  emptyMessage = tr('No data found'),
   emptyIcon,
   containerClassName,
   tableClassName,
@@ -187,7 +188,7 @@ export function DataTable({
 
   const renderTable = () => (
     <div className={cn('overflow-x-auto', maxHeight && 'overflow-y-auto')} style={{ maxHeight }}>
-      <table className={cn('w-full min-w-max', tableClassName)} role="grid" aria-label="Data table">
+      <table className={cn('ac-rows w-full min-w-max', tableClassName)} role="grid" aria-label={tr('Data table')}>
         <thead className={cn(stickyHeader && 'sticky top-0 z-10')}>
           <tr className="bg-muted/50 border-b border-border">
             {selectable && (
@@ -246,21 +247,9 @@ export function DataTable({
     </div>
   );
 
-  if (loading && data.length === 0) {
-    return (
-      <div className={cn('overflow-hidden rounded-xl', containerClassName)}>
-        <DataTableSkeleton columns={visibleColumnDefs} rows={5} hasSelection={selectable} />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className={cn('overflow-hidden rounded-xl', containerClassName)}>
-        <DataTableErrorState error={error} onRetry={handleRetry} />
-      </div>
-    );
-  }
+  // The search box stays on screen while results load, so the phone keyboard
+  // does not close in the middle of typing.
+  const firstLoad = loading && data.length === 0;
 
   return (
     <div className={cn('ac-table rounded-xl overflow-hidden', containerClassName)}>
@@ -275,6 +264,9 @@ export function DataTable({
           onToggleColumnVisibility={toggleColumnVisibility}
           isColumnVisible={isColumnVisible}
           onExport={handleExport}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          onSort={handleSort}
           showSearch={showSearch}
           showFilters={showFilters}
           showColumnPicker={showColumnPicker}
@@ -285,9 +277,13 @@ export function DataTable({
         />
       )}
 
-      {renderTable()}
+      {error ? (
+        <DataTableErrorState error={error} onRetry={handleRetry} />
+      ) : firstLoad ? (
+        <DataTableSkeleton columns={visibleColumnDefs} rows={5} hasSelection={selectable} />
+      ) : renderTable()}
 
-      {showToolbar && showPagination && (
+      {!error && !firstLoad && showToolbar && showPagination && (
         <DataTableToolbar
           page={page}
           totalPages={totalPages}

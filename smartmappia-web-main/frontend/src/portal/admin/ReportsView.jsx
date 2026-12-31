@@ -17,13 +17,14 @@ import { api } from '../lib/api';
 import { toCsv, downloadCsv } from '../lib/csv';
 import { fmtSAR } from '../lib/constants';
 import { Card, Spinner, btnPrimary } from '../components/ui';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 const REPORT_RANGES = [
-  { id: 'day', label: 'Today', short: 'Today' },
-  { id: 'month', label: '30 days', short: '30d' },
-  { id: 'quarter', label: '3 months', short: '3mo' },
-  { id: 'half', label: '6 months', short: '6mo' },
-  { id: 'year', label: '1 year', short: '1y' },
+  { id: 'day', label: tr('Today'), short: tr('Today') },
+  { id: 'month', label: tr('30 days'), short: tr('30d') },
+  { id: 'quarter', label: tr('3 months'), short: tr('3mo') },
+  { id: 'half', label: tr('6 months'), short: tr('6mo') },
+  { id: 'year', label: tr('1 year'), short: tr('1y') },
 ];
 
 const REPORT_CSV_COLUMNS = [
@@ -33,7 +34,7 @@ const REPORT_CSV_COLUMNS = [
 
 function formatRangeDate(iso) {
   if (!iso) return '';
-  return new Date(iso).toLocaleDateString('en-GB', {
+  return new Date(iso).toLocaleDateString(LOCALE || 'en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -45,11 +46,11 @@ function formatBucket(bucket, granularity) {
   if (granularity === 'month') {
     const [y, m] = bucket.split('-').map(Number);
     if (!y || !m) return bucket;
-    return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    return new Date(y, m - 1, 1).toLocaleDateString(LOCALE || 'en-GB', { month: 'short', year: 'numeric' });
   }
   const [y, m, d] = bucket.split('-').map(Number);
   if (!y || !m || !d) return bucket;
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
+  return new Date(y, m - 1, d).toLocaleDateString(LOCALE || 'en-GB', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -140,7 +141,7 @@ export default function ReportsView() {
           disabled={!data?.rows?.length}
           className={btnPrimary + ' w-full xl:w-auto justify-center !py-2.5 disabled:opacity-50'}
         >
-          <Download className="w-4 h-4" /> Download CSV
+          <Download className="w-4 h-4" /> {tr('Download CSV')}
         </button>
       </div>
 
@@ -151,7 +152,7 @@ export default function ReportsView() {
       {loading && !t && (
         <div className="flex flex-col items-center justify-center py-16 gap-2">
           <Spinner className="!w-7 !h-7" />
-          <p className="text-sm text-brand-grey">Loading report…</p>
+          <p className="text-sm text-brand-grey">{tr('Loading report…')}</p>
         </div>
       )}
 
@@ -159,29 +160,29 @@ export default function ReportsView() {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <Stat
-              label="Bookings"
+              label={tr('Bookings')}
               value={t.bookings}
               icon={ClipboardList}
-              hint="Placed in this range"
+              hint={tr('Placed in this range')}
             />
             <Stat
-              label="Completed"
+              label={tr('Completed')}
               value={t.completed}
               icon={CircleCheck}
-              hint={completionRate != null ? `${completionRate}% of bookings` : 'Finished rides'}
+              hint={completionRate != null ? tr('{completionRate}% of bookings', { completionRate }) : tr('Finished rides')}
             />
             <Stat
-              label="Cancelled"
+              label={tr('Cancelled')}
               value={t.cancelled}
               icon={Ban}
               tone={t.cancelled > 0 ? 'red' : undefined}
-              hint="Dropped before completion"
+              hint={tr('Dropped before completion')}
             />
             <Stat
-              label="Revenue"
+              label={tr('Revenue')}
               value={fmtSAR(t.revenue)}
               icon={Banknote}
-              hint="Verified payments only"
+              hint={tr('Verified payments only')}
             />
           </div>
 
@@ -192,7 +193,7 @@ export default function ReportsView() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-black text-brand-black">
-                  By {data.granularity === 'month' ? 'month' : 'day'}
+                  {tr('By {value}', { value: data.granularity === 'month' ? tr('month') : tr('day') })}
                 </p>
                 <p className="text-xs text-brand-grey mt-0.5">
                   {formatRangeDate(data.from)} – {formatRangeDate(data.to)}
@@ -206,16 +207,16 @@ export default function ReportsView() {
                 <div className="w-14 h-14 rounded-2xl bg-brand-warm text-brand-orange flex items-center justify-center mb-4">
                   {t.bookings === 0 ? <Sparkles className="w-6 h-6" /> : <Inbox className="w-6 h-6" />}
                 </div>
-                <p className="font-black text-brand-black">No activity in this range</p>
+                <p className="font-black text-brand-black">{tr('No activity in this range')}</p>
                 <p className="text-sm text-brand-grey mt-1.5 max-w-xs">
-                  Ride bookings that land in this window will show up here, day by day.
+                  {tr('Ride bookings that land in this window will show up here, day by day.')}
                 </p>
               </div>
             ) : (
               <>
                 <div className="px-4 sm:px-5 pt-4 pb-2">
                   <p className="text-[11px] font-bold text-brand-grey uppercase tracking-wider mb-2">
-                    Bookings over time
+                    {tr('Bookings over time')}
                   </p>
                   <div className="flex items-end gap-px sm:gap-0.5 h-20">
                     {series.map((s) => {
@@ -223,7 +224,7 @@ export default function ReportsView() {
                       return (
                         <div
                           key={s.bucket}
-                          title={`${formatBucket(s.bucket, data.granularity)} · ${s.count} booking${s.count === 1 ? '' : 's'} · ${fmtSAR(s.revenue)}`}
+                          title={tr('{bucket} · {count} booking{s} · {revenue}', { bucket: formatBucket(s.bucket, data.granularity), count: s.count, s: s.count === 1 ? '' : 's', revenue: fmtSAR(s.revenue) })}
                           className="flex-1 min-w-0 rounded-t-sm bg-brand-orange/80 hover:bg-brand-orange transition-colors"
                           style={{ height: `${h}%` }}
                         />
@@ -244,7 +245,7 @@ export default function ReportsView() {
                         </p>
                       </div>
                       <p className="text-xs text-brand-grey mt-0.5">
-                        {s.count} booking{s.count === 1 ? '' : 's'}
+                        {tr('{count} booking{s}', { count: s.count, s: s.count === 1 ? '' : 's' })}
                       </p>
                       <div className="mt-2 h-1.5 rounded-full bg-brand-surface overflow-hidden">
                         <div
@@ -260,9 +261,9 @@ export default function ReportsView() {
                   <table className="w-full text-sm">
                     <thead className="bg-brand-surface text-brand-grey text-[11px] uppercase">
                       <tr>
-                        <th className="text-left px-5 py-2.5 font-bold">Period</th>
-                        <th className="text-right px-5 py-2.5 font-bold">Bookings</th>
-                        <th className="text-right px-5 py-2.5 font-bold">Revenue</th>
+                        <th className="text-start px-5 py-2.5 font-bold">{tr('Period')}</th>
+                        <th className="text-end px-5 py-2.5 font-bold">{tr('Bookings')}</th>
+                        <th className="text-end px-5 py-2.5 font-bold">{tr('Revenue')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -271,8 +272,8 @@ export default function ReportsView() {
                           <td className="px-5 py-2.5 text-brand-dark font-medium">
                             {formatBucket(s.bucket, data.granularity)}
                           </td>
-                          <td className="px-5 py-2.5 text-right tabular-nums">{s.count}</td>
-                          <td className="px-5 py-2.5 text-right tabular-nums font-bold">
+                          <td className="px-5 py-2.5 text-end tabular-nums">{s.count}</td>
+                          <td className="px-5 py-2.5 text-end tabular-nums font-bold">
                             {fmtSAR(s.revenue)}
                           </td>
                         </tr>

@@ -24,6 +24,7 @@ import {
   MENU_IMAGE_FORMATS_HINT,
 } from '../lib/uploadFiles';
 import { Spinner, btnGhost } from './ui';
+import { tr } from '../../lib/i18n.js';
 
 export default function ImageUploadField({
   kind,
@@ -57,12 +58,12 @@ export default function ImageUploadField({
         mime_type: check.mimeType,
       });
       if (maxBytes && file.size > maxBytes) {
-        throw new Error(`Image too large (max ${Math.floor(maxBytes / 1024 / 1024)} MB).`);
+        throw new Error(tr('Image too large (max {maxBytes} MB).', { maxBytes: Math.floor(maxBytes / 1024 / 1024) }));
       }
       await uploadProofFile(bucket, path, token, file);
       onChange(publicUrl);
     } catch (err) {
-      setError(err.message || 'Upload failed. Please try again.');
+      setError(err.message || tr('Upload failed. Please try again.'));
     } finally {
       setBusy(false);
     }
@@ -71,7 +72,7 @@ export default function ImageUploadField({
   if (!ready) {
     return (
       <p className="text-xs text-brand-grey border border-dashed border-brand-border rounded-xl px-3 py-2.5">
-        {notReadyHint || `Save this first, then edit it to upload ${isItem ? 'a photo' : 'a logo'}.`}
+        {notReadyHint || tr('Save this first, then edit it to upload {value}.', { value: isItem ? tr('a photo') : tr('a logo') })}
       </p>
     );
   }
@@ -88,16 +89,16 @@ export default function ImageUploadField({
       <div className="min-w-0">
         <label className={btnGhost + ' !py-1.5 !px-3 !text-xs cursor-pointer inline-flex'}>
           {busy ? <Spinner className="!w-3.5 !h-3.5" /> : <Upload className="w-3.5 h-3.5" />}
-          {value ? 'Replace image' : 'Upload image'}
+          {value ? tr('Replace image') : tr('Upload image')}
           <input type="file" accept={accept} onChange={onPick} disabled={busy} className="hidden" />
         </label>
         {value && (
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="ml-2 text-xs font-bold text-brand-grey hover:text-red-600 cursor-pointer"
+            className="ms-2 text-xs font-bold text-brand-grey hover:text-red-600 cursor-pointer"
           >
-            Remove
+            {tr('Remove')}
           </button>
         )}
         <p className="text-[11px] text-brand-grey mt-1">{error || hint}</p>

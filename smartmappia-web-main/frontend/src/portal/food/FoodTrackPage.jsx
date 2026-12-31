@@ -55,6 +55,7 @@ const LEGEND_CAR_SVG =
   '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.7-5.4A2 2 0 0 0 13.5 3h-3A2 2 0 0 0 8.7 4.6L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/>' +
   '<circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>';
 import PaymentPanel from './PaymentPanel';
+import { tr, trServer } from '../../lib/i18n.js';
 
 const POLL_MS = 8000;
 
@@ -87,7 +88,7 @@ function StatusStepper({ status, deliveryStatus }) {
             <div className="pb-5 min-w-0">
               <p className={`text-sm font-bold ${done || active ? 'text-brand-dark' : 'text-brand-grey/60'}`}>
                 {step.label}
-                {active && <span className="ml-2 text-xs font-medium text-brand-orange-deep">Now</span>}
+                {active && <span className="ms-2 text-xs font-medium text-brand-orange-deep">{tr('Now')}</span>}
               </p>
               {active && step.desc && (
                 <p className="text-xs text-brand-grey mt-0.5">{step.desc}</p>
@@ -108,13 +109,13 @@ function StatusStepper({ status, deliveryStatus }) {
 // `eta` survives as a fallback label for the states where a routed time is
 // either meaningless (nothing is moving yet) or absent (terminal states).
 const FOOD_TRACK_PHASE = {
-  pending: { eta: 'Confirming', note: 'Waiting for the restaurant to confirm your order' },
-  accepted: { eta: null, note: 'Preparing your order' },
-  preparing: { eta: null, note: 'Preparing your order' },
-  ready: { eta: null, note: 'Ready — waiting for a rider to pick it up' },
-  rider_to_restaurant: { eta: null, note: 'Your rider is heading to the restaurant' },
-  out_for_delivery: { eta: null, note: 'Your rider is heading to you' },
-  delivered: { eta: 'Delivered', note: 'Enjoy your meal!' },
+  pending: { eta: tr('Confirming'), note: tr('Waiting for the restaurant to confirm your order') },
+  accepted: { eta: null, note: tr('Preparing your order') },
+  preparing: { eta: null, note: tr('Preparing your order') },
+  ready: { eta: null, note: tr('Ready — waiting for a rider to pick it up') },
+  rider_to_restaurant: { eta: null, note: tr('Your rider is heading to the restaurant') },
+  out_for_delivery: { eta: null, note: tr('Your rider is heading to you') },
+  delivered: { eta: tr('Delivered'), note: tr('Enjoy your meal!') },
 };
 
 // Reusable ETA hero + slim progress bar (props in, no fetching) — shared shape
@@ -134,7 +135,7 @@ function TrackHeader({ eta, note, progress, live }) {
         </div>
         {live && (
           <span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-green-600 uppercase tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Live
+            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> {tr('Live')}
           </span>
         )}
       </div>
@@ -151,16 +152,16 @@ function TrackHeader({ eta, note, progress, live }) {
 function OrderMetaCard({ code, from, address, total }) {
   return (
     <Card className="p-5 space-y-3">
-      <p className="font-extrabold text-brand-black">Order details</p>
-      <Row label="Order number" value={<span className="font-mono font-bold text-brand-dark">{code}</span>} />
+      <p className="font-extrabold text-brand-black">{tr('Order details')}</p>
+      <Row label={tr('Order number')} value={<span className="font-mono font-bold text-brand-dark">{code}</span>} />
       {from && (
         <Row
-          label="Order from"
+          label={tr('Order from')}
           value={<span className="font-bold text-brand-dark inline-flex items-center gap-1.5"><Store className="w-3.5 h-3.5 text-brand-orange-deep" /> {from}</span>}
         />
       )}
-      {address && <Row label="Delivery address" value={<span className="text-brand-dark text-right">{address}</span>} />}
-      {total != null && <Row label="Total" value={<span className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(total)}</span>} />}
+      {address && <Row label={tr('Delivery address')} value={<span className="text-brand-dark text-end">{address}</span>} />}
+      {total != null && <Row label={tr('Total')} value={<span className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(total)}</span>} />}
     </Card>
   );
 }
@@ -179,21 +180,21 @@ function RiderCard({ rider, etaMinutes }) {
   const initial = (rider.name || 'R')[0].toUpperCase();
   return (
     <Card className="p-5">
-      <p className="text-xs font-bold text-brand-grey uppercase tracking-wider mb-3">Your delivery rider</p>
+      <p className="text-xs font-bold text-brand-grey uppercase tracking-wider mb-3">{tr('Your delivery rider')}</p>
       <div className="flex items-center gap-3">
         <div className="w-12 h-12 rounded-full bg-brand-orange-deep text-white flex items-center justify-center font-extrabold text-lg shrink-0">
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-extrabold text-brand-black truncate">{rider.name || 'Rider assigned'}</p>
+          <p dir="auto" className="font-extrabold text-brand-black truncate">{rider.name || tr('Rider assigned')}</p>
           <p className="text-xs text-brand-grey flex items-center gap-1">
-            <Bike className="w-3.5 h-3.5" /> Smart Mappia rider
+            <Bike className="w-3.5 h-3.5" /> {tr('Smart Mappia rider')}
           </p>
         </div>
         {etaMinutes != null && (
-          <div className="text-right shrink-0">
+          <div className="text-end shrink-0">
             <p className="text-xl font-extrabold text-brand-orange-deep tabular-nums leading-none">{etaMinutes}</p>
-            <p className="text-[10px] font-bold text-brand-grey uppercase tracking-wider">min away</p>
+            <p className="text-[10px] font-bold text-brand-grey uppercase tracking-wider">{tr('min away')}</p>
           </div>
         )}
       </div>
@@ -202,10 +203,10 @@ function RiderCard({ rider, etaMinutes }) {
           href={rider.mobile ? `tel:${rider.mobile}` : undefined}
           className={btnGhost + ' !py-2.5' + (rider.mobile ? '' : ' pointer-events-none opacity-50')}
         >
-          <Phone className="w-4 h-4" /> Call
+          <Phone className="w-4 h-4" /> {tr('Call')}
         </a>
         <a
-          href={whatsappLink(rider.whatsapp || rider.mobile, 'Hi, I am tracking my Smart Mappia food order.') || undefined}
+          href={whatsappLink(rider.whatsapp || rider.mobile, tr('Hi, I am tracking my Smart Mappia food order.')) || undefined}
           target="_blank"
           rel="noreferrer"
           className={
@@ -213,7 +214,7 @@ function RiderCard({ rider, etaMinutes }) {
             (whatsappLink(rider.whatsapp || rider.mobile) ? '' : ' pointer-events-none opacity-50')
           }
         >
-          <MessageCircle className="w-4 h-4" /> WhatsApp
+          <MessageCircle className="w-4 h-4" /> {tr('WhatsApp')}
         </a>
       </div>
     </Card>
@@ -338,8 +339,8 @@ export default function FoodTrackPage() {
   const routeTarget = pickedUp ? dropoffPoint : (restaurantPoint ?? dropoffPoint);
   const heroEta =
     order && order.status === 'out_for_delivery' && liveEta != null
-      ? `${liveEta} min`
-      : (data?.eta?.label ?? phase.eta ?? '');
+      ? tr('{value} min', { value: liveEta })
+      : (trServer(data?.eta?.label) ?? phase.eta ?? '');
   // Rider dropped mid-flight (cancel / disconnect): show a reassuring state.
   const findingRider =
     order && !failed && !data.rider &&
@@ -347,7 +348,7 @@ export default function FoodTrackPage() {
 
   return (
     <PortalShell
-      title="Track your order"
+      title={tr('Track your order')}
       subtitle={code}
       onBack={() => navigate('/food/orders')}
     >
@@ -379,10 +380,10 @@ export default function FoodTrackPage() {
                   <div className="text-sm">
                     <p className="font-bold text-red-700">
                       {order.status === 'rejected'
-                        ? 'The restaurant rejected this order.'
+                        ? tr('The restaurant rejected this order.')
                         : order.cancelled_by === 'merchant'
-                          ? 'The restaurant cancelled this order.'
-                          : 'This order was cancelled.'}
+                          ? tr('The restaurant cancelled this order.')
+                          : tr('This order was cancelled.')}
                     </p>
                     {order.reject_reason && <p className="text-red-600 mt-0.5">{order.reject_reason}</p>}
                     {order.payment_status === 'paid' && (
@@ -390,12 +391,11 @@ export default function FoodTrackPage() {
                       // the stated policy (a few hours, up to one working day)
                       // that the admin refund route and the queue run on.
                       <p className="text-red-600 mt-0.5">
-                        Your payment of {fmtSAR(order.total)} will be refunded — usually within a
-                        few hours, and up to one working day.
+                        {tr('Your payment of {total} will be refunded — usually within a few hours, and up to one working day.', { total: fmtSAR(order.total) })}
                       </p>
                     )}
                     {order.payment_status === 'refunded' && (
-                      <p className="text-red-600 mt-0.5">Your payment has been refunded.</p>
+                      <p className="text-red-600 mt-0.5">{tr('Your payment has been refunded.')}</p>
                     )}
                   </div>
                 </div>
@@ -429,13 +429,13 @@ export default function FoodTrackPage() {
                     ? { type: 'pickup', lat: data.merchant.lat, lng: data.merchant.lng, label: data.merchant.name, key: 'restaurant' }
                     : null,
                   order.delivery_lat != null
-                    ? { type: 'dropoff', lat: order.delivery_lat, lng: order.delivery_lng, label: 'Delivery address', key: 'dropoff' }
+                    ? { type: 'dropoff', lat: order.delivery_lat, lng: order.delivery_lng, label: tr('Delivery address'), key: 'dropoff' }
                     : null,
                 ].filter(Boolean)}
                 legend={[
-                  { label: 'Rider', color: '#FF7E21', svg: LEGEND_CAR_SVG },
-                  { label: 'Restaurant', color: '#FF7E21', glyph: 'P' },
-                  { label: 'You', color: '#1F2937', glyph: 'D' },
+                  { label: tr('Rider'), color: '#FF7E21', svg: LEGEND_CAR_SVG },
+                  { label: tr('Restaurant'), color: '#FF7E21', glyph: 'P' },
+                  { label: tr('You'), color: '#1F2937', glyph: 'D' },
                 ]}
               />
               </>
@@ -451,8 +451,8 @@ export default function FoodTrackPage() {
               <Card className="p-5 flex items-center gap-3">
                 <Loader2 className="w-5 h-5 text-brand-orange-deep animate-spin shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-bold text-brand-dark text-sm">Finding you a rider…</p>
-                  <p className="text-xs text-brand-grey">We're matching your order with the nearest available rider.</p>
+                  <p className="font-bold text-brand-dark text-sm">{tr('Finding you a rider…')}</p>
+                  <p className="text-xs text-brand-grey">{tr('We\'re matching your order with the nearest available rider.')}</p>
                 </div>
               </Card>
             )}
@@ -460,7 +460,7 @@ export default function FoodTrackPage() {
             {/* Cash on delivery: nothing to pay online — just a reminder. */}
             {!failed && order.payment_method === 'cash' && order.payment_status === 'awaiting' && (
               <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm font-bold text-amber-800">
-                Cash on delivery: please have {fmtSAR(order.total)} ready for your rider.
+                {tr('Cash on delivery: please have {total} ready for your rider.', { total: fmtSAR(order.total) })}
               </div>
             )}
 
@@ -477,9 +477,9 @@ export default function FoodTrackPage() {
                 <div className="w-12 h-12 rounded-full bg-brand-warm text-brand-orange-deep flex items-center justify-center mx-auto mb-2">
                   <Heart className="w-6 h-6" />
                 </div>
-                <p className="font-extrabold text-brand-black">Thank you for ordering with Smart Mappia!</p>
+                <p className="font-extrabold text-brand-black">{tr('Thank you for ordering with Smart Mappia!')}</p>
                 <p className="text-xs text-brand-grey mt-1 mb-4">
-                  We hope you enjoy your meal. Your receipt is ready to download.
+                  {tr('We hope you enjoy your meal. Your receipt is ready to download.')}
                 </p>
                 <button
                   type="button"
@@ -488,13 +488,13 @@ export default function FoodTrackPage() {
                       order,
                       items: data.items,
                       merchant: data.merchant,
-                      customerName: profile?.fullName || user?.email || 'Smart Mappia customer',
+                      customerName: profile?.fullName || user?.email || tr('Smart Mappia customer'),
                       driverName: data.rider?.name,
                     })
                   }
                   className="w-full inline-flex items-center justify-center gap-2 bg-brand-orange-deep hover:bg-brand-orange-deep/90 text-white font-bold py-3 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 text-sm cursor-pointer"
                 >
-                  <Download className="w-4 h-4" /> Download receipt (PDF)
+                  <Download className="w-4 h-4" /> {tr('Download receipt (PDF)')}
                 </button>
               </Card>
             )}
@@ -519,7 +519,7 @@ export default function FoodTrackPage() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="font-bold text-brand-dark truncate">{data.merchant.name}</p>
+                  <p dir="auto" className="font-bold text-brand-dark truncate">{data.merchant.name}</p>
                   {data.merchant.address && (
                     <p className="text-xs text-brand-grey truncate flex items-center gap-1">
                       <MapPin className="w-3 h-3 shrink-0" /> {data.merchant.address}
@@ -552,7 +552,7 @@ export default function FoodTrackPage() {
 
             <Card className="p-5">
               <p className="font-extrabold text-brand-black mb-3 flex items-center gap-2">
-                <ReceiptText className="w-4 h-4 text-brand-orange-deep" /> Receipt
+                <ReceiptText className="w-4 h-4 text-brand-orange-deep" /> {tr('Receipt')}
               </p>
               <div className="space-y-1.5 text-sm">
                 {(data.items || []).map((line, i) => (
@@ -566,34 +566,34 @@ export default function FoodTrackPage() {
                 ))}
               </div>
               <div className="mt-4 pt-3 border-t border-brand-border space-y-1.5 text-sm">
-                <div className="flex justify-between"><span className="text-brand-grey">Subtotal</span><span className="font-bold tabular-nums">{fmtSAR(order.subtotal)}</span></div>
+                <div className="flex justify-between"><span className="text-brand-grey">{tr('Subtotal')}</span><span className="font-bold tabular-nums">{fmtSAR(order.subtotal)}</span></div>
                 {/* delivery_fee already INCLUDES the distance surcharge, so
                     when there is one the base is shown as the difference —
                     the two lines must add up to what was charged. */}
                 {Number(order.delivery_surcharge) > 0 ? (
                   <>
-                    <div className="flex justify-between"><span className="text-brand-grey">Delivery charge</span><span className="font-bold tabular-nums">{fmtSAR(Number(order.delivery_fee) - Number(order.delivery_surcharge))}</span></div>
+                    <div className="flex justify-between"><span className="text-brand-grey">{tr('Delivery charge')}</span><span className="font-bold tabular-nums">{fmtSAR(Number(order.delivery_fee) - Number(order.delivery_surcharge))}</span></div>
                     <div className="flex justify-between">
                       <span className="text-brand-grey">
-                        Distance surcharge
-                        {order.distance_km != null && <span className="text-brand-grey/70"> ({order.distance_km} km)</span>}
+                        {tr('Distance surcharge')}
+                        {order.distance_km != null && <span className="text-brand-grey/70"> ({tr('{distance_km} km)', { distance_km: order.distance_km })}</span>}
                       </span>
                       <span className="font-bold tabular-nums">{fmtSAR(order.delivery_surcharge)}</span>
                     </div>
                   </>
                 ) : (
-                  <div className="flex justify-between"><span className="text-brand-grey">Delivery charge</span><span className="font-bold tabular-nums">{fmtSAR(order.delivery_fee)}</span></div>
+                  <div className="flex justify-between"><span className="text-brand-grey">{tr('Delivery charge')}</span><span className="font-bold tabular-nums">{fmtSAR(order.delivery_fee)}</span></div>
                 )}
                 {Number(order.vat_amount) > 0 && (
                   <div className="flex justify-between"><span className="text-brand-grey">{vatLabel(order.vat_rate)}</span><span className="font-bold tabular-nums">{fmtSAR(order.vat_amount)}</span></div>
                 )}
                 <div className="flex justify-between pt-1.5 border-t border-brand-border">
-                  <span className="font-bold text-brand-dark">Total</span>
+                  <span className="font-bold text-brand-dark">{tr('Total')}</span>
                   <span className="font-extrabold text-brand-orange-deep tabular-nums">{fmtSAR(order.total)}</span>
                 </div>
                 {order.payment_method && (
                   <div className="flex justify-between pt-1.5">
-                    <span className="text-brand-grey">Paid with</span>
+                    <span className="text-brand-grey">{tr('Paid with')}</span>
                     <span className="font-bold text-brand-dark">
                       {FOOD_PAYMENT_METHODS[order.payment_method] || order.payment_method}
                     </span>

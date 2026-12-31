@@ -16,15 +16,17 @@ import PasswordInput from '../components/PasswordInput';
 import { getAuthErrorMessage } from './mobile/authErrorMessages';
 import { getEmailError, getRequiredError, isClean } from '../lib/fieldValidation';
 import ThemeToggle from '../components/ThemeToggle';
+import LanguageToggle from '../components/LanguageToggle';
+import { tr } from '../../lib/i18n.js';
 
 const features = [
-  { icon: Utensils, text: 'Order food from 500+ restaurants' },
-  { icon: Package, text: 'Send packages with live tracking' },
-  { icon: MapPin, text: 'Book rides & airport transfers' },
+  { icon: Utensils, text: tr('Order food from 500+ restaurants') },
+  { icon: Package, text: tr('Send packages with live tracking') },
+  { icon: MapPin, text: tr('Book rides & airport transfers') },
 ];
 
 const inputWithIconClass =
-  'w-full bg-white border border-brand-border rounded-xl pl-11 pr-4 py-3 text-brand-dark text-sm ' +
+  'w-full bg-white border border-brand-border rounded-xl ps-11 pe-4 py-3 text-brand-dark text-sm ' +
   'focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15 transition-all';
 
 export default function LoginPage() {
@@ -69,7 +71,7 @@ export default function LoginPage() {
   // signIn() for it burns an authentication rate-limit slot per keystroke-fix.
   const invalid = {
     email: getEmailError(email),
-    password: getRequiredError(password, 'Password'),
+    password: getRequiredError(password, tr('Password')),
   };
   if (!isClean(invalid)) {
     if (isMobileAppView()) setMobileFieldErrors(invalid);
@@ -114,11 +116,12 @@ if (isMobileAppView()) {
   
   return (
     <div className="min-h-screen flex bg-brand-light">
-      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
+      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-4 z-50" />
+      <LanguageToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-15 z-50" />
       <div className="hidden lg:flex lg:w-[44%] xl:w-[42%] relative overflow-hidden bg-brand-warm">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-brand-orange/15 blur-[100px]" />
-          <div className="absolute bottom-0 right-0 w-[360px] h-[360px] rounded-full bg-brand-red/10 blur-[90px]" />
+          <div className="absolute -top-24 -start-24 w-[420px] h-[420px] rounded-full bg-brand-orange/15 blur-[100px]" />
+          <div className="absolute bottom-0 end-0 w-[360px] h-[360px] rounded-full bg-brand-red/10 blur-[90px]" />
           <div
             className="absolute inset-0 opacity-[0.35]"
             style={{
@@ -154,17 +157,17 @@ if (isMobileAppView()) {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-orange opacity-60" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-orange" />
                 </span>
-                All-in-one platform
+                {tr('All-in-one platform')}
               </div>
 
               <h1 className="text-4xl xl:text-5xl font-black tracking-tight text-brand-black leading-[1.1]">
-                Welcome back to{' '}
+                {tr('Welcome back to')}{' '}
                 <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
                   Smart Mappia
                 </span>
               </h1>
               <p className="text-brand-grey text-base leading-relaxed mt-4 max-w-md">
-                Sign in to book rides, track deliveries, and manage your account — all in one place.
+                {tr('Sign in to book rides, track deliveries, and manage your account — all in one place.')}
               </p>
             </motion.div>
 
@@ -186,15 +189,15 @@ if (isMobileAppView()) {
           </div>
 
           <p className="text-xs text-brand-grey font-medium">
-            © {new Date().getFullYear()} Smart Mappia. Fast delivery, easy booking.
+            © {tr('{getFullYear} Smart Mappia. Fast delivery, easy booking.', { getFullYear: new Date().getFullYear() })}
           </p>
         </div>
       </div>
 
       <div className="flex-1 relative flex flex-col min-h-screen">
         <div className="absolute inset-0 pointer-events-none lg:hidden" aria-hidden="true">
-          <div className="absolute -top-20 -right-20 w-[280px] h-[280px] rounded-full bg-brand-orange/10 blur-[80px]" />
-          <div className="absolute bottom-0 -left-16 w-[240px] h-[240px] rounded-full bg-brand-red/5 blur-[70px]" />
+          <div className="absolute -top-20 -end-20 w-[280px] h-[280px] rounded-full bg-brand-orange/10 blur-[80px]" />
+          <div className="absolute bottom-0 -start-16 w-[240px] h-[240px] rounded-full bg-brand-red/5 blur-[70px]" />
         </div>
 
         <div className="relative z-10 flex items-center justify-between px-5 pt-5 sm:px-8">
@@ -204,10 +207,10 @@ if (isMobileAppView()) {
             className="inline-flex items-center gap-2 text-sm font-bold text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to home
+            {tr('Back to home')}
           </button>
 
-          <Link to="/" className="flex items-center gap-2 mr-12 lg:hidden">
+          <Link to="/" className="flex items-center gap-2 me-21 lg:hidden">
             <img src="/mappia-new-logo.png" alt="Smart Mappia" className="w-9 h-9 object-contain" />
             <span className="font-black tracking-tight text-brand-black text-sm">
               Smart <span className="text-brand-orange">Mappia</span>
@@ -222,10 +225,10 @@ if (isMobileAppView()) {
             transition={{ duration: 0.5, ease: 'easeOut' }}
             className="w-full max-w-[420px]"
           >
-            <div className="mb-8 text-center lg:text-left">
-              <h2 className="text-2xl sm:text-3xl font-black text-brand-black tracking-tight">Sign in</h2>
+            <div className="mb-8 text-center lg:text-start">
+              <h2 className="text-2xl sm:text-3xl font-black text-brand-black tracking-tight">{tr('Sign in')}</h2>
               <p className="text-brand-grey text-sm mt-2">
-                Enter your credentials to access your account
+                {tr('Enter your credentials to access your account')}
               </p>
             </div>
 
@@ -241,26 +244,26 @@ if (isMobileAppView()) {
               )}
 
               <form onSubmit={submit} noValidate className="space-y-5">
-                <Field label="Email Address" error={fieldErrors.email}>
+                <Field label={tr('Email Address')} error={fieldErrors.email}>
                   <div className="relative">
-                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey pointer-events-none" />
+                    <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey pointer-events-none" />
                     <input
                       type="email"
                       className={inputWithIconClass}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="email"
+                      placeholder={tr('email')}
                       autoComplete="email"
                       aria-invalid={fieldErrors.email ? 'true' : undefined}
                     />
                   </div>
                 </Field>
 
-                <Field label="Password" error={fieldErrors.password}>
+                <Field label={tr('Password')} error={fieldErrors.password}>
                   <PasswordInput
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
+                    placeholder={tr('Enter your password')}
                     autoComplete="current-password"
                     hasError={!!fieldErrors.password}
                   />
@@ -271,7 +274,7 @@ if (isMobileAppView()) {
                     to="/forgot-password"
                     className="text-sm font-bold text-brand-orange hover:text-brand-red transition-colors"
                   >
-                    Forgot password?
+                    {tr('Forgot password?')}
                   </Link>
                 </div>
 
@@ -285,7 +288,7 @@ if (isMobileAppView()) {
                   ) : (
                     <>
                       <LogIn className="w-4 h-4" />
-                      Sign in
+                      {tr('Sign in')}
                     </>
                   )}
                 </button>
@@ -296,17 +299,17 @@ if (isMobileAppView()) {
                   <div className="w-full border-t border-brand-border" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase tracking-wider">
-                  <span className="bg-white px-3 text-brand-grey font-bold">or</span>
+                  <span className="bg-white px-3 text-brand-grey font-bold">{tr('or')}</span>
                 </div>
               </div>
 
               <p className="text-sm text-brand-grey text-center">
-                Don't have an account?{' '}
+                {tr('Don\'t have an account?')}{' '}
                 <Link
                   to={`/signup?next=${encodeURIComponent(next)}`}
                   className="text-brand-orange font-bold hover:underline underline-offset-2"
                 >
-                  Sign Up
+                  {tr('Sign Up')}
                 </Link>
               </p>
             </div>
