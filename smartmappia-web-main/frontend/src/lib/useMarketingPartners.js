@@ -25,12 +25,13 @@
 // ---------------------------------------------------------------------
 import { useEffect, useState } from 'react';
 import { api } from '../portal/lib/api';
+import { tr } from './i18n.js';
 import { BADGE_LABELS, deliveryFeeFromLabel } from '../portal/lib/constants';
 
 // Delivery ETA is not a per-merchant column, so the only place a figure like
 // this belongs is the section's platform-wide stat strip. Cards show the
 // merchant's real opening hours instead.
-export const MARKETING_ETA_SHORT = '15 min';
+export const MARKETING_ETA_SHORT = tr('{value} min', { value: 15 });
 
 // The grids are 4-wide at xl; 12 keeps them to three clean rows. Applied by
 // MarketingListingGrid at render, NOT by the hook — the logo marquee consumes

@@ -13,6 +13,7 @@ import { getSessionToken, onSessionChange, setSessionToken } from './sessionStor
 import { ensureLocationPermission } from './geo';
 import { setDiagnosticsAudience } from './notify';
 import { unregisterCurrentWebPush } from './pushNotifications';
+import { tr } from '../../lib/i18n.js';
 
 const AuthCtx = createContext(null);
 const PENDING_KEY = 'sm_pending_profile';
@@ -52,7 +53,7 @@ export function AuthProvider({ children }) {
       return p;
     } catch (err) {
       // A refresh that fails on a weak signal keeps the profile already shown.
-      if (!shown.current) setProfileError(err.message || 'Could not load your profile.');
+      if (!shown.current) setProfileError(err.message || tr('Could not load your profile.'));
       return null;
     } finally {
       setProfileLoading(false);

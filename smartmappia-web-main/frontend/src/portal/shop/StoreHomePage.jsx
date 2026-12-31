@@ -13,25 +13,26 @@ import { deliveryFeeFromLabel, deliveryFeeNote, fmtSAR, liveProductImage } from 
 import ListingRow, { ListingRowSkeleton } from '../components/ListingRow';
 import { PortalShell, Card, btnPrimary } from '../components/ui';
 import ShopHeroBanner from '../../components/ShopHeroBanner';
+import { tr } from '../../lib/i18n.js';
 
 function shopErrorCopy(error) {
   const msg = (error || '').toString();
   if (/not open yet/i.test(msg) || /503/.test(msg)) {
     return {
-      title: 'The shop is not open yet.',
-      body: 'Groceries are not available yet. Please check back soon.',
+      title: tr('The shop is not open yet.'),
+      body: tr('Groceries are not available yet. Please check back soon.'),
     };
   }
   return {
-    title: "Could not load stores",
-    body: msg || 'Stores could not be loaded right now.',
+    title: tr('Could not load stores'),
+    body: msg || tr('Stores could not be loaded right now.'),
   };
 }
 
 function priceLabel(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n)) return null;
-  return n % 1 === 0 ? `SAR ${n}` : fmtSAR(n);
+  return n % 1 === 0 ? tr('SAR {amount}', { amount: n }) : fmtSAR(n);
 }
 
 function productPrice(product) {
@@ -82,7 +83,7 @@ export default function StoreHomePage() {
         .shopStores(listQuery)
         .then((d) => {
           setData(d);
-          setError(d.available === false ? 'The shop is not open yet.' : null);
+          setError(d.available === false ? tr('The shop is not open yet.') : null);
         })
         .catch((e) => {
           setData(null);
@@ -176,7 +177,7 @@ export default function StoreHomePage() {
   return (
     <PortalShell
       onRefresh={loading ? undefined : () => setRetry((value) => value + 1)}
-      title="Shop"
+      title={tr('Shop')}
       onBack={() => navigate(session ? '/home' : '/')}
       wide
     >
@@ -185,12 +186,12 @@ export default function StoreHomePage() {
       </div>
 
       <div className="store-search relative mb-4">
-        <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-brand-grey" />
+        <Search className="w-4 h-4 absolute start-4 top-1/2 -translate-y-1/2 text-brand-grey" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search products or stores"
-          className="w-full bg-white text-brand-dark placeholder:text-brand-grey rounded-[16px] pl-11 pr-4 py-3.5 text-[15px] shadow-[0_6px_24px_rgba(17,24,39,0.07)] outline-none focus:ring-2 focus:ring-brand-orange/30"
+          placeholder={tr('Search products or stores')}
+          className="w-full bg-white text-brand-dark placeholder:text-brand-grey rounded-[16px] ps-11 pe-4 py-3.5 text-[15px] shadow-[0_6px_24px_rgba(17,24,39,0.07)] outline-none focus:ring-2 focus:ring-brand-orange/30"
           autoComplete="off"
         />
       </div>
@@ -205,7 +206,7 @@ export default function StoreHomePage() {
                 : 'bg-white text-brand-dark shadow-[0_2px_8px_rgba(17,24,39,0.06)]'
             }`}
           >
-            All
+            {tr('All')}
           </button>
           {data.categories.map((c) => (
             <button
@@ -230,7 +231,7 @@ export default function StoreHomePage() {
           <p className="font-bold text-brand-black mb-1">{errorCopy.title}</p>
           <p className="text-sm text-brand-grey mb-3">{errorCopy.body}</p>
           <button onClick={() => setRetry((n) => n + 1)} className={btnPrimary}>
-            <RefreshCw className="w-4 h-4" /> Try again
+            <RefreshCw className="w-4 h-4" /> {tr('Try again')}
           </button>
         </Card>
       )}
@@ -239,13 +240,13 @@ export default function StoreHomePage() {
         <section className="mb-6">
           <div className="flex items-end justify-between gap-3 mb-3">
             <h2 className="text-base font-black text-brand-black tracking-tight">
-              {searching ? 'Matching products' : 'Products'}
+              {searching ? tr('Matching products') : tr('Products')}
             </h2>
           </div>
           {productsLoading && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {[0, 1, 2, 3].map((i) => (
-                <div key={i} role="status" aria-label="Loading" aria-busy="true" className="bg-white border border-brand-border rounded-2xl overflow-hidden loading-surface">
+                <div key={i} role="status" aria-label={tr('Loading')} aria-busy="true" className="bg-white border border-brand-border rounded-2xl overflow-hidden loading-surface">
                   <div className="h-28 bg-brand-surface" />
                   <div className="p-2.5 space-y-2">
                     <div className="h-3 bg-brand-surface rounded w-3/4" />
@@ -264,7 +265,7 @@ export default function StoreHomePage() {
                     key={`${product.storeId}-${product.id}`}
                     type="button"
                     onClick={() => navigate(`/shop/s/${product.storeId}`)}
-                    className="bg-white border border-brand-border rounded-2xl overflow-hidden text-left shadow-sm cursor-pointer"
+                    className="bg-white border border-brand-border rounded-2xl overflow-hidden text-start shadow-sm cursor-pointer"
                   >
                     <div className="h-28 bg-brand-surface overflow-hidden">
                       {liveProductImage(product.imageUrl) ? (
@@ -283,10 +284,10 @@ export default function StoreHomePage() {
                       )}
                     </div>
                     <div className="p-2.5">
-                      <p className="text-xs font-bold text-brand-black truncate">{product.name}</p>
-                      <p className="text-[10px] text-brand-grey truncate">{product.storeName}</p>
+                      <p dir="auto" className="text-xs font-bold text-brand-black truncate">{product.name}</p>
+                      <p dir="auto" className="text-[10px] text-brand-grey truncate">{product.storeName}</p>
                       <div className="flex items-center justify-between mt-1.5">
-                        <p className="text-sm font-black text-brand-orange">{product.previewOnly ? 'Price pending' : (price || 'View')}</p>
+                        <p className="text-sm font-black text-brand-orange">{product.previewOnly ? tr('Price pending') : (price || tr('View'))}</p>
                         <span className="w-7 h-7 rounded-lg bg-brand-warm border border-brand-orange/20 flex items-center justify-center">
                           <Plus className="w-4 h-4 text-brand-orange" strokeWidth={2.5} />
                         </span>
@@ -312,12 +313,12 @@ export default function StoreHomePage() {
         <Card className="p-8 text-center">
           <ShoppingBag className="w-8 h-8 text-brand-grey/40 mx-auto mb-3" />
           <p className="font-bold text-brand-black">
-            {searching ? 'No matching stores or products' : "No stores available"}
+            {searching ? tr('No matching stores or products') : tr('No stores available')}
           </p>
           <p className="text-sm text-brand-grey mt-1">
             {searching
-              ? 'Try a different search or category.'
-              : 'Groceries are not available yet. Please check back soon.'}
+              ? tr('Try a different search or category.')
+              : tr('Groceries are not available yet. Please check back soon.')}
           </p>
         </Card>
       )}
@@ -325,7 +326,7 @@ export default function StoreHomePage() {
       {!waiting && !error && visibleStores.length > 0 && (
         <section>
           <h2 className="text-base font-black text-brand-black tracking-tight mb-3">
-            {searching ? 'Stores' : 'Partner stores'}
+            {searching ? tr('Stores') : tr('Partner stores')}
           </h2>
           <div className="listing-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visibleStores.map((s) => (

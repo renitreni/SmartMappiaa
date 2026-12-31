@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { API_BASE } from '../lib/api';
 import { Spinner, btnGhost } from './ui';
+import { tr } from '../../lib/i18n.js';
 
 export function RecordDialog({ title, code, onClose, wide = false, children }) {
   const ref = useRef(null);
@@ -32,8 +33,8 @@ export function RecordDialog({ title, code, onClose, wide = false, children }) {
             <h2 className="font-black text-brand-black">{title}</h2>
             {code && <p className="text-[11px] text-brand-grey font-mono break-all">{code}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close"
-            className="p-3 -mt-2 -mr-2 rounded-xl text-brand-grey hover:bg-brand-surface cursor-pointer shrink-0">
+          <button type="button" onClick={onClose} aria-label={tr('Close')}
+            className="p-3 -mt-2 -me-2 rounded-xl text-brand-grey hover:bg-brand-surface cursor-pointer shrink-0">
             <X className="w-5 h-5" />
           </button>
         </header>
@@ -45,11 +46,11 @@ export function RecordDialog({ title, code, onClose, wide = false, children }) {
 }
 
 export function Loading({ error, retry }) {
-  if (!error) return <div role="status" aria-label="Loading" className="flex justify-center py-10"><Spinner /></div>;
+  if (!error) return <div role="status" aria-label={tr('Loading')} className="flex justify-center py-10"><Spinner /></div>;
   return (
     <div className="py-4 text-center space-y-3">
       <p role="alert" className="text-sm text-red-700">{error}</p>
-      <button type="button" onClick={retry} className={btnGhost}>Try again</button>
+      <button type="button" onClick={retry} className={btnGhost}>{tr('Try again')}</button>
     </div>
   );
 }
@@ -66,7 +67,7 @@ export function Details({ title, rows, items = false }) {
         {shown.map(([label, value, strong], index) => (
           <div key={`${label}-${index}`} className="flex justify-between gap-4">
             <dt className={`text-brand-grey ${items ? 'min-w-0 break-words' : 'shrink-0'}`}>{label}</dt>
-            <dd className={`text-right tabular-nums ${items ? 'shrink-0 whitespace-nowrap' : 'min-w-0 break-words'} ${strong ? 'font-extrabold text-brand-orange-deep' : 'font-semibold text-brand-dark'}`}>
+            <dd className={`text-end tabular-nums ${items ? 'shrink-0 whitespace-nowrap' : 'min-w-0 break-words'} ${strong ? 'font-extrabold text-brand-orange-deep' : 'font-semibold text-brand-dark'}`}>
               {value}
             </dd>
           </div>
@@ -79,24 +80,24 @@ export function Details({ title, rows, items = false }) {
 export function Photos({ photos }) {
   const [large, setLarge] = useState(null);
   const [broken, setBroken] = useState({});
-  const list = [['pickup', 'Pickup'], ['delivery', 'Drop-off']].filter(([key]) => photos?.[key]);
+  const list = [['pickup', tr('Pickup')], ['delivery', tr('Drop-off')]].filter(([key]) => photos?.[key]);
   if (list.length === 0) return null;
   return (
     <section className="border-t border-brand-border pt-3">
-      <h3 className="text-xs font-bold text-brand-grey mb-2">Delivery photos</h3>
+      <h3 className="text-xs font-bold text-brand-grey mb-2">{tr('Delivery photos')}</h3>
       <div className="grid grid-cols-2 gap-3">
         {list.map(([key, label]) => (
           <figure key={key} className={large === key ? 'col-span-2' : ''}>
             {broken[key] ? (
               <p className="h-32 flex items-center justify-center rounded-xl bg-brand-surface text-xs text-brand-grey">
-                Photo unavailable
+                {tr('Photo unavailable')}
               </p>
             ) : (
               <button type="button" onClick={() => setLarge(large === key ? null : key)}
-                aria-label={`${large === key ? 'Shrink' : 'Enlarge'} the ${label.toLowerCase()} photo`}
+                aria-label={tr('{value} the {toLowerCase} photo', { value: large === key ? tr('Shrink') : tr('Enlarge'), toLowerCase: label.toLowerCase() })}
                 className="block w-full cursor-pointer">
                 <img src={photos[key].startsWith('/api/') ? API_BASE + photos[key] : photos[key]}
-                  alt={`${label} by the driver`} referrerPolicy="no-referrer"
+                  alt={tr('{label} by the driver', { label })} referrerPolicy="no-referrer"
                   onError={() => setBroken((b) => ({ ...b, [key]: true }))}
                   className={`w-full rounded-xl bg-brand-surface ${large === key ? 'max-h-[60vh] object-contain' : 'h-32 object-cover'}`} />
               </button>

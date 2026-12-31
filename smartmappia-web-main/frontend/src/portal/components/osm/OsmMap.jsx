@@ -10,6 +10,7 @@ import 'leaflet/dist/leaflet.css';
 import { RIYADH_CENTER } from '../../lib/constants';
 import { pathMetrics, pointAlongPath, projectOnPath } from '../../lib/geo';
 import { buildPinEl, pinSignature, refreshPinEl, updateDriverHeading } from '../map/pinHtml';
+import { tr } from '../../../lib/i18n.js';
 
 const DEFAULT_TWEEN_MS = 4000;
 const SNAP_TOLERANCE_M = 70;
@@ -133,7 +134,7 @@ export default function OsmMap({
         iconSize: [size, size],
         iconAnchor: [size / 2, isDriver ? size / 2 : size + 8],
       });
-      const pin = L.marker(toLatLng(marker), { icon, title: marker.label || '', alt: marker.label || 'Location' }).addTo(map);
+      const pin = L.marker(toLatLng(marker), { icon, title: marker.label || '', alt: marker.label || tr('Location') }).addTo(map);
       if (marker.label) pin.bindTooltip(marker.label, { direction: 'top', offset: [0, -size] });
       if (isDriver) driverPosRef.current = { lat: Number(marker.lat), lng: Number(marker.lng) };
       store.set(id, { marker: pin, el, isDriver, signature });
@@ -238,10 +239,10 @@ export default function OsmMap({
 
   return (
     <div className="relative isolate w-full h-full">
-      <div ref={containerRef} className="sm-leaflet w-full h-full" aria-label="Location map" />
+      <div ref={containerRef} className="sm-leaflet w-full h-full" aria-label={tr('Location map')} />
       {tilesFailed && (
-        <p role="status" className="absolute bottom-6 left-2 z-[1001] rounded-lg bg-white px-2 py-1 text-xs font-bold text-brand-dark">
-          Map pictures are not loading. Check your connection.
+        <p role="status" className="absolute bottom-6 start-2 z-[1001] rounded-lg bg-white px-2 py-1 text-xs font-bold text-brand-dark">
+          {tr('Map pictures are not loading. Check your connection.')}
         </p>
       )}
     </div>

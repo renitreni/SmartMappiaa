@@ -26,11 +26,12 @@ import { useMarketingPartners, useMarketingStores } from '../lib/useMarketingPar
 import ShopHeroBanner from '../components/ShopHeroBanner';
 import HomeDiscoveries, { FoodHero } from '../components/HomeDiscoveries';
 import { useFoodDiscoveries } from '../lib/useFoodDiscoveries';
+import { tr } from '../lib/i18n.js';
 
 const TABS = [
-  { id: 'food', label: 'Food', Icon: UtensilsCrossed, to: '/services/food' },
-  { id: 'shop', label: 'Shop', Icon: ShoppingBag, to: '/shop' },
-  { id: 'ride', label: 'Pick & Drop', Icon: PlaneTakeoff, to: '/book' },
+  { id: 'food', label: tr('Food'), Icon: UtensilsCrossed, to: '/services/food' },
+  { id: 'shop', label: tr('Shop'), Icon: ShoppingBag, to: '/shop' },
+  { id: 'ride', label: tr('Pick & Drop'), Icon: PlaneTakeoff, to: '/book' },
 ];
 
 const easeOut = [0.22, 1, 0.36, 1];
@@ -38,7 +39,7 @@ const easeOut = [0.22, 1, 0.36, 1];
 function priceLabel(amount) {
   const n = Number(amount);
   if (!Number.isFinite(n)) return null;
-  return n % 1 === 0 ? `SAR ${n}` : fmtSAR(n);
+  return n % 1 === 0 ? tr('SAR {amount}', { amount: n }) : fmtSAR(n);
 }
 
 function productPrice(product) {
@@ -65,7 +66,7 @@ export default function MobileMarketplaceHome() {
   const locRef = useRef(null);
   const searchRef = useRef(null);
 
-  const locationLabel = (profile?.address || '').trim() || 'Riyadh, Saudi Arabia';
+  const locationLabel = (profile?.address || '').trim() || tr('Riyadh, Saudi Arabia');
   const locationShort = locationLabel.split(',')[0].trim() || locationLabel;
 
   const stores = shops.partners;
@@ -204,13 +205,13 @@ export default function MobileMarketplaceHome() {
             <button
               type="button"
               onClick={() => setLocOpen((open) => !open)}
-              className="h-12 inline-flex items-center gap-1.5 bg-white border border-brand-border rounded-2xl pl-2.5 pr-2 shadow-sm cursor-pointer"
+              className="h-12 inline-flex items-center gap-1.5 bg-white border border-brand-border rounded-2xl ps-2.5 pe-2 shadow-sm cursor-pointer"
               aria-expanded={locOpen}
-              aria-label={`Deliver to ${locationLabel}`}
+              aria-label={tr('Deliver to {locationLabel}', { locationLabel })}
             >
               <MapPin className="w-4 h-4 text-brand-orange shrink-0" strokeWidth={2.4} />
-              <span className="min-w-0 text-left leading-tight">
-                <span className="hidden sm:block text-[9px] font-bold text-brand-grey">Deliver to</span>
+              <span className="min-w-0 text-start leading-tight">
+                <span className="hidden sm:block text-[9px] font-bold text-brand-grey">{tr('Deliver to')}</span>
                 <span className="block text-xs font-black text-brand-black truncate max-w-[5.5rem] sm:max-w-[8rem]">
                   {locationShort}
                 </span>
@@ -228,11 +229,11 @@ export default function MobileMarketplaceHome() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.98 }}
                   transition={{ duration: 0.2, ease: easeOut }}
-                  className="absolute left-0 top-full mt-2 w-72 origin-top-left bg-white border border-brand-border rounded-2xl shadow-xl p-4 z-40"
+                  className="absolute start-0 top-full mt-2 w-72 origin-top-left bg-white border border-brand-border rounded-2xl shadow-xl p-4 z-40"
                 >
-                  <p className="text-sm font-black text-brand-black">Delivery area</p>
+                  <p className="text-sm font-black text-brand-black">{tr('Delivery area')}</p>
                   <p className="text-xs text-brand-grey mt-1 leading-relaxed">
-                    Currently serving {locationLabel}. A saved address is used at checkout.
+                    {tr('Currently serving {locationLabel}. A saved address is used at checkout.', { locationLabel })}
                   </p>
                   <button
                     type="button"
@@ -242,7 +243,7 @@ export default function MobileMarketplaceHome() {
                     }}
                     className="mt-3 w-full text-sm font-bold text-white bg-brand-orange hover:bg-brand-orange/90 rounded-xl py-2.5 cursor-pointer"
                   >
-                    {session ? 'Update address' : 'Sign in to set address'}
+                    {session ? tr('Update address') : tr('Sign in to set address')}
                   </button>
                 </motion.div>
               )}
@@ -251,8 +252,8 @@ export default function MobileMarketplaceHome() {
 
           <form ref={searchRef} onSubmit={submitSearch} className="relative z-20 flex-1 min-w-0">
             <label className="relative block">
-              <span className="sr-only">Search restaurants or stores</span>
-              <Search className="w-4 h-4 text-brand-grey absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <span className="sr-only">{tr('Search restaurants or stores')}</span>
+              <Search className="w-4 h-4 text-brand-grey absolute start-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 value={query}
                 onChange={(e) => {
@@ -262,8 +263,8 @@ export default function MobileMarketplaceHome() {
                 onFocus={() => {
                   if (tab !== 'ride') setSearchOpen(true);
                 }}
-                placeholder={tab === 'shop' ? 'Search stores...' : 'Search restaurants...'}
-                className="w-full h-12 rounded-2xl bg-white border border-brand-border pl-11 pr-4 text-sm text-brand-dark placeholder:text-brand-grey shadow-sm outline-none focus:border-brand-orange/40 focus:ring-2 focus:ring-brand-orange/15 transition-[border-color,box-shadow] duration-300 ease-out"
+                placeholder={tab === 'shop' ? tr('Search stores...') : tr('Search restaurants...')}
+                className="w-full h-12 rounded-2xl bg-white border border-brand-border ps-11 pe-4 text-sm text-brand-dark placeholder:text-brand-grey shadow-sm outline-none focus:border-brand-orange/40 focus:ring-2 focus:ring-brand-orange/15 transition-[border-color,box-shadow] duration-300 ease-out"
                 autoComplete="off"
               />
             </label>
@@ -289,7 +290,7 @@ export default function MobileMarketplaceHome() {
 
         <nav
           className="mt-3 bg-white border border-brand-border rounded-2xl shadow-sm p-1.5 flex items-center"
-          aria-label="Services"
+          aria-label={tr('Services')}
         >
           {TABS.map((item) => {
             const isActive = item.id === tab;
@@ -307,7 +308,7 @@ export default function MobileMarketplaceHome() {
                 }`}
               >
                 <item.Icon className="w-4 h-4" strokeWidth={2.3} />
-                {item.id === 'ride' ? 'Ride' : item.label}
+                {item.id === 'ride' ? tr('Ride') : item.label}
               </button>
             );
           })}
@@ -371,14 +372,14 @@ function ShopPane({
       {stores.length > 0 && (
         <section>
           <div className="flex items-end justify-between gap-3 mb-3">
-            <h2 className="text-base font-black text-brand-black tracking-tight">Partner stores</h2>
+            <h2 className="text-base font-black text-brand-black tracking-tight">{tr('Partner stores')}</h2>
             <Link to="/shop" className="text-xs font-bold text-brand-orange">
-              See all
+              {tr('See all')}
             </Link>
           </div>
           <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
             <FilterChip active={storeFilter === 'all'} onClick={() => onStoreFilter('all')}>
-              All
+              {tr('All')}
             </FilterChip>
             {stores.map((store) => (
               <FilterChip
@@ -397,10 +398,10 @@ function ShopPane({
         {(productsLoading || products.length > 0) && (
           <div className="flex items-end justify-between gap-3 mb-3">
             <h2 className="text-base font-black text-brand-black tracking-tight">
-              {searching ? 'Search results' : 'Products'}
+              {searching ? tr('Search results') : tr('Products')}
             </h2>
             <Link to="/shop" className="text-xs font-bold text-brand-orange">
-              Shop all
+              {tr('Shop all')}
             </Link>
           </div>
         )}
@@ -421,13 +422,13 @@ function ShopPane({
 
         {!productsLoading && empty && (
           <EmptyCard
-            title="We're still fixing this problem"
-            body="Groceries are not available yet. Please check back soon."
+            title={tr('We\'re still fixing this problem')}
+            body={tr('Groceries are not available yet. Please check back soon.')}
           />
         )}
 
         {!productsLoading && searching && products.length === 0 && stores.length > 0 && (
-          <EmptyCard title="No matching products" body="Try another name, or open a partner store above." />
+          <EmptyCard title={tr('No matching products')} body={tr('Try another name, or open a partner store above.')} />
         )}
 
         {!productsLoading && products.length > 0 && (
@@ -442,7 +443,7 @@ function ShopPane({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.28, delay: Math.min(index, 7) * 0.04, ease: easeOut }}
-                  className="bg-white border border-brand-border rounded-2xl overflow-hidden text-left shadow-sm cursor-pointer"
+                  className="bg-white border border-brand-border rounded-2xl overflow-hidden text-start shadow-sm cursor-pointer"
                 >
                   <div className="h-28 bg-brand-surface overflow-hidden">
                     {liveProductImage(product.imageUrl) ? (
@@ -461,10 +462,10 @@ function ShopPane({
                     )}
                   </div>
                   <div className="p-2.5">
-                    <p className="text-xs font-bold text-brand-black truncate">{product.name}</p>
-                    <p className="text-[10px] text-brand-grey truncate">{product.storeName}</p>
+                    <p dir="auto" className="text-xs font-bold text-brand-black truncate">{product.name}</p>
+                    <p dir="auto" className="text-[10px] text-brand-grey truncate">{product.storeName}</p>
                     <div className="flex items-center justify-between mt-1.5">
-                      <p className="text-sm font-black text-brand-orange">{product.previewOnly ? 'Price pending' : (price || 'View')}</p>
+                      <p className="text-sm font-black text-brand-orange">{product.previewOnly ? tr('Price pending') : (price || tr('View'))}</p>
                       <span className="w-7 h-7 rounded-lg bg-brand-warm border border-brand-orange/20 flex items-center justify-center">
                         <Plus className="w-4 h-4 text-brand-orange" strokeWidth={2.5} />
                       </span>
@@ -489,9 +490,9 @@ function FoodPane({ loading, failed, listings, searching, onOpen }) {
 
       <section id="popular-near-you" className="scroll-mt-24">
         <div className="flex items-end justify-between gap-3 mb-3">
-          <h2 className="text-base font-black text-brand-black tracking-tight">Popular near you</h2>
+          <h2 className="text-base font-black text-brand-black tracking-tight">{tr('Popular near you')}</h2>
           <Link to="/services/food" className="text-xs font-bold text-brand-orange">
-            See all
+            {tr('See all')}
           </Link>
         </div>
 
@@ -504,11 +505,11 @@ function FoodPane({ loading, failed, listings, searching, onOpen }) {
         )}
 
         {!loading && failed && (
-          <EmptyCard title="Listings could not be loaded right now" body="Please try again shortly." />
+          <EmptyCard title={tr('Listings could not be loaded right now')} body={tr('Please try again shortly.')} />
         )}
 
         {!loading && !failed && listings.length === 0 && (
-          <EmptyCard title="No restaurants listed yet" body="Partners appear here when they go live." />
+          <EmptyCard title={tr('No restaurants listed yet')} body={tr('Partners appear here when they go live.')} />
         )}
 
         {!loading && listings.length > 0 && (
@@ -543,19 +544,19 @@ function RidePane() {
       <div className="rounded-3xl bg-white border border-brand-border p-5 shadow-sm">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-brand-orange">
           <PlaneTakeoff className="w-3.5 h-3.5" strokeWidth={2.4} />
-          Airport rides
+          {tr('Airport rides')}
         </span>
         <h2 className="text-xl font-black text-brand-black tracking-tight mt-2 leading-tight">
-          House to terminal, tracked live.
+          {tr('House to terminal, tracked live.')}
         </h2>
         <p className="text-sm text-brand-grey font-medium mt-2 leading-relaxed">
-          Book a pick & drop to or from Riyadh airports. Fixed rates, no surprise extras.
+          {tr('Book a pick & drop to or from Riyadh airports. Fixed rates, no surprise extras.')}
         </p>
         <Link
           to="/book"
           className="mt-4 inline-flex items-center justify-center w-full h-12 rounded-xl bg-brand-orange text-white text-sm font-black shadow-md shadow-brand-orange/20"
         >
-          Book a ride
+          {tr('Book a ride')}
         </Link>
       </div>
     </div>
@@ -590,7 +591,7 @@ function SearchSuggest({
       className="absolute left-0 right-0 top-full mt-1.5 origin-top bg-white border border-brand-border rounded-2xl shadow-xl z-30 overflow-hidden max-h-80 overflow-y-auto"
     >
       <p className="px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-brand-grey">
-        {isFood ? 'Restaurants' : 'Stores'}
+        {isFood ? tr('Restaurants') : tr('Stores')}
       </p>
 
       {loading && (
@@ -608,16 +609,16 @@ function SearchSuggest({
       )}
 
       {!loading && failed && (
-        <p className="px-3 py-4 text-sm font-bold text-brand-black">We're still fixing this problem</p>
+        <p className="px-3 py-4 text-sm font-bold text-brand-black">{tr('We\'re still fixing this problem')}</p>
       )}
 
       {!loading && !failed && items.length === 0 && (
         <p className="px-3 py-4 text-sm text-brand-grey">
           {searching
-            ? `No matching ${isFood ? 'restaurants' : 'stores'}.`
+            ? tr('No matching {value}.', { value: isFood ? tr('restaurants') : tr('stores') })
             : isFood
-              ? 'No restaurants listed yet.'
-              : "We're still fixing this problem"}
+              ? tr('No restaurants listed yet.')
+              : tr('We\'re still fixing this problem')}
         </p>
       )}
 
@@ -628,7 +629,7 @@ function SearchSuggest({
             type="button"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => (isFood ? onOpenRestaurant(item) : onOpenStore(item))}
-            className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-brand-warm cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2.5 text-start hover:bg-brand-warm cursor-pointer"
           >
             <span className="w-10 h-10 rounded-xl bg-brand-surface overflow-hidden shrink-0 flex items-center justify-center">
               {item.logo ? (
@@ -638,9 +639,9 @@ function SearchSuggest({
               )}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-brand-black truncate">{item.name}</span>
+              <span dir="auto" className="block text-sm font-bold text-brand-black truncate">{item.name}</span>
               <span className="block text-[11px] text-brand-grey truncate">
-                {item.cuisine || item.tagline || item.fee || (isFood ? 'Restaurant' : 'Store')}
+                {item.cuisine || item.tagline || item.fee || (isFood ? tr('Restaurant') : tr('Store'))}
               </span>
             </span>
           </button>
@@ -650,7 +651,7 @@ function SearchSuggest({
         type="submit"
         className="w-full text-center text-xs font-bold text-brand-orange py-2.5 border-t border-brand-border cursor-pointer"
       >
-        See all {isFood ? 'restaurants' : 'stores'}
+        {tr('See all {value}', { value: isFood ? tr('restaurants') : tr('stores') })}
       </button>
     </motion.div>
   );

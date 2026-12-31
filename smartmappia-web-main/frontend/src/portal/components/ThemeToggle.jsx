@@ -2,11 +2,12 @@
 // light / dark / system choice for the profile page.
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../lib/theme';
+import { tr } from '../../lib/i18n.js';
 
 export default function ThemeToggle({ className = '' }) {
   const { isDark, setPref } = useTheme();
   const Icon = isDark ? Sun : Moon;
-  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+  const label = isDark ? tr('Switch to light mode') : tr('Switch to dark mode');
   return (
     <button
       type="button"
@@ -21,15 +22,15 @@ export default function ThemeToggle({ className = '' }) {
 }
 
 const OPTIONS = [
-  { id: 'light', label: 'Light', Icon: Sun },
-  { id: 'dark', label: 'Dark', Icon: Moon },
-  { id: 'system', label: 'System', Icon: Monitor },
+  { id: 'light', label: tr('Light'), Icon: Sun },
+  { id: 'dark', label: tr('Dark'), Icon: Moon },
+  { id: 'system', label: tr('System'), Icon: Monitor },
 ];
 
 export function ThemeChoice() {
   const { pref, setPref } = useTheme();
   return (
-    <div role="group" aria-label="Appearance" className="grid grid-cols-3 gap-2">
+    <div role="group" aria-label={tr('Appearance')} className="grid grid-cols-3 gap-2">
       {OPTIONS.map(({ id, label, Icon }) => {
         const active = pref === id;
         return (

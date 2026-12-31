@@ -18,6 +18,7 @@ import { fmtSAR, whatsappLink, googleMapsNavLink } from '../lib/constants';
 import { formatAddressDetail } from '../lib/address';
 import { confirmAction, notifyAlert } from '../lib/notify';
 import { Card, Badge, Spinner, btnPrimary, btnGhost, fileInputClass } from '../components/ui';
+import { tr } from '../../lib/i18n.js';
 
 const OFFERS_POLL_MS = 5000;
 const POOL_POLL_MS = 15000;
@@ -43,13 +44,13 @@ function OfferCard({ offer, busy, onAccept, onDecline }) {
   // either way. Only the pickup noun changes.
   const isDelivery = offer.kind === 'food' || offer.kind === 'shop';
   const job = offer.food || offer.shop;
-  const pickupNoun = offer.kind === 'shop' ? 'Store' : 'Restaurant';
+  const pickupNoun = offer.kind === 'shop' ? tr('Store') : tr('Restaurant');
   return (
     <div className="sm-peach p-4 mb-4 shadow-[0_6px_24px_rgba(17,24,39,0.07)]">
       <div className="flex items-center justify-between gap-2 mb-3">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold rounded-full px-3 py-1 bg-brand-peach2 text-brand-rust">
           {isDelivery ? <Bike className="w-3.5 h-3.5" /> : null}
-          {isDelivery ? 'New delivery offer' : 'New ride offer'}
+          {isDelivery ? tr('New delivery offer') : tr('New ride offer')}
         </span>
         <Countdown expiresAt={offer.expiresAt} />
       </div>
@@ -61,32 +62,32 @@ function OfferCard({ offer, busy, onAccept, onDecline }) {
           </p>
           {job.pickupAddress && (
             <p className="text-brand-grey text-xs truncate">
-              Pick up: {formatAddressDetail({ street: job.pickupStreet, building: job.pickupBuilding, address: job.pickupAddress })}
+              {tr('Pick up: {formatAddressDetail}', { formatAddressDetail: formatAddressDetail({ street: job.pickupStreet, building: job.pickupBuilding, address: job.pickupAddress }) })}
             </p>
           )}
           <p className="text-brand-grey text-xs truncate">
-            Deliver to: {formatAddressDetail({ street: job.dropoffStreet, building: job.dropoffBuilding, address: job.dropoffAddress })}
+            {tr('Deliver to: {formatAddressDetail}', { formatAddressDetail: formatAddressDetail({ street: job.dropoffStreet, building: job.dropoffBuilding, address: job.dropoffAddress }) })}
           </p>
           <p className="text-xs">
-            <span className="text-brand-grey">Order value:</span>{' '}
+            <span className="text-brand-grey">{tr('Order value:')}</span>{' '}
             <span className="font-bold text-brand-dark">{fmtSAR(job.total)}</span>
             {offer.distanceKm != null && (
-              <span className="text-brand-grey"> · {offer.distanceKm} km away</span>
+              <span className="text-brand-grey"> · {tr('{distanceKm} km away', { distanceKm: offer.distanceKm })}</span>
             )}
           </p>
         </div>
       )}
       {!isDelivery && offer.ride && (
         <div className="space-y-1 text-sm">
-          <p className="font-black text-brand-black">Airport transfer · {fmtSAR(offer.ride.fareAmount)}</p>
+          <p className="font-black text-brand-black">{tr('Airport transfer · {fareAmount}', { fareAmount: fmtSAR(offer.ride.fareAmount) })}</p>
           <p className="text-brand-grey text-xs truncate">
-            From: {formatAddressDetail({ street: offer.ride.pickupStreet, building: offer.ride.pickupBuilding, address: offer.ride.pickupAddress })}
+            {tr('From: {formatAddressDetail}', { formatAddressDetail: formatAddressDetail({ street: offer.ride.pickupStreet, building: offer.ride.pickupBuilding, address: offer.ride.pickupAddress }) })}
           </p>
           <p className="text-brand-grey text-xs truncate">
-            To: {formatAddressDetail({ street: offer.ride.dropoffStreet, building: offer.ride.dropoffBuilding, address: offer.ride.dropoffAddress })}
+            {tr('To: {formatAddressDetail}', { formatAddressDetail: formatAddressDetail({ street: offer.ride.dropoffStreet, building: offer.ride.dropoffBuilding, address: offer.ride.dropoffAddress }) })}
           </p>
           {offer.distanceKm != null && (
-            <p className="text-xs text-brand-grey">{offer.distanceKm} km from you</p>
+            <p className="text-xs text-brand-grey">{tr('{distanceKm} km from you', { distanceKm: offer.distanceKm })}</p>
           )}
         </div>
       )}
@@ -98,10 +99,10 @@ function OfferCard({ offer, busy, onAccept, onDecline }) {
           onClick={() => onDecline(offer)}
           className={btnGhost + ' flex-1 !py-3 !border-0'}
         >
-          <X className="w-4 h-4" /> Decline
+          <X className="w-4 h-4" /> {tr('Decline')}
         </button>
         <button type="button" disabled={busy} onClick={() => onAccept(offer)} className={btnPrimary + ' flex-[1.3] !py-3'}>
-          {busy ? <Spinner className="!border-white/40 !border-t-white" /> : <><Check className="w-4 h-4" /> Accept</>}
+          {busy ? <Spinner className="!border-white/40 !border-t-white" /> : <><Check className="w-4 h-4" /> {tr('Accept')}</>}
         </button>
       </div>
     </div>
@@ -129,14 +130,14 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 font-mono text-sm font-bold text-brand-dark break-all">{delivery.orderCode}</p>
         <Badge tone={enRoute ? 'blue' : 'amber'}>
-          {enRoute ? 'Delivering' : `Waiting at ${pickupNoun}`}
+          {enRoute ? tr('Delivering') : tr('Waiting at {pickupNoun}', { pickupNoun })}
         </Badge>
       </div>
       <div className="mt-2 space-y-1 text-sm">
         <p className="text-brand-dark flex items-start gap-1.5">
           <Store className="w-4 h-4 text-brand-orange shrink-0 mt-0.5" />
           <span>
-            <span className="font-bold">{delivery.merchant?.name || (delivery.kind === 'shop' ? 'Store' : 'Restaurant')}</span>
+            <span className="font-bold">{delivery.merchant?.name || (delivery.kind === 'shop' ? tr('Store') : tr('Restaurant'))}</span>
             {delivery.merchant?.address && (
               <span className="text-brand-grey">
                 {' · '}
@@ -152,7 +153,7 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
         <p className="text-brand-dark flex items-start gap-1.5">
           <MapPin className="w-4 h-4 text-brand-orange shrink-0 mt-0.5" />
           <span>
-            <span className="font-bold">{delivery.customer?.name || 'Customer'}</span>
+            <span className="font-bold">{delivery.customer?.name || tr('Customer')}</span>
             <span className="text-brand-grey">
               {' · '}
               {formatAddressDetail({ street: delivery.dropoffStreet, building: delivery.dropoffBuilding, address: delivery.dropoffAddress })}
@@ -165,24 +166,24 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
       {delivery.collectCash != null && (
         <div className="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 flex items-center gap-1.5">
           <Banknote className="w-4 h-4 shrink-0" />
-          Collect {fmtSAR(delivery.collectCash)} in cash from the customer.
+          {tr('Collect {collectCash} in cash from the customer.', { collectCash: fmtSAR(delivery.collectCash) })}
         </div>
       )}
 
       <div className="flex items-center gap-2 mt-3">
         {delivery.customer?.mobile && (
           <a href={`tel:${delivery.customer.mobile}`} className={btnGhost + ' !py-2 !px-3 !text-xs'}>
-            <Phone className="w-3.5 h-3.5" /> Call
+            <Phone className="w-3.5 h-3.5" /> {tr('Call')}
           </a>
         )}
         {whatsappLink(delivery.customer?.whatsapp || delivery.customer?.mobile) && (
           <a
-            href={whatsappLink(delivery.customer?.whatsapp || delivery.customer?.mobile, `Hi, I am delivering your Smart Mappia order ${delivery.orderCode}.`)}
+            href={whatsappLink(delivery.customer?.whatsapp || delivery.customer?.mobile, tr('Hi, I am delivering your Smart Mappia order {orderCode}.', { orderCode: delivery.orderCode }))}
             target="_blank"
             rel="noreferrer"
             className={btnGhost + ' !py-2 !px-3 !text-xs !text-green-700 !border-green-200'}
           >
-            <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+            <MessageCircle className="w-3.5 h-3.5" /> {tr('WhatsApp')}
           </a>
         )}
         {navUrl && (
@@ -192,7 +193,7 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
             rel="noreferrer"
             className={btnGhost + ' !py-2 !px-3 !text-xs !text-white !bg-brand-dark hover:!bg-black !border-brand-dark'}
           >
-            <Navigation className="w-3.5 h-3.5" /> {enRoute ? 'Navigate to customer' : `Navigate to ${pickupNoun}`}
+            <Navigation className="w-3.5 h-3.5" /> {enRoute ? tr('Navigate to customer') : tr('Navigate to {pickupNoun}', { pickupNoun })}
           </a>
         )}
       </div>
@@ -204,11 +205,11 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
       <div className="mt-3 pt-3 border-t border-brand-border">
         <p className="text-xs font-bold text-brand-dark mb-1.5 flex items-center gap-1.5">
           <Camera className="w-3.5 h-3.5 text-brand-orange" />
-          {enRoute ? 'Take a photo to confirm delivery' : `Take a photo of the order at the ${pickupNoun}`}
+          {enRoute ? tr('Take a photo to confirm delivery') : tr('Take a photo of the order at the {pickupNoun}', { pickupNoun })}
         </p>
         {enRoute && (
           <p className="text-[11px] text-brand-grey mb-1.5">
-            Show the customer holding the order — or, if left at their door, show it at their address.
+            {tr('Show the customer holding the order — or, if left at their door, show it at their address.')}
           </p>
         )}
         <input
@@ -223,14 +224,14 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
           disabled={busy || !photo}
           onClick={() => onStatus(delivery, nextStatus, photo)}
           className={btnPrimary + ' w-full mt-2 !py-2.5 !text-xs'}
-          title={!photo ? 'A photo is required first' : undefined}
+          title={!photo ? tr('A photo is required first') : undefined}
         >
           {busy ? (
             <Spinner className="!w-4 !h-4 !border-white/40 !border-t-white" />
           ) : enRoute ? (
-            'Photo taken — mark delivered'
+            tr('Photo taken — mark delivered')
           ) : (
-            'Photo taken — on the way to the customer'
+            tr('Photo taken — on the way to the customer')
           )}
         </button>
       </div>
@@ -244,7 +245,7 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
           onClick={() => onCancel(delivery)}
           className="w-full mt-2 text-xs font-bold text-brand-grey hover:text-red-600 py-1.5 cursor-pointer"
         >
-          Can't take this order? Cancel &amp; pass it on
+          {tr('Can\'t take this order? Cancel & pass it on')}
         </button>
       )}
     </Card>
@@ -283,7 +284,7 @@ export default function DriverDispatch({ online, foodEnabled = true, driverId, c
   useBroadcast(
     `driver-${driverId}`,
     {
-      new_offer: () => { notifyAlert('New delivery offer — 30 seconds to respond', { icon: 'info' }); loadOffers(); },
+      new_offer: () => { notifyAlert(tr('New delivery offer — 30 seconds to respond'), { icon: 'info' }); loadOffers(); },
       offer_expired: () => loadOffers(),
     },
     realtimeEnabled && online && !!driverId
@@ -399,7 +400,7 @@ export default function DriverDispatch({ online, foodEnabled = true, driverId, c
   }
 
   async function cancelDelivery(delivery) {
-    if (!await confirmAction({ title: 'Cancel this delivery?', text: 'It will be offered to the next nearest driver.', confirmText: 'Cancel delivery', cancelText: 'Keep it', danger: true })) return;
+    if (!await confirmAction({ title: tr('Cancel this delivery?'), text: tr('It will be offered to the next nearest driver.'), confirmText: tr('Cancel delivery'), cancelText: tr('Keep it'), danger: true })) return;
     setBusyId(delivery.orderCode);
     setError(null);
     try {
@@ -437,7 +438,7 @@ export default function DriverDispatch({ online, foodEnabled = true, driverId, c
       {deliveries.length > 0 && (
         <>
           <p className="font-black text-brand-black text-sm mb-2 flex items-center gap-1.5">
-            <Bike className="w-4 h-4 text-brand-orange" /> My deliveries
+            <Bike className="w-4 h-4 text-brand-orange" /> {tr('My deliveries')}
           </p>
           {deliveries.map((d) => (
             <DeliveryCard key={d.orderCode} delivery={d} busy={busyId === d.orderCode} onStatus={updateStatus} onCancel={cancelDelivery} />
@@ -449,15 +450,15 @@ export default function DriverDispatch({ online, foodEnabled = true, driverId, c
       {online && pool.length > 0 && (
         <>
           <p className="font-black text-brand-black text-sm mb-2 mt-4 flex items-center gap-1.5">
-            <Bike className="w-4 h-4 text-brand-orange" /> Open deliveries
+            <Bike className="w-4 h-4 text-brand-orange" /> {tr('Open deliveries')}
           </p>
           {pool.map((d) => (
             <Card key={d.orderCode} className="p-4 mb-3 flex items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-brand-dark truncate">{d.merchant?.name || (d.kind === 'shop' ? 'Store' : 'Restaurant')}</p>
-                <p className="text-xs text-brand-grey truncate">
-                  To: {formatAddressDetail({ street: d.dropoffStreet, building: d.dropoffBuilding, address: d.dropoffAddress })}
-                  {d.distanceKm != null && ` · ${d.distanceKm} km from you`}
+                <p className="font-bold text-brand-dark truncate">{d.merchant?.name || (d.kind === 'shop' ? tr('Store') : tr('Restaurant'))}</p>
+                <p className="text-xs text-brand-grey line-clamp-2">
+                  {tr('To: {formatAddressDetail}', { formatAddressDetail: formatAddressDetail({ street: d.dropoffStreet, building: d.dropoffBuilding, address: d.dropoffAddress }) })}
+                  {d.distanceKm != null && ` ${tr('· {distanceKm} km from you', { distanceKm: d.distanceKm })}`}
                 </p>
               </div>
               <button
@@ -466,7 +467,7 @@ export default function DriverDispatch({ online, foodEnabled = true, driverId, c
                 onClick={() => claimFromPool(d)}
                 className={btnPrimary + ' !py-2 !px-4 !text-xs shrink-0'}
               >
-                {busyId === d.orderCode ? <Spinner className="!w-4 !h-4 !border-white/40 !border-t-white" /> : 'Take it'}
+                {busyId === d.orderCode ? <Spinner className="!w-4 !h-4 !border-white/40 !border-t-white" /> : tr('Take it')}
               </button>
             </Card>
           ))}

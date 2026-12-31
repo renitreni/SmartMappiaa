@@ -12,6 +12,7 @@ import { notificationMeta, relativeTime } from '../lib/notifications';
 import { PortalShell, Card } from '../components/ui';
 import { TONE_CLASSES, roleHome } from '../lib/constants';
 import { useAuth } from '../lib/AuthProvider';
+import { tr } from '../../lib/i18n.js';
 
 export default function NotificationsPage() {
   const navigate = useNavigate();
@@ -33,13 +34,13 @@ export default function NotificationsPage() {
 
   return (
     <PortalShell
-      title="Notifications"
-      subtitle={connected ? 'Live updates on' : 'Your recent alerts'}
+      title={tr('Notifications')}
+      subtitle={connected ? tr('Live updates on') : tr('Your recent alerts')}
       onBack={() => navigate(roleHome(role))}
       right={
         connected ? (
           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-green-600 uppercase tracking-wider px-2">
-            <Wifi className="w-3.5 h-3.5" /> Live
+            <Wifi className="w-3.5 h-3.5" /> {tr('Live')}
           </span>
         ) : null
       }
@@ -52,7 +53,7 @@ export default function NotificationsPage() {
               onClick={markAllRead}
               className="text-xs font-bold text-brand-orange flex items-center gap-1 cursor-pointer hover:opacity-80"
             >
-              <Check className="w-3.5 h-3.5" /> Mark all as read
+              <Check className="w-3.5 h-3.5" /> {tr('Mark all as read')}
             </button>
           </div>
         )}
@@ -64,10 +65,9 @@ export default function NotificationsPage() {
         {!loading && items.length === 0 && (
           <Card className="p-12 text-center">
             <Bell className="w-10 h-10 text-brand-grey/30 mx-auto mb-3" />
-            <p className="font-bold text-brand-dark">No notifications yet</p>
+            <p className="font-bold text-brand-dark">{tr('No notifications yet')}</p>
             <p className="text-sm text-brand-grey mt-1">
-              We'll alert you here the moment your driver accepts, arrives, or your order is on the
-              way.
+              {tr('We\'ll alert you here the moment your driver accepts, arrives, or your order is on the way.')}
             </p>
           </Card>
         )}
@@ -81,7 +81,7 @@ export default function NotificationsPage() {
               key={item.id}
               type="button"
               onClick={() => navigate(meta.href)}
-              className={`w-full text-left flex gap-3.5 p-4 rounded-[22px] shadow-[0_6px_24px_rgba(17,24,39,0.07)] transition-all cursor-pointer ${
+              className={`w-full text-start flex gap-3.5 p-4 rounded-[22px] shadow-[0_6px_24px_rgba(17,24,39,0.07)] transition-all cursor-pointer ${
                 unread
                   ? 'bg-brand-peach'
                   : 'bg-white hover:shadow-md'

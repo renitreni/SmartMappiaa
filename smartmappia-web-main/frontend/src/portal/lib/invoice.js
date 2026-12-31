@@ -24,6 +24,7 @@
 import { COMPANY } from '../../config/company';
 import { formatAddressDetail } from './address';
 import { vatLabel } from './constants';
+import { isRTL, LOCALE, tr } from '../../lib/i18n.js';
 
 const ORANGE = '#FF7E21';
 const DARK = '#1F2937';
@@ -32,18 +33,22 @@ const GREEN = '#16A34A';
 const RED = '#DC2626';
 const LINE = '#E5E7EB';
 const SOFT = '#F9FAFB';
+const START = isRTL ? 'right' : 'left';
+const END = isRTL ? 'left' : 'right';
 
 // A font stack that includes Arabic-capable families so Arabic addresses
 // render (the browser falls back to a system Arabic font otherwise).
 const FONT_STACK =
   "'Segoe UI', 'Helvetica Neue', Arial, 'Noto Sans Arabic', 'Segoe UI Arabic', Tahoma, sans-serif";
 
-const money = (n, currency = 'SAR') => `${currency} ${Number(n ?? 0).toFixed(2)}`;
+const money = (n, currency = 'SAR') => (currency === 'SAR'
+  ? tr('SAR {amount}', { amount: Number(n ?? 0).toFixed(2) })
+  : `${currency} ${Number(n ?? 0).toFixed(2)}`);
 
 function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString(LOCALE);
 }
 
 function esc(s) {
@@ -97,20 +102,20 @@ function invoiceHtml({
 
   // Right-hand header meta: invoice no / order no / date & time.
   const headMeta = [
-    { label: 'Invoice no.', value: invoiceNo },
-    { label: 'Order no.', value: code },
-    { label: 'Date & time', value: fmtDate(dateISO) },
-    { label: 'Service', value: serviceLabel },
+    { label: tr('Invoice no.'), value: invoiceNo },
+    { label: tr('Order no.'), value: code },
+    { label: tr('Date & time'), value: fmtDate(dateISO) },
+    { label: tr('Service'), value: serviceLabel },
   ].map((r) => `
     <div style="display:flex;justify-content:space-between;gap:14px;margin-bottom:5px;">
       <span style="font-size:11px;color:${GREY};white-space:nowrap;">${esc(r.label)}</span>
-      <span dir="auto" style="font-size:12px;font-weight:700;color:${DARK};text-align:right;">${esc(r.value ?? '—')}</span>
+      <span dir="auto" style="font-size:12px;font-weight:700;color:${DARK};text-align:${END};">${esc(r.value ?? '—')}</span>
     </div>`).join('');
 
   // Customer block: name / contact number / delivery address.
   const customerRows = [
-    { label: 'Contact number', value: contactNumber },
-    { label: 'Delivery address', value: deliveryAddress },
+    { label: tr('Contact number'), value: contactNumber },
+    { label: tr('Delivery address'), value: deliveryAddress },
   ].filter((r) => r.value).map((r) => `
     <div style="margin-top:7px;">
       <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;text-transform:uppercase;">${esc(r.label)}</div>
@@ -118,11 +123,11 @@ function invoiceHtml({
     </div>`).join('');
 
   const providerHtml = provider?.name ? `
-    <div style="font-size:10px;font-weight:700;color:${GREY};margin-top:12px;letter-spacing:0.05em;">SERVICE PROVIDER</div>
+    <div style="font-size:10px;font-weight:700;color:${GREY};margin-top:12px;letter-spacing:0.05em;">${esc(tr('SERVICE PROVIDER'))}</div>
     <div dir="auto" style="font-size:12px;font-weight:700;color:${DARK};margin-top:2px;">${esc(provider.name)}</div>` : '';
 
   const driverHtml = driverName ? `
-    <div style="font-size:10px;font-weight:700;color:${GREY};margin-top:12px;letter-spacing:0.05em;">DRIVER</div>
+    <div style="font-size:10px;font-weight:700;color:${GREY};margin-top:12px;letter-spacing:0.05em;">${esc(tr('DRIVER'))}</div>
     <div dir="auto" style="font-size:12px;font-weight:700;color:${DARK};margin-top:2px;">${esc(driverName)}</div>` : '';
 
   // Items table: description (with size), qty, unit price, amount.
@@ -130,11 +135,11 @@ function invoiceHtml({
     <tr style="background:${i % 2 ? SOFT : '#fff'};">
       <td dir="auto" style="padding:9px 12px;font-size:12.5px;color:${DARK};border-bottom:1px solid ${LINE};">
         ${esc(item.label)}${item.size ? `
-          <span style="display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid ${ORANGE};border-radius:9px;font-size:9.5px;font-weight:700;color:${ORANGE};vertical-align:1px;">${esc(item.size)}</span>` : ''}
+          <span style="display:inline-block;margin-inline-start:6px;padding:1px 7px;border:1px solid ${ORANGE};border-radius:9px;font-size:9.5px;font-weight:700;color:${ORANGE};vertical-align:1px;">${esc(item.size)}</span>` : ''}
       </td>
       <td style="padding:9px 12px;font-size:12.5px;color:${DARK};text-align:center;border-bottom:1px solid ${LINE};white-space:nowrap;">${item.quantity != null ? esc(item.quantity) : ''}</td>
-      <td style="padding:9px 12px;font-size:12.5px;color:${DARK};text-align:right;border-bottom:1px solid ${LINE};white-space:nowrap;">${item.unitPrice != null ? esc(money(item.unitPrice, currency)) : ''}</td>
-      <td style="padding:9px 12px;font-size:12.5px;font-weight:700;color:${DARK};text-align:right;border-bottom:1px solid ${LINE};white-space:nowrap;">${item.amount != null ? esc(money(item.amount, currency)) : ''}</td>
+      <td style="padding:9px 12px;font-size:12.5px;color:${DARK};text-align:${END};border-bottom:1px solid ${LINE};white-space:nowrap;">${item.unitPrice != null ? esc(money(item.unitPrice, currency)) : ''}</td>
+      <td style="padding:9px 12px;font-size:12.5px;font-weight:700;color:${DARK};text-align:${END};border-bottom:1px solid ${LINE};white-space:nowrap;">${item.amount != null ? esc(money(item.amount, currency)) : ''}</td>
     </tr>`).join('');
 
   const totalsHtml = (totals || []).map((row) => `
@@ -147,7 +152,7 @@ function invoiceHtml({
     <div style="display:flex;align-items:center;gap:12px;">
       <img src="${qrDataUrl}" width="86" height="86" style="display:block;border:1px solid ${LINE};border-radius:8px;" alt="QR code" />
       <div>
-        <div style="font-size:11px;font-weight:700;color:${DARK};">Scan to view this order</div>
+        <div style="font-size:11px;font-weight:700;color:${DARK};">${esc(tr('Scan to view this order'))}</div>
         <div style="font-size:9.5px;color:${GREY};margin-top:3px;max-width:190px;word-break:break-all;line-height:1.5;">${esc(trackUrl || '')}</div>
       </div>
     </div>` : '';
@@ -165,7 +170,7 @@ function invoiceHtml({
             ${esc(COMPANY.websiteDisplay)}<br>${esc(COMPANY.email)} · ${esc(COMPANY.phoneDisplay)}<br>${esc(COMPANY.address.full)}
           </div>
         </div>
-        <div style="text-align:right;min-width:250px;">
+        <div style="text-align:${END};min-width:250px;">
           <div style="font-size:24px;font-weight:800;color:${ORANGE};letter-spacing:0.02em;">${esc(docTitle)}</div>
           <div style="margin-top:10px;">${headMeta}</div>
         </div>
@@ -176,8 +181,8 @@ function invoiceHtml({
       <!-- Billed to + provider/driver -->
       <div style="display:flex;justify-content:space-between;gap:24px;">
         <div style="flex:1.2;">
-          <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;">BILLED TO</div>
-          <div dir="auto" style="font-size:15px;font-weight:700;color:${DARK};margin-top:3px;">${esc(customerName || 'Smart Mappia customer')}</div>
+          <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;">${esc(tr('BILLED TO'))}</div>
+          <div dir="auto" style="font-size:15px;font-weight:700;color:${DARK};margin-top:3px;">${esc(customerName || tr('Smart Mappia customer'))}</div>
           ${customerRows}
         </div>
         <div style="flex:1;">
@@ -191,10 +196,10 @@ function invoiceHtml({
       <table style="width:100%;border-collapse:collapse;margin-top:10px;border:1px solid ${LINE};border-radius:6px;overflow:hidden;">
         <thead>
           <tr style="background:${DARK};">
-            <th style="padding:9px 12px;font-size:10px;font-weight:700;color:#fff;letter-spacing:0.06em;text-align:left;">DESCRIPTION</th>
-            <th style="padding:9px 12px;font-size:10px;font-weight:700;color:#fff;letter-spacing:0.06em;text-align:center;width:52px;">QTY</th>
-            <th style="padding:9px 12px;font-size:10px;font-weight:700;color:#fff;letter-spacing:0.06em;text-align:right;width:110px;">UNIT PRICE</th>
-            <th style="padding:9px 12px;font-size:10px;font-weight:700;color:#fff;letter-spacing:0.06em;text-align:right;width:110px;">AMOUNT</th>
+            <th style="padding:9px 12px;font-size:10px;font-weight:700;color:#fff;letter-spacing:0.06em;text-align:${START};">${esc(tr('DESCRIPTION'))}</th>
+            <th style="padding:9px 12px;font-size:10px;font-weight:700;color:#fff;letter-spacing:0.06em;text-align:center;width:52px;">${esc(tr('QTY'))}</th>
+            <th style="padding:9px 12px;font-size:10px;font-weight:700;color:#fff;letter-spacing:0.06em;text-align:${END};width:110px;">${esc(tr('UNIT PRICE'))}</th>
+            <th style="padding:9px 12px;font-size:10px;font-weight:700;color:#fff;letter-spacing:0.06em;text-align:${END};width:110px;">${esc(tr('AMOUNT'))}</th>
           </tr>
         </thead>
         <tbody>${itemsHtml}</tbody>
@@ -205,7 +210,7 @@ function invoiceHtml({
         <div style="width:46%;">
           ${totalsHtml}
           <div style="display:flex;justify-content:space-between;gap:40px;background:${ORANGE};color:#fff;font-weight:800;font-size:15px;padding:11px 14px;border-radius:6px;margin-top:6px;box-sizing:border-box;">
-            <span>TOTAL</span><span>${esc(money(grandTotal, currency))}</span>
+            <span>${esc(tr('TOTAL'))}</span><span>${esc(money(grandTotal, currency))}</span>
           </div>
         </div>
       </div>
@@ -213,15 +218,15 @@ function invoiceHtml({
       <!-- Payment strip -->
       <div style="margin-top:24px;border:1px solid ${LINE};border-radius:8px;display:flex;">
         <div style="flex:1;padding:13px 14px;">
-          <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;">PAYMENT STATUS</div>
-          <div style="font-size:14px;font-weight:800;color:${statusColor};margin-top:5px;">${esc(paid ? 'PAID' : String(paymentStatus || '—').toUpperCase())}</div>
+          <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;">${esc(tr('PAYMENT STATUS'))}</div>
+          <div style="font-size:14px;font-weight:800;color:${statusColor};margin-top:5px;">${esc(paid ? tr('PAID') : tr(String(paymentStatus || '—').toUpperCase()))}</div>
         </div>
-        <div style="flex:1;padding:13px 14px;border-left:1px solid ${LINE};">
-          <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;">PAYMENT METHOD</div>
+        <div style="flex:1;padding:13px 14px;border-inline-start:1px solid ${LINE};">
+          <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;">${esc(tr('PAYMENT METHOD'))}</div>
           <div style="font-size:13px;font-weight:700;color:${DARK};margin-top:5px;">${esc(paymentMethod || '—')}</div>
         </div>
-        <div style="flex:1;padding:13px 14px;border-left:1px solid ${LINE};">
-          <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;">TRANSACTION REF</div>
+        <div style="flex:1;padding:13px 14px;border-inline-start:1px solid ${LINE};">
+          <div style="font-size:10px;font-weight:700;color:${GREY};letter-spacing:0.05em;">${esc(tr('TRANSACTION REF'))}</div>
           <div dir="auto" style="font-size:12px;color:${DARK};margin-top:5px;word-break:break-all;">${esc(reference || code || '—')}</div>
         </div>
       </div>
@@ -229,10 +234,9 @@ function invoiceHtml({
       <!-- Footer: QR + thank you -->
       <div style="border-top:1px solid ${LINE};margin-top:30px;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:24px;">
         <div style="flex:1;">
-          <div style="font-size:13px;font-weight:700;color:${ORANGE};">Thank you for choosing Smart Mappia!</div>
+          <div style="font-size:13px;font-weight:700;color:${ORANGE};">${esc(tr('Thank you for choosing Smart Mappia!'))}</div>
           <div style="font-size:9.5px;color:${GREY};margin-top:6px;line-height:1.6;max-width:360px;">
-            This is a system-generated document. All payments are monitored 24/7 and processed
-            through secure, PCI-compliant channels. No card details are stored.
+            ${esc(tr('This is a system-generated document. All payments are monitored 24/7 and processed through secure, PCI-compliant channels. No card details are stored.'))}
           </div>
         </div>
         ${qrHtml}
@@ -314,18 +318,18 @@ async function buildInvoice(model) {
 
 // --- Public helpers ----------------------------------------------------
 
-const FOOD_METHOD_LABELS = { stcpay: 'STC Pay / bank transfer', tap: 'Card (Tap)', cash: 'Cash on delivery' };
+const FOOD_METHOD_LABELS = { stcpay: tr('STC Pay / bank transfer'), tap: 'Card (Tap)', cash: tr('Cash on delivery') };
 
 export function downloadFoodInvoice({ order, items, merchant, customerName, driverName }) {
   const dateISO = order.delivered_at || order.created_at;
   const discount = Number(order.discount ?? 0);
   return buildInvoice({
-    docTitle: 'INVOICE',
+    docTitle: tr('INVOICE'),
     fileName: `Smart Mappia-Invoice-${order.order_code}.pdf`,
     code: order.order_code,
     invoiceNo: invoiceNumber(order.order_code, dateISO),
     dateISO,
-    serviceLabel: 'Food Delivery',
+    serviceLabel: tr('Food Delivery'),
     customerName,
     contactNumber: order.contact_phone || null,
     deliveryAddress:
@@ -336,7 +340,7 @@ export function downloadFoodInvoice({ order, items, merchant, customerName, driv
       }) || null,
     driverName: driverName || null,
     provider: merchant ? { name: merchant.name, address: merchant.address } : null,
-    summaryTitle: 'Order summary',
+    summaryTitle: tr('Order summary'),
     lineItems: (items || []).map((line) => ({
       label: line.name_snapshot,
       size: line.size_snapshot || null,
@@ -345,9 +349,9 @@ export function downloadFoodInvoice({ order, items, merchant, customerName, driv
       amount: line.line_total,
     })),
     totals: [
-      { label: 'Subtotal', amount: order.subtotal },
-      { label: 'Delivery charge', amount: order.delivery_fee },
-      ...(discount > 0 ? [{ label: 'Discount', amount: discount, accent: true }] : []),
+      { label: tr('Subtotal'), amount: order.subtotal },
+      { label: tr('Delivery charge'), amount: order.delivery_fee },
+      ...(discount > 0 ? [{ label: tr('Discount'), amount: discount, accent: true }] : []),
       // Pre-0025 orders carry no VAT — omit the line rather than print 0.00.
       ...(Number(order.vat_amount) > 0
         ? [{ label: vatLabel(order.vat_rate), amount: order.vat_amount }]
@@ -365,37 +369,37 @@ export function downloadRideInvoice({ booking, customerName, driverName }) {
   const currency = booking.currency || 'SAR';
   const dateISO = booking.pickup_datetime || booking.created_at;
   return buildInvoice({
-    docTitle: 'INVOICE',
+    docTitle: tr('INVOICE'),
     fileName: `Smart Mappia-Invoice-${booking.booking_code}.pdf`,
     code: booking.booking_code,
     invoiceNo: invoiceNumber(booking.booking_code, dateISO),
     dateISO,
-    serviceLabel: 'Airport Pick & Drop',
+    serviceLabel: tr('Airport Pick & Drop'),
     customerName,
     contactNumber: booking.passenger_mobile || booking.passenger_whatsapp || null,
     deliveryAddress: null,
     driverName: driverName || null,
     provider: { name: 'Smart Mappia Transport', address: COMPANY.address.full },
-    summaryTitle: 'Trip summary',
+    summaryTitle: tr('Trip summary'),
     lineItems: [
       {
-        label: `Pickup: ${formatAddressDetail({
+        label: `${tr('Pickup')}: ${formatAddressDetail({
           street: booking.pickup_street,
           building: booking.pickup_building,
           address: booking.pickup_address,
         }) || '—'}`,
       },
       {
-        label: `Drop-off: ${formatAddressDetail({
+        label: `${tr('Drop-off')}: ${formatAddressDetail({
           street: booking.dropoff_street,
           building: booking.dropoff_building,
           address: booking.dropoff_address,
         }) || '—'}`,
       },
-      { label: 'Airport transfer fare', quantity: 1, unitPrice: booking.fare_amount, amount: booking.fare_amount },
+      { label: tr('Airport transfer fare'), quantity: 1, unitPrice: booking.fare_amount, amount: booking.fare_amount },
     ],
     totals: [
-      { label: 'Fare', amount: booking.fare_amount },
+      { label: tr('Fare'), amount: booking.fare_amount },
       // Pre-0025 bookings carry no VAT — omit the line rather than print 0.00.
       ...(Number(booking.vat_amount) > 0
         ? [{ label: vatLabel(booking.vat_rate), amount: booking.vat_amount }]
@@ -404,7 +408,7 @@ export function downloadRideInvoice({ booking, customerName, driverName }) {
     grandTotal: booking.total_amount ?? booking.fare_amount,
     currency,
     paymentStatus: booking.payment_status,
-    paymentMethod: { stcpay_manual: 'STC Pay / bank transfer', cash: 'Cash', tap: 'Card' }[booking.payment_method] || booking.payment_method || 'STC Pay / bank transfer',
+    paymentMethod: { stcpay_manual: tr('STC Pay / bank transfer'), cash: tr('Cash'), tap: tr('Card') }[booking.payment_method] || booking.payment_method || tr('STC Pay / bank transfer'),
     reference: booking.booking_code,
     trackUrl: `${window.location.origin}/track/${booking.booking_code}`,
   });

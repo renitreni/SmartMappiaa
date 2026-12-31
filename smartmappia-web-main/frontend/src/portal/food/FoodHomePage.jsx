@@ -13,6 +13,7 @@ import { deliveryFeeFromLabel, deliveryFeeNote } from '../lib/constants';
 import { notifyMenuUnavailable } from '../lib/notify';
 import ListingRow, { ListingRowSkeleton } from '../components/ListingRow';
 import { PortalShell, Card, btnPrimary, inputClass } from '../components/ui';
+import { tr } from '../../lib/i18n.js';
 
 // Orderable first, then listed without a menu yet, then closed.
 const sinkRank = (r) => (r.isOpen === false ? 2 : r.hasMenu === false ? 1 : 0);
@@ -86,7 +87,7 @@ export default function FoodHomePage() {
   return (
     <PortalShell
       wide
-      title="Food Delivery"
+      title={tr('Food Delivery')}
       // No minimum-order subtitle. It is a rule you meet in the cart, which
       // states it with a live shortfall — up here it was a barrier printed
       // before anyone had seen a single dish.
@@ -95,7 +96,7 @@ export default function FoodHomePage() {
         session && (
           <Link
             to="/food/orders"
-            title="My orders"
+            title={tr('My orders')}
             className="p-2 rounded-lg hover:bg-brand-surface text-brand-grey"
           >
             <ReceiptText className="w-4 h-4" />
@@ -109,17 +110,17 @@ export default function FoodHomePage() {
         className="mb-5"
       >
         <h2 className="font-extrabold text-brand-black text-2xl sm:text-3xl tracking-tight">
-          What are you craving?
+          {tr('What are you craving?')}
         </h2>
         {deliveryNote && <p className="text-sm text-brand-grey mt-1">{deliveryNote}</p>}
         <div className="relative mt-4">
-          <Search className="w-4 h-4 text-brand-grey absolute left-4 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-brand-grey absolute start-4 top-1/2 -translate-y-1/2" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search a dish or restaurant"
-            aria-label="Search a dish or restaurant"
-            className={inputClass + ' !pl-10 !py-3.5'}
+            placeholder={tr('Search a dish or restaurant')}
+            aria-label={tr('Search a dish or restaurant')}
+            className={inputClass + ' !ps-10 !py-3.5'}
           />
         </div>
         {(data?.cuisines || []).length > 0 && (
@@ -133,7 +134,7 @@ export default function FoodHomePage() {
                   : 'bg-white text-brand-grey border-brand-border hover:border-brand-orange'
               }`}
             >
-              All cuisines
+              {tr('All cuisines')}
             </button>
             {data.cuisines.map((c) => (
               <button
@@ -155,10 +156,10 @@ export default function FoodHomePage() {
 
       {error && (
         <Card className="p-6 text-center rounded-3xl">
-          <p className="text-brand-dark font-bold mb-1">Could not load restaurants</p>
+          <p className="text-brand-dark font-bold mb-1">{tr('Could not load restaurants')}</p>
           <p className="text-sm text-brand-grey mb-4">{error}</p>
           <button type="button" onClick={() => load()} className={btnPrimary}>
-            <RefreshCw className="w-4 h-4" /> Try again
+            <RefreshCw className="w-4 h-4" /> {tr('Try again')}
           </button>
         </Card>
       )}
@@ -174,11 +175,11 @@ export default function FoodHomePage() {
       {!loading && !error && restaurants.length === 0 && (
         <Card className="p-10 text-center rounded-3xl">
           <UtensilsCrossed className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
-          <p className="font-bold text-brand-dark">No restaurants found</p>
+          <p className="font-bold text-brand-dark">{tr('No restaurants found')}</p>
           <p className="text-sm text-brand-grey mt-1">
             {search || cuisine
-              ? 'Try a different name or cuisine.'
-              : 'Restaurants are coming soon to your area.'}
+              ? tr('Try a different name or cuisine.')
+              : tr('Restaurants are coming soon to your area.')}
           </p>
         </Card>
       )}
@@ -198,7 +199,7 @@ export default function FoodHomePage() {
               note={
                 r.hasMenu === false ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-brand-surface text-brand-dark px-2 py-0.5 text-[11px] font-bold">
-                    Menu soon
+                    {tr('Menu soon')}
                   </span>
                 ) : null
               }

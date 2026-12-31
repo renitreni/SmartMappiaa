@@ -19,48 +19,50 @@ import { useAuth } from '../lib/AuthProvider';
 import NotificationBell from '../components/NotificationBell';
 import SoundToggle from '../components/SoundToggle';
 import ThemeToggle from '../components/ThemeToggle';
+import LanguageToggle from '../components/LanguageToggle';
 import CatalogReview from './CatalogReview';
+import { tr } from '../../lib/i18n.js';
 
 export const MERCHANT_NAV = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'orders', label: 'Orders', icon: ClipboardList },
-  { id: 'menu', label: 'Menu', icon: UtensilsCrossed },
-  { id: 'categories', label: 'Categories', icon: LayoutList },
-  { id: 'business', label: 'Business', icon: Store },
+  { id: 'overview', label: tr('Overview'), icon: LayoutDashboard },
+  { id: 'orders', label: tr('Orders'), icon: ClipboardList },
+  { id: 'menu', label: tr('Menu'), icon: UtensilsCrossed },
+  { id: 'categories', label: tr('Categories'), icon: LayoutList },
+  { id: 'business', label: tr('Business'), icon: Store },
 ];
 
 // The store (ecommerce) nav. Same shell, different tabs: a store manages
 // products rather than a menu, and gets an Inventory tab because it tracks
 // stock counts — something the food vertical has no concept of.
 export const SHOP_NAV = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'orders', label: 'Orders', icon: ClipboardList },
-  { id: 'products', label: 'Products', icon: Package },
-  { id: 'categories', label: 'Categories', icon: LayoutList },
-  { id: 'inventory', label: 'Inventory', icon: Boxes },
-  { id: 'business', label: 'Business', icon: Store },
+  { id: 'overview', label: tr('Overview'), icon: LayoutDashboard },
+  { id: 'orders', label: tr('Orders'), icon: ClipboardList },
+  { id: 'products', label: tr('Products'), icon: Package },
+  { id: 'categories', label: tr('Categories'), icon: LayoutList },
+  { id: 'inventory', label: tr('Inventory'), icon: Boxes },
+  { id: 'business', label: tr('Business'), icon: Store },
 ];
 
 const PAGE_COPY = {
   overview: {
-    title: 'Overview',
-    subtitle: 'Analytics and restaurant performance at a glance.',
+    title: tr('Overview'),
+    subtitle: tr('Analytics and restaurant performance at a glance.'),
   },
   orders: {
-    title: 'Orders',
-    subtitle: 'Incoming orders, live — accept, cook, and hand off to your rider.',
+    title: tr('Orders'),
+    subtitle: tr('Incoming orders, live — accept, cook, and hand off to your rider.'),
   },
   menu: {
-    title: 'Menu',
-    subtitle: 'Add, edit, and manage your menu items and prices.',
+    title: tr('Menu'),
+    subtitle: tr('Add, edit, and manage your menu items and prices.'),
   },
   categories: {
-    title: 'Categories',
-    subtitle: 'Organize your menu into sections for customers.',
+    title: tr('Categories'),
+    subtitle: tr('Organize your menu into sections for customers.'),
   },
   business: {
-    title: 'Business profile',
-    subtitle: 'Update your restaurant details and location.',
+    title: tr('Business profile'),
+    subtitle: tr('Update your restaurant details and location.'),
   },
 };
 
@@ -68,28 +70,28 @@ const PAGE_COPY = {
 // the rest fall through, so the two verticals cannot drift on shared tabs.
 const SHOP_PAGE_COPY = {
   overview: {
-    title: 'Overview',
-    subtitle: 'Analytics and store performance at a glance.',
+    title: tr('Overview'),
+    subtitle: tr('Analytics and store performance at a glance.'),
   },
   orders: {
-    title: 'Orders',
-    subtitle: 'Incoming orders, live — accept, pack, and hand off to your rider.',
+    title: tr('Orders'),
+    subtitle: tr('Incoming orders, live — accept, pack, and hand off to your rider.'),
   },
   products: {
-    title: 'Products',
-    subtitle: 'Add, edit, and manage your products, options and prices.',
+    title: tr('Products'),
+    subtitle: tr('Add, edit, and manage your products, options and prices.'),
   },
   categories: {
-    title: 'Categories',
-    subtitle: 'Organize your products into sections for customers.',
+    title: tr('Categories'),
+    subtitle: tr('Organize your products into sections for customers.'),
   },
   inventory: {
-    title: 'Inventory',
-    subtitle: 'Stock levels, low-stock warnings, and restocking.',
+    title: tr('Inventory'),
+    subtitle: tr('Stock levels, low-stock warnings, and restocking.'),
   },
   business: {
-    title: 'Business profile',
-    subtitle: 'Update your store details and location.',
+    title: tr('Business profile'),
+    subtitle: tr('Update your store details and location.'),
   },
 };
 
@@ -104,7 +106,7 @@ function NavButton({ id, label, icon: Icon, compact = false, isActive, onSelect 
       type="button"
       onClick={() => onSelect(id)}
       title={label}
-      className={`w-full flex items-center gap-3 rounded-xl text-left transition-all cursor-pointer ${
+      className={`w-full flex items-center gap-3 rounded-xl text-start transition-all cursor-pointer ${
         compact ? 'px-3 py-2.5' : 'px-2 lg:px-3 py-3'
       } ${
         isActive
@@ -121,7 +123,7 @@ function NavButton({ id, label, icon: Icon, compact = false, isActive, onSelect 
       </span>
       <span className={`${compact ? '' : 'hidden lg:inline'} text-sm font-semibold tracking-tight`}>{label}</span>
       {isActive && !compact && (
-        <span className="hidden lg:block ml-auto w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
+        <span className="hidden lg:block ms-auto w-1.5 h-1.5 rounded-full bg-brand-orange shrink-0" />
       )}
     </button>
   );
@@ -144,7 +146,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
 
   return (
     <div className="min-h-screen flex bg-[#0c1018]">
-      <aside className="hidden md:flex w-[76px] lg:w-[260px] shrink-0 flex-col border-r border-white/5">
+      <aside className="hidden md:flex w-[76px] lg:w-[260px] shrink-0 flex-col border-e border-white/5">
         <div className="h-16 lg:h-[72px] px-3 lg:px-5 flex items-center gap-3">
           <Link to="/" className="flex items-center gap-3 min-w-0 group">
             <div className="w-10 h-10 rounded-xl bg-pure-white/10 flex items-center justify-center shrink-0 group-hover:bg-pure-white/15 transition-colors">
@@ -155,7 +157,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
                 Smart <span className="text-brand-orange">Mappia</span>
               </div>
               <div className="text-[10px] font-semibold text-white/40 uppercase tracking-[0.14em] mt-1">
-                {isShop ? 'Store portal' : 'Restaurant portal'}
+                {isShop ? tr('Store portal') : tr('Restaurant portal')}
               </div>
             </div>
           </Link>
@@ -163,7 +165,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
 
         <div className="px-2 lg:px-4 mb-2">
           <p className="hidden lg:block px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/30 mb-2">
-            Navigation
+            {tr('Navigation')}
           </p>
           <nav className="space-y-1">
             {navItems.map(({ id, label, icon }) => (
@@ -180,17 +182,17 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
               </div>
               <div className="hidden lg:block min-w-0 flex-1">
                 <div className="text-xs font-semibold text-white truncate">{user?.email}</div>
-                <div className="text-[10px] text-white/45 font-medium mt-0.5">Business owner</div>
+                <div className="text-[10px] text-white/45 font-medium mt-0.5">{tr('Business owner')}</div>
               </div>
             </div>
             <button
               type="button"
               onClick={() => signOut()}
               className="mt-3 w-full flex items-center justify-center gap-2 text-xs font-semibold text-white/60 hover:text-white py-2 rounded-lg hover:bg-pure-white/5 cursor-pointer transition-colors"
-              title="Sign out"
+              title={tr('Sign out')}
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Sign out</span>
+              <span className="hidden lg:inline">{tr('Sign out')}</span>
             </button>
           </div>
         </div>
@@ -204,7 +206,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
                 type="button"
                 onClick={() => setMobileNav(true)}
                 className="md:hidden p-2.5 rounded-xl bg-white shadow-sm border border-black/5 cursor-pointer"
-                aria-label="Open menu"
+                aria-label={tr('Open menu')}
               >
                 <Menu className="w-5 h-5 text-brand-dark" />
               </button>
@@ -216,6 +218,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
               </div>
             </div>
             <div className="flex items-center gap-1.5">
+              <LanguageToggle />
               <ThemeToggle />
               <SoundToggle />
               <div className="rounded-xl bg-white border border-black/5 shadow-sm">
@@ -254,10 +257,10 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
           <button
             type="button"
             className="absolute inset-0 bg-black/50 cursor-pointer backdrop-blur-sm"
-            aria-label="Close menu"
+            aria-label={tr('Close menu')}
             onClick={() => setMobileNav(false)}
           />
-          <div className="absolute left-0 top-0 bottom-0 w-[280px] bg-[#0c1018] shadow-2xl flex flex-col">
+          <div className="absolute start-0 top-0 bottom-0 w-[280px] bg-[#0c1018] shadow-2xl flex flex-col">
             <div className="h-[72px] px-4 flex items-center justify-between border-b border-white/5">
               <span className="font-black text-white text-sm">Smart Mappia</span>
               <button
@@ -280,7 +283,7 @@ export default function MerchantLayout({ activeTab, onTabChange, children, verti
                 className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-white/60 py-2.5 rounded-xl border border-white/10 cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
-                Sign out
+                {tr('Sign out')}
               </button>
             </div>
           </div>

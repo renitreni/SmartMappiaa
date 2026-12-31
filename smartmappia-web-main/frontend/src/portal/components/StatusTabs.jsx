@@ -1,8 +1,9 @@
+import { tr } from '../../lib/i18n.js';
 // The row of status buttons above a list of orders, each with its count.
 export default function StatusTabs({ statuses, counts, total, selected, onSelect }) {
   return (
-    <div role="group" aria-label="Order status" className="flex gap-2 overflow-x-auto overscroll-x-contain py-1 md:flex-wrap md:overflow-visible md:py-0">
-      {Object.entries({ all: { label: 'All' }, ...statuses }).map(([id, { label }]) => (
+    <div role="group" aria-label={tr('Order status')} className="flex gap-2 overflow-x-auto overscroll-x-contain py-1 md:flex-wrap md:overflow-visible md:py-0">
+      {Object.entries({ all: { label: tr('All') }, ...statuses }).map(([id, { label }]) => (
         <button
           key={id}
           type="button"

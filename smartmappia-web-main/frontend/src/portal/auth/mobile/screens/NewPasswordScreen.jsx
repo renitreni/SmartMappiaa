@@ -17,6 +17,7 @@ import AuthInput from '../AuthInput';
 import AuthButton from '../AuthButton';
 import { LockIcon, LockOpenIcon, InfoIcon, ArrowRightIcon } from '../icons';
 import { getPasswordValidationError, MIN_PASSWORD_LENGTH } from '../../../lib/passwordValidation';
+import { tr } from '../../../../lib/i18n.js';
 
 export default function NewPasswordScreen({ onBack, onSubmit, serverError = null, busy = false }) {
   const [password, setPassword] = useState('');
@@ -34,7 +35,7 @@ export default function NewPasswordScreen({ onBack, onSubmit, serverError = null
       return;
     }
     if (password !== confirm) {
-      setError("Passwords don't match.");
+      setError(tr('Passwords don\'t match.'));
       return;
     }
     setError('');
@@ -43,12 +44,12 @@ export default function NewPasswordScreen({ onBack, onSubmit, serverError = null
 
   return (
     <AuthMobileLayout onBack={onBack}>
-      <h1 className="auth-title">New Password</h1>
-      <p className="auth-subtitle">Create a strong password for your account</p>
+      <h1 className="auth-title">{tr('New Password')}</h1>
+      <p className="auth-subtitle">{tr('Create a strong password for your account')}</p>
 
       <form onSubmit={handleSubmit}>
         <AuthInput
-          label="New Password"
+          label={tr('New Password')}
           icon={<LockIcon />}
           type="password"
           placeholder="••••••••"
@@ -57,7 +58,7 @@ export default function NewPasswordScreen({ onBack, onSubmit, serverError = null
           showToggle
         />
         <AuthInput
-          label="Confirm New Password"
+          label={tr('Confirm New Password')}
           icon={<LockOpenIcon />}
           type="password"
           placeholder="••••••••"
@@ -70,16 +71,16 @@ export default function NewPasswordScreen({ onBack, onSubmit, serverError = null
           <span>
             {error ||
               serverError ||
-              `Password must be at least ${MIN_PASSWORD_LENGTH} characters and include a number or special character.`}
+              tr('Password must be at least {MIN_PASSWORD_LENGTH} characters and include a number or special character.', { MIN_PASSWORD_LENGTH })}
           </span>
         </div>
 
         <AuthButton type="submit" icon={<ArrowRightIcon />} disabled={busy}>
-          {busy ? 'Updating…' : 'Reset Password'}
+          {busy ? tr('Updating…') : tr('Reset Password')}
         </AuthButton>
 
         <button type="button" className="auth-link-center auth-back-link" onClick={onBack}>
-          Back to Login
+          {tr('Back to Login')}
         </button>
       </form>
     </AuthMobileLayout>

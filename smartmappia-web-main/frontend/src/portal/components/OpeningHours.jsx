@@ -10,6 +10,7 @@
 import { Clock } from 'lucide-react';
 import { Card } from './ui';
 import { isAlwaysOpen, reopensLabel, weeklyHours } from '../lib/storeHours';
+import { tr } from '../../lib/i18n.js';
 
 export function ClosedBanner({ merchant, noun }) {
   if (!merchant || merchant.isOpen !== false) return null;
@@ -17,9 +18,9 @@ export function ClosedBanner({ merchant, noun }) {
 
   return (
     <Card className="p-4 mb-4 border-amber-300 bg-amber-50">
-      <p className="font-bold text-brand-dark text-sm">This {noun} is closed right now</p>
+      <p className="font-bold text-brand-dark text-sm">{tr('This {noun} is closed right now', { noun: tr(noun) })}</p>
       <p className="text-xs text-brand-grey mt-0.5">
-        You can browse, but ordering reopens when the {noun} does.
+        {tr('You can browse, but ordering reopens when the {noun} does.', { noun: tr(noun) })}
       </p>
       {merchant.opensNext && (
         <p className="text-xs font-bold text-brand-dark mt-2">{reopens}</p>
@@ -37,11 +38,11 @@ export default function OpeningHoursCard({ merchant }) {
     <Card className="p-4 mb-4">
       <div className="flex items-center gap-2 mb-3">
         <Clock className="w-4 h-4 text-brand-grey" />
-        <p className="font-bold text-brand-dark text-sm">Opening hours</p>
+        <p className="font-bold text-brand-dark text-sm">{tr('Opening hours')}</p>
       </div>
 
       {isAlwaysOpen(merchant) ? (
-        <p className="text-sm text-brand-grey">Open 24/7.</p>
+        <p className="text-sm text-brand-grey">{tr('Open 24/7.')}</p>
       ) : (
         <ul className="space-y-1">
           {weeklyHours(merchant).map((day) => (
@@ -53,7 +54,7 @@ export default function OpeningHoursCard({ merchant }) {
             >
               <span>
                 {day.label}
-                {day.isToday && <span className="text-brand-orange ml-1.5 text-xs">Today</span>}
+                {day.isToday && <span className="text-brand-orange ms-1.5 text-xs">{tr('Today')}</span>}
               </span>
               <span>{day.text}</span>
             </li>

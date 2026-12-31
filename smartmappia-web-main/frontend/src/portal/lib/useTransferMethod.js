@@ -5,10 +5,11 @@
 // ---------------------------------------------------------------------
 import { useEffect, useState } from 'react';
 import { api } from './api';
+import { tr } from '../../lib/i18n.js';
 
 export function transferLabel({ stcPay = true, bankTransfer = false } = {}) {
-  if (stcPay && bankTransfer) return 'STC Pay or bank transfer';
-  return bankTransfer ? 'Bank transfer' : 'STC Pay';
+  if (stcPay && bankTransfer) return tr('STC Pay or bank transfer');
+  return bankTransfer ? tr('Bank transfer') : tr('STC Pay');
 }
 
 // service: 'ride' | 'food' | 'shop'. Food can have its own account.

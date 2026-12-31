@@ -17,6 +17,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../lib/AuthProvider';
 import { api } from '../lib/api';
 import { PortalShell, Card, Spinner, btnPrimary } from '../components/ui';
+import { tr } from '../../lib/i18n.js';
 
 const MerchantDashboard = lazy(() => import('./MerchantDashboard'));
 const ShopMerchantDashboard = lazy(() => import('./ShopMerchantDashboard'));
@@ -30,8 +31,8 @@ function FullScreenSpinner() {
 }
 
 const VERTICAL_OPTIONS = [
-  { value: 'food', label: 'Food Delivery', icon: UtensilsCrossed, description: 'Restaurant dashboard — menu, orders, kitchen' },
-  { value: 'shop', label: 'Shop / Ecommerce', icon: ShoppingBag, description: 'Store dashboard — products, inventory, orders' },
+  { value: 'food', label: tr('Food Delivery'), icon: UtensilsCrossed, description: tr('Restaurant dashboard — menu, orders, kitchen') },
+  { value: 'shop', label: tr('Shop / Ecommerce'), icon: ShoppingBag, description: tr('Store dashboard — products, inventory, orders') },
 ];
 
 function VerticalSelector({ selectedVertical, onChange, isLoading }) {
@@ -56,7 +57,7 @@ function VerticalSelector({ selectedVertical, onChange, isLoading }) {
         type="button"
         onClick={() => !isLoading && setOpen(!open)}
         disabled={isLoading}
-        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-black/5 hover:border-brand-orange/40 text-left transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-black/5 hover:border-brand-orange/40 text-start transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         aria-haspopup="listbox"
         aria-expanded={open}
       >
@@ -84,7 +85,7 @@ function VerticalSelector({ selectedVertical, onChange, isLoading }) {
                     setOpen(false);
                   }}
                   disabled={isLoading}
-                  className={`w-full flex items-center gap-3 px-3 py-3 text-left transition-colors ${
+                  className={`w-full flex items-center gap-3 px-3 py-3 text-start transition-colors ${
                     option.value === selectedVertical
                       ? 'bg-brand-orange/5 text-brand-orange'
                       : 'text-brand-black hover:bg-brand-grey/5'
@@ -135,7 +136,7 @@ export default function MerchantPortal() {
           setVertical('food');
           setShowSelector(true);
         } else {
-          setError('No business profile is linked to this account');
+          setError(tr('No business profile is linked to this account'));
         }
       })
       .catch((err) => {
@@ -160,14 +161,14 @@ export default function MerchantPortal() {
 
   if (error) {
     return (
-      <PortalShell title="Business portal">
+      <PortalShell title={tr('Business portal')}>
         <Card className="p-8 text-center">
           <p className="font-bold text-brand-black">{error}</p>
           <p className="text-sm text-brand-grey mt-1">
-            If you have just been given access, sign out and back in.
+            {tr('If you have just been given access, sign out and back in.')}
           </p>
           <button onClick={() => window.location.reload()} className={btnPrimary + ' mt-4'}>
-            Try again
+            {tr('Try again')}
           </button>
         </Card>
       </PortalShell>
@@ -185,12 +186,12 @@ export default function MerchantPortal() {
   if (!isAdmin) return dashboard;
 
   return (
-    <PortalShell title="Business portal" wide>
+    <PortalShell title={tr('Business portal')} wide>
       {showSelector && (
         <div className="mb-4 max-w-md">
           <label className="block text-sm font-medium text-brand-grey mb-2">
             Merchant Portal Vertical
-            {merchant && <span className="ml-2 text-sm font-normal text-brand-black">— {merchant.name}</span>}
+            {merchant && <span className="ms-2 text-sm font-normal text-brand-black">— {merchant.name}</span>}
           </label>
           <VerticalSelector
             selectedVertical={vertical}

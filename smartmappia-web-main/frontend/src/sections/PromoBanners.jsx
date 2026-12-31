@@ -1,21 +1,22 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { tr } from '../lib/i18n.js';
 
 const promos = [
   {
     src: "/promo/all-in-one-app.png",
-    alt: "SmartMappia All-in-One Delivery App",
-    title: "All-in-One Delivery App",
-    desc: "Food delivery, e-commerce, and pick & drop, unified in one smart platform built for Riyadh.",
-    tags: ["Food Delivery", "E-Commerce", "Pick & Drop"],
+    alt: tr('SmartMappia All-in-One Delivery App'),
+    title: tr('All-in-One Delivery App'),
+    desc: tr('Food delivery, e-commerce, and pick & drop, unified in one smart platform built for Riyadh.'),
+    tags: [tr('Food Delivery'), "E-Commerce", tr('Pick & Drop')],
   },
   {
     src: "/promo/smarter-way-to-move.png",
-    alt: "SmartMappia, ready for a smarter way to move",
-    title: "Smarter Way to Move",
-    desc: "Launching soon across KSA. Stay tuned for the full SmartMappia experience.",
-    tags: ["Launching Soon"],
+    alt: tr('SmartMappia, ready for a smarter way to move'),
+    title: tr('Smarter Way to Move'),
+    desc: tr('Launching soon across KSA. Stay tuned for the full SmartMappia experience.'),
+    tags: [tr('Launching Soon')],
   },
 ];
 
@@ -42,8 +43,8 @@ const PromoBanners = () => {
         className="absolute inset-0 pointer-events-none"
         aria-hidden="true"
       >
-        <div className="absolute -top-24 right-0 w-[420px] h-[420px] rounded-full bg-brand-orange/6 blur-[100px]" />
-        <div className="absolute bottom-0 -left-24 w-[320px] h-[320px] rounded-full bg-brand-red/5 blur-[80px]" />
+        <div className="absolute -top-24 end-0 w-[420px] h-[420px] rounded-full bg-brand-orange/6 blur-[100px]" />
+        <div className="absolute bottom-0 -start-24 w-[320px] h-[320px] rounded-full bg-brand-red/5 blur-[80px]" />
       </div>
 
       <div className="max-w-7xl mx-auto relative">
@@ -56,15 +57,14 @@ const PromoBanners = () => {
         >
           <span className="inline-flex items-center gap-1.5 text-brand-orange text-sm font-bold tracking-widest uppercase">
             <Sparkles className="w-4 h-4" strokeWidth={2.5} />
-            Coming to KSA
+            {tr('Coming to KSA')}
           </span>
           <h2 className="text-3xl md:text-5xl font-black text-brand-black tracking-tight mt-3 leading-tight">
-            A first look at{" "}
+            {tr('A first look at')}{" "}
             <span className="text-brand-orange">SmartMappia</span>
           </h2>
           <p className="text-brand-grey text-base md:text-lg mt-4 leading-relaxed">
-            Explore what&apos;s launching in Riyadh. Food, shopping, and
-            transport brought together in one platform.
+            {tr('Explore what\'s launching in Riyadh. Food, shopping, and transport brought together in one platform.')}
           </p>
         </motion.div>
 

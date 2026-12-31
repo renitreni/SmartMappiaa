@@ -25,13 +25,16 @@ function getTransport() {
   return transport;
 }
 
+// In both languages: the server does not know which one the person reads.
 async function sendPasswordReset(email, url) {
+  const en = 'Use this one-time link to reset your password. It expires in one hour:';
+  const ar = 'استخدم هذا الرابط لمرة واحدة لإعادة تعيين كلمة المرور. تنتهي صلاحيته خلال ساعة:';
   return getTransport().sendMail({
     from: config.email.from,
     to: email,
-    subject: 'Reset your Smart Mappia password',
-    text: `Use this one-time link to reset your password. It expires in one hour:\n\n${url}\n`,
-    html: `<p>Use this one-time link to reset your password. It expires in one hour:</p><p><a href="${url}">Reset password</a></p>`,
+    subject: 'Reset your Smart Mappia password | إعادة تعيين كلمة المرور',
+    text: `${en}\n${ar}\n\n${url}\n`,
+    html: `<p>${en}</p><p dir="rtl">${ar}</p><p><a href="${url}">Reset password | إعادة تعيين كلمة المرور</a></p>`,
   });
 }
 

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n.js';
 // ---------------------------------------------------------------------
 // The app's one alert sound.
 //
@@ -244,7 +245,7 @@ let baseTitle = null;
 function paintTitleBadge(count) {
   if (typeof document === 'undefined') return;
   if (baseTitle === null) baseTitle = document.title;
-  document.title = count ? `(${count}) New orders - ${baseTitle}` : baseTitle;
+  document.title = count ? `(${count}) ${tr('New orders')} - ${baseTitle}` : baseTitle;
 }
 
 function notifyUrgent() {

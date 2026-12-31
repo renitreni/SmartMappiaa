@@ -1,5 +1,6 @@
 // Page buttons under a long list. Hidden when everything fits on one page.
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { tr } from '../../lib/i18n.js';
 
 export default function Pager({ pagination, onPage, busy = false }) {
   const { page, pageSize, total, totalPages } = pagination;
@@ -12,18 +13,18 @@ export default function Pager({ pagination, onPage, busy = false }) {
     </button>
   );
   return (
-    <nav aria-label="Pages" className="flex flex-col items-center gap-2">
+    <nav aria-label={tr('Pages')} className="flex flex-col items-center gap-2">
       <div className="flex items-center gap-2">
-        {button('First page', 1, ChevronsLeft)}
-        {button('Previous page', page - 1, ChevronLeft)}
+        {button(tr('First page'), 1, ChevronsLeft)}
+        {button(tr('Previous page'), page - 1, ChevronLeft)}
         <span aria-live="polite" className="px-2 text-sm font-bold text-brand-dark tabular-nums whitespace-nowrap">
-          Page {page} of {totalPages}
+          {tr('Page {page} of {totalPages}', { page, totalPages })}
         </span>
-        {button('Next page', page + 1, ChevronRight)}
-        {button('Last page', totalPages, ChevronsRight)}
+        {button(tr('Next page'), page + 1, ChevronRight)}
+        {button(tr('Last page'), totalPages, ChevronsRight)}
       </div>
       <p className="text-xs text-brand-grey tabular-nums">
-        {(page - 1) * pageSize + 1} to {Math.min(page * pageSize, total)} of {total}
+        {tr('{page} to {page2} of {total}', { page: (page - 1) * pageSize + 1, page2: Math.min(page * pageSize, total), total })}
       </p>
     </nav>
   );

@@ -549,7 +549,7 @@ body {
 .driver-route-line {
   width: 2px;
   min-height: 1.25rem;
-  margin-left: 0.6875rem;
+  margin-inline-start: 0.6875rem;
   background: linear-gradient(180deg, #ff7e21 0%, #1f2937 100%);
   border-radius: 999px;
 }
@@ -573,4 +573,35 @@ html.dark .swal2-select {
 html.dark .swal2-validation-message {
   background: #232833;
   color: #e5e7eb;
+}
+
+/* ---- Arabic (right to left) ----
+   Layout uses start/end classes, so it mirrors by itself. These are the parts
+   that do not: arrows, and content that stays left to right. */
+html[dir="rtl"] :is(
+  .lucide-arrow-left, .lucide-arrow-right, .lucide-arrow-up-right,
+  .lucide-chevron-left, .lucide-chevron-right, .lucide-chevrons-left, .lucide-chevrons-right,
+  .lucide-panel-left-open, .lucide-panel-left-close, .lucide-log-out, .lucide-send, .lucide-bike, .lucide-truck
+) {
+  scale: -1 1;
+}
+
+/* Spacing between letters breaks joined Arabic script. */
+html[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+
+html[dir="rtl"] :is(.leaflet-container, .mapboxgl-map, .gm-style, .ltr) {
+  direction: ltr;
+}
+
+html[dir="rtl"] :is(input[type="tel"], input[type="email"], input[type="password"], input[type="url"]) {
+  /* the text reads left to right, the icon and its space stay on the right */
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+/* An English name keeps its beginning when it is cut short, but stays on the right. */
+html[dir="rtl"] :where([dir="auto"]) {
+  text-align: right;
 }

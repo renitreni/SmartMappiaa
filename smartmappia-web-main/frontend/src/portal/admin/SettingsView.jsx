@@ -20,6 +20,7 @@ import { api } from '../lib/api';
 import { notifySuccess } from '../lib/notify';
 import { Card, Field, Spinner, inputClass, btnPrimary } from '../components/ui';
 import PaymentAccountsCard from './PaymentAccountsCard';
+import { tr } from '../../lib/i18n.js';
 
 export default function SettingsView() {
   const [loading, setLoading] = useState(true);
@@ -60,7 +61,7 @@ export default function SettingsView() {
       const value = res.max_distance_km;
       setNoLimit(value == null);
       setKm(value == null ? '' : String(value));
-      notifySuccess(value == null ? 'Distance limit removed.' : `Distance limit set to ${value} km.`);
+      notifySuccess(value == null ? tr('Distance limit removed.') : tr('Distance limit set to {value} km.', { value }));
     } catch {
       /* surfaced */
     } finally {
@@ -76,8 +77,8 @@ export default function SettingsView() {
       setStcPay(res.stcpay_enabled !== false);
       notifySuccess(
         res.stcpay_enabled !== false
-          ? 'STC Pay is now shown at checkout.'
-          : 'STC Pay is now hidden at checkout.'
+          ? tr('STC Pay is now shown at checkout.')
+          : tr('STC Pay is now hidden at checkout.')
       );
     } catch {
       /* surfaced by the api client; state is left as it was */
@@ -103,11 +104,9 @@ export default function SettingsView() {
         <div className="flex items-start gap-3">
           <Ruler className="w-5 h-5 text-brand-orange mt-0.5 shrink-0" />
           <div>
-            <h3 className="font-semibold">Maximum distance</h3>
+            <h3 className="font-semibold">{tr('Maximum distance')}</h3>
             <p className="text-sm text-gray-500 mt-1">
-              How far the platform will serve, measured in a straight line. This applies to
-              Pick &amp; Drop rides <strong>and</strong> to food and shop deliveries — there is one
-              answer for the whole platform. Anything further is refused at checkout.
+              {tr('How far the platform will serve, measured in a straight line. This applies to Pick & Drop rides {strong} to food and shop deliveries — there is one answer for the whole platform. Anything further is refused at checkout.', { strong: <strong>{tr('and')}</strong> })}
             </p>
           </div>
         </div>
@@ -120,16 +119,15 @@ export default function SettingsView() {
             onChange={(e) => setNoLimit(e.target.checked)}
           />
           <span className="text-sm">
-            <span className="font-medium">No limit</span>
+            <span className="font-medium">{tr('No limit')}</span>
             <span className="block text-gray-500">
-              Accept any distance. A long airport transfer is a legitimate booking, so this is how
-              the platform ships.
+              {tr('Accept any distance. A long airport transfer is a legitimate booking, so this is how the platform ships.')}
             </span>
           </span>
         </label>
 
         {!noLimit && (
-          <Field label="Limit (km)">
+          <Field label={tr('Limit (km)')}>
             <input
               type="number"
               min="0.1"
@@ -137,7 +135,7 @@ export default function SettingsView() {
               className={inputClass}
               value={km}
               onChange={(e) => setKm(e.target.value)}
-              placeholder="e.g. 50"
+              placeholder={tr('e.g. 50')}
             />
           </Field>
         )}
@@ -145,16 +143,15 @@ export default function SettingsView() {
         <div className="flex items-center gap-3">
           <button type="submit" className={btnPrimary} disabled={busy || invalid}>
             <Save className="w-4 h-4" />
-            {busy ? 'Saving...' : 'Save'}
+            {busy ? tr('Saving...') : tr('Save')}
           </button>
           <span className="text-sm text-gray-500">
-            {noLimit ? 'Currently: no limit' : `Currently: ${km || '--'} km`}
+            {noLimit ? tr('Currently: no limit') : tr('Currently: {km} km', { km: km || '--' })}
           </span>
         </div>
 
         <p className="text-xs text-gray-400">
-          Takes effect within a minute — the backend caches this value briefly rather than reading
-          it on every order.
+          {tr('Takes effect within a minute — the backend caches this value briefly rather than reading it on every order.')}
         </p>
       </form>
     </Card>
@@ -164,11 +161,9 @@ export default function SettingsView() {
         <div className="flex items-start gap-3">
           <Smartphone className="w-5 h-5 text-brand-orange mt-0.5 shrink-0" />
           <div>
-            <h3 className="font-semibold">STC Pay (manual transfer)</h3>
+            <h3 className="font-semibold">{tr('STC Pay (manual transfer)')}</h3>
             <p className="text-sm text-gray-500 mt-1">
-              The pay-by-transfer-and-upload-a-screenshot option, across Pick &amp; Drop, food and
-              shop. It exists because card payment did not. Hiding it here removes it from
-              checkout without a deploy; card and cash are unaffected.
+              {tr('The pay-by-transfer-and-upload-a-screenshot option, across Pick & Drop, food and shop. It exists because card payment did not. Hiding it here removes it from checkout without a deploy; card and cash are unaffected.')}
             </p>
           </div>
         </div>
@@ -182,10 +177,9 @@ export default function SettingsView() {
             onChange={(e) => saveStcPay(e.target.checked)}
           />
           <span className="text-sm">
-            <span className="font-medium">Show STC Pay at checkout</span>
+            <span className="font-medium">{tr('Show STC Pay at checkout')}</span>
             <span className="block text-gray-500">
-              Turn this off only once card payments are settling reliably. With it off and card
-              unavailable, customers are left with cash only.
+              {tr('Turn this off only once card payments are settling reliably. With it off and card unavailable, customers are left with cash only.')}
             </span>
           </span>
         </label>
@@ -193,13 +187,12 @@ export default function SettingsView() {
         <div className="flex items-center gap-3">
           {stcBusy && <Spinner />}
           <span className="text-sm text-gray-500">
-            Currently: {stcPay ? 'shown at checkout' : 'hidden'}
+            {tr('Currently: {value}', { value: stcPay ? tr('shown at checkout') : tr('hidden') })}
           </span>
         </div>
 
         <p className="text-xs text-gray-400">
-          Saves as soon as you tick it, and takes effect within a minute. Customers already on the
-          payment screen keep what they loaded until they refresh.
+          {tr('Saves as soon as you tick it, and takes effect within a minute. Customers already on the payment screen keep what they loaded until they refresh.')}
         </p>
       </div>
     </Card>

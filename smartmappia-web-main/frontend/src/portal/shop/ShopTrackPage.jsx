@@ -31,6 +31,7 @@ import RoutedRideMap from '../components/RoutedRideMap';
 import EditableContact from '../components/EditableContact';
 import RateDriver from '../components/RateDriver';
 import PaymentPanel from '../food/PaymentPanel';
+import { tr, trServer } from '../../lib/i18n.js';
 
 const POLL_MS = 8000;
 const TERMINAL = ['delivered', 'cancelled', 'rejected'];
@@ -161,7 +162,7 @@ export default function ShopTrackPage() {
 
   if (error) {
     return (
-      <PortalShell title="Track order" onBack={() => navigate('/shop/orders')}>
+      <PortalShell title={tr('Track order')} onBack={() => navigate('/shop/orders')}>
         <Card className="p-8 text-center">
           <p className="font-bold text-brand-black">{error}</p>
         </Card>
@@ -171,7 +172,7 @@ export default function ShopTrackPage() {
 
   if (waiting || !data) {
     return (
-      <PortalShell title="Track order">
+      <PortalShell title={tr('Track order')}>
         <ScreenSkeleton kind="track" />
       </PortalShell>
     );
@@ -193,7 +194,7 @@ export default function ShopTrackPage() {
       lat: order.delivery_lat,
       lng: order.delivery_lng,
       type: 'dropoff',
-      label: 'Delivery',
+      label: tr('Delivery'),
     });
   }
   // The moving rider. Stable key so the map tweens this marker between fixes
@@ -204,7 +205,7 @@ export default function ShopTrackPage() {
       lat: riderLive.lat,
       lng: riderLive.lng,
       type: 'driver',
-      label: rider?.name || 'Your rider',
+      label: rider?.name || tr('Your rider'),
       heading,
     });
   }
@@ -221,13 +222,13 @@ export default function ShopTrackPage() {
   // Once the rider physically has the order, their live ETA is the honest
   // number; before that the server's floored band covers the packing stage.
   const liveRiderEta = riderLive?.etaMinutes ?? rider?.etaMinutes ?? null;
-  const etaLabel = pickedUp && liveRiderEta != null ? `${liveRiderEta} min` : (data?.eta?.label ?? null);
+  const etaLabel = pickedUp && liveRiderEta != null ? tr('{value} min', { value: liveRiderEta }) : (trServer(data?.eta?.label) ?? null);
   const routeFrom = riderLive ? { lat: riderLive.lat, lng: riderLive.lng } : storePoint;
   const routeTo = riderLive && !pickedUp ? storePoint : dropoff;
 
   return (
     <PortalShell
-      title={store?.name || 'Your order'}
+      title={store?.name || tr('Your order')}
       subtitle={order.order_code}
       onBack={() => navigate('/shop/orders')}
     >
@@ -240,7 +241,7 @@ export default function ShopTrackPage() {
         </span>
         {connected && realtimeEnabled && (
           <span className="px-2.5 py-1 rounded-full text-xs font-bold border border-green-200 bg-green-50 text-green-700">
-            Live
+            {tr('Live')}
           </span>
         )}
       </div>
@@ -257,14 +258,13 @@ export default function ShopTrackPage() {
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
           <p className="font-bold">
             {order.cancelled_by === 'merchant'
-              ? 'The store cancelled this order'
-              : 'This order was cancelled'}
+              ? tr('The store cancelled this order')
+              : tr('This order was cancelled')}
           </p>
           {order.reject_reason && <p className="mt-1 font-medium">{order.reject_reason}</p>}
           {order.payment_status === 'paid' && (
             <p className="mt-1 font-medium">
-              Your payment of {fmtSAR(order.total)} will be refunded — usually within a few hours,
-              and up to one working day.
+              {tr('Your payment of {total} will be refunded — usually within a few hours, and up to one working day.', { total: fmtSAR(order.total) })}
             </p>
           )}
         </div>
@@ -279,7 +279,7 @@ export default function ShopTrackPage() {
             <div className="min-w-0">
               <p className="text-3xl font-black text-brand-black leading-none tabular-nums">{etaLabel}</p>
               <p className="text-sm font-bold text-brand-dark mt-2">
-                {pickedUp ? 'Your rider is heading to you' : 'Estimated arrival'}
+                {pickedUp ? tr('Your rider is heading to you') : tr('Estimated arrival')}
               </p>
             </div>
             <div className="w-14 h-14 rounded-full bg-white shadow-sm flex items-center justify-center shrink-0">
@@ -315,9 +315,9 @@ export default function ShopTrackPage() {
 
       {rider && (
         <Card className="p-4 mb-4">
-          <p className="text-xs text-brand-grey mb-2">Your rider</p>
+          <p className="text-xs text-brand-grey mb-2">{tr('Your rider')}</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-bold text-brand-black">{rider.name || 'Rider'}</p>
+            <p className="font-bold text-brand-black">{rider.name || tr('Rider')}</p>
             {rider.phone && (
               <div className="flex gap-2">
                 <a href={`tel:${rider.phone}`} className={btnGhost + ' !py-1.5 !px-3 text-sm'}>
@@ -349,8 +349,8 @@ export default function ShopTrackPage() {
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-xs text-brand-grey">Collecting from</p>
-            <p className="font-bold text-brand-dark truncate">{store.name}</p>
+            <p className="text-xs text-brand-grey">{tr('Collecting from')}</p>
+            <p dir="auto" className="font-bold text-brand-dark truncate">{store.name}</p>
             {store.address && (
               <p className="text-xs text-brand-grey truncate flex items-center gap-1">
                 <MapPin className="w-3 h-3 shrink-0" /> {store.address}
@@ -361,7 +361,7 @@ export default function ShopTrackPage() {
       )}
 
       <Card className="p-4 mb-4">
-        <p className="text-xs text-brand-grey mb-2">Delivering to</p>
+        <p className="text-xs text-brand-grey mb-2">{tr('Delivering to')}</p>
         <p className="text-sm font-medium text-brand-dark flex gap-2">
           <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-brand-grey" />
           {formatAddressDetail({
@@ -384,7 +384,7 @@ export default function ShopTrackPage() {
 
       <Card className="p-4 mb-4">
         <p className="font-bold text-brand-black mb-3 flex items-center gap-2">
-          <ShoppingBag className="w-4 h-4" /> Your items
+          <ShoppingBag className="w-4 h-4" /> {tr('Your items')}
         </p>
         <div className="space-y-2 text-sm">
           {(items || []).map((it) => (
@@ -407,7 +407,7 @@ export default function ShopTrackPage() {
 
         <div className="mt-3 pt-3 border-t border-brand-border space-y-1.5 text-sm">
           <div className="flex justify-between">
-            <span className="text-brand-grey">Subtotal</span>
+            <span className="text-brand-grey">{tr('Subtotal')}</span>
             <span className="font-bold">{fmtSAR(order.subtotal)}</span>
           </div>
           {/* delivery_fee INCLUDES the surcharge, so the base line is the
@@ -415,16 +415,16 @@ export default function ShopTrackPage() {
           {Number(order.delivery_surcharge) > 0 ? (
             <>
               <div className="flex justify-between">
-                <span className="text-brand-grey">Delivery</span>
+                <span className="text-brand-grey">{tr('Delivery')}</span>
                 <span className="font-bold">
                   {fmtSAR(Number(order.delivery_fee) - Number(order.delivery_surcharge))}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-brand-grey">
-                  Distance surcharge
+                  {tr('Distance surcharge')}
                   {order.distance_km != null && (
-                    <span className="text-brand-grey/70"> ({order.distance_km} km)</span>
+                    <span className="text-brand-grey/70"> ({tr('{distance_km} km)', { distance_km: order.distance_km })}</span>
                   )}
                 </span>
                 <span className="font-bold">{fmtSAR(order.delivery_surcharge)}</span>
@@ -432,7 +432,7 @@ export default function ShopTrackPage() {
             </>
           ) : (
             <div className="flex justify-between">
-              <span className="text-brand-grey">Delivery</span>
+              <span className="text-brand-grey">{tr('Delivery')}</span>
               <span className="font-bold">{fmtSAR(order.delivery_fee)}</span>
             </div>
           )}
@@ -441,11 +441,11 @@ export default function ShopTrackPage() {
             <span className="font-bold">{fmtSAR(order.vat_amount)}</span>
           </div>
           <div className="flex justify-between pt-2 border-t border-brand-border">
-            <span className="font-black text-brand-black">Total</span>
+            <span className="font-black text-brand-black">{tr('Total')}</span>
             <span className="font-black text-brand-orange">{fmtSAR(order.total)}</span>
           </div>
           <p className="text-xs text-brand-grey pt-1">
-            Paid with {SHOP_PAYMENT_METHODS[order.payment_method] || order.payment_method}
+            {tr('Paid with {value}', { value: SHOP_PAYMENT_METHODS[order.payment_method] || order.payment_method })}
           </p>
         </div>
       </Card>

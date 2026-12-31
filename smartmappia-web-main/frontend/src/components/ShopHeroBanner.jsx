@@ -1,17 +1,18 @@
 // Cover card — peach panel + orange curve (same as the food marketplace hero).
 import { ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { tr } from '../lib/i18n.js';
 
 const COPY = {
   food: {
-    kicker: 'SmartMappia Food',
-    title: 'Your favorites, delivered fast.',
-    subtitle: 'Top restaurants in Riyadh, tracked live.',
+    kicker: tr('SmartMappia Food'),
+    title: tr('Your favorites, delivered fast.'),
+    subtitle: tr('Top restaurants in Riyadh, tracked live.'),
     Icon: UtensilsCrossed,
   },
   shop: {
-    kicker: 'SmartMappia Shop',
-    title: 'Groceries and essentials, delivered.',
-    subtitle: 'Search products, tap a store, and track the order live.',
+    kicker: tr('SmartMappia Shop'),
+    title: tr('Groceries and essentials, delivered.'),
+    subtitle: tr('Search products, tap a store, and track the order live.'),
     Icon: ShoppingBag,
   },
 };
@@ -43,8 +44,8 @@ export default function ShopHeroBanner({ compact = false, variant = 'shop' }) {
           </p>
         )}
       </div>
-      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-[46%]">
-        <div className="absolute inset-y-0 right-0 w-full bg-brand-orange rounded-l-[90px] sm:rounded-l-[140px]" />
+      <div className="pointer-events-none absolute end-0 top-0 bottom-0 w-[46%]">
+        <div className="absolute inset-y-0 end-0 w-full bg-brand-orange rounded-s-[90px] sm:rounded-s-[140px]" />
         <div className="absolute inset-0 flex items-center justify-center">
           <Icon
             className={`text-white ${compact ? 'w-11 h-11' : 'w-14 h-14 sm:w-20 sm:h-20'}`}

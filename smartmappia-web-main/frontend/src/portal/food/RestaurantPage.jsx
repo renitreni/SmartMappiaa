@@ -36,6 +36,7 @@ import { PortalShell, Spinner, btnPrimary } from '../components/ui';
 import { aboveBottomNav } from '../lib/platformView';
 import OpeningHoursCard from '../components/OpeningHours';
 import { useBrandColor } from './useBrandColor';
+import { tr } from '../../lib/i18n.js';
 
 const FAVORITES_KEY = 'sm_food_favorites';
 const MOBILE_SECTION_PREVIEW = 5;
@@ -190,7 +191,7 @@ function ItemCard({ item, onOpen, brand, closed = false, previewOnly = false }) 
 
         <div className="mt-auto pt-2 sm:pt-3 flex items-center justify-between gap-3">
           <p className="font-extrabold text-[15px] sm:text-lg tabular-nums tracking-tight" style={{ color: brand.text }}>
-            {hasSizes ? `From ${fmtSAR(fromPrice)}` : fmtSAR(fromPrice)}
+            {hasSizes ? tr('From {fromPrice}', { fromPrice: fmtSAR(fromPrice) }) : fmtSAR(fromPrice)}
           </p>
         </div>
       </div>
@@ -214,13 +215,13 @@ function ItemCard({ item, onOpen, brand, closed = false, previewOnly = false }) 
         {unavailable ? (
           <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
             <span className="text-[11px] font-bold text-brand-dark bg-white px-2 py-1 rounded-full shadow-sm">
-              {closed ? 'Closed' : 'Sold out'}
+              {closed ? tr('Closed') : tr('Sold out')}
             </span>
           </div>
         ) : (
           <span
             aria-hidden="true"
-            className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md"
+            className="absolute bottom-1 end-1 sm:bottom-1.5 sm:end-1.5 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shadow-md"
             style={{ backgroundColor: brand.color, color: brand.textOn }}
           >
             {previewOnly ? <Eye className="w-4 h-4" strokeWidth={2.5} /> : <Plus className="w-4 h-4" strokeWidth={3} />}
@@ -237,13 +238,13 @@ function QtyStepper({ qty, setQty, brand }) {
     'w-9 h-9 rounded-full border border-brand-border flex items-center justify-center text-brand-dark disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors hover:border-brand-grey';
   return (
     <div className="inline-flex items-center gap-3">
-      <button type="button" className={btn} disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Decrease quantity">
+      <button type="button" className={btn} disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={tr('Decrease quantity')}>
         <Minus className="w-4 h-4" strokeWidth={3} />
       </button>
       <span className="min-w-[1.5rem] text-center font-extrabold text-brand-black tabular-nums" style={{ color: brand.text }}>
         {qty}
       </span>
-      <button type="button" className={btn} disabled={qty >= 50} onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label="Increase quantity">
+      <button type="button" className={btn} disabled={qty >= 50} onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label={tr('Increase quantity')}>
         <Plus className="w-4 h-4" strokeWidth={3} />
       </button>
     </div>
@@ -271,7 +272,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
       exit={{ opacity: 0 }}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/50 backdrop-blur-[2px] cursor-pointer" />
+      <button type="button" aria-label={tr('Close')} onClick={onClose} className="absolute inset-0 bg-black/50 backdrop-blur-[2px] cursor-pointer" />
       <motion.div
         initial={{ y: 40, opacity: 0, scale: 0.98 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
@@ -300,8 +301,8 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 shadow-md flex items-center justify-center text-brand-dark hover:bg-white cursor-pointer"
+            aria-label={tr('Close')}
+            className="absolute top-3 end-3 w-9 h-9 rounded-full bg-white/95 shadow-md flex items-center justify-center text-brand-dark hover:bg-white cursor-pointer"
           >
             <X className="w-4 h-4" strokeWidth={2.5} />
           </button>
@@ -320,7 +321,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
 
           {hasSizes && (
             <div className="mt-5">
-              <p className="text-sm font-semibold text-brand-dark mb-2">Choose a size</p>
+              <p className="text-sm font-semibold text-brand-dark mb-2">{tr('Choose a size')}</p>
               <div className="space-y-2">
                 {sizes.map((s) => {
                   const active = sizeId === s.id;
@@ -329,7 +330,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
                       key={s.id}
                       type="button"
                       onClick={() => setSizeId(s.id)}
-                      className="w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all cursor-pointer"
+                      className="w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-start transition-all cursor-pointer"
                       style={{
                         borderColor: active ? brand.color : 'var(--color-brand-border)',
                         backgroundColor: active ? brand.softer : 'var(--background-color-white)',
@@ -356,7 +357,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
           )}
 
           <div className="mt-5 flex items-center justify-between">
-            <p className="text-sm font-semibold text-brand-dark">Quantity</p>
+            <p className="text-sm font-semibold text-brand-dark">{tr('Quantity')}</p>
             <QtyStepper qty={qty} setQty={setQty} brand={brand} />
           </div>
         </div>
@@ -364,7 +365,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
         <div className="shrink-0 border-t border-brand-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {unavailable ? (
             <div className="rounded-2xl bg-brand-surface px-4 py-3 text-center text-sm font-bold text-brand-grey">
-              {previewOnly ? 'Catalog preview: ordering opens after the pickup location is confirmed.' : (closed ? 'This restaurant is closed right now' : 'This item is currently unavailable')}
+              {previewOnly ? tr('Catalog preview: ordering opens after the pickup location is confirmed.') : (closed ? tr('This restaurant is closed right now') : tr('This item is currently unavailable'))}
             </div>
           ) : (
             <button
@@ -379,7 +380,7 @@ function ItemDetailSheet({ item, brand, closed, previewOnly = false, busy, onClo
               ) : (
                 <>
                   <ShoppingCart className="w-4 h-4" />
-                  Add {qty > 1 ? `${qty} ` : ''}to cart
+                  {qty > 1 ? tr('Add {qty} to cart', { qty }) : tr('Add to cart')}
                   <span className="opacity-70">·</span>
                   <span className="tabular-nums">{fmtSAR(total)}</span>
                 </>
@@ -410,7 +411,7 @@ function AddedToast({ itemName, brand, onDone }) {
           <Check className="w-3.5 h-3.5" strokeWidth={3} />
         </span>
         <p className="text-sm font-bold leading-snug min-w-0">
-          Added {itemName} to your cart
+          {tr('Added {itemName} to your cart', { itemName })}
         </p>
       </div>
     </motion.div>
@@ -465,7 +466,7 @@ function GroupedMenuSections({ previewCount, allItems, categories, brand, closed
         return (
           <section key={cat.id}>
             <div className="flex items-center justify-between gap-3 mb-2.5">
-              <h3 className="font-extrabold text-brand-black text-[15px] tracking-tight truncate">{cat.name}</h3>
+              <h3 dir="auto" className="font-extrabold text-brand-black text-[15px] tracking-tight truncate">{cat.name}</h3>
               {hasMore && (
                 <button
                   type="button"
@@ -473,7 +474,7 @@ function GroupedMenuSections({ previewCount, allItems, categories, brand, closed
                   className="shrink-0 text-[11px] font-extrabold cursor-pointer"
                   style={{ color: brand.text }}
                 >
-                  View all ({catItems.length})
+                  {tr('View all ({length})', { length: catItems.length })}
                 </button>
               )}
             </div>
@@ -578,9 +579,9 @@ export default function RestaurantPage() {
   const categories = useMemo(() => {
     if (!data) return [];
     return [
-      { id: 'all', name: 'All' },
+      { id: 'all', name: tr('All') },
       ...data.categories,
-      ...(hasUncategorized && data.categories.length ? [{ id: 'other', name: 'Other' }] : []),
+      ...(hasUncategorized && data.categories.length ? [{ id: 'other', name: tr('Other') }] : []),
     ];
   }, [data, hasUncategorized]);
 
@@ -596,7 +597,7 @@ export default function RestaurantPage() {
     <PortalShell
       wide
       compact
-      title={restaurant?.name || 'Restaurant'}
+      title={restaurant?.name || tr('Restaurant')}
       subtitle={restaurant?.cuisine_type || undefined}
       onBack={() => {
         if (location.key !== 'default') navigate(-1);
@@ -605,10 +606,10 @@ export default function RestaurantPage() {
     >
       {error && (
         <div className="bg-white border border-brand-border rounded-2xl shadow-sm p-6 text-center">
-          <p className="text-brand-dark font-bold mb-1">Could not load this restaurant</p>
+          <p className="text-brand-dark font-bold mb-1">{tr('Could not load this restaurant')}</p>
           <p className="text-sm text-brand-grey mb-4">{error}</p>
           <button type="button" onClick={load} className={btnPrimary}>
-            <RefreshCw className="w-4 h-4" /> Try again
+            <RefreshCw className="w-4 h-4" /> {tr('Try again')}
           </button>
         </div>
       )}
@@ -669,16 +670,16 @@ export default function RestaurantPage() {
               <div className="flex items-center gap-4 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible">
                 <InfoCell
                   Icon={Bike}
-                  label="Delivery fee"
-                  value={baseRadius ? `${fmtSAR(data.deliveryFee)} within ${baseRadius} km` : `From ${fmtSAR(data.deliveryFee)}`}
+                  label={tr('Delivery fee')}
+                  value={baseRadius ? tr('{fee} within {km} km', { fee: fmtSAR(data.deliveryFee), km: baseRadius }) : tr('From {fee}', { fee: fmtSAR(data.deliveryFee) })}
                   brand={brand}
                 />
                 {restaurant.service_radius_km && (
-                  <InfoCell Icon={Navigation} label="Service area" value={`${restaurant.service_radius_km} km`} brand={brand} />
+                  <InfoCell Icon={Navigation} label={tr('Service area')} value={tr('{value} km', { value: restaurant.service_radius_km })} brand={brand} />
                 )}
                 <InfoCell
                   Icon={Clock3}
-                  label="Hours"
+                  label={tr('Hours')}
                   value={restaurant.previewOnly ? 'Catalog preview' : (todayHoursLabel(restaurant) || (closed ? 'Closed now' : 'Open now'))}
                   brand={brand}
                 />
@@ -688,8 +689,8 @@ export default function RestaurantPage() {
                       <MapPin className="w-4 h-4" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs text-brand-grey leading-tight">Location</p>
-                      <p className="text-[13px] font-extrabold text-brand-black leading-tight truncate">{restaurant.address}</p>
+                      <p className="text-xs text-brand-grey leading-tight">{tr('Location')}</p>
+                      <p dir="auto" className="text-[13px] font-extrabold text-brand-black leading-tight truncate">{restaurant.address}</p>
                     </div>
                   </div>
                 )}
@@ -705,7 +706,7 @@ export default function RestaurantPage() {
                   }}
                 >
                   <Heart className="w-3.5 h-3.5" fill={favorite ? brand.color : 'none'} />
-                  {favorite ? 'Favorited' : 'Favorite'}
+                  {favorite ? tr('Favorited') : tr('Favorite')}
                 </button>
               </div>
             </div>
@@ -731,7 +732,7 @@ export default function RestaurantPage() {
 
           <div className="flex items-center gap-2 mb-4">
             <h3 className="font-extrabold text-brand-black text-lg tracking-tight">
-              {activeCat === 'all' ? 'Full menu' : categories.find((c) => c.id === activeCat)?.name || 'Menu'}
+              {activeCat === 'all' ? tr('Full menu') : categories.find((c) => c.id === activeCat)?.name || tr('Menu')}
             </h3>
             <span className="text-xs font-bold text-brand-grey">· {items.length}</span>
           </div>
@@ -739,8 +740,8 @@ export default function RestaurantPage() {
           {items.length === 0 ? (
             <div className="bg-white border border-brand-border rounded-2xl shadow-sm p-10 text-center">
               <UtensilsCrossed className="w-10 h-10 text-brand-grey/40 mx-auto mb-3" />
-              <p className="font-bold text-brand-dark">No items here yet</p>
-              <p className="text-sm text-brand-grey mt-1">This restaurant has not added items to this section.</p>
+              <p className="font-bold text-brand-dark">{tr('No items here yet')}</p>
+              <p className="text-sm text-brand-grey mt-1">{tr('This restaurant has not added items to this section.')}</p>
             </div>
           ) : showGrouped ? (
             <GroupedMenuSections
@@ -769,7 +770,7 @@ export default function RestaurantPage() {
                   onClick={() => setVisibleCount((n) => n + MOBILE_PAGE_SIZE)}
                   className="mt-4 w-full rounded-2xl border border-brand-border bg-white py-3 text-sm font-extrabold text-brand-dark cursor-pointer hover:border-brand-orange transition-colors"
                 >
-                  Load more ({items.length - visibleCount} remaining)
+                  {tr('Load more ({length} remaining)', { length: items.length - visibleCount })}
                 </button>
               )}
             </>
@@ -816,10 +817,10 @@ export default function RestaurantPage() {
                   <span className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: brand.color, color: brand.textOn }}>
                     <ShoppingCart className="w-4 h-4" />
                   </span>
-                  <span className="text-left min-w-0">
-                    <span className="block text-xs text-white/70">Your cart</span>
+                  <span className="text-start min-w-0">
+                    <span className="block text-xs text-white/70">{tr('Your cart')}</span>
                     <span className="block text-sm font-extrabold truncate">
-                      {cartCount} {cartCount === 1 ? 'item' : 'items'} ready
+                      {cartCount} {tr('{value} ready', { value: cartCount === 1 ? tr('item') : tr('items') })}
                     </span>
                   </span>
                 </span>

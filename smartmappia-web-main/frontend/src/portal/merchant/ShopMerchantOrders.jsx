@@ -17,11 +17,12 @@ import { fmtSAR, shopStatusMeta, shopPaymentMeta, TONE_CLASSES, SHOP_PAYMENT_MET
 import { formatAddressDetail } from '../lib/address';
 import { notifySuccess, promptCancelReason } from '../lib/notify';
 import { Card, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 const FILTERS = [
-  { id: 'action', label: 'Needs action' },
-  { id: 'live', label: 'Live' },
-  { id: 'all', label: 'All' },
+  { id: 'action', label: tr('Needs action') },
+  { id: 'live', label: tr('Live') },
+  { id: 'all', label: tr('All') },
 ];
 
 const NEEDS_ACTION = ['pending'];
@@ -49,7 +50,7 @@ function OrderCard({ order, onAccept, onReject, onAdvance, onCancel, busy }) {
 
   const nextStep =
     order.status === 'accepted' ? 'packing' : order.status === 'packing' ? 'ready' : null;
-  const nextLabel = nextStep === 'packing' ? 'Start packing' : 'Mark ready';
+  const nextLabel = nextStep === 'packing' ? tr('Start packing') : tr('Mark ready');
 
   return (
     <Card className="p-4">
@@ -60,12 +61,12 @@ function OrderCard({ order, onAccept, onReject, onAdvance, onCancel, busy }) {
           <div className="flex flex-wrap gap-1.5 mt-2">
             <Pill tone={status.tone}>{status.label}</Pill>
             <Pill tone={payment.tone}>{payment.label}</Pill>
-            {order.paymentMethod === 'cash' && <Pill tone="blue">Cash on delivery</Pill>}
-            {order.rider?.assigned && <Pill tone="green">Rider assigned</Pill>}
+            {order.paymentMethod === 'cash' && <Pill tone="blue">{tr('Cash on delivery')}</Pill>}
+            {order.rider?.assigned && <Pill tone="green">{tr('Rider assigned')}</Pill>}
           </div>
         </div>
-        <div className="text-right text-xs text-brand-grey shrink-0">
-          {new Date(order.createdAt).toLocaleString()}
+        <div className="text-end text-xs text-brand-grey shrink-0">
+          {new Date(order.createdAt).toLocaleString(LOCALE)}
         </div>
       </div>
 
@@ -90,7 +91,7 @@ function OrderCard({ order, onAccept, onReject, onAdvance, onCancel, busy }) {
 
       <div className="mt-3 pt-3 border-t border-brand-border text-xs text-brand-grey space-y-0.5">
         <p>
-          Deliver to:{' '}
+          {tr('Deliver to:')}{' '}
           {formatAddressDetail({
             street: order.deliveryStreet,
             building: order.deliveryBuilding,
@@ -99,15 +100,15 @@ function OrderCard({ order, onAccept, onReject, onAdvance, onCancel, busy }) {
         </p>
         {order.customer && (
           <p>
-            {order.customer.name || 'Customer'}
+            {order.customer.name || tr('Customer')}
             {order.customer.mobile && ` · ${order.customer.mobile}`}
           </p>
         )}
-        <p>Paid with {SHOP_PAYMENT_METHODS[order.paymentMethod] || order.paymentMethod}</p>
+        <p>{tr('Paid with {value}', { value: SHOP_PAYMENT_METHODS[order.paymentMethod] || order.paymentMethod })}</p>
       </div>
 
       {order.status === 'rejected' && order.rejectReason && (
-        <p className="mt-3 text-xs font-medium text-red-700">Rejected: {order.rejectReason}</p>
+        <p className="mt-3 text-xs font-medium text-red-700">{tr('Rejected: {rejectReason}', { rejectReason: order.rejectReason })}</p>
       )}
 
       {order.status === 'pending' && (
@@ -117,30 +118,30 @@ function OrderCard({ order, onAccept, onReject, onAdvance, onCancel, busy }) {
               <input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Why are you rejecting this order?"
+                placeholder={tr('Why are you rejecting this order?')}
                 className={inputClass}
               />
               <div className="flex gap-2">
                 <button onClick={() => setRejecting(false)} className={btnGhost + ' flex-1'}>
-                  Cancel
+                  {tr('Cancel')}
                 </button>
                 <button
                   onClick={() => onReject(order, reason)}
                   disabled={busy}
                   className={btnPrimary + ' flex-1 !bg-red-600'}
                 >
-                  Confirm reject
+                  {tr('Confirm reject')}
                 </button>
               </div>
             </div>
           ) : (
             <div className="flex gap-2">
               <button onClick={() => setRejecting(true)} disabled={busy} className={btnGhost + ' flex-1'}>
-                <X className="w-4 h-4" /> Reject
+                <X className="w-4 h-4" /> {tr('Reject')}
               </button>
               <button onClick={() => onAccept(order)} disabled={busy} className={btnPrimary + ' flex-1'}>
                 {busy ? <Spinner className="!border-white/40 !border-t-white" /> : <Check className="w-4 h-4" />}
-                Accept
+                {tr('Accept')}
               </button>
             </div>
           )}
@@ -167,13 +168,13 @@ function OrderCard({ order, onAccept, onReject, onAdvance, onCancel, busy }) {
           disabled={busy}
           className={btnGhost + ' w-full mt-2 !text-red-600 !border-red-200'}
         >
-          <X className="w-4 h-4" /> Cancel order
+          <X className="w-4 h-4" /> {tr('Cancel order')}
         </button>
       )}
 
       {order.status === 'ready' && (
         <p className="mt-4 text-xs text-brand-grey text-center font-medium">
-          Waiting for a rider to collect. They confirm pickup with a photo.
+          {tr('Waiting for a rider to collect. They confirm pickup with a photo.')}
         </p>
       )}
     </Card>
@@ -226,7 +227,7 @@ export default function ShopMerchantOrders({ onChanged, ping }) {
     acknowledgeUrgentAlert(order.orderCode);
     try {
       await api.merchantShopAcceptOrder(order.orderCode);
-      notifySuccess(`Order ${order.orderCode} accepted`);
+      notifySuccess(tr('Order {orderCode} accepted', { orderCode: order.orderCode }));
       await load();
       onChanged?.();
     } catch (err) {
@@ -275,12 +276,12 @@ export default function ShopMerchantOrders({ onChanged, ping }) {
     try {
       const res = await api.merchantShopCancelOrder(order.orderCode, reason);
       notifySuccess(
-        `Order ${order.orderCode} cancelled`,
+        tr('Order {orderCode} cancelled', { orderCode: order.orderCode }),
         // The store's markup goes back on cancel, and the customer's money is
         // the platform's to return — say both, so neither is a surprise later.
         res?.refundDue
-          ? 'The customer has been told. The platform will refund their payment.'
-          : 'The customer has been told.'
+          ? tr('The customer has been told. The platform will refund their payment.')
+          : tr('The customer has been told.')
       );
       await load();
       onChanged?.();
@@ -340,10 +341,10 @@ export default function ShopMerchantOrders({ onChanged, ping }) {
             credit.exhausted ? TONE_CLASSES.red : TONE_CLASSES.amber
           }`}
         >
-          Credit used {fmtSAR(credit.creditUsed)} of {fmtSAR(credit.creditLimit)}.
+          {tr('Credit used {creditUsed} of {creditLimit}.', { creditUsed: fmtSAR(credit.creditUsed), creditLimit: fmtSAR(credit.creditLimit) })}
           {credit.exhausted
-            ? ' New orders cannot be accepted until the balance is settled.'
-            : ' Orders stop once the limit is reached.'}
+            ? ` ${tr('New orders cannot be accepted until the balance is settled.')}`
+            : ` ${tr('Orders stop once the limit is reached.')}`}
         </div>
       )}
 
@@ -351,10 +352,10 @@ export default function ShopMerchantOrders({ onChanged, ping }) {
         <Card className="p-10 text-center">
           <Package className="w-8 h-8 text-brand-grey/40 mx-auto mb-3" />
           <p className="font-bold text-brand-black">
-            {filter === 'action' ? 'Nothing needs your attention' : 'No orders here'}
+            {filter === 'action' ? tr('Nothing needs your attention') : tr('No orders here')}
           </p>
           <p className="text-sm text-brand-grey mt-1">
-            New orders appear the moment a customer checks out.
+            {tr('New orders appear the moment a customer checks out.')}
           </p>
         </Card>
       ) : (

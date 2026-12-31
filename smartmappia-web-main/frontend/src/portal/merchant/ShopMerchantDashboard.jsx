@@ -32,6 +32,7 @@ import MerchantLayout from './MerchantLayout';
 import NewOrderAlertBar from '../components/NewOrderAlertBar';
 import ShopMerchantOrders from './ShopMerchantOrders';
 import LocationPicker from '../components/LocationPicker';
+import { tr } from '../../lib/i18n.js';
 
 const emptyProduct = {
   name: '',
@@ -78,10 +79,10 @@ function StatCard({ label, value, hint, tone }) {
 // real number — a store is entitled to its own inventory; the 0029 grants
 // exist to stop competitors reading it, not the store itself.
 function stockBand(qty, threshold, trackStock) {
-  if (!trackStock) return { label: 'Not tracked', tone: 'grey' };
-  if (qty <= 0) return { label: 'Out of stock', tone: 'red' };
-  if (qty <= threshold) return { label: 'Low', tone: 'amber' };
-  return { label: 'In stock', tone: 'green' };
+  if (!trackStock) return { label: tr('Not tracked'), tone: 'grey' };
+  if (qty <= 0) return { label: tr('Out of stock'), tone: 'red' };
+  if (qty <= threshold) return { label: tr('Low'), tone: 'amber' };
+  return { label: tr('In stock'), tone: 'green' };
 }
 
 // --- Overview ---------------------------------------------------------
@@ -93,21 +94,21 @@ function OverviewTab({ store, analytics }) {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total orders" value={analytics.totalOrders} />
-        <StatCard label="Delivered" value={analytics.deliveredCount} />
-        <StatCard label="Delivered volume" value={fmtSAR(analytics.deliveredVolume)} hint="Customer spend" />
+        <StatCard label={tr('Total orders')} value={analytics.totalOrders} />
+        <StatCard label={tr('Delivered')} value={analytics.deliveredCount} />
+        <StatCard label={tr('Delivered volume')} value={fmtSAR(analytics.deliveredVolume)} hint={tr('Customer spend')} />
         <StatCard
-          label="Low stock"
+          label={tr('Low stock')}
           value={analytics.lowStockCount}
           tone={analytics.lowStockCount > 0 ? 'red' : undefined}
-          hint={`At or below ${analytics.lowStockCount === 1 ? 'its' : 'their'} threshold`}
+          hint={tr('At or below {value} threshold', { value: analytics.lowStockCount === 1 ? tr('its') : tr('their') })}
         />
       </div>
 
-      <Panel title="Platform credit" subtitle="Your markup accrues here as orders are accepted.">
+      <Panel title={tr('Platform credit')} subtitle={tr('Your markup accrues here as orders are accepted.')}>
         <div className="flex items-baseline justify-between mb-2">
           <span className="text-2xl font-black text-brand-black">{fmtSAR(credit.used)}</span>
-          <span className="text-sm text-brand-grey">of {fmtSAR(credit.limit)}</span>
+          <span className="text-sm text-brand-grey">{tr('of {limit}', { limit: fmtSAR(credit.limit) })}</span>
         </div>
         <div className="h-2 rounded-full bg-brand-surface overflow-hidden">
           <div
@@ -124,24 +125,24 @@ function OverviewTab({ store, analytics }) {
         {credit.suspended && (
           <p className="mt-3 text-sm font-bold text-red-700 flex items-center gap-1.5">
             <AlertTriangle className="w-4 h-4" />
-            Your store is suspended — settle the balance to accept orders again.
+            {tr('Your store is suspended — settle the balance to accept orders again.')}
           </p>
         )}
         {!credit.suspended && creditPct >= 80 && (
           <p className="mt-3 text-sm font-medium text-amber-700">
-            You are past {fmtSAR(credit.alertAt)}. New orders stop at {fmtSAR(credit.limit)}.
+            {tr('You are past {alertAt}. New orders stop at {limit}.', { alertAt: fmtSAR(credit.alertAt), limit: fmtSAR(credit.limit) })}
           </p>
         )}
       </Panel>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <StatCard label="Products" value={analytics.productCount} />
-        <StatCard label="Categories" value={analytics.categoryCount} />
+        <StatCard label={tr('Products')} value={analytics.productCount} />
+        <StatCard label={tr('Categories')} value={analytics.categoryCount} />
       </div>
 
       {!store.isActive && (
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium">
-          Your store is not listed yet. An admin lists it once your catalogue is checked.
+          {tr('Your store is not listed yet. An admin lists it once your catalogue is checked.')}
         </div>
       )}
     </div>
@@ -157,7 +158,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
     count: products.filter((product) => product.category_id === category.id).length,
   })).filter((category) => category.count > 0);
   const uncategorizedCount = products.filter((product) => !product.category_id || !categories.some((category) => category.id === product.category_id)).length;
-  if (uncategorizedCount) categoryOptions.push({ value: 'uncategorized', label: 'Uncategorized', count: uncategorizedCount });
+  if (uncategorizedCount) categoryOptions.push({ value: 'uncategorized', label: tr('Uncategorized'), count: uncategorizedCount });
   const visibleProducts = selectedCategory === 'all' ? products : products.filter((product) =>
     selectedCategory === 'uncategorized'
       ? !product.category_id || !categories.some((category) => category.id === product.category_id)
@@ -202,7 +203,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
       };
       if (editingId) await api.merchantShopUpdateProduct(editingId, body);
       else await api.merchantShopAddProduct(body);
-      notifySuccess(editingId ? 'Product updated' : 'Product added');
+      notifySuccess(editingId ? tr('Product updated') : tr('Product added'));
       setShowForm(false);
       setEditingId(null);
       setForm(emptyProduct);
@@ -215,7 +216,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
   }
 
   async function remove(p) {
-    if (!(await confirmAction(`Delete "${p.name}"?`, 'Past orders keep their own record.'))) return;
+    if (!(await confirmAction({ title: tr('Delete "{name}"?', { name: p.name }), text: tr('Past orders keep their own record.') }))) return;
     try {
       await api.merchantShopDeleteProduct(p.id);
       onDeleted();
@@ -227,8 +228,8 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
   return (
     <div className="space-y-4">
       <Panel
-        title="Products"
-        subtitle={`${products.length} product${products.length === 1 ? '' : 's'}`}
+        title={tr('Products')}
+        subtitle={tr('{length} product{s}', { length: products.length, s: products.length === 1 ? '' : 's' })}
         right={
           <button
             onClick={() => {
@@ -239,14 +240,14 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
             className={btnPrimary + ' !py-2 !px-3 text-sm'}
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            {showForm ? 'Close' : 'Add product'}
+            {showForm ? tr('Close') : tr('Add product')}
           </button>
         }
       >
         {showForm && (
           <form onSubmit={save} className="mb-5 p-4 rounded-xl bg-brand-warm border border-brand-border space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Name">
+              <Field label={tr('Name')}>
                 <input
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -254,33 +255,33 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Category">
+              <Field label={tr('Category')}>
                 <select
                   value={form.category_id}
                   onChange={(e) => setForm({ ...form, category_id: e.target.value })}
                   className={inputClass}
                 >
-                  <option value="">Uncategorised</option>
+                  <option value="">{tr('Uncategorised')}</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>
               </Field>
-              <Field label="Brand">
+              <Field label={tr('Brand')}>
                 <input
                   value={form.brand}
                   onChange={(e) => setForm({ ...form, brand: e.target.value })}
                   className={inputClass}
                 />
               </Field>
-              <Field label="Unit (e.g. 1 kg, 500 ml)">
+              <Field label={tr('Unit (e.g. 1 kg, 500 ml)')}>
                 <input
                   value={form.unit}
                   onChange={(e) => setForm({ ...form, unit: e.target.value })}
                   className={inputClass}
                 />
               </Field>
-              <Field label="Price (SAR)">
+              <Field label={tr('Price (SAR)')}>
                 <input
                   type="number"
                   step="0.01"
@@ -291,7 +292,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Stock quantity">
+              <Field label={tr('Stock quantity')}>
                 <input
                   type="number"
                   min="0"
@@ -300,7 +301,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Low-stock warning at">
+              <Field label={tr('Low-stock warning at')}>
                 <input
                   type="number"
                   min="0"
@@ -309,7 +310,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                   className={inputClass}
                 />
               </Field>
-              <Field label="Product photo">
+              <Field label={tr('Product photo')}>
                 <ImageUploadField
                   kind="item"
                   value={form.image_url}
@@ -318,7 +319,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                 />
               </Field>
             </div>
-            <Field label="Description">
+            <Field label={tr('Description')}>
               <textarea
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -333,7 +334,7 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                   checked={form.is_available}
                   onChange={(e) => setForm({ ...form, is_available: e.target.checked })}
                 />
-                Available to customers
+                {tr('Available to customers')}
               </label>
               <label className="flex items-center gap-2 text-sm font-medium">
                 <input
@@ -341,11 +342,11 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                   checked={form.track_stock}
                   onChange={(e) => setForm({ ...form, track_stock: e.target.checked })}
                 />
-                Track stock
+                {tr('Track stock')}
               </label>
             </div>
             <button disabled={busy} className={btnPrimary + ' w-full'}>
-              {busy ? <Spinner className="!border-white/40 !border-t-white" /> : 'Save product'}
+              {busy ? <Spinner className="!border-white/40 !border-t-white" /> : tr('Save product')}
             </button>
           </form>
         )}
@@ -354,10 +355,10 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
 
         {products.length === 0 ? (
           <p className="text-sm text-brand-grey text-center py-8">
-            No products yet. Add your first one above.
+            {tr('No products yet. Add your first one above.')}
           </p>
         ) : visibleProducts.length === 0 ? (
-          <p className="text-sm text-brand-grey text-center py-8">No products in this category.</p>
+          <p className="text-sm text-brand-grey text-center py-8">{tr('No products in this category.')}</p>
         ) : (
           <div className="space-y-2">
             {visibleProducts.map((p) => {
@@ -375,14 +376,14 @@ function ProductsTab({ products, categories, onSaved, onDeleted }) {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-brand-black truncate">{p.name}</p>
+                    <p dir="auto" className="font-bold text-brand-black truncate">{p.name}</p>
                     <p className="text-xs text-brand-grey">
-                      {[p.brand, p.unit].filter(Boolean).join(' · ') || 'No brand'}
+                      {[p.brand, p.unit].filter(Boolean).join(' · ') || tr('No brand')}
                       {(p.product_variants || []).length > 0 &&
-                        ` · ${p.product_variants.length} option${p.product_variants.length === 1 ? '' : 's'}`}
+                        ` ${tr('· {length} option{s}', { length: p.product_variants.length, s: p.product_variants.length === 1 ? '' : 's' })}`}
                     </p>
                   </div>
-                  <div className="text-right shrink-0">
+                  <div className="text-end shrink-0">
                     <p className="font-black text-brand-black">{fmtSAR(p.price)}</p>
                     <span
                       className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${TONE_CLASSES[band.tone]}`}
@@ -430,7 +431,7 @@ function CategoriesTab({ categories, onChanged }) {
   }
 
   async function remove(c) {
-    if (!(await confirmAction(`Delete "${c.name}"?`, 'Products in it become uncategorised.'))) return;
+    if (!(await confirmAction({ title: tr('Delete "{name}"?', { name: c.name }), text: tr('Products in it become uncategorised.') }))) return;
     try {
       await api.merchantShopDeleteCategory(c.id);
       onChanged();
@@ -449,21 +450,21 @@ function CategoriesTab({ categories, onChanged }) {
   }
 
   return (
-    <Panel title="Categories" subtitle="Sections customers browse in your store.">
+    <Panel title={tr('Categories')} subtitle={tr('Sections customers browse in your store.')}>
       <form onSubmit={add} className="flex gap-2 mb-4">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="New category name"
+          placeholder={tr('New category name')}
           className={inputClass + ' flex-1'}
         />
         <button disabled={busy} className={btnPrimary}>
-          <Plus className="w-4 h-4" /> Add
+          <Plus className="w-4 h-4" /> {tr('Add')}
         </button>
       </form>
 
       {categories.length === 0 ? (
-        <p className="text-sm text-brand-grey text-center py-6">No categories yet.</p>
+        <p className="text-sm text-brand-grey text-center py-6">{tr('No categories yet.')}</p>
       ) : (
         <div className="space-y-2">
           {categories.map((c) => (
@@ -475,7 +476,7 @@ function CategoriesTab({ categories, onChanged }) {
                   c.is_active ? TONE_CLASSES.green : TONE_CLASSES.grey
                 }`}
               >
-                {c.is_active ? 'Active' : 'Hidden'}
+                {c.is_active ? tr('Active') : tr('Hidden')}
               </button>
               <button onClick={() => remove(c)} className="p-2 text-brand-grey hover:text-red-600">
                 <Trash2 className="w-4 h-4" />
@@ -536,16 +537,16 @@ function InventoryTab({ products, onChanged }) {
 
   return (
     <Panel
-      title="Inventory"
+      title={tr('Inventory')}
       subtitle={
         lowCount > 0
-          ? `${lowCount} product${lowCount === 1 ? '' : 's'} at or below the low-stock line — worst first.`
-          : 'Everything is above its low-stock line.'
+          ? tr('{lowCount} product{s} at or below the low-stock line — worst first.', { lowCount, s: lowCount === 1 ? '' : 's' })
+          : tr('Everything is above its low-stock line.')
       }
     >
       {tracked.length === 0 ? (
         <p className="text-sm text-brand-grey text-center py-8">
-          No products are set to track stock.
+          {tr('No products are set to track stock.')}
         </p>
       ) : (
         <div className="space-y-2">
@@ -556,11 +557,11 @@ function InventoryTab({ products, onChanged }) {
               <div key={p.id} className="p-3 rounded-xl border border-brand-border">
                 <div className="flex items-center gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-brand-black truncate">{p.name}</p>
+                    <p dir="auto" className="font-bold text-brand-black truncate">{p.name}</p>
                     <span
                       className={`inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${TONE_CLASSES[band.tone]}`}
                     >
-                      {band.label} · {p.stock_quantity} left
+                      {band.label} · {tr('{stock_quantity} left', { stock_quantity: p.stock_quantity })}
                     </span>
                   </div>
                   {variants.length === 0 && (
@@ -584,7 +585,7 @@ function InventoryTab({ products, onChanged }) {
                 </div>
 
                 {variants.length > 0 && (
-                  <div className="mt-3 pl-3 border-l-2 border-brand-border space-y-2">
+                  <div className="mt-3 ps-3 border-s-2 border-brand-border space-y-2">
                     {variants.map((v) => {
                       const key = `${p.id}:${v.id}`;
                       const vb = stockBand(v.stock_quantity, p.low_stock_threshold, true);
@@ -593,12 +594,12 @@ function InventoryTab({ products, onChanged }) {
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium text-brand-dark truncate">
                               {v.label}
-                              {v.sku && <span className="text-xs font-mono text-brand-grey ml-2">{v.sku}</span>}
+                              {v.sku && <span className="text-xs font-mono text-brand-grey ms-2">{v.sku}</span>}
                             </p>
                             <span
                               className={`inline-block mt-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold border ${TONE_CLASSES[vb.tone]}`}
                             >
-                              {v.stock_quantity} left
+                              {tr('{stock_quantity} left', { stock_quantity: v.stock_quantity })}
                             </span>
                           </div>
                           <input
@@ -647,7 +648,7 @@ function BusinessTab({ store, onSaved }) {
   async function save(e) {
     e.preventDefault();
     if (form.lat == null || form.lng == null) {
-      notifyError('Drop a pin on your store location so riders know where to collect.');
+      notifyError(tr('Drop a pin on your store location so riders know where to collect.'));
       return;
     }
     setBusy(true);
@@ -659,7 +660,7 @@ function BusinessTab({ store, onSaved }) {
         street: form.street.trim() || null,
         building_number: form.building_number.trim() || null,
       });
-      notifySuccess('Store profile saved');
+      notifySuccess(tr('Store profile saved'));
       onSaved();
     } catch {
       /* surfaced */
@@ -669,23 +670,23 @@ function BusinessTab({ store, onSaved }) {
   }
 
   return (
-    <Panel title="Business profile" subtitle="What customers see, and where riders collect.">
+    <Panel title={tr('Business profile')} subtitle={tr('What customers see, and where riders collect.')}>
       <form onSubmit={save} className="space-y-3">
-        <Field label="Store name">
+        <Field label={tr('Store name')}>
           <input
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             className={inputClass}
           />
         </Field>
-        <Field label="Category (e.g. Groceries, Household)">
+        <Field label={tr('Category (e.g. Groceries, Household)')}>
           <input
             value={form.cuisine_type}
             onChange={(e) => setForm({ ...form, cuisine_type: e.target.value })}
             className={inputClass}
           />
         </Field>
-        <Field label="Description">
+        <Field label={tr('Description')}>
           <textarea
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -693,7 +694,7 @@ function BusinessTab({ store, onSaved }) {
             className={inputClass}
           />
         </Field>
-        <Field label="Logo">
+        <Field label={tr('Logo')}>
           <ImageUploadField
             kind="logo"
             value={form.logo_url}
@@ -702,8 +703,8 @@ function BusinessTab({ store, onSaved }) {
           />
         </Field>
         <LocationPicker
-          label="Store location"
-          placeholder="Search for your store address"
+          label={tr('Store location')}
+          placeholder={tr('Search for your store address')}
           address={form.address}
           coords={form.lat != null ? { lat: form.lat, lng: form.lng } : null}
           street={form.street}
@@ -720,7 +721,7 @@ function BusinessTab({ store, onSaved }) {
           }
         />
         <button disabled={busy} className={btnPrimary + ' w-full'}>
-          {busy ? <Spinner className="!border-white/40 !border-t-white" /> : 'Save profile'}
+          {busy ? <Spinner className="!border-white/40 !border-t-white" /> : tr('Save profile')}
         </button>
       </form>
     </Panel>
@@ -824,9 +825,9 @@ export default function ShopMerchantDashboard() {
     return (
       <MerchantLayout activeTab={activeTab} onTabChange={setActiveTab} vertical="shop">
         <Card className="p-8 text-center">
-          <p className="font-bold text-brand-black">{error || 'No store is linked to this account'}</p>
+          <p className="font-bold text-brand-black">{error || tr('No store is linked to this account')}</p>
           <button onClick={load} className={btnPrimary + ' mt-4 inline-flex'}>
-            <RefreshCw className="w-4 h-4" /> Retry
+            <RefreshCw className="w-4 h-4" /> {tr('Retry')}
           </button>
         </Card>
       </MerchantLayout>
@@ -841,14 +842,14 @@ export default function ShopMerchantDashboard() {
           role="status"
           className="mb-4 flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold"
         >
-          Live updates are offline. Checking for new orders every 15 seconds.
+          {tr('Live updates are offline. Checking for new orders every 15 seconds.')}
         </div>
       )}
       {error && (
         <div role="status" className="mb-4 flex flex-wrap items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold">
-          Could not refresh: {error}
-          <button onClick={load} className="ml-auto px-3 py-1.5 rounded-lg bg-amber-900 text-white text-xs font-bold cursor-pointer hover:bg-amber-800 transition-colors">
-            Retry
+          {tr('Could not refresh: {error}', { error })}
+          <button onClick={load} className="ms-auto px-3 py-1.5 rounded-lg bg-amber-900 text-white text-xs font-bold cursor-pointer hover:bg-amber-800 transition-colors">
+            {tr('Retry')}
           </button>
         </div>
       )}

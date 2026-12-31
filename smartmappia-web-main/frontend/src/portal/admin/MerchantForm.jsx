@@ -19,6 +19,7 @@ import { useState } from 'react';
 import LocationPicker from '../components/LocationPicker';
 import { BADGE_LABELS } from '../lib/constants';
 import { Field, Spinner, inputClass, btnPrimary, btnGhost } from '../components/ui';
+import { tr } from '../../lib/i18n.js';
 
 // Not exported: a second export from a component file breaks fast refresh,
 // and callers do not need it — pass no `initial` at all for a new merchant.
@@ -40,7 +41,7 @@ const EMPTY_MERCHANT = {
 // Keyed off the shared label map so the dropdown cannot drift from the DB
 // CHECK (merchants_badge_chk, 0015) or the route whitelist.
 const BADGE_OPTIONS = [
-  { value: '', label: 'No badge' },
+  { value: '', label: tr('No badge') },
   ...Object.entries(BADGE_LABELS).map(([value, label]) => ({ value, label })),
 ];
 
@@ -52,8 +53,8 @@ export default function MerchantForm({
   busy,
   // 'Restaurant' | 'Store' — only wording differs, never behaviour.
   noun = 'Restaurant',
-  categoryLabel = 'Cuisine type',
-  categoryPlaceholder = 'e.g. Lebanese',
+  categoryLabel = tr('Cuisine type'),
+  categoryPlaceholder = tr('e.g. Lebanese'),
   // (value, onChange) => node
   renderLogo,
 }) {
@@ -61,14 +62,15 @@ export default function MerchantForm({
   const [locErr, setLocErr] = useState(null);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const lower = noun.toLowerCase();
+  const label = tr(noun);
+  const lower = label.toLowerCase();
   const hasPin = form.lat !== '' && form.lat != null && form.lng !== '' && form.lng != null;
 
   function submit(e) {
     e.preventDefault();
     if (!hasPin) {
       setLocErr(
-        `Pin the ${lower} location on the map (search or use current location) so riders know where to collect.`
+        tr('Pin the {lower} location on the map (search or use current location) so riders know where to collect.', { lower })
       );
       return;
     }
@@ -91,14 +93,14 @@ export default function MerchantForm({
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <Field label={`${noun} name`}>
+      <Field label={tr('{noun} name', { noun: label })}>
         <input
           maxLength={noun === "Store" ? 160 : 120}
           value={form.name}
           onChange={set('name')}
           className={inputClass}
           required
-          placeholder={noun === 'Store' ? 'e.g. Uncle John’s' : 'e.g. Shawarma House'}
+          placeholder={noun === 'Store' ? tr('e.g. Uncle John’s') : tr('e.g. Shawarma House')}
         />
       </Field>
 
@@ -112,7 +114,7 @@ export default function MerchantForm({
           />
         </Field>
         {renderLogo && (
-          <Field label="Logo / photo">
+          <Field label={tr('Logo / photo')}>
             {renderLogo(form.logo_url || '', (url) => setForm((f) => ({ ...f, logo_url: url || '' })))}
           </Field>
         )}
@@ -121,8 +123,8 @@ export default function MerchantForm({
       <div>
         <LocationPicker
           mapSearch
-          label={`${noun} location (pickup point for riders)`}
-          placeholder={`Search the ${lower}'s street, district, or name`}
+          label={tr('{noun} location (pickup point for riders)', { noun: label })}
+          placeholder={tr('Search the {lower}\'s street, district, or name', { lower })}
           address={form.address || ''}
           coords={hasPin ? { lat: Number(form.lat), lng: Number(form.lng) } : null}
           street={form.street || ''}
@@ -145,21 +147,21 @@ export default function MerchantForm({
           }}
         />
         <p className="mt-1 text-xs text-brand-grey">
-          The pin sets the delivery radius and the rider&apos;s pickup navigation. Required.
+          {tr('The pin sets the delivery radius and the rider\'s pickup navigation. Required.')}
         </p>
         {locErr && <p className="mt-1 text-xs font-bold text-red-600">{locErr}</p>}
       </div>
 
-      <Field label="Description">
+      <Field label={tr('Description')}>
         <input
           value={form.description || ''}
           onChange={set('description')}
           className={inputClass}
-          placeholder="Shown to customers"
+          placeholder={tr('Shown to customers')}
         />
       </Field>
 
-      <Field label="Homepage badge (optional)">
+      <Field label={tr('Homepage badge (optional)')}>
         <select value={form.badge || ''} onChange={set('badge')} className={inputClass}>
           {BADGE_OPTIONS.map((b) => (
             <option key={b.value} value={b.value}>
@@ -178,7 +180,7 @@ export default function MerchantForm({
               onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
               className="w-4 h-4 accent-[#FF7E21]"
             />
-            Listed (visible to customers) — keep off until the catalogue is imported
+            {tr('Listed (visible to customers) — keep off until the catalogue is imported')}
           </label>
           <label className="flex items-center gap-2 text-sm font-bold text-brand-dark cursor-pointer">
             <input
@@ -187,16 +189,16 @@ export default function MerchantForm({
               onChange={(e) => setForm((f) => ({ ...f, is_featured: e.target.checked }))}
               className="w-4 h-4 accent-[#FF7E21]"
             />
-            Feature on the homepage — needs a logo, a map pin, and Listed on
+            {tr('Feature on the homepage — needs a logo, a map pin, and Listed on')}
           </label>
         </>
       )}
       <div className="flex gap-2 pt-1">
         <button type="submit" disabled={busy} className={btnPrimary + ' flex-1'}>
-          {busy ? <Spinner className="!border-white/40 !border-t-white" /> : `Save ${lower}`}
+          {busy ? <Spinner className="!border-white/40 !border-t-white" /> : tr('Save {lower}', { lower })}
         </button>
         <button type="button" disabled={busy} onClick={onCancel} className={btnGhost}>
-          Cancel
+          {tr('Cancel')}
         </button>
       </div>
     </form>

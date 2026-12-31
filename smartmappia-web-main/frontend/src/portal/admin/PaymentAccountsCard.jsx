@@ -9,13 +9,14 @@ import { api } from '../lib/api';
 import { useAuth } from '../lib/AuthProvider';
 import { notifySuccess } from '../lib/notify';
 import { Card, Field, inputClass, btnPrimary } from '../components/ui';
+import { tr } from '../../lib/i18n.js';
 
 const EMPTY = { stc_number: '', stc_name: '', bank_name: '', bank_account_name: '', bank_iban: '' };
 const fill = (saved) => ({ main: { ...EMPTY, ...saved?.main }, food: { ...EMPTY, ...saved?.food } });
 
 const SETS = [
-  { id: 'main', title: 'Main account', hint: 'Used for everything: rides, food and the shop. Fill in STC Pay, the bank account, or both.' },
-  { id: 'food', title: 'Separate food account (optional)', hint: 'Only if food money should go somewhere else. Leave it empty to use the main account.' },
+  { id: 'main', title: tr('Main account'), hint: tr('Used for everything: rides, food and the shop. Fill in STC Pay, the bank account, or both.') },
+  { id: 'food', title: tr('Separate food account (optional)'), hint: tr('Only if food money should go somewhere else. Leave it empty to use the main account.') },
 ];
 
 export default function PaymentAccountsCard({ initial }) {
@@ -31,9 +32,9 @@ export default function PaymentAccountsCard({ initial }) {
     try {
       const res = await api.adminUpdateSettings({ payment_accounts: form });
       setForm(fill(res.payment_accounts));
-      notifySuccess('Payment accounts saved. Customers see them within a minute.');
+      notifySuccess(tr('Payment accounts saved. Customers see them within a minute.'));
     } catch (err) {
-      setError(err.message || 'Could not save the payment accounts.');
+      setError(err.message || tr('Could not save the payment accounts.'));
     } finally {
       setBusy(false);
     }
@@ -60,10 +61,9 @@ export default function PaymentAccountsCard({ initial }) {
         <div className="flex items-start gap-3">
           <Landmark className="w-5 h-5 text-brand-orange mt-0.5 shrink-0" />
           <div>
-            <h3 className="font-semibold">Payment accounts</h3>
+            <h3 className="font-semibold">{tr('Payment accounts')}</h3>
             <p className="text-sm text-gray-500 mt-1">
-              Where customers send their money. They see these details when they pay, so check every
-              digit.
+              {tr('Where customers send their money. They see these details when they pay, so check every digit.')}
             </p>
           </div>
         </div>
@@ -75,11 +75,11 @@ export default function PaymentAccountsCard({ initial }) {
               <p className="text-sm font-semibold">{title}</p>
               <p className="text-xs text-gray-500 mt-1">{hint}</p>
             </div>
-            {input(id, 'stc_number', 'STC mobile number or STC Bank IBAN', '05XXXXXXXX or SA followed by 22 digits')}
-            {input(id, 'stc_name', 'Name on the STC account', 'Full name')}
-            {input(id, 'bank_name', 'Bank name', 'e.g. Al Rajhi Bank')}
-            {input(id, 'bank_account_name', 'Bank account name', 'Exactly as the bank has it')}
-            {input(id, 'bank_iban', 'IBAN', 'SA followed by 22 digits')}
+            {input(id, 'stc_number', tr('STC mobile number or STC Bank IBAN'), tr('05XXXXXXXX or SA followed by 22 digits'))}
+            {input(id, 'stc_name', tr('Name on the STC account'), tr('Full name'))}
+            {input(id, 'bank_name', tr('Bank name'), tr('e.g. Al Rajhi Bank'))}
+            {input(id, 'bank_account_name', tr('Bank account name'), tr('Exactly as the bank has it'))}
+            {input(id, 'bank_iban', 'IBAN', tr('SA followed by 22 digits'))}
           </fieldset>
         ))}
 
@@ -88,10 +88,10 @@ export default function PaymentAccountsCard({ initial }) {
         {isSuperAdmin ? (
           <button type="submit" className={btnPrimary} disabled={busy}>
             <Save className="w-4 h-4" />
-            {busy ? 'Saving...' : 'Save payment accounts'}
+            {busy ? tr('Saving...') : tr('Save payment accounts')}
           </button>
         ) : (
-          <p className="text-sm text-gray-500">Only a super admin can change these.</p>
+          <p className="text-sm text-gray-500">{tr('Only a super admin can change these.')}</p>
         )}
       </form>
     </Card>

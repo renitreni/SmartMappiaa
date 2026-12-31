@@ -28,6 +28,7 @@ import {
   setSoundPrefs,
   subscribeSoundPrefs,
 } from '../lib/alertSound';
+import { tr } from '../../lib/i18n.js';
 
 // Enough to recognise the order, short enough to keep the buttons on screen.
 const SHOWN_CODES = 3;
@@ -51,13 +52,13 @@ export default function NewOrderAlertBar({ onOpenOrders }) {
         className="sticky top-[116px] lg:top-[72px] z-20 flex flex-wrap items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold shadow-sm"
       >
         <VolumeX className="w-4 h-4 shrink-0" />
-        Sound is off. You will not hear new orders.
+        {tr('Sound is off. You will not hear new orders.')}
         <button
           type="button"
           onClick={() => setSoundPrefs({ muted: false })}
-          className="ml-auto px-3 py-1.5 rounded-lg bg-amber-900 text-white text-xs font-bold cursor-pointer hover:bg-amber-800 transition-colors"
+          className="ms-auto px-3 py-1.5 rounded-lg bg-amber-900 text-white text-xs font-bold cursor-pointer hover:bg-amber-800 transition-colors"
         >
-          Turn sound on
+          {tr('Turn sound on')}
         </button>
       </div>
     );
@@ -82,11 +83,11 @@ export default function NewOrderAlertBar({ onOpenOrders }) {
       <BellRing className="w-6 h-6 shrink-0 animate-pulse" />
       <div className="flex-1 min-w-0">
         <p className="font-black">
-          {pending.length === 1 ? '1 new order waiting' : `${pending.length} new orders waiting`}
+          {pending.length === 1 ? tr('1 new order waiting') : tr('{length} new orders waiting', { length: pending.length })}
         </p>
         <p className="text-xs text-white truncate">
           {shown}
-          {extra > 0 ? ` +${extra} more` : ''}
+          {extra > 0 ? ` ${tr('+{extra} more', { extra })}` : ''}
         </p>
       </div>
       <div className="flex items-center gap-2 shrink-0">
@@ -95,7 +96,7 @@ export default function NewOrderAlertBar({ onOpenOrders }) {
           onClick={acknowledgeAllUrgentAlerts}
           className="px-4 py-3 rounded-xl border border-white/50 text-white font-bold text-sm cursor-pointer hover:bg-pure-white/10 transition-colors"
         >
-          Silence
+          {tr('Silence')}
         </button>
         <button
           type="button"
@@ -105,7 +106,7 @@ export default function NewOrderAlertBar({ onOpenOrders }) {
           }}
           className="px-5 py-3 rounded-xl bg-white text-brand-orange-deep font-bold text-sm cursor-pointer hover:bg-white/90 transition-colors"
         >
-          View orders
+          {tr('View orders')}
         </button>
       </div>
     </div>

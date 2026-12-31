@@ -6,6 +6,7 @@ import FacebookReelEmbed from "../components/FacebookReelEmbed";
 import { activeSponsoredReel } from "../data/promotions";
 import { useLiveRestaurantRoute } from "../lib/useLiveRestaurantRoute";
 import { notifyMenuUnavailable } from "../portal/lib/notify";
+import { tr } from '../lib/i18n.js';
 
 const SponsoredReel = () => {
   // The hook must run before any early return, or React sees a different
@@ -29,10 +30,10 @@ const SponsoredReel = () => {
     <section
       id="sponsored-reel"
       className="relative w-full bg-brand-muted px-8 md:px-20 py-24 border-t border-brand-border overflow-hidden"
-      aria-label={`${promo.brand} sponsored reel`}
+      aria-label={tr('{brand} sponsored reel', { brand: promo.brand })}
     >
       <div
-        className="absolute -left-32 top-1/2 -translate-y-1/2 w-[360px] h-[360px] bg-brand-orange/5 rounded-full blur-[100px] pointer-events-none"
+        className="absolute -start-32 top-1/2 -translate-y-1/2 w-[360px] h-[360px] bg-brand-orange/5 rounded-full blur-[100px] pointer-events-none"
         aria-hidden="true"
       />
 
@@ -52,11 +53,11 @@ const SponsoredReel = () => {
               />
               <FacebookReelEmbed
                 reelUrl={promo.reelUrl}
-                title={`${promo.brand} promo reel`}
+                title={tr('{brand} promo reel', { brand: promo.brand })}
               />
             </div>
-            <p className="text-center lg:text-left text-brand-grey text-xs mt-5 font-medium max-w-2xl">
-              Tap play on the reel to watch here — no need to open Facebook.
+            <p className="text-center lg:text-start text-brand-grey text-xs mt-5 font-medium max-w-2xl">
+              {tr('Tap play on the reel to watch here — no need to open Facebook.')}
             </p>
           </motion.div>
 
@@ -70,11 +71,11 @@ const SponsoredReel = () => {
             <div className="flex items-center gap-3">
               <img
                 src={promo.logo}
-                alt={`${promo.brand} logo`}
+                alt={tr('{brand} logo', { brand: promo.brand })}
                 className="w-14 h-14 rounded-2xl border border-brand-border bg-pure-white object-contain p-2"
               />
               <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-brand-dark text-white">
-                Sponsored
+                {tr('Sponsored')}
               </span>
             </div>
 
@@ -96,7 +97,7 @@ const SponsoredReel = () => {
 
             {menuPath ? (
               <Link to={menuPath} className={ctaClassName}>
-                Order from {promo.brand}
+                {tr('Order from {brand}', { brand: promo.brand })}
               </Link>
             ) : (
               <button
@@ -105,7 +106,7 @@ const SponsoredReel = () => {
                 disabled={menuLoading}
                 onClick={() => notifyMenuUnavailable(promo.brand)}
               >
-                {menuLoading ? "Loading menu…" : `Order from ${promo.brand}`}
+                {menuLoading ? tr('Loading menu…') : tr('Order from {brand}', { brand: promo.brand })}
               </button>
             )}
           </motion.div>

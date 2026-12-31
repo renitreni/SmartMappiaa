@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n.js';
 // Shared rules for document / proof uploads (PDF and common image formats only).
 
 export const UPLOAD_ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
@@ -7,18 +8,18 @@ export const UPLOAD_ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.pdf'];
 export const UPLOAD_ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png';
 
 export const UPLOAD_FORMATS_HINT =
-  'Accepted: PDF, JPG, or PNG. Word, Publisher, and other document types are not allowed.';
+  tr('Accepted: PDF, JPG, or PNG. Word, Publisher, and other document types are not allowed.');
 
 export const LOGO_ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 export const LOGO_ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp'];
 export const LOGO_ACCEPT = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
-export const LOGO_FORMATS_HINT = 'JPG, PNG, or WebP. Max 2 MB.';
+export const LOGO_FORMATS_HINT = tr('JPG, PNG, or WebP. Max 2 MB.');
 export const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 
 export const MENU_IMAGE_ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'];
 export const MENU_IMAGE_ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png'];
 export const MENU_IMAGE_ACCEPT = '.jpg,.jpeg,.png,image/jpeg,image/png';
-export const MENU_IMAGE_FORMATS_HINT = 'JPG or PNG only. Max 5 MB. No PDF or documents.';
+export const MENU_IMAGE_FORMATS_HINT = tr('JPG or PNG only. Max 5 MB. No PDF or documents.');
 export const MENU_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 const BLOCKED_EXTENSIONS = new Set([
@@ -56,20 +57,20 @@ export function resolveUploadMimeType(file) {
 }
 
 export function validateUploadFile(file) {
-  if (!file) return { ok: false, error: 'No file selected.' };
+  if (!file) return { ok: false, error: tr('No file selected.') };
 
   const ext = fileExtension(file.name);
   if (BLOCKED_EXTENSIONS.has(ext)) {
     return {
       ok: false,
-      error: 'Word, Publisher, and other office documents are not accepted. Please upload a PDF, JPG, or PNG.',
+      error: tr('Word, Publisher, and other office documents are not accepted. Please upload a PDF, JPG, or PNG.'),
     };
   }
 
   if (ext && !UPLOAD_ALLOWED_EXTENSIONS.includes(ext)) {
     return {
       ok: false,
-      error: 'Only PDF, JPG, and PNG files are accepted.',
+      error: tr('Only PDF, JPG, and PNG files are accepted.'),
     };
   }
 
@@ -77,7 +78,7 @@ export function validateUploadFile(file) {
   if (!mimeType || !UPLOAD_ALLOWED_MIME_TYPES.includes(mimeType)) {
     return {
       ok: false,
-      error: 'Only PDF, JPG, and PNG files are accepted.',
+      error: tr('Only PDF, JPG, and PNG files are accepted.'),
     };
   }
 
@@ -85,18 +86,18 @@ export function validateUploadFile(file) {
 }
 
 export function validateLogoFile(file) {
-  if (!file) return { ok: false, error: 'No file selected.' };
+  if (!file) return { ok: false, error: tr('No file selected.') };
 
   const ext = fileExtension(file.name);
   if (BLOCKED_EXTENSIONS.has(ext)) {
     return {
       ok: false,
-      error: 'Office documents are not accepted. Please upload a JPG, PNG, or WebP image.',
+      error: tr('Office documents are not accepted. Please upload a JPG, PNG, or WebP image.'),
     };
   }
 
   if (ext && !LOGO_ALLOWED_EXTENSIONS.includes(ext)) {
-    return { ok: false, error: 'Only JPG, PNG, and WebP images are accepted.' };
+    return { ok: false, error: tr('Only JPG, PNG, and WebP images are accepted.') };
   }
 
   const mimeType =
@@ -110,29 +111,29 @@ export function validateLogoFile(file) {
         }[ext] || file.type || '';
 
   if (!mimeType || !LOGO_ALLOWED_MIME_TYPES.includes(mimeType)) {
-    return { ok: false, error: 'Only JPG, PNG, and WebP images are accepted.' };
+    return { ok: false, error: tr('Only JPG, PNG, and WebP images are accepted.') };
   }
 
   if (file.size > LOGO_MAX_BYTES) {
-    return { ok: false, error: 'Logo must be 2 MB or smaller.' };
+    return { ok: false, error: tr('Logo must be 2 MB or smaller.') };
   }
 
   return { ok: true, mimeType };
 }
 
 export function validateMenuImageFile(file) {
-  if (!file) return { ok: false, error: 'No file selected.' };
+  if (!file) return { ok: false, error: tr('No file selected.') };
 
   const ext = fileExtension(file.name);
   if (BLOCKED_EXTENSIONS.has(ext)) {
     return {
       ok: false,
-      error: 'Documents are not accepted. Please upload a JPG or PNG image.',
+      error: tr('Documents are not accepted. Please upload a JPG or PNG image.'),
     };
   }
 
   if (ext && !MENU_IMAGE_ALLOWED_EXTENSIONS.includes(ext)) {
-    return { ok: false, error: 'Only JPG and PNG images are accepted.' };
+    return { ok: false, error: tr('Only JPG and PNG images are accepted.') };
   }
 
   const mimeType =
@@ -145,11 +146,11 @@ export function validateMenuImageFile(file) {
         }[ext] || file.type || '';
 
   if (!mimeType || !MENU_IMAGE_ALLOWED_MIME_TYPES.includes(mimeType)) {
-    return { ok: false, error: 'Only JPG and PNG images are accepted.' };
+    return { ok: false, error: tr('Only JPG and PNG images are accepted.') };
   }
 
   if (file.size > MENU_IMAGE_MAX_BYTES) {
-    return { ok: false, error: 'Image must be 5 MB or smaller.' };
+    return { ok: false, error: tr('Image must be 5 MB or smaller.') };
   }
 
   return { ok: true, mimeType };

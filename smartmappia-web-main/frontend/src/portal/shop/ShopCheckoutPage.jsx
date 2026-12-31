@@ -22,18 +22,19 @@ import { fmtSAR } from '../lib/constants';
 import { PortalShell, Card, Field, inputClass, btnPrimary } from '../components/ui';
 import LocationPicker from '../components/LocationPicker';
 import PaymentPanel from '../food/PaymentPanel';
+import { tr } from '../../lib/i18n.js';
 
 const PAY_METHODS = [
   {
     id: 'stcpay',
-    label: 'STC Pay',
-    hint: 'Transfer now and upload the receipt.',
+    label: tr('STC Pay'),
+    hint: tr('Transfer now and upload the receipt.'),
     icon: Smartphone,
   },
   {
     id: 'cash',
-    label: 'Cash on delivery',
-    hint: 'Pay your rider when the order arrives.',
+    label: tr('Cash on delivery'),
+    hint: tr('Pay your rider when the order arrives.'),
     icon: Banknote,
   },
 ];
@@ -41,8 +42,8 @@ const PAY_METHODS = [
 // See the note in food/FoodCheckoutPage.jsx - same rule, same server check.
 const CARD_METHOD = {
   id: 'tap',
-  label: 'Card',
-  hint: 'Pay now with a card, Apple Pay or mada',
+  label: tr('Card'),
+  hint: tr('Pay now with a card, Apple Pay or mada'),
   icon: CreditCard,
 };
 
@@ -97,10 +98,10 @@ export default function ShopCheckoutPage() {
   }, [profile]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function placeOrder() {
-    if (!address.trim()) return setError('Please set your delivery address.');
-    if (!point) return setError('Please drop a pin on your delivery location.');
+    if (!address.trim()) return setError(tr('Please set your delivery address.'));
+    if (!point) return setError(tr('Please drop a pin on your delivery location.'));
     if (!street.trim() || !buildingNumber.trim()) {
-      return setError('Please enter the street and building / house number so the rider can find you.');
+      return setError(tr('Please enter the street and building / house number so the rider can find you.'));
     }
 
     setError(null);
@@ -139,7 +140,7 @@ export default function ShopCheckoutPage() {
 
   if (waiting || loading) {
     return (
-      <PortalShell title="Checkout">
+      <PortalShell title={tr('Checkout')}>
         <ScreenSkeleton kind="checkout" />
       </PortalShell>
     );
@@ -148,7 +149,7 @@ export default function ShopCheckoutPage() {
   // Step 2 — the order exists, collect payment.
   if (placedCode) {
     return (
-      <PortalShell title="Payment" subtitle={`Order ${placedCode}`}>
+      <PortalShell title={tr('Payment')} subtitle={tr('Order {placedCode}', { placedCode })}>
         <PaymentPanel
           code={placedCode}
           vertical="shop"
@@ -158,14 +159,14 @@ export default function ShopCheckoutPage() {
           onClick={() => navigate(`/shop/track/${placedCode}`)}
           className="w-full mt-3 text-sm font-bold text-brand-grey"
         >
-          Pay later — track my order
+          {tr('Pay later — track my order')}
         </button>
       </PortalShell>
     );
   }
 
   return (
-    <PortalShell title="Checkout" onBack={returnToCart}>
+    <PortalShell title={tr('Checkout')} onBack={returnToCart}>
       {error && (
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium flex gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -177,8 +178,8 @@ export default function ShopCheckoutPage() {
         <div>
       <Card className="p-4 mb-4">
         <LocationPicker
-          label="Delivery address"
-          placeholder="Search nearby places, streets, or districts"
+          label={tr('Delivery address')}
+          placeholder={tr('Search nearby places, streets, or districts')}
           address={address}
           coords={point}
           street={street}
@@ -194,7 +195,7 @@ export default function ShopCheckoutPage() {
       </Card>
 
       <Card className="p-4 mb-4">
-        <Field label="Contact number">
+        <Field label={tr('Contact number')}>
           <input
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -205,7 +206,7 @@ export default function ShopCheckoutPage() {
         </Field>
       </Card>
 
-      <p className="font-bold text-brand-black mb-2">Payment method</p>
+      <p className="font-bold text-brand-black mb-2">{tr('Payment method')}</p>
       <div className="space-y-2 mb-4">
         {payMethods.map((m) => {
           const Icon = m.icon;
@@ -213,7 +214,7 @@ export default function ShopCheckoutPage() {
             <button
               key={m.id}
               onClick={() => setMethod(m.id)}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
+              className={`w-full flex items-center gap-3 p-3 rounded-xl border text-start transition-colors ${
                 method === m.id ? 'border-brand-orange bg-brand-warm' : 'border-brand-border bg-white'
               }`}
             >
@@ -240,12 +241,12 @@ export default function ShopCheckoutPage() {
         <Card className="p-4 space-y-2 text-sm mb-4">
           <div className="flex justify-between">
             <span className="text-brand-grey">
-              Subtotal ({(cart.items || []).reduce((n, i) => n + i.quantity, 0)} items)
+              {tr('Subtotal ({reduce} items)', { reduce: (cart.items || []).reduce((n, i) => n + i.quantity, 0) })}
             </span>
             <span className="font-bold">{fmtSAR(cart.subtotal)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-brand-grey">Delivery</span>
+            <span className="text-brand-grey">{tr('Delivery')}</span>
             <span className="font-bold">{fmtSAR(cart.deliveryFee)}</span>
           </div>
           <div className="flex justify-between">
@@ -253,14 +254,14 @@ export default function ShopCheckoutPage() {
             <span className="font-bold">{fmtSAR(cart.vatAmount)}</span>
           </div>
           <div className="flex justify-between pt-2 border-t border-brand-border">
-            <span className="font-black text-brand-black">Total</span>
+            <span className="font-black text-brand-black">{tr('Total')}</span>
             <span className="font-black text-brand-orange">{fmtSAR(cart.total)}</span>
           </div>
         </Card>
       )}
 
       <button onClick={placeOrder} disabled={busy} className={btnPrimary + ' w-full disabled:opacity-50'}>
-        {busy ? <span role="status" className="pending-label">Placing your order&hellip;</span> : 'Place order'}
+        {busy ? <span role="status" className="pending-label">{tr('Placing your order…')}</span> : tr('Place order')}
       </button>
         </aside>
       </div>

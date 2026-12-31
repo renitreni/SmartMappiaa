@@ -8,8 +8,9 @@
 // ---------------------------------------------------------------------
 import Swal from 'sweetalert2';
 import { playAlert } from './alertSound';
+import { tr, trServer } from '../../lib/i18n.js';
 
-const GENERIC_ERROR = 'Something went wrong on our side. Please try again in a moment.';
+const GENERIC_ERROR = tr('Something went wrong on our side. Please try again in a moment.');
 
 // Who is allowed to see diagnostic detail in a popup. Defaults to the SAFE
 // answer (not an admin) so a message can never leak internals before the
@@ -62,15 +63,16 @@ export function notifyError(message) {
   if (Swal.isVisible()) return;
   Swal.fire({
     icon: 'error',
-    title: 'Oops...',
-    text: safe ? message : GENERIC_ERROR,
+    title: tr('Oops...'),
+    text: safe ? trServer(message) : GENERIC_ERROR,
+    confirmButtonText: tr('OK'),
   });
 }
 
 export function notifySuccess(title, text) {
   Swal.fire({
     icon: 'success',
-    title: title || 'Done',
+    title: title || tr('Done'),
     text,
     timer: 2200,
     showConfirmButton: false,
@@ -83,17 +85,17 @@ export function notifyWarning(title, text) {
     title,
     text,
     confirmButtonColor: '#FF7E21',
-    confirmButtonText: 'OK',
+    confirmButtonText: tr('OK'),
   });
 }
 
 // requireText: for actions that cannot be undone, make the user type a word
 // before Confirm does anything, so a mis-tap can never trigger it.
 export async function confirmAction({
-  title = 'Are you sure?',
+  title = tr('Are you sure?'),
   text,
-  confirmText = 'Confirm',
-  cancelText = 'Cancel',
+  confirmText = tr('Confirm'),
+  cancelText = tr('Cancel'),
   icon = 'warning',
   danger = false,
   requireText = null,
@@ -115,7 +117,7 @@ export async function confirmAction({
           inputAttributes: { autocapitalize: 'off', autocorrect: 'off' },
           preConfirm: (value) => {
             if ((value || '').trim().toUpperCase() !== requireText.toUpperCase()) {
-              Swal.showValidationMessage(`Type ${requireText} to continue`);
+              Swal.showValidationMessage(tr('Type {requireText} to continue', { requireText }));
               return false;
             }
             return true;
@@ -156,8 +158,8 @@ export function notifyAlert(title, opts = {}) {
 export function notifyUnderDevelopment() {
   Swal.fire({
     icon: 'info',
-    title: 'Under Development',
-    text: 'The Smart Mappia mobile application is currently under development. Check back soon!',
+    title: tr('Under Development'),
+    text: tr('The Smart Mappia mobile application is currently under development. Check back soon!'),
     showConfirmButton: false,
     timer: 2000,
   });
@@ -186,19 +188,19 @@ function escapeHtml(value) {
  */
 export function notifyMerchantCancelled({ noun = 'store', reason, refundLabel } = {}) {
   const lines = [
-    `This is because ${escapeHtml(reason) || 'the items are no longer available'}.`,
-    'We apologise for any inconvenience caused.',
+    tr('This is because {reason}.', { reason: escapeHtml(reason) || tr('the items are no longer available') }),
+    tr('We apologise for any inconvenience caused.'),
     refundLabel
-      ? `Your payment of <strong>${escapeHtml(refundLabel)}</strong> will be refunded — usually within a few hours, and up to one working day.`
+      ? tr('Your payment of {total} will be refunded — usually within a few hours, and up to one working day.', { total: escapeHtml(refundLabel) })
       : null,
-    `Try ordering again from a different ${escapeHtml(noun)} or at another time.`,
+    tr('Try ordering again from a different {noun} or at another time.', { noun: tr(noun) }),
   ].filter(Boolean);
 
   return Swal.fire({
     icon: 'warning',
-    title: `Sorry, the ${escapeHtml(noun)} cancelled your order`,
+    title: tr('Sorry, the {noun} cancelled your order', { noun: tr(noun) }),
     html: lines.join('<br/><br/>'),
-    confirmButtonText: 'OK',
+    confirmButtonText: tr('OK'),
     confirmButtonColor: '#FF7E21',
   });
 }
@@ -216,22 +218,22 @@ export function notifyMerchantCancelled({ noun = 'store', reason, refundLabel } 
 export async function promptCancelReason({ orderCode, refundWarning } = {}) {
   const { value } = await Swal.fire({
     icon: 'warning',
-    title: `Cancel order ${orderCode || ''}`.trim() + '?',
+    title: tr('Cancel order {orderCode}', { orderCode: orderCode || '' }).trim() + '?',
     html: [
-      'The customer is told immediately and sees the reason you type below.',
+      tr('The customer is told immediately and sees the reason you type below.'),
       refundWarning
-        ? 'This order is <strong>already paid</strong> — it will go into the refund queue for the platform to return the money.'
+        ? tr('This order is <strong>already paid</strong> — it will go into the refund queue for the platform to return the money.')
         : null,
     ]
       .filter(Boolean)
       .join('<br/><br/>'),
     input: 'text',
-    inputPlaceholder: 'e.g. most items are no longer available',
+    inputPlaceholder: tr('e.g. most items are no longer available'),
     inputAttributes: { maxlength: 300 },
-    inputValidator: (v) => (String(v || '').trim() ? undefined : 'Please give the customer a reason.'),
+    inputValidator: (v) => (String(v || '').trim() ? undefined : tr('Please give the customer a reason.')),
     showCancelButton: true,
-    confirmButtonText: 'Cancel the order',
-    cancelButtonText: 'Keep it',
+    confirmButtonText: tr('Cancel the order'),
+    cancelButtonText: tr('Keep it'),
     confirmButtonColor: '#dc2626',
   });
   const reason = String(value || '').trim();
@@ -242,14 +244,14 @@ export async function promptCancelReason({ orderCode, refundWarning } = {}) {
 export async function promptRejectReason() {
   const { isConfirmed, value } = await Swal.fire({
     icon: 'warning',
-    title: 'Reject this order?',
+    title: tr('Reject this order?'),
     input: 'text',
-    inputLabel: 'Reason for the customer (optional)',
-    inputPlaceholder: 'e.g. we are closing early',
+    inputLabel: tr('Reason for the customer (optional)'),
+    inputPlaceholder: tr('e.g. we are closing early'),
     inputAttributes: { maxlength: 300 },
     showCancelButton: true,
-    confirmButtonText: 'Reject order',
-    cancelButtonText: 'Back',
+    confirmButtonText: tr('Reject order'),
+    cancelButtonText: tr('Back'),
     confirmButtonColor: '#dc2626',
     reverseButtons: true,
   });
@@ -260,10 +262,10 @@ export async function promptRejectReason() {
 export function notifyMenuUnavailable(restaurantName) {
   return Swal.fire({
     icon: 'info',
-    title: 'Menu not available yet',
+    title: tr('Menu not available yet'),
     html: restaurantName
-      ? `<strong>${restaurantName}</strong> is coming soon.<br/>Please wait while we finish adding their menu.`
-      : 'This restaurant’s menu is not available yet. Please wait while we fix this.',
+      ? tr('{name} is coming soon. Please wait while we finish adding their menu.', { name: escapeHtml(restaurantName) })
+      : tr('This restaurant’s menu is not available yet. Please wait while we fix this.'),
     showConfirmButton: false,
     timer: 2000,
     timerProgressBar: true,

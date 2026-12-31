@@ -3,6 +3,7 @@ import { BellRing, X } from 'lucide-react';
 import { useAuth } from '../lib/AuthProvider';
 import { syncWebPush, webPushSupported } from '../lib/pushNotifications';
 import { playAlert } from '../lib/alertSound';
+import { tr } from '../../lib/i18n.js';
 
 export default function PushNotificationPrompt() {
   const { user } = useAuth();
@@ -55,34 +56,34 @@ export default function PushNotificationPrompt() {
   if (!user || state === 'hidden') return null;
 
   return (
-    <aside className="notification-prompt fixed bottom-4 left-4 right-4 overflow-y-auto overscroll-contain wrap-anywhere sm:left-auto sm:right-5 sm:w-96 z-[100] rounded-2xl border border-brand-orange/25 bg-white p-4 shadow-2xl shadow-black/15">
+    <aside className="notification-prompt fixed bottom-4 start-4 end-4 overflow-y-auto overscroll-contain wrap-anywhere sm:start-auto sm:end-5 sm:w-96 z-[100] rounded-2xl border border-brand-orange/25 bg-white p-4 shadow-2xl shadow-black/15">
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Dismiss notification prompt"
-        className="absolute right-3 top-3 p-1 text-brand-grey hover:text-brand-dark cursor-pointer"
+        aria-label={tr('Dismiss notification prompt')}
+        className="absolute end-3 top-3 p-1 text-brand-grey hover:text-brand-dark cursor-pointer"
       >
         <X className="w-4 h-4" />
       </button>
-      <div className="flex gap-3 pr-6">
+      <div className="flex gap-3 pe-6">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-orange/10 text-brand-orange">
           <BellRing className="w-5 h-5" />
         </span>
         <div>
-          <p className="font-black text-brand-black">Get phone notifications</p>
+          <p className="font-black text-brand-black">{tr('Get phone notifications')}</p>
           <p className="mt-1 text-sm leading-relaxed text-brand-grey">
-            Receive delivery updates even when Smart Mappia is in the background.
+            {tr('Receive delivery updates even when Smart Mappia is in the background.')}
           </p>
         </div>
       </div>
       {state === 'denied' && (
         <p className="mt-3 text-xs font-medium text-red-600">
-          Notifications are blocked. Enable them in your browser or phone site settings.
+          {tr('Notifications are blocked. Enable them in your browser or phone site settings.')}
         </p>
       )}
       {state === 'error' && (
         <p className="mt-3 text-xs font-medium text-red-600">
-          Notifications could not be enabled. Please try again.
+          {tr('Notifications could not be enabled. Please try again.')}
         </p>
       )}
       {state !== 'denied' && (
@@ -92,7 +93,7 @@ export default function PushNotificationPrompt() {
           onClick={enable}
           className="mt-3 w-full rounded-xl bg-brand-orange px-4 py-2.5 text-sm font-black text-white hover:bg-brand-orange/90 disabled:opacity-50 cursor-pointer"
         >
-          {busy ? 'Enabling…' : 'Enable notifications'}
+          {busy ? tr('Enabling…') : tr('Enable notifications')}
         </button>
       )}
     </aside>

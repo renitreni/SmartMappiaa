@@ -61,6 +61,7 @@ import { confirmAction, notifyAlert } from '../lib/notify';
 import { PortalShell, Card, Badge, Spinner, btnPrimary } from '../components/ui';
 
 import RoutedRideMap from '../components/RoutedRideMap';
+import { tr, isRTL } from '../../lib/i18n.js';
 
 
 
@@ -83,44 +84,44 @@ const AVAILABLE_POLL_MS = 12000;
 const ALL_SERVICES = ['pick_drop', 'food', 'shop'];
 
 const SERVICE_OPTIONS = [
-  { id: 'pick_drop', label: 'Pick & Drop', subtitle: 'Airport rides', icon: Navigation },
-  { id: 'food', label: 'Food delivery', subtitle: 'Restaurant orders', icon: Utensils },
-  { id: 'shop', label: 'Ecommerce', subtitle: 'Store and parcel orders', icon: ShoppingBag },
+  { id: 'pick_drop', label: tr('Pick & Drop'), subtitle: tr('Airport rides'), icon: Navigation },
+  { id: 'food', label: tr('Food delivery'), subtitle: tr('Restaurant orders'), icon: Utensils },
+  { id: 'shop', label: tr('Ecommerce'), subtitle: tr('Store and parcel orders'), icon: ShoppingBag },
 ];
 
 const RIDE_STEPS = [
 
-  { key: 'accepted', label: 'Accepted' },
+  { key: 'accepted', label: tr('Accepted') },
 
-  { key: 'on_the_way', label: 'En route' },
+  { key: 'on_the_way', label: tr('En route') },
 
-  { key: 'arrived', label: 'Arrived' },
+  { key: 'arrived', label: tr('Arrived') },
 
-  { key: 'started', label: 'On trip' },
+  { key: 'started', label: tr('On trip') },
 
 ];
 
 const NEXT = {
 
-  accepted: { status: 'on_the_way', label: 'Start heading to pickup' },
+  accepted: { status: 'on_the_way', label: tr('Start heading to pickup') },
 
-  on_the_way: { status: 'arrived', label: "I've arrived at pickup" },
+  on_the_way: { status: 'arrived', label: tr('I\'ve arrived at pickup') },
 
-  arrived: { status: 'started', label: 'Start trip to drop-off' },
+  arrived: { status: 'started', label: tr('Start trip to drop-off') },
 
-  started: { status: 'completed', label: 'Complete trip' },
+  started: { status: 'completed', label: tr('Complete trip') },
 
 };
 
 const STATUS_LABELS = {
 
-  accepted: 'New ride accepted',
+  accepted: tr('New ride accepted'),
 
-  on_the_way: 'Heading to client',
+  on_the_way: tr('Heading to client'),
 
-  arrived: 'Waiting at pickup',
+  arrived: tr('Waiting at pickup'),
 
-  started: 'Trip in progress',
+  started: tr('Trip in progress'),
 
 };
 
@@ -297,7 +298,7 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
           {online && (
 
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-white border-2 border-emerald-500 admin-live-dot" />
+            <span className="absolute -top-0.5 -end-0.5 w-3 h-3 rounded-full bg-white border-2 border-emerald-500 admin-live-dot" />
 
           )}
 
@@ -307,7 +308,7 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
           <div className="font-extrabold text-white text-sm leading-tight">
 
-            {online ? 'You are online' : 'You are offline'}
+            {online ? tr('You are online') : tr('You are offline')}
 
           </div>
 
@@ -319,13 +320,13 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
                 ? driverMove.moving && driverMove.speedKmh != null
 
-                  ? `Moving · ~${Math.round(driverMove.speedKmh)} km/h`
+                  ? tr('Moving · ~{speedKmh} km/h', { speedKmh: Math.round(driverMove.speedKmh) })
 
-                  : 'Ready for rides · GPS active'
+                  : tr('Ready for rides · GPS active')
 
-                : 'Locating you…'
+                : tr('Locating you…')
 
-              : 'Go online to receive requests'}
+              : tr('Go online to receive requests')}
 
           </div>
 
@@ -351,7 +352,7 @@ function OnlineToggle({ online, coords, driverMove, onToggle }) {
 
       >
 
-        {online ? 'Go offline' : 'Go online'}
+        {online ? tr('Go offline') : tr('Go online')}
 
       </button>
 
@@ -369,8 +370,8 @@ function ServiceToggles({ services, onToggle, saving }) {
   return (
     <section className="driver-services bg-white p-3 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-bold text-brand-black">My services</h2>
-        <span className="text-xs text-brand-grey">Keep at least one on</span>
+        <h2 className="font-bold text-brand-black">{tr('My services')}</h2>
+        <span className="text-xs text-brand-grey">{tr('Keep at least one on')}</span>
       </div>
       <div className="grid grid-cols-3 gap-2">
         {SERVICE_OPTIONS.map(({ id, label, subtitle, icon: Icon }) => {
@@ -384,7 +385,7 @@ function ServiceToggles({ services, onToggle, saving }) {
               aria-label={label}
               disabled={saving}
               onClick={() => onToggle(id)}
-              className={`flex min-w-0 cursor-pointer flex-col items-start gap-2 rounded-2xl border p-2 text-left transition-colors sm:p-3 disabled:opacity-60 ${on
+              className={`flex min-w-0 cursor-pointer flex-col items-start gap-2 rounded-2xl border p-2 text-start transition-colors sm:p-3 disabled:opacity-60 ${on
                 ? 'border-brand-orange bg-brand-peach text-brand-black'
                 : 'border-brand-border bg-brand-muted text-brand-grey hover:border-brand-grey'}`}
             >
@@ -439,7 +440,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
   const next = NEXT[ride.driverRideStatus];
 
-  const wa = whatsappLink(ride.passengerWhatsapp, `Hi, I'm your Smart Mappia driver for ${ride.bookingCode}`);
+  const wa = whatsappLink(ride.passengerWhatsapp, tr('Hi, I\'m your Smart Mappia driver for {bookingCode}', { bookingCode: ride.bookingCode }));
 
 
 
@@ -453,7 +454,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
           <div>
 
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-orange-deep mb-1">Active ride</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand-orange-deep mb-1">{tr('Active ride')}</p>
 
             <h2 className="font-extrabold text-lg text-brand-black leading-tight">
 
@@ -463,11 +464,11 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
           </div>
 
-          <div className="text-right shrink-0">
+          <div className="text-end shrink-0">
 
-            <div className="text-[10px] font-bold text-brand-grey uppercase">Fare</div>
+            <div className="text-[10px] font-bold text-brand-grey uppercase">{tr('Fare')}</div>
 
-            <div className="font-black text-xl text-brand-orange leading-none mt-0.5">SAR {ride.fareAmount}</div>
+            <div className="font-black text-xl text-brand-orange leading-none mt-0.5">{tr('SAR {amount}', { amount: ride.fareAmount })}</div>
 
           </div>
 
@@ -491,7 +492,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
           <div className="min-w-0 flex-1">
 
-            <div className="text-[10px] font-bold text-brand-grey uppercase">Passenger</div>
+            <div className="text-[10px] font-bold text-brand-grey uppercase">{tr('Passenger')}</div>
 
             <div className="font-bold text-brand-black truncate">{ride.passengerName}</div>
 
@@ -501,19 +502,19 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
           {eta != null && (
 
-            <div className="text-right shrink-0 pl-2">
+            <div className="text-end shrink-0 ps-2">
 
               <div className="inline-flex items-center gap-1 text-brand-orange font-black text-sm">
 
                 <Clock className="w-3.5 h-3.5" />
 
-                {eta} min
+                {tr('{eta} min', { eta })}
 
               </div>
 
               {distToTarget != null && (
 
-                <div className="text-[10px] text-brand-grey font-bold mt-0.5">{distToTarget.toFixed(1)} km away</div>
+                <div className="text-[10px] text-brand-grey font-bold mt-0.5">{tr('{toFixed} km away', { toFixed: distToTarget.toFixed(1) })}</div>
 
               )}
 
@@ -539,7 +540,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
             <div className="pb-3 min-w-0 flex-1">
 
-              <div className="text-[10px] font-bold text-brand-grey uppercase mb-0.5">Pickup · Client</div>
+              <div className="text-[10px] font-bold text-brand-grey uppercase mb-0.5">{tr('Pickup · Client')}</div>
 
               <div className="text-sm font-semibold text-brand-dark leading-snug">{ride.pickupDisplay}</div>
 
@@ -557,7 +558,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
             <div className="min-w-0 flex-1">
 
-              <div className="text-[10px] font-bold text-brand-grey uppercase mb-0.5">Drop-off</div>
+              <div className="text-[10px] font-bold text-brand-grey uppercase mb-0.5">{tr('Drop-off')}</div>
 
               <div className="text-sm font-semibold text-brand-dark leading-snug">{ride.dropoffDisplay}</div>
 
@@ -625,7 +626,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
               <MessageCircle className="w-4 h-4 shrink-0" />
 
-              Message
+              {tr('Message')}
 
             </a>
 
@@ -674,7 +675,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
           >
 
-            Can't make it? Cancel &amp; pass it on
+            {tr('Can\'t make it? Cancel & pass it on')}
 
           </button>
 
@@ -710,7 +711,7 @@ function RequestCard({ ride, dist, busyCode, onAccept }) {
 
             <Clock className="w-3 h-3" />
 
-            {dist.toFixed(1)} km · ~{etaMinutes(dist)} min
+            {tr('{toFixed} km · ~{dist} min', { toFixed: dist.toFixed(1), dist: etaMinutes(dist) })}
 
           </span>
 
@@ -740,7 +741,7 @@ function RequestCard({ ride, dist, busyCode, onAccept }) {
 
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-brand-border/60">
 
-        <span className="font-black text-brand-orange">SAR {ride.fareAmount}</span>
+        <span className="font-black text-brand-orange">{tr('SAR {amount}', { amount: ride.fareAmount })}</span>
 
         <button
 
@@ -754,7 +755,7 @@ function RequestCard({ ride, dist, busyCode, onAccept }) {
 
         >
 
-          {busyCode === ride.bookingCode ? <Spinner className="!border-white/40 !border-t-white" /> : 'Accept ride'}
+          {busyCode === ride.bookingCode ? <Spinner className="!border-white/40 !border-t-white" /> : tr('Accept ride')}
 
         </button>
 
@@ -1063,7 +1064,7 @@ export default function DriverPage() {
       // and the booking code. loadAvailable() goes through the authenticated
       // endpoint, so the same data arrives -- just to drivers only.
       new_request: () => {
-        notifyAlert('New ride request nearby', { icon: 'info' });
+        notifyAlert(tr('New ride request nearby'), { icon: 'info' });
         loadAvailable();
       },
 
@@ -1085,7 +1086,7 @@ export default function DriverPage() {
 
     const next = cur.includes(type) ? cur.filter((t) => t !== type) : [...cur, type];
 
-    if (next.length === 0) { setError('Keep at least one service type enabled.'); return; }
+    if (next.length === 0) { setError(tr('Keep at least one service type enabled.')); return; }
 
     setServices(next); setError(null); setSavingServices(true);
 
@@ -1156,7 +1157,7 @@ export default function DriverPage() {
   }
 
   async function cancelRide(code) {
-    if (!await confirmAction({ title: 'Cancel this ride?', text: 'It will be offered to the next nearest driver.', confirmText: 'Cancel ride', cancelText: 'Keep it', danger: true })) return;
+    if (!await confirmAction({ title: tr('Cancel this ride?'), text: tr('It will be offered to the next nearest driver.'), confirmText: tr('Cancel ride'), cancelText: tr('Keep it'), danger: true })) return;
     setBusyCode(code); setError(null);
     try {
       await api.driverCancelRide(code, undefined);
@@ -1171,7 +1172,7 @@ export default function DriverPage() {
 
     return (
 
-      <PortalShell title="Driver" subtitle={profile?.fullName || ''}>
+      <PortalShell title={tr('Driver')} subtitle={profile?.fullName || ''}>
 
         <div className="max-w-lg mx-auto">
 
@@ -1208,7 +1209,7 @@ export default function DriverPage() {
 
     markers = [
 
-      here && { ...here, type: 'driver', label: 'You', key: 'me', heading: driverMove.heading },
+      here && { ...here, type: 'driver', label: tr('You'), key: 'me', heading: driverMove.heading },
 
       activeRide.pickupLat != null && {
 
@@ -1218,13 +1219,13 @@ export default function DriverPage() {
 
         type: 'passenger',
 
-        label: activeRide.passengerName || 'Client',
+        label: activeRide.passengerName || tr('Client'),
 
         key: 'client',
 
       },
 
-      activeRide.dropoffLat != null && { lat: activeRide.dropoffLat, lng: activeRide.dropoffLng, type: 'dropoff', label: 'Drop-off', key: 'd' },
+      activeRide.dropoffLat != null && { lat: activeRide.dropoffLat, lng: activeRide.dropoffLng, type: 'dropoff', label: tr('Drop-off'), key: 'd' },
 
     ].filter(Boolean);
 
@@ -1242,7 +1243,7 @@ export default function DriverPage() {
 
     markers = [
 
-      here && { ...here, type: 'driver', label: 'You', key: 'me', heading: driverMove.heading },
+      here && { ...here, type: 'driver', label: tr('You'), key: 'me', heading: driverMove.heading },
 
       ...available.filter((r) => r.pickupLat != null).map((r) => ({
 
@@ -1298,15 +1299,15 @@ export default function DriverPage() {
 
   const mapLegend = [
 
-    here && { glyph: '●', color: '#FF7E21', label: 'You' },
+    here && { glyph: '●', color: '#FF7E21', label: tr('You') },
 
     activeRide
 
-      ? { glyph: 'C', color: '#2563EB', label: 'Client' }
+      ? { glyph: 'C', color: '#2563EB', label: tr('Client') }
 
-      : { glyph: 'P', color: '#FF7E21', label: 'Requests' },
+      : { glyph: 'P', color: '#FF7E21', label: tr('Requests') },
 
-    activeRide && { glyph: 'D', color: '#1F2937', label: 'Drop-off' },
+    activeRide && { glyph: 'D', color: '#1F2937', label: tr('Drop-off') },
 
   ].filter(Boolean);
 
@@ -1326,9 +1327,9 @@ export default function DriverPage() {
 
       wide
 
-      title="Driver"
+      title={tr('Driver')}
 
-      subtitle={online ? 'Online · receiving rides' : 'Offline'}
+      subtitle={online ? tr('Online · receiving rides') : tr('Offline')}
 
       right={
 
@@ -1338,7 +1339,7 @@ export default function DriverPage() {
 
             <Radio className="w-3 h-3" />
 
-            Live
+            {tr('Live')}
 
           </span>
 
@@ -1366,15 +1367,15 @@ export default function DriverPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-border bg-white p-4">
             <p role="status" className="flex-1 min-w-40 text-sm">
               {locationStatus === 'failed'
-                ? 'Turn on device location and allow location access in your app or browser settings, then retry.'
+                ? tr('Turn on device location and allow location access in your app or browser settings, then retry.')
                 : !tracking
-                  ? 'You are offline. Go online to see and receive orders.'
-                  : 'Allow location access to find nearby jobs.'}
+                  ? tr('You are offline. Go online to see and receive orders.')
+                  : tr('Allow location access to find nearby jobs.')}
             </p>
             <button type="button" onClick={enableLocation} disabled={locationStatus === 'pending'}
               className="rounded-full bg-brand-rust px-4 py-3 text-sm font-bold text-white disabled:opacity-60">
-              {locationStatus === 'pending' ? 'Checking...' : locationStatus === 'failed' || geoError
-                ? 'Retry location' : !tracking ? 'Go online' : locationStatus === 'ready' ? 'Check location' : 'Turn on location'}
+              {locationStatus === 'pending' ? tr('Checking...') : locationStatus === 'failed' || geoError
+                ? tr('Retry location') : !tracking ? tr('Go online') : locationStatus === 'ready' ? tr('Check location') : tr('Turn on location')}
             </button>
           </div>
         )}
@@ -1382,21 +1383,21 @@ export default function DriverPage() {
         {(geoError || pingBroken || ((hasActiveDelivery || activeRide) && !coords)) && (online || hasActiveDelivery || activeRide) && (
           <div className="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm">
             <span className="font-bold">
-              {pingBroken ? "Your live location isn't reaching Smart Mappia." : 'Location access is needed.'}
+              {pingBroken ? tr('Your live location isn\'t reaching Smart Mappia.') : tr('Location access is needed.')}
             </span>{' '}
             {pingAuthIssue
-              ? 'Your driver approval or session may have changed — please sign out and back in.'
+              ? tr('Your driver approval or session may have changed — please sign out and back in.')
               : pingBroken
-                ? 'Customers may see you stuck on the map until this clears up — check your connection.'
+                ? tr('Customers may see you stuck on the map until this clears up — check your connection.')
                 : hasActiveDelivery || activeRide
-                  ? 'Please allow location / turn on GPS for this site so your customer can track you live on the map.'
-                  : 'Please turn on location so we can match you to nearby jobs.'}
+                  ? tr('Please allow location / turn on GPS for this site so your customer can track you live on the map.')
+                  : tr('Please turn on location so we can match you to nearby jobs.')}
             {geoError ? ` (${geoError})` : ''}
           </div>
         )}
 
         <Link to="/driver/earnings" className="mb-4 flex items-center justify-between rounded-2xl border border-brand-border bg-white p-3.5 text-sm font-bold text-brand-dark hover:border-brand-orange">
-          My earnings and payments <span aria-hidden="true">→</span>
+          {tr('My earnings and payments')} <span aria-hidden="true">{isRTL ? '←' : '→'}</span>
         </Link>
 
         {/* Cash owed to Smart Mappia from cash pick & drop rides. */}
@@ -1409,13 +1410,13 @@ export default function DriverPage() {
                 : 'bg-brand-warm border-brand-orange/30 text-brand-dark'
           }`}>
             <div className="flex items-center justify-between gap-3">
-              <span className="font-bold">Cash owed to SmartMappia</span>
-              <span className="font-black tabular-nums">SAR {Number(cash.cashOwed).toFixed(2)}</span>
+              <span className="font-bold">{tr('Cash owed to SmartMappia')}</span>
+              <span className="font-black tabular-nums">{tr('SAR {amount}', { amount: Number(cash.cashOwed).toFixed(2) })}</span>
             </div>
             <p className="text-xs mt-1 opacity-90">
               {cash.blocked
-                ? `You've hit your SAR ${Number(cash.cashOwedLimit).toFixed(2)} limit — you can't accept new cash rides until you settle with SmartMappia.`
-                : `Settle weekly with SmartMappia. Limit SAR ${Number(cash.cashOwedLimit).toFixed(2)}.`}
+                ? tr('You\'ve hit your SAR {toFixed} limit — you can\'t accept new cash rides until you settle with SmartMappia.', { toFixed: Number(cash.cashOwedLimit).toFixed(2) })
+                : tr('Settle weekly with SmartMappia. Limit SAR {toFixed}.', { toFixed: Number(cash.cashOwedLimit).toFixed(2) })}
             </p>
           </div>
         )}
@@ -1444,11 +1445,11 @@ export default function DriverPage() {
 
             <div>
 
-              <div className="font-black text-emerald-800">Trip completed</div>
+              <div className="font-black text-emerald-800">{tr('Trip completed')}</div>
 
               <div className="text-sm text-emerald-700">
 
-                Payout <b>SAR {lastPayout.driverNet}</b> · {lastPayout.payoutStatus}
+                {tr('Payout')} <b>{tr('SAR {amount}', { amount: lastPayout.driverNet })}</b> · {tr(lastPayout.payoutStatus)}
 
               </div>
 
@@ -1497,11 +1498,11 @@ export default function DriverPage() {
 
               {clientFarAway && activeRide && (
 
-                <div className="absolute top-3 left-3 right-3 z-[400] pointer-events-none">
+                <div className="absolute top-3 start-3 end-3 z-[400] pointer-events-none">
 
                   <div className="bg-amber-50/95 backdrop-blur-sm border border-amber-200 text-amber-900 text-xs font-medium px-3 py-2 rounded-xl shadow-sm">
 
-                    Client pickup is in Riyadh ({clientDist.toFixed(0)} km away). Map shows your area — use Google Maps to navigate.
+                    {tr('Client pickup is in Riyadh ({toFixed} km away). Map shows your area — use Google Maps to navigate.', { toFixed: clientDist.toFixed(0) })}
 
                   </div>
 
@@ -1513,13 +1514,13 @@ export default function DriverPage() {
 
               {activeRide && !clientFarAway && clientDist != null && (
 
-                <div className="absolute top-3 right-3 z-[400] pointer-events-none">
+                <div className="absolute top-3 end-3 z-[400] pointer-events-none">
 
-                  <div className="bg-white/95 backdrop-blur-sm border border-brand-border px-3 py-2 rounded-xl shadow-lg text-right">
+                  <div className="bg-white/95 backdrop-blur-sm border border-brand-border px-3 py-2 rounded-xl shadow-lg text-end">
 
-                    <div className="text-[10px] font-bold text-brand-grey uppercase">To client</div>
+                    <div className="text-[10px] font-bold text-brand-grey uppercase">{tr('To client')}</div>
 
-                    <div className="font-black text-brand-black">{clientDist.toFixed(1)} km · ~{etaMinutes(clientDist)} min</div>
+                    <div className="font-black text-brand-black">{tr('{toFixed} km · ~{clientDist} min', { toFixed: clientDist.toFixed(1), clientDist: etaMinutes(clientDist) })}</div>
 
                   </div>
 
@@ -1574,19 +1575,19 @@ export default function DriverPage() {
 
                     <div>
 
-                      <h2 className="font-black text-lg text-brand-black">Nearby requests</h2>
+                      <h2 className="font-black text-lg text-brand-black">{tr('Nearby requests')}</h2>
 
                       <p className="text-xs text-brand-grey mt-0.5">
 
                         {!ridesEnabled
 
-                          ? 'Pick & Drop is turned off'
+                          ? tr('Pick & Drop is turned off')
 
                           : online
 
-                            ? 'Sorted by distance from you'
+                            ? tr('Sorted by distance from you')
 
-                            : 'Go online to start receiving rides'}
+                            : tr('Go online to start receiving rides')}
 
                       </p>
 
@@ -1612,9 +1613,9 @@ export default function DriverPage() {
 
                       </div>
 
-                      <p className="font-bold text-brand-dark">Pick &amp; Drop is off</p>
+                      <p className="font-bold text-brand-dark">{tr('Pick & Drop is off')}</p>
 
-                      <p className="text-sm text-brand-grey mt-1">Enable it under My services to receive ride requests.</p>
+                      <p className="text-sm text-brand-grey mt-1">{tr('Enable it under My services to receive ride requests.')}</p>
 
                     </div>
 
@@ -1630,9 +1631,9 @@ export default function DriverPage() {
 
                       </div>
 
-                      <p className="font-bold text-brand-dark">You&apos;re offline</p>
+                      <p className="font-bold text-brand-dark">{tr('You\'re offline')}</p>
 
-                      <p className="text-sm text-brand-grey mt-1">Select Go online above the map to receive rides.</p>
+                      <p className="text-sm text-brand-grey mt-1">{tr('Select Go online above the map to receive rides.')}</p>
 
                     </div>
 
@@ -1644,9 +1645,9 @@ export default function DriverPage() {
 
                       <Spinner className="!w-7 !h-7 mx-auto mb-3" />
 
-                      <p className="font-bold text-brand-dark">Waiting for requests</p>
+                      <p className="font-bold text-brand-dark">{tr('Waiting for requests')}</p>
 
-                      <p className="text-sm text-brand-grey mt-1">New rides appear here in real time.</p>
+                      <p className="text-sm text-brand-grey mt-1">{tr('New rides appear here in real time.')}</p>
 
                     </div>
 

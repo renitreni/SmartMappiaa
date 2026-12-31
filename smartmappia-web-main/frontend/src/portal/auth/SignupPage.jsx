@@ -35,13 +35,15 @@ import { isMobileAppView } from '../lib/platformView';
 import MobileSignUpScreen from './mobile/screens/SignUpScreen';
 import MobileConfirmationSentScreen from './mobile/screens/ConfirmationSentScreen';
 import ThemeToggle from '../components/ThemeToggle';
+import LanguageToggle from '../components/LanguageToggle';
+import { tr } from '../../lib/i18n.js';
 
-const STEPS = ['Account type', 'Personal info', 'Create login'];
+const STEPS = [tr('Account type'), tr('Personal info'), tr('Create login')];
 
 const GENDERS = [
-  { value: 'male', label: 'Male' },
-  { value: 'female', label: 'Female' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
+  { value: 'male', label: tr('Male') },
+  { value: 'female', label: tr('Female') },
+  { value: 'prefer_not_to_say', label: tr('Prefer not to say') },
 ];
 
 const PHONE_REGIONS = [
@@ -59,25 +61,25 @@ const PHONE_REGIONS = [
 ];
 
 const VEHICLE_TYPES = [
-  { value: 'sedan', label: 'Sedan' },
+  { value: 'sedan', label: tr('Sedan') },
   { value: 'suv', label: 'SUV' },
-  { value: 'van', label: 'Van' },
-  { value: 'motorcycle', label: 'Motorcycle' },
+  { value: 'van', label: tr('Van') },
+  { value: 'motorcycle', label: tr('Motorcycle') },
 ];
 
 const MONTHS = [
-  { value: '01', label: 'January' },
-  { value: '02', label: 'February' },
-  { value: '03', label: 'March' },
-  { value: '04', label: 'April' },
-  { value: '05', label: 'May' },
-  { value: '06', label: 'June' },
-  { value: '07', label: 'July' },
-  { value: '08', label: 'August' },
-  { value: '09', label: 'September' },
-  { value: '10', label: 'October' },
-  { value: '11', label: 'November' },
-  { value: '12', label: 'December' },
+  { value: '01', label: tr('January') },
+  { value: '02', label: tr('February') },
+  { value: '03', label: tr('March') },
+  { value: '04', label: tr('April') },
+  { value: '05', label: tr('May') },
+  { value: '06', label: tr('June') },
+  { value: '07', label: tr('July') },
+  { value: '08', label: tr('August') },
+  { value: '09', label: tr('September') },
+  { value: '10', label: tr('October') },
+  { value: '11', label: tr('November') },
+  { value: '12', label: tr('December') },
 ];
 
 const inputClass =
@@ -85,7 +87,7 @@ const inputClass =
   'focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15 transition-all';
 
 const inputWithIconClass =
-  'w-full bg-white border border-brand-border rounded-xl pl-11 pr-4 py-3 text-brand-dark text-sm ' +
+  'w-full bg-white border border-brand-border rounded-xl ps-11 pe-4 py-3 text-brand-dark text-sm ' +
   'focus:outline-none focus:border-brand-orange focus:ring-2 focus:ring-brand-orange/15 transition-all';
 
 // Names may only contain letters (incl. accented), spaces, hyphens and apostrophes
@@ -100,7 +102,7 @@ function CustomDropdown({
   value,
   onChange,
   options,
-  placeholder = 'Select',
+  placeholder = tr('Select'),
   hasError = false,
   allowEmpty = true,
   compact = false,
@@ -141,7 +143,7 @@ function CustomDropdown({
         } ${open ? 'border-brand-orange ring-2 ring-brand-orange/15' : ''}`}
       >
         <span
-          className={`truncate text-left ${allowEmpty && !value ? 'text-brand-grey' : 'text-brand-dark font-medium'}`}
+          className={`truncate text-start ${allowEmpty && !value ? 'text-brand-grey' : 'text-brand-dark font-medium'}`}
         >
           {display}
         </span>
@@ -159,7 +161,7 @@ function CustomDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            className={`absolute top-[calc(100%+6px)] ${compact ? 'left-0 min-w-[148px]' : 'left-0 right-0 min-w-full'}`}
+            className={`absolute top-[calc(100%+6px)] ${compact ? 'start-0 min-w-[148px]' : 'left-0 right-0 min-w-full'}`}
           >
             <ul
               role="listbox"
@@ -175,7 +177,7 @@ function CustomDropdown({
                         onChange(opt.value);
                         setOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-left transition-colors cursor-pointer ${
+                      className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-start transition-colors cursor-pointer ${
                         active
                           ? 'bg-brand-warm text-brand-orange font-bold'
                           : 'text-brand-dark hover:bg-brand-surface hover:text-brand-orange'
@@ -241,21 +243,21 @@ function DateOfBirthPicker({ day, month, year, onDayChange, onMonthChange, onYea
       <CustomDropdown
         value={month}
         onChange={onMonthChange}
-        placeholder="Month"
+        placeholder={tr('Month')}
         options={MONTHS}
         hasError={hasError && !month}
       />
       <CustomDropdown
         value={day}
         onChange={onDayChange}
-        placeholder="Day"
+        placeholder={tr('Day')}
         options={days}
         hasError={hasError && !day}
       />
       <CustomDropdown
         value={year}
         onChange={onYearChange}
-        placeholder="Year"
+        placeholder={tr('Year')}
         options={years}
         hasError={hasError && !year}
       />
@@ -267,7 +269,7 @@ function ContinueHint({ complete }) {
   if (complete) return null;
   return (
     <p className="text-xs text-brand-grey text-center mt-2 font-medium">
-      Please fill in all required fields to continue.
+      {tr('Please fill in all required fields to continue.')}
     </p>
   );
 }
@@ -314,7 +316,7 @@ function RoleCard({ active, onClick, icon: Icon, title, description }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+      className={`w-full text-start p-4 rounded-2xl border-2 transition-all cursor-pointer ${
         active
           ? 'border-brand-orange bg-brand-warm shadow-md shadow-brand-orange/10'
           : 'border-brand-border bg-white hover:border-brand-orange/40'
@@ -343,19 +345,19 @@ function PartnerCard({ onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left p-4 rounded-2xl border-2 border-brand-border bg-white hover:border-brand-orange/50 hover:bg-brand-warm/40 transition-all cursor-pointer group"
+      className="w-full text-start p-4 rounded-2xl border-2 border-brand-border bg-white hover:border-brand-orange/50 hover:bg-brand-warm/40 transition-all cursor-pointer group"
     >
       <div className="flex items-start gap-3">
         <span className="flex items-center justify-center w-11 h-11 rounded-xl shrink-0 bg-brand-surface text-brand-grey group-hover:bg-brand-orange group-hover:text-white transition-colors">
           <Store className="w-5 h-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-black text-brand-black">Restaurant partner</p>
+          <p className="font-black text-brand-black">{tr('Restaurant partner')}</p>
           <p className="text-sm text-brand-grey mt-0.5 leading-relaxed">
-            List your restaurant on Smart Mappia. Contact us — we&apos;ll create your account after approval.
+            {tr('List your restaurant on Smart Mappia. Contact us — we\'ll create your account after approval.')}
           </p>
           <p className="text-xs font-bold text-brand-orange mt-2 flex items-center gap-1">
-            Contact Smart Mappia <ArrowRight className="w-3.5 h-3.5" />
+            {tr('Contact Smart Mappia')} <ArrowRight className="w-3.5 h-3.5" />
           </p>
         </div>
       </div>
@@ -365,7 +367,7 @@ function PartnerCard({ onClick }) {
 
 function PartnerContactPanel() {
   const whatsappMsg = encodeURIComponent(
-    'Hi Smart Mappia, I would like to partner my restaurant on your food delivery platform.'
+    tr('Hi Smart Mappia, I would like to partner my restaurant on your food delivery platform.')
   );
   const whatsappHref = `${COMPANY.whatsappUrl}?text=${whatsappMsg}`;
 
@@ -381,23 +383,22 @@ function PartnerContactPanel() {
         <div className="w-12 h-12 rounded-xl bg-brand-orange/15 text-brand-orange flex items-center justify-center mb-3">
           <Store className="w-6 h-6" />
         </div>
-        <h3 className="font-black text-brand-black text-lg">Partner with Smart Mappia</h3>
+        <h3 className="font-black text-brand-black text-lg">{tr('Partner with Smart Mappia')}</h3>
         <p className="text-sm text-brand-grey mt-2 leading-relaxed">
-          Restaurant owner accounts are created by our team after partnership approval. Reach out and
-          we&apos;ll guide you through onboarding, set up your account, and link it to your restaurant.
+          {tr('Restaurant owner accounts are created by our team after partnership approval. Reach out and we\'ll guide you through onboarding, set up your account, and link it to your restaurant.')}
         </p>
         <ol className="mt-4 space-y-2 text-sm text-brand-dark">
           <li className="flex items-start gap-2">
             <span className="w-5 h-5 rounded-full bg-brand-orange text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">1</span>
-            Contact Smart Mappia using one of the options below
+            {tr('Contact Smart Mappia using one of the options below')}
           </li>
           <li className="flex items-start gap-2">
             <span className="w-5 h-5 rounded-full bg-brand-orange text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">2</span>
-            Our team reviews your restaurant and completes the partnership
+            {tr('Our team reviews your restaurant and completes the partnership')}
           </li>
           <li className="flex items-start gap-2">
             <span className="w-5 h-5 rounded-full bg-brand-orange text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">3</span>
-            We create your owner account — then you sign in and manage your menu
+            {tr('We create your owner account — then you sign in and manage your menu')}
           </li>
         </ol>
       </div>
@@ -409,21 +410,21 @@ function PartnerContactPanel() {
           rel="noreferrer"
           className="inline-flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-5 rounded-xl text-sm transition-all cursor-pointer"
         >
-          <MessageCircle className="w-4 h-4" /> WhatsApp — {COMPANY.whatsappDisplay}
+          <MessageCircle className="w-4 h-4" /> {tr('WhatsApp — {whatsappDisplay}', { whatsappDisplay: COMPANY.whatsappDisplay })}
         </a>
         <a
-          href={`mailto:${COMPANY.email}?subject=${encodeURIComponent('Restaurant partnership inquiry')}`}
+          href={`mailto:${COMPANY.email}?subject=${encodeURIComponent(tr('Restaurant partnership inquiry'))}`}
           className={btnGhost + ' !py-3'}
         >
-          <Mail className="w-4 h-4" /> Email — {COMPANY.email}
+          <Mail className="w-4 h-4" /> {tr('Email — {email}', { email: COMPANY.email })}
         </a>
         <a href={`tel:${COMPANY.phoneTel}`} className={btnGhost + ' !py-3'}>
-          <Phone className="w-4 h-4" /> Call — {COMPANY.phoneDisplay}
+          <Phone className="w-4 h-4" /> {tr('Call — {phoneDisplay}', { phoneDisplay: COMPANY.phoneDisplay })}
         </a>
       </div>
 
       <p className="text-xs text-brand-grey text-center leading-relaxed">
-        Support hours: {COMPANY.hours}
+        {tr('Support hours: {hours}', { hours: tr(COMPANY.hours) })}
       </p>
     </motion.div>
   );
@@ -473,8 +474,8 @@ export default function SignupPage() {
   const dateOfBirth = buildDateOfBirth(birthDay, birthMonth, birthYear);
 
   const step2Complete =
-    !getNameError(firstName, 'First name') &&
-    !getNameError(lastName, 'Last name') &&
+    !getNameError(firstName, tr('First name')) &&
+    !getNameError(lastName, tr('Last name')) &&
     isValidLocalPhone(mobileLocal) &&
     (whatsappSameAsMobile || isValidLocalPhone(whatsappLocal)) &&
     !!birthDay &&
@@ -494,16 +495,16 @@ export default function SignupPage() {
     if (n === 1) return null;
 
     if (n === 2) {
-      const firstNameError = getNameError(firstName, 'First name');
+      const firstNameError = getNameError(firstName, tr('First name'));
       if (firstNameError) return firstNameError;
-      const lastNameError = getNameError(lastName, 'Last name');
+      const lastNameError = getNameError(lastName, tr('Last name'));
       if (lastNameError) return lastNameError;
-      if (!isValidLocalPhone(mobileLocal)) return 'Please enter a valid mobile number.';
+      if (!isValidLocalPhone(mobileLocal)) return tr('Please enter a valid mobile number.');
       if (!whatsappSameAsMobile && !isValidLocalPhone(whatsappLocal)) {
-        return 'Please enter a valid WhatsApp number.';
+        return tr('Please enter a valid WhatsApp number.');
       }
-      if (!dateOfBirth) return 'Please enter your date of birth.';
-      if (!gender) return 'Please select your gender.';
+      if (!dateOfBirth) return tr('Please enter your date of birth.');
+      if (!gender) return tr('Please select your gender.');
       return null;
     }
 
@@ -512,13 +513,13 @@ export default function SignupPage() {
       if (emailError) return emailError;
       const passwordError = getPasswordValidationError(password);
       if (passwordError) return passwordError;
-      if (password !== confirmPassword) return 'Passwords do not match.';
+      if (password !== confirmPassword) return tr('Passwords do not match.');
       if (role === 'driver') {
-        if (!nationalId.trim()) return 'Please enter your National ID / Iqama number.';
-        if (!vehicleType) return 'Please select your vehicle type.';
-        if (!vehiclePlate.trim()) return 'Please enter your vehicle plate number.';
+        if (!nationalId.trim()) return tr('Please enter your National ID / Iqama number.');
+        if (!vehicleType) return tr('Please select your vehicle type.');
+        if (!vehiclePlate.trim()) return tr('Please enter your vehicle plate number.');
       }
-      if (!acceptedTerms) return 'Please accept the Terms of Service and Privacy Policy.';
+      if (!acceptedTerms) return tr('Please accept the Terms of Service and Privacy Policy.');
       return null;
     }
 
@@ -627,9 +628,10 @@ export default function SignupPage() {
   if (confirmSent) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-brand-light px-5">
-        <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
+        <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-4 z-50" />
+        <LanguageToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-15 z-50" />
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute -top-20 -right-20 w-[280px] h-[280px] rounded-full bg-brand-orange/10 blur-[80px]" />
+          <div className="absolute -top-20 -end-20 w-[280px] h-[280px] rounded-full bg-brand-orange/10 blur-[80px]" />
         </div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -637,13 +639,12 @@ export default function SignupPage() {
           className="relative z-10 w-full max-w-md bg-white border border-brand-border rounded-2xl shadow-xl shadow-brand-orange/8 p-8 text-center"
         >
           <MailCheck className="w-12 h-12 text-brand-orange mx-auto mb-4" />
-          <h2 className="text-xl font-black text-brand-black">Almost there</h2>
+          <h2 className="text-xl font-black text-brand-black">{tr('Almost there')}</h2>
           <p className="text-sm text-brand-grey mt-2 mb-6 leading-relaxed">
-            We sent a confirmation link to <span className="font-bold text-brand-dark">{email}</span>.
-            Confirm it, then sign in to start using Smart Mappia.
+            {tr('We sent a confirmation link to {span}. Confirm it, then sign in to start using Smart Mappia.', { span: <span className="font-bold text-brand-dark">{email}</span> })}
           </p>
           <Link to={`/login?next=${encodeURIComponent(next)}`} className={btnPrimary + ' w-full'}>
-            Go to sign in
+            {tr('Go to sign in')}
           </Link>
         </motion.div>
       </div>
@@ -652,11 +653,12 @@ export default function SignupPage() {
   
   return (
     <div className="min-h-screen flex bg-brand-light">
-      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
+      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-4 z-50" />
+      <LanguageToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-15 z-50" />
       <div className="hidden lg:flex lg:w-[44%] xl:w-[42%] relative overflow-hidden bg-brand-warm">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-          <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-brand-orange/15 blur-[100px]" />
-          <div className="absolute bottom-0 right-0 w-[360px] h-[360px] rounded-full bg-brand-red/10 blur-[90px]" />
+          <div className="absolute -top-24 -start-24 w-[420px] h-[420px] rounded-full bg-brand-orange/15 blur-[100px]" />
+          <div className="absolute bottom-0 end-0 w-[360px] h-[360px] rounded-full bg-brand-red/10 blur-[90px]" />
         </div>
 
         <div className="relative z-10 flex flex-col justify-between p-10 xl:p-14 w-full">
@@ -669,17 +671,17 @@ export default function SignupPage() {
 
           <div>
             <h1 className="text-4xl xl:text-5xl font-black tracking-tight text-brand-black leading-[1.1]">
-              Join{' '}
+              {tr('Join')}{' '}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
                 Smart Mappia
               </span>
             </h1>
             <p className="text-brand-grey text-base leading-relaxed mt-4 max-w-md">
               {partnerPanel
-                ? 'Restaurant partnerships are by invitation. Contact our team and we will create your owner account after approval.'
+                ? tr('Restaurant partnerships are by invitation. Contact our team and we will create your owner account after approval.')
                 : role === 'driver'
-                  ? 'Register as a driver, submit your details, and get approved to start accepting trips.'
-                  : 'Create your user account to book rides, order food, and track deliveries in one app.'}
+                  ? tr('Register as a driver, submit your details, and get approved to start accepting trips.')
+                  : tr('Create your user account to book rides, order food, and track deliveries in one app.')}
             </p>
 
             <ul className="mt-8 space-y-3 text-sm font-semibold text-brand-dark">
@@ -687,32 +689,32 @@ export default function SignupPage() {
                 <>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
-                    No self-registration — contact us to get started
+                    {tr('No self-registration — contact us to get started')}
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
-                    Partnership review by our team
+                    {tr('Partnership review by our team')}
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
-                    We create your owner account for you
+                    {tr('We create your owner account for you')}
                   </li>
                 </>
               ) : (
                 <>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
-                    Secure account with email verification
+                    {tr('Secure account with email verification')}
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
-                    Personal details for booking &amp; support
+                    {tr('Personal details for booking & support')}
                   </li>
                   <li className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
                     {role === 'driver'
-                      ? 'Driver verification before going live'
-                      : 'One account for rides & deliveries'}
+                      ? tr('Driver verification before going live')
+                      : tr('One account for rides & deliveries')}
                   </li>
                 </>
               )}
@@ -720,7 +722,7 @@ export default function SignupPage() {
           </div>
 
           <p className="text-xs text-brand-grey font-medium">
-            {partnerPanel ? 'Restaurant partnership' : `Step ${step} of ${STEPS.length} — ${STEPS[step - 1]}`}
+            {partnerPanel ? tr('Restaurant partnership') : tr('Step {step} of {length} — {value}', { step, length: STEPS.length, value: STEPS[step - 1] })}
           </p>
         </div>
       </div>
@@ -733,10 +735,10 @@ export default function SignupPage() {
             className="inline-flex items-center gap-2 text-sm font-bold text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            {step > 1 ? 'Previous step' : partnerPanel ? 'Back to account types' : 'Back to home'}
+            {step > 1 ? tr('Previous step') : partnerPanel ? tr('Back to account types') : tr('Back to home')}
           </button>
 
-          <Link to="/" className="flex items-center gap-2 mr-12 lg:hidden">
+          <Link to="/" className="flex items-center gap-2 me-21 lg:hidden">
             <img src="/mappia-new-logo.png" alt="Smart Mappia" className="w-9 h-9 object-contain" />
             <span className="font-black tracking-tight text-brand-black text-sm">
               Smart <span className="text-brand-orange">Mappia</span>
@@ -752,12 +754,12 @@ export default function SignupPage() {
           >
             <div className="mb-6">
               <h2 className="text-2xl sm:text-3xl font-black text-brand-black tracking-tight">
-                {partnerPanel ? 'Restaurant partnership' : 'Create account'}
+                {partnerPanel ? tr('Restaurant partnership') : tr('Create account')}
               </h2>
               <p className="text-brand-grey text-sm mt-1 lg:hidden">
                 {partnerPanel
-                  ? 'Contact Smart Mappia — no signup required'
-                  : `Step ${step} of ${STEPS.length} — ${STEPS[step - 1]}`}
+                  ? tr('Contact Smart Mappia — no signup required')
+                  : tr('Step {step} of {length} — {value}', { step, length: STEPS.length, value: STEPS[step - 1] })}
               </p>
             </div>
 
@@ -785,25 +787,25 @@ export default function SignupPage() {
                     ) : (
                       <>
                         <p className="text-sm text-brand-grey mb-4">
-                          How will you use Smart Mappia? Choose the account type that fits you.
+                          {tr('How will you use Smart Mappia? Choose the account type that fits you.')}
                         </p>
                         <RoleCard
                           active={role === 'passenger'}
                           onClick={() => setRole('passenger')}
                           icon={User}
-                          title="User"
-                          description="Book airport transfers, order food, and track your deliveries."
+                          title={tr('User')}
+                          description={tr('Book airport transfers, order food, and track your deliveries.')}
                         />
                         <RoleCard
                           active={role === 'driver'}
                           onClick={() => setRole('driver')}
                           icon={Car}
-                          title="Driver"
-                          description="Accept ride requests after admin approval. Vehicle details required."
+                          title={tr('Driver')}
+                          description={tr('Accept ride requests after admin approval. Vehicle details required.')}
                         />
                         <PartnerCard onClick={() => setPartnerPanel(true)} />
                         <button type="button" onClick={goNext} className={btnPrimary + ' w-full mt-4'}>
-                          Continue <ArrowRight className="w-4 h-4" />
+                          {tr('Continue')} <ArrowRight className="w-4 h-4" />
                         </button>
                       </>
                     )}
@@ -821,39 +823,39 @@ export default function SignupPage() {
                       e.preventDefault();
                       if (!step2Complete) {
                         setShowStepErrors(true);
-                        setError(validateStep(2) || 'Please fill in all required fields to continue.');
+                        setError(validateStep(2) || tr('Please fill in all required fields to continue.'));
                         return;
                       }
                       goNext();
                     }}
                     className="space-y-4"
                   >
-                    <p className="text-xs font-bold text-brand-orange uppercase tracking-wider">Personal details</p>
+                    <p className="text-xs font-bold text-brand-orange uppercase tracking-wider">{tr('Personal details')}</p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <Field label="First name *">
+                      <Field label={tr('First name *')}>
                         <input
-                          className={`${inputClass} ${showStepErrors && getNameError(firstName, 'First name') ? 'border-red-300 ring-2 ring-red-100' : ''}`}
+                          className={`${inputClass} ${showStepErrors && getNameError(firstName, tr('First name')) ? 'border-red-300 ring-2 ring-red-100' : ''}`}
                           value={firstName}
                           onChange={(e) => setFirstName(sanitizeName(e.target.value))}
-                          placeholder="Ahmed"
+                          placeholder={tr('Ahmed')}
                           autoComplete="given-name"
                           maxLength={MAX_NAME_LENGTH}
                         />
                       </Field>
-                      <Field label="Last name *">
+                      <Field label={tr('Last name *')}>
                         <input
-                          className={`${inputClass} ${showStepErrors && getNameError(lastName, 'Last name') ? 'border-red-300 ring-2 ring-red-100' : ''}`}
+                          className={`${inputClass} ${showStepErrors && getNameError(lastName, tr('Last name')) ? 'border-red-300 ring-2 ring-red-100' : ''}`}
                           value={lastName}
                           onChange={(e) => setLastName(sanitizeName(e.target.value))}
-                          placeholder="Al-Rashid"
+                          placeholder={tr('Al-Rashid')}
                           autoComplete="family-name"
                           maxLength={MAX_NAME_LENGTH}
                         />
                       </Field>
                     </div>
 
-                    <Field label="Mobile number *">
+                    <Field label={tr('Mobile number *')}>
                       <PhoneNumberField
                         region={mobileRegion}
                         onRegionChange={setMobileRegion}
@@ -877,11 +879,11 @@ export default function SignupPage() {
                         }}
                         className="w-4 h-4 rounded border-brand-border text-brand-orange focus:ring-brand-orange/30"
                       />
-                      <span className="text-sm text-brand-dark font-medium">WhatsApp is the same as mobile number</span>
+                      <span className="text-sm text-brand-dark font-medium">{tr('WhatsApp is the same as mobile number')}</span>
                     </label>
 
                     {!whatsappSameAsMobile && (
-                      <Field label="WhatsApp number *">
+                      <Field label={tr('WhatsApp number *')}>
                         <PhoneNumberField
                           region={whatsappRegion}
                           onRegionChange={setWhatsappRegion}
@@ -892,7 +894,7 @@ export default function SignupPage() {
                       </Field>
                     )}
 
-                    <Field label="Date of birth *">
+                    <Field label={tr('Date of birth *')}>
                       <DateOfBirthPicker
                         day={birthDay}
                         month={birthMonth}
@@ -916,21 +918,21 @@ export default function SignupPage() {
                       />
                     </Field>
 
-                    <Field label="Gender *">
+                    <Field label={tr('Gender *')}>
                       <CustomDropdown
                         value={gender}
                         onChange={setGender}
-                        placeholder="Select gender"
+                        placeholder={tr('Select gender')}
                         options={GENDERS}
                         hasError={showStepErrors && !gender}
                       />
                       {showStepErrors && !gender && (
-                        <p className="text-xs text-red-600 mt-1.5 font-medium">Please select your gender.</p>
+                        <p className="text-xs text-red-600 mt-1.5 font-medium">{tr('Please select your gender.')}</p>
                       )}
                     </Field>
 
                     <button type="submit" disabled={!step2Complete} className={btnPrimary + ' w-full mt-2'}>
-                      Continue <ArrowRight className="w-4 h-4" />
+                      {tr('Continue')} <ArrowRight className="w-4 h-4" />
                     </button>
                     <ContinueHint complete={step2Complete} />
                   </motion.form>
@@ -946,17 +948,17 @@ export default function SignupPage() {
                     onSubmit={submit}
                     className="space-y-4"
                   >
-                    <p className="text-xs font-bold text-brand-orange uppercase tracking-wider">Account credentials</p>
+                    <p className="text-xs font-bold text-brand-orange uppercase tracking-wider">{tr('Account credentials')}</p>
 
-                    <Field label="Email address *">
+                    <Field label={tr('Email address *')}>
                       <div className="relative">
-                        <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey pointer-events-none" />
+                        <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey pointer-events-none" />
                         <input
                           type="email"
                           className={`${inputWithIconClass} ${showStepErrors && getEmailError(email) ? 'border-red-300 ring-2 ring-red-100' : ''}`}
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="email"
+                          placeholder={tr('email')}
                           autoComplete="email"
                         />
                       </div>
@@ -973,32 +975,32 @@ export default function SignupPage() {
                     {role === 'driver' && (
                       <>
                         <p className="text-xs font-bold text-brand-orange uppercase tracking-wider pt-2">
-                          Driver information
+                          {tr('Driver information')}
                         </p>
 
-                        <Field label="National ID / Iqama *">
+                        <Field label={tr('National ID / Iqama *')}>
                           <div className="relative">
-                            <IdCard className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey pointer-events-none" />
+                            <IdCard className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-grey pointer-events-none" />
                             <input
                               className={`${inputWithIconClass} ${showStepErrors && !nationalId.trim() ? 'border-red-300 ring-2 ring-red-100' : ''}`}
                               value={nationalId}
                               onChange={(e) => setNationalId(e.target.value)}
-                              placeholder="10-digit ID number"
+                              placeholder={tr('10-digit ID number')}
                             />
                           </div>
                         </Field>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <Field label="Vehicle type *">
+                          <Field label={tr('Vehicle type *')}>
                             <CustomDropdown
                               value={vehicleType}
                               onChange={setVehicleType}
-                              placeholder="Select type"
+                              placeholder={tr('Select type')}
                               options={VEHICLE_TYPES}
                               hasError={showStepErrors && !vehicleType}
                             />
                           </Field>
-                          <Field label="Vehicle plate *">
+                          <Field label={tr('Vehicle plate *')}>
                             <input
                               className={`${inputClass} ${showStepErrors && !vehiclePlate.trim() ? 'border-red-300 ring-2 ring-red-100' : ''}`}
                               value={vehiclePlate}
@@ -1009,8 +1011,7 @@ export default function SignupPage() {
                         </div>
 
                         <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3 leading-relaxed">
-                          Driver accounts require admin approval before you can accept rides. Make sure your details
-                          are accurate — our team will review your application.
+                          {tr('Driver accounts require admin approval before you can accept rides. Make sure your details are accurate — our team will review your application.')}
                         </p>
                       </>
                     )}
@@ -1027,13 +1028,11 @@ export default function SignupPage() {
                         className="w-4 h-4 mt-0.5 rounded border-brand-border text-brand-orange focus:ring-brand-orange/30"
                       />
                       <span className="text-sm text-brand-grey leading-relaxed">
-                        I agree to Smart Mappia&apos;s{' '}
+                        {tr('I agree to Smart Mappia\'s {a} and', { a: <a href="/#faq" className="text-brand-orange font-bold hover:underline">
+                          {tr('Terms of Service')}
+                        </a> })}{' '}
                         <a href="/#faq" className="text-brand-orange font-bold hover:underline">
-                          Terms of Service
-                        </a>{' '}
-                        and{' '}
-                        <a href="/#faq" className="text-brand-orange font-bold hover:underline">
-                          Privacy Policy
+                          {tr('Privacy Policy')}
                         </a>
                         .
                       </span>
@@ -1049,7 +1048,7 @@ export default function SignupPage() {
                       ) : (
                         <>
                           <UserPlus className="w-4 h-4" />
-                          Create account
+                          {tr('Create account')}
                         </>
                       )}
                     </button>
@@ -1059,12 +1058,12 @@ export default function SignupPage() {
               </AnimatePresence>
 
               <p className="text-sm text-brand-grey text-center mt-6">
-                Already have an account?{' '}
+                {tr('Already have an account?')}{' '}
                 <Link
                   to={`/login?next=${encodeURIComponent(next)}`}
                   className="text-brand-orange font-bold hover:underline underline-offset-2"
                 >
-                  Sign in
+                  {tr('Sign in')}
                 </Link>
               </p>
             </div>

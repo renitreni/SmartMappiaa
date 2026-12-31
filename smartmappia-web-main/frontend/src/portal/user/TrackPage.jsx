@@ -25,6 +25,7 @@ import { PortalShell, Card, Badge, Spinner, btnGhost } from '../components/ui';
 import RideMap from '../components/RideMap';
 import RateDriver from '../components/RateDriver';
 import EditableContact from '../components/EditableContact';
+import { isRTL, LOCALE, tr, trServer } from '../../lib/i18n.js';
 
 // Round a coord to ~100m so the OSRM route only refetches on real movement.
 const r3 = (x) => (x == null ? '' : Math.round(x * 1000) / 1000);
@@ -152,17 +153,17 @@ export default function TrackPage() {
     prevStatusRef.current = s;
     if (prev == null || prev === s) return;
     const msgs = {
-      accepted: { t: 'A driver accepted your trip', icon: 'success' },
-      on_the_way: { t: 'Your driver is on the way to you', icon: 'info' },
-      arrived: { t: 'Your driver has arrived', icon: 'success' },
-      started: { t: "You're on the way to your destination", icon: 'info' },
-      completed: { t: 'Trip completed — thank you for riding', icon: 'success' },
+      accepted: { t: tr('A driver accepted your trip'), icon: 'success' },
+      on_the_way: { t: tr('Your driver is on the way to you'), icon: 'info' },
+      arrived: { t: tr('Your driver has arrived'), icon: 'success' },
+      started: { t: tr('You\'re on the way to your destination'), icon: 'info' },
+      completed: { t: tr('Trip completed — thank you for riding'), icon: 'success' },
     };
     if (msgs[s]) notifyAlert(msgs[s].t, { icon: msgs[s].icon });
   }, [data?.driverRideStatus]);
 
   async function onCancel() {
-    if (!await confirmAction({ title: 'Cancel this booking?', text: 'This cannot be undone.', confirmText: 'Cancel booking', cancelText: 'Keep it', danger: true })) return;
+    if (!await confirmAction({ title: tr('Cancel this booking?'), text: tr('This cannot be undone.'), confirmText: tr('Cancel booking'), cancelText: tr('Keep it'), danger: true })) return;
     setCancelling(true);
     try {
       await api.cancelBooking(code, 'Cancelled by passenger');
@@ -176,17 +177,17 @@ export default function TrackPage() {
 
   if (loading) {
     return (
-      <PortalShell title="Tracking" subtitle={code}>
+      <PortalShell title={tr('Tracking')} subtitle={code}>
         <div className="flex items-center justify-center py-20"><Spinner className="!w-8 !h-8" /></div>
       </PortalShell>
     );
   }
   if (error && !data) {
     return (
-      <PortalShell title="Tracking" subtitle={code}>
+      <PortalShell title={tr('Tracking')} subtitle={code}>
         <Card className="p-6 text-center">
           <p className="text-red-600 font-bold mb-3">{error}</p>
-          <Link to="/book" className={btnGhost}>Make a new booking</Link>
+          <Link to="/book" className={btnGhost}>{tr('Make a new booking')}</Link>
         </Card>
       </PortalShell>
     );
@@ -210,15 +211,15 @@ export default function TrackPage() {
   const dropoff = resolveCoordsFromAddress(data.dropoffAddress, data.dropoffLat, data.dropoffLng);
 
   const markers = [
-    pickup && { ...pickup, type: 'pickup', label: 'Pickup', key: 'p' },
-    dropoff && { ...dropoff, type: 'dropoff', label: 'Drop-off', key: 'd' },
-    driverLoc && { lat: driverLoc.lat, lng: driverLoc.lng, type: 'driver', label: 'Your driver', key: 'driver', heading: driverHeading },
+    pickup && { ...pickup, type: 'pickup', label: tr('Pickup'), key: 'p' },
+    dropoff && { ...dropoff, type: 'dropoff', label: tr('Drop-off'), key: 'd' },
+    driverLoc && { lat: driverLoc.lat, lng: driverLoc.lng, type: 'driver', label: tr('Your driver'), key: 'driver', heading: driverHeading },
   ].filter(Boolean);
 
   const mapLegend = [
-    pickup && { glyph: 'P', color: '#FF7E21', label: 'Pickup' },
-    dropoff && { glyph: 'D', color: '#1F2937', label: 'Drop-off' },
-    driverLoc && { svg: LEGEND_CAR_SVG, color: '#FF7E21', label: 'Driver' },
+    pickup && { glyph: 'P', color: '#FF7E21', label: tr('Pickup') },
+    dropoff && { glyph: 'D', color: '#1F2937', label: tr('Drop-off') },
+    driverLoc && { svg: LEGEND_CAR_SVG, color: '#FF7E21', label: tr('Driver') },
   ].filter(Boolean);
 
   // Prefer the real OSRM road geometry; fall back to a straight guide line
@@ -229,14 +230,14 @@ export default function TrackPage() {
   const line = route?.coords && route.coords.length >= 2 ? route.coords : straight;
 
   const canCancel = CANCELLABLE.includes(data.bookingStatus);
-  const waLink = data.driver && whatsappLink(data.driver.whatsapp, `Hi, this is about booking ${code}`);
+  const waLink = data.driver && whatsappLink(data.driver.whatsapp, tr('Hi, this is about booking {code}', { code }));
 
   return (
     <PortalShell
-      title="Live tracking"
+      title={tr('Live tracking')}
       subtitle={code}
       right={
-        <button onClick={refetch} className="p-2 rounded-lg hover:bg-brand-surface cursor-pointer" title="Refresh">
+        <button onClick={refetch} className="p-2 rounded-lg hover:bg-brand-surface cursor-pointer" title={tr('Refresh')}>
           <RefreshCw className="w-4 h-4 text-brand-grey" />
         </button>
       }
@@ -247,11 +248,11 @@ export default function TrackPage() {
           <div>
             <div className="font-extrabold text-lg text-brand-black leading-tight">{meta.label}</div>
             <div className="text-xs text-brand-grey">
-              {waiting ? 'Hang tight — matching you with a nearby driver…' : `Driver status: ${data.driverRideStatus || '—'}`}
+              {waiting ? tr('Hang tight — matching you with a nearby driver…') : tr('Driver status: {driverRideStatus}', { driverRideStatus: tr(data.driverRideStatus) || '—' })}
             </div>
           </div>
         </div>
-        <Badge tone={meta.tone}>{data.bookingStatus}</Badge>
+        <Badge tone={meta.tone}>{isRTL ? meta.label : data.bookingStatus}</Badge>
       </div>
 
       <div className="grid lg:grid-cols-5 gap-4">
@@ -265,33 +266,33 @@ export default function TrackPage() {
             followTarget={tripStarted ? dropoff : pickup}
           />
           {eta != null && line && (
-            <div className="absolute top-4 left-4 z-[400] bg-white rounded-xl shadow-lg border border-brand-border px-4 py-2 flex items-center gap-2">
+            <div className="absolute top-4 start-4 z-[400] bg-white rounded-xl shadow-lg border border-brand-border px-4 py-2 flex items-center gap-2">
               <Clock className="w-4 h-4 text-brand-orange-deep" />
               <div>
                 <div className="text-[10px] font-bold text-brand-grey uppercase leading-none">
-                  {isActive ? 'ETA' : 'Est. trip'}
+                  {isActive ? 'ETA' : tr('Est. trip')}
                 </div>
-                <div className="font-extrabold text-brand-black leading-tight">{eta} min</div>
+                <div className="font-extrabold text-brand-black leading-tight">{tr('{eta} min', { eta })}</div>
                 {isActive && driverLoc && (
                   driverSpeedKmh != null && (movement.moving || driverSpeedKmh >= 3) ? (
                     <div className="text-[10px] font-bold text-green-600 leading-none mt-0.5">
-                      Moving · ~{Math.round(driverSpeedKmh)} km/h
+                      {tr('Moving · ~{driverSpeedKmh} km/h', { driverSpeedKmh: Math.round(driverSpeedKmh) })}
                     </div>
                   ) : (
-                    <div className="text-[10px] font-bold text-brand-grey leading-none mt-0.5">Stopped</div>
+                    <div className="text-[10px] font-bold text-brand-grey leading-none mt-0.5">{tr('Stopped')}</div>
                   )
                 )}
               </div>
             </div>
           )}
           {!realtimeEnabled && (
-            <div className="absolute bottom-3 left-3 z-[400] text-[10px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-1 rounded">
-              Realtime off — refreshing every 8s
+            <div className="absolute bottom-3 start-3 z-[400] text-[10px] bg-amber-50 text-amber-700 border border-amber-200 px-2 py-1 rounded">
+              {tr('Realtime off — refreshing every 8s')}
             </div>
           )}
           {realtimeEnabled && connected && (
-            <div className="absolute bottom-3 left-3 z-[400] text-[10px] bg-green-50 text-green-700 border border-green-200 px-2 py-1 rounded flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> Live
+            <div className="absolute bottom-3 start-3 z-[400] text-[10px] bg-green-50 text-green-700 border border-green-200 px-2 py-1 rounded flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> {tr('Live')}
             </div>
           )}
         </Card>
@@ -304,20 +305,20 @@ export default function TrackPage() {
                   <Car className="w-6 h-6" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-extrabold text-brand-black truncate">{data.driver.name || 'Your driver'}</div>
-                  <div className="text-xs text-brand-grey">Smart Mappia driver</div>
+                  <div dir="auto" className="font-extrabold text-brand-black truncate">{data.driver.name || tr('Your driver')}</div>
+                  <div className="text-xs text-brand-grey">{tr('Smart Mappia driver')}</div>
                 </div>
               </div>
               {waLink && (
                 <a href={waLink} target="_blank" rel="noreferrer"
                   className="mt-3 w-full inline-flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold py-2.5 rounded-xl text-sm transition-colors">
-                  <MessageCircle className="w-4 h-4" /> Message driver on WhatsApp
+                  <MessageCircle className="w-4 h-4" /> {tr('Message driver on WhatsApp')}
                 </a>
               )}
             </Card>
           ) : (
             <Card className="p-4 text-center text-sm text-brand-grey">
-              {waiting ? 'No driver yet — waiting for one to accept your trip.' : '—'}
+              {waiting ? tr('No driver yet — waiting for one to accept your trip.') : '—'}
             </Card>
           )}
 
@@ -328,9 +329,9 @@ export default function TrackPage() {
                 <Banknote className="w-5 h-5" />
               </span>
               <div className="min-w-0">
-                <p className="font-bold text-brand-dark text-sm">Cash trip</p>
+                <p className="font-bold text-brand-dark text-sm">{tr('Cash trip')}</p>
                 <p className="text-xs text-brand-grey">
-                  Pay SAR {Number(data.fareAmount).toFixed(2)} to your driver in cash at pickup.
+                  {tr('Pay SAR {toFixed} to your driver in cash at pickup.', { toFixed: Number(data.fareAmount).toFixed(2) })}
                 </p>
               </div>
             </Card>
@@ -342,9 +343,9 @@ export default function TrackPage() {
               <div className="w-12 h-12 rounded-full bg-brand-warm text-brand-orange-deep flex items-center justify-center mx-auto mb-2">
                 <Heart className="w-6 h-6" />
               </div>
-              <p className="font-extrabold text-brand-black">Thank you for riding with Smart Mappia!</p>
+              <p className="font-extrabold text-brand-black">{tr('Thank you for riding with Smart Mappia!')}</p>
               <p className="text-xs text-brand-grey mt-1 mb-4">
-                We hope you had a great trip. Your invoice is ready to download.
+                {tr('We hope you had a great trip. Your invoice is ready to download.')}
               </p>
               <button
                 type="button"
@@ -364,16 +365,16 @@ export default function TrackPage() {
                       fare_amount: data.fareAmount,
                       currency: data.currency,
                       payment_status: data.paymentStatus,
-                      payment_method: data.paymentMethod === 'cash' ? 'Cash' : 'STC Pay / bank transfer',
+                      payment_method: data.paymentMethod === 'cash' ? tr('Cash') : tr('STC Pay / bank transfer'),
                       passenger_mobile: data.passengerMobile || data.passengerWhatsapp,
                     },
-                    customerName: profile?.fullName || user?.email || 'Smart Mappia customer',
+                    customerName: profile?.fullName || user?.email || tr('Smart Mappia customer'),
                     driverName: data.driver?.name,
                   })
                 }
                 className="w-full inline-flex items-center justify-center gap-2 bg-brand-orange-deep hover:bg-brand-orange-deep/90 text-white font-bold py-3 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 text-sm cursor-pointer"
               >
-                <Download className="w-4 h-4" /> Download invoice (PDF)
+                <Download className="w-4 h-4" /> {tr('Download invoice (PDF)')}
               </button>
             </Card>
           )}
@@ -388,7 +389,7 @@ export default function TrackPage() {
             <div className="flex gap-3">
               <MapPin className="w-5 h-5 text-brand-orange-deep shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <div className="text-[10px] font-bold text-brand-grey uppercase">Pickup</div>
+                <div className="text-[10px] font-bold text-brand-grey uppercase">{tr('Pickup')}</div>
                 <div className="text-sm font-medium text-brand-dark">
                   {formatAddressDetail({
                     street: data.pickupStreet,
@@ -401,7 +402,7 @@ export default function TrackPage() {
             <div className="flex gap-3">
               <Flag className="w-5 h-5 text-brand-black shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <div className="text-[10px] font-bold text-brand-grey uppercase">Drop-off</div>
+                <div className="text-[10px] font-bold text-brand-grey uppercase">{tr('Drop-off')}</div>
                 <div className="text-sm font-medium text-brand-dark">
                   {formatAddressDetail({
                     street: data.dropoffStreet,
@@ -412,8 +413,8 @@ export default function TrackPage() {
               </div>
             </div>
             <div className="flex justify-between pt-2 border-t border-brand-border text-sm">
-              <span className="text-brand-grey">Fare</span>
-              <span className="font-extrabold text-brand-orange-deep">SAR {data.fareAmount}</span>
+              <span className="text-brand-grey">{tr('Fare')}</span>
+              <span className="font-extrabold text-brand-orange-deep">{tr('SAR {amount}', { amount: data.fareAmount })}</span>
             </div>
           </Card>
 
@@ -431,7 +432,7 @@ export default function TrackPage() {
           {canCancel && (
             <button onClick={onCancel} disabled={cancelling}
               className="w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-red-50 text-red-600 font-bold py-3 rounded-xl border border-red-200 transition-colors cursor-pointer disabled:opacity-50">
-              {cancelling ? <Spinner /> : <><X className="w-4 h-4" /> Cancel booking</>}
+              {cancelling ? <Spinner /> : <><X className="w-4 h-4" /> {tr('Cancel booking')}</>}
             </button>
           )}
         </div>
@@ -439,7 +440,7 @@ export default function TrackPage() {
 
       <Card className="p-5 mt-4">
         <div className="flex items-center gap-2 font-extrabold text-brand-black mb-4">
-          <Navigation className="w-4 h-4 text-brand-orange-deep" /> Trip timeline
+          <Navigation className="w-4 h-4 text-brand-orange-deep" /> {tr('Trip timeline')}
         </div>
         <ol className="space-y-4">
           {(data.timeline || []).map((e, i) => (
@@ -449,9 +450,9 @@ export default function TrackPage() {
                 {i < data.timeline.length - 1 && <span className="w-px flex-1 bg-brand-border mt-1" />}
               </div>
               <div className="pb-1 -mt-1">
-                <div className="text-sm font-bold text-brand-dark">{e.title || e.type}</div>
-                {e.message && <div className="text-xs text-brand-grey">{e.message}</div>}
-                <div className="text-[10px] text-brand-grey mt-0.5">{new Date(e.at).toLocaleString()}</div>
+                <div className="text-sm font-bold text-brand-dark">{trServer(e.title) || e.type}</div>
+                {e.message && <div className="text-xs text-brand-grey">{trServer(e.message)}</div>}
+                <div className="text-[10px] text-brand-grey mt-0.5">{new Date(e.at).toLocaleString(LOCALE)}</div>
               </div>
             </li>
           ))}

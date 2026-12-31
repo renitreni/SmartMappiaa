@@ -14,6 +14,8 @@ import { btnPrimary, Spinner, Field } from '../components/ui';
 import PasswordInput from '../components/PasswordInput';
 import MobileNewPasswordScreen from './mobile/screens/NewPasswordScreen';
 import ThemeToggle from '../components/ThemeToggle';
+import LanguageToggle from '../components/LanguageToggle';
+import { tr } from '../../lib/i18n.js';
 
 // Marks "this tab is mid-recovery", so a reload between arriving and
 // submitting does not drop the user back to the invalid-link state. Cleared
@@ -67,7 +69,7 @@ export default function ResetPasswordPage() {
       await api.completePasswordReset(ticket, password);
       setPhase('done');
     } catch (err) {
-      setError(err.message || 'Could not update your password. Request a new link and try again.');
+      setError(err.message || tr('Could not update your password. Request a new link and try again.'));
       setBusy(false);
       return;
     }
@@ -101,13 +103,14 @@ export default function ResetPasswordPage() {
   // --- web --------------------------------------------------------------
   return (
     <div className="min-h-screen flex items-center justify-center bg-brand-light px-4 py-10">
-      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50" />
+      <ThemeToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-4 z-50" />
+      <LanguageToggle className="fixed top-[calc(1rem+env(safe-area-inset-top,0px))] end-15 z-50" />
       <div className="w-full max-w-md">
         <Link
           to="/login"
           className="inline-flex items-center gap-2 text-sm font-bold text-brand-grey hover:text-brand-orange transition-colors mb-6"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to sign in
+          <ArrowLeft className="w-4 h-4" /> {tr('Back to sign in')}
         </Link>
 
         <div className="bg-white border border-brand-border rounded-2xl p-7 shadow-sm">
@@ -129,9 +132,9 @@ function WebForm({ onSubmit, busy, error }) {
 
   return (
     <>
-      <h1 className="text-2xl font-black text-brand-black tracking-tight">Choose a new password</h1>
+      <h1 className="text-2xl font-black text-brand-black tracking-tight">{tr('Choose a new password')}</h1>
       <p className="text-sm text-brand-grey mt-2 mb-6">
-        You will use this to sign in from now on.
+        {tr('You will use this to sign in from now on.')}
       </p>
 
       {(localError || error) && (
@@ -144,33 +147,33 @@ function WebForm({ onSubmit, busy, error }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (password !== confirm) {
-            setLocalError('Passwords do not match.');
+            setLocalError(tr('Passwords do not match.'));
             return;
           }
           setLocalError(null);
           onSubmit(password);
         }}
       >
-        <Field label="New password">
+        <Field label={tr('New password')}>
           <PasswordInput
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder={tr('At least 8 characters')}
           />
         </Field>
-        <Field label="Confirm new password">
+        <Field label={tr('Confirm new password')}>
           <PasswordInput
             required
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             autoComplete="new-password"
-            placeholder="Re-enter it"
+            placeholder={tr('Re-enter it')}
           />
         </Field>
         <button type="submit" disabled={busy} className={btnPrimary + ' w-full mt-2'}>
-          {busy ? <Spinner className="!w-4 !h-4" /> : 'Update password'}
+          {busy ? <Spinner className="!w-4 !h-4" /> : tr('Update password')}
         </button>
       </form>
     </>
@@ -183,7 +186,7 @@ function Outcome({ phase, error, onLogin }) {
     return (
       <div className="py-6 text-center">
         <Spinner className="!w-7 !h-7 mx-auto" />
-        <p className="text-sm text-brand-grey mt-4">Checking your reset link…</p>
+        <p className="text-sm text-brand-grey mt-4">{tr('Checking your reset link…')}</p>
       </div>
     );
   }
@@ -194,12 +197,12 @@ function Outcome({ phase, error, onLogin }) {
         <div className="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto mb-4">
           <CheckCircle2 className="w-6 h-6" />
         </div>
-        <h1 className="text-2xl font-black text-brand-black tracking-tight">Password updated</h1>
+        <h1 className="text-2xl font-black text-brand-black tracking-tight">{tr('Password updated')}</h1>
         <p className="text-sm text-brand-grey mt-2 mb-6">
-          Sign in with your new password.
+          {tr('Sign in with your new password.')}
         </p>
         <button type="button" onClick={onLogin} className={btnPrimary + ' w-full'}>
-          Go to sign in
+          {tr('Go to sign in')}
         </button>
       </div>
     );
@@ -211,22 +214,22 @@ function Outcome({ phase, error, onLogin }) {
       <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
         <AlertTriangle className="w-6 h-6" />
       </div>
-      <h1 className="text-2xl font-black text-brand-black tracking-tight">This link cannot be used</h1>
+      <h1 className="text-2xl font-black text-brand-black tracking-tight">{tr('This link cannot be used')}</h1>
       <p className="text-sm text-brand-grey mt-2">
-        {error || 'It may have expired, been used already, or been opened in a different browser from the one that requested it.'}
+        {error || tr('It may have expired, been used already, or been opened in a different browser from the one that requested it.')}
       </p>
       <p className="text-xs text-brand-grey mt-3 mb-6">
-        Reset links last one hour and must be opened in the browser that requested them.
+        {tr('Reset links last one hour and must be opened in the browser that requested them.')}
       </p>
       <Link to="/forgot-password" className={btnPrimary + ' w-full'}>
-        Request a new link
+        {tr('Request a new link')}
       </Link>
       <button
         type="button"
         onClick={onLogin}
         className="w-full mt-3 text-sm font-bold text-brand-grey hover:text-brand-orange transition-colors cursor-pointer"
       >
-        Back to sign in
+        {tr('Back to sign in')}
       </button>
     </div>
   );

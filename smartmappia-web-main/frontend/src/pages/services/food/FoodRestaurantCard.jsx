@@ -1,6 +1,7 @@
 import { Heart, Star, Clock3 } from 'lucide-react';
 import { reopensLabel, todayHoursLabel } from '../../../portal/lib/storeHours';
 import { cuisineTokens } from './foodCategories';
+import { tr } from '../../../lib/i18n.js';
 
 const tagStyles = {
   'Top Rated': 'bg-brand-red text-white',
@@ -49,7 +50,7 @@ export default function FoodRestaurantCard({ listing, minOrderLabel, favorite, o
 
         {listing.tag && !closed && (
           <span
-            className={`absolute top-3 left-3 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm ${
+            className={`absolute top-3 start-3 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm ${
               tagStyles[listing.tag] || 'bg-white text-brand-dark'
             }`}
           >
@@ -64,8 +65,8 @@ export default function FoodRestaurantCard({ listing, minOrderLabel, favorite, o
             e.stopPropagation();
             onToggleFavorite(listing.id);
           }}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 shadow-sm flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
-          aria-label={favorite ? 'Remove from favorites' : 'Save to favorites'}
+          className="absolute top-3 end-3 w-8 h-8 rounded-full bg-white/95 shadow-sm flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
+          aria-label={favorite ? tr('Remove from favorites') : tr('Save to favorites')}
         >
           <Heart
             className={`w-4 h-4 ${favorite ? 'text-brand-red fill-brand-red' : 'text-brand-grey'}`}
@@ -76,20 +77,20 @@ export default function FoodRestaurantCard({ listing, minOrderLabel, favorite, o
         {closed && (
           <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-black/45 px-4 text-center">
             <span className="px-3 py-1 rounded-full bg-white text-brand-dark text-xs font-black uppercase tracking-wider">
-              Closed
+              {tr('Closed')}
             </span>
             {reopens && <span className="text-white text-xs font-bold">{reopens}</span>}
           </span>
         )}
         {listing.previewOnly && (
-          <span className="absolute bottom-3 left-3 rounded-full bg-white px-2.5 py-1 text-xs font-black text-amber-800 shadow-sm">
-            Catalog preview
+          <span className="absolute bottom-3 start-3 rounded-full bg-white px-2.5 py-1 text-xs font-black text-amber-800 shadow-sm">
+            {tr('Catalog preview')}
           </span>
         )}
       </div>
 
       <div className="p-3 sm:p-4">
-        <h3 className="text-[14px] sm:text-[15px] font-black text-brand-black tracking-tight truncate">{listing.name}</h3>
+        <h3 dir="auto" className="text-[14px] sm:text-[15px] font-black text-brand-black tracking-tight truncate">{listing.name}</h3>
 
         {cuisines.length > 0 && (
           <p className="text-[12px] text-brand-grey font-medium mt-0.5 truncate">{cuisines.join(' • ')}</p>
@@ -142,7 +143,7 @@ export default function FoodRestaurantCard({ listing, minOrderLabel, favorite, o
           onOpen(listing);
         }
       }}
-      className="block w-full h-full text-left cursor-pointer"
+      className="block w-full h-full text-start cursor-pointer"
     >
       {inner}
     </div>

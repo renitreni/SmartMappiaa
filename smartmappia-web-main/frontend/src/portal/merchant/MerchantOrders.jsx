@@ -16,6 +16,7 @@ import { downloadFoodInvoice } from '../lib/invoice';
 import { promptCancelReason, promptRejectReason } from '../lib/notify';
 import { acknowledgeUrgentAlert } from '../lib/alertSound';
 import { Card, Badge, Spinner, btnPrimary, btnGhost } from '../components/ui';
+import { LOCALE, tr } from '../../lib/i18n.js';
 
 // Statuses the restaurant may still withdraw from. Mirrors
 // MERCHANT_CANCELLABLE in backend/controllers/merchantOrdersController.js —
@@ -47,8 +48,8 @@ function toInvoiceOrder(o) {
 // Merchant authority stops at "ready" — out_for_delivery/delivered are
 // driver-only (mandatory photo proof at pickup/dropoff).
 const NEXT_STATUS = {
-  accepted: { status: 'preparing', label: 'Start preparing' },
-  preparing: { status: 'ready', label: 'Mark ready for pickup' },
+  accepted: { status: 'preparing', label: tr('Start preparing') },
+  preparing: { status: 'ready', label: tr('Mark ready for pickup') },
 };
 
 export default function MerchantOrders({ merchant, ping }) {
@@ -111,11 +112,11 @@ export default function MerchantOrders({ merchant, ping }) {
         </div>
       )}
 
-      <div className="rp-order-tabs" role="group" aria-label="Order status">
+      <div className="rp-order-tabs" role="group" aria-label={tr('Order status')}>
         {[
-          { id: 'action', label: 'Needs action' },
-          { id: 'live', label: 'Live' },
-          { id: 'all', label: 'All' },
+          { id: 'action', label: tr('Needs action') },
+          { id: 'live', label: tr('Live') },
+          { id: 'all', label: tr('All') },
         ].map((f) => (
           <button key={f.id} aria-pressed={filter === f.id} type="button" onClick={() => setFilter(f.id)}
             className={`px-4 py-2 rounded-xl text-sm font-bold border transition-colors cursor-pointer ${
@@ -131,7 +132,7 @@ export default function MerchantOrders({ merchant, ping }) {
         <Card className="p-8 text-center">
           <ClipboardList className="w-8 h-8 text-brand-grey/40 mx-auto mb-2" />
           <p className="text-sm text-brand-grey">
-            {filter === 'action' ? 'Nothing needs your action right now.' : 'No orders here yet.'}
+            {filter === 'action' ? tr('Nothing needs your action right now.') : tr('No orders here yet.')}
           </p>
         </Card>
       )}
@@ -149,14 +150,14 @@ export default function MerchantOrders({ merchant, ping }) {
                 {/* Pickup-verification code: compare against what the driver states. */}
                 <p className="font-mono font-bold text-brand-dark text-lg">{o.orderCode}</p>
                 <p className="text-xs text-brand-grey truncate">
-                  {o.customerName || 'Customer'} · {new Date(o.createdAt).toLocaleString()}
+                  <bdi>{o.customerName || tr('Customer')}</bdi> · {new Date(o.createdAt).toLocaleString(LOCALE)}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <Badge tone={status.tone}>{status.label}</Badge>
                 <Badge tone={pay.tone}>{pay.label}</Badge>
-                {o.paymentMethod === 'cash' && <Badge tone="grey">Cash</Badge>}
-                <span className="font-black text-brand-orange tabular-nums ml-1">{fmtSAR(o.total)}</span>
+                {o.paymentMethod === 'cash' && <Badge tone="grey">{tr('Cash')}</Badge>}
+                <span className="font-black text-brand-orange tabular-nums ms-1">{fmtSAR(o.total)}</span>
               </div>
             </div>
 
@@ -169,9 +170,7 @@ export default function MerchantOrders({ merchant, ping }) {
             )}
             {o.riderName && (
               <p className="text-xs text-brand-grey mt-1 flex items-center gap-1">
-                <Bike className="w-3 h-3 text-brand-orange" /> Rider on the way:{' '}
-                <span className="font-bold text-brand-dark">{o.riderName}</span> — ask for pickup code{' '}
-                <span className="font-mono font-bold text-brand-dark">{o.orderCode}</span> before handing over the order.
+                <Bike className="w-3 h-3 text-brand-orange" /> {tr('Rider on the way: {span} — ask for pickup code {span2} before handing over the order.', { span: <span className="font-bold text-brand-dark">{o.riderName}</span>, span2: <span className="font-mono font-bold text-brand-dark">{o.orderCode}</span> })}
               </p>
             )}
 
@@ -181,7 +180,7 @@ export default function MerchantOrders({ merchant, ping }) {
                   <button type="button" disabled={busy}
                     onClick={() => run(o.orderCode, () => api.merchantAcceptOrder(o.orderCode))}
                     className={btnPrimary + ' !py-2 !px-3.5 !text-xs'}>
-                    <Check className="w-3.5 h-3.5" /> Accept order
+                    <Check className="w-3.5 h-3.5" /> {tr('Accept order')}
                   </button>
                   <button type="button" disabled={busy}
                     onClick={async () => {
@@ -190,7 +189,7 @@ export default function MerchantOrders({ merchant, ping }) {
                       run(o.orderCode, () => api.merchantRejectOrder(o.orderCode, reason || undefined));
                     }}
                     className={btnGhost + ' !py-2 !px-3.5 !text-xs !text-red-600 !border-red-200'}>
-                    <X className="w-3.5 h-3.5" /> Reject order
+                    <X className="w-3.5 h-3.5" /> {tr('Reject order')}
                   </button>
                 </>
               )}
@@ -215,7 +214,7 @@ export default function MerchantOrders({ merchant, ping }) {
                     run(o.orderCode, () => api.merchantCancelOrder(o.orderCode, reason));
                   }}
                   className={btnGhost + ' !py-2 !px-3.5 !text-xs !text-red-600 !border-red-200'}>
-                  <X className="w-3.5 h-3.5" /> Cancel order
+                  <X className="w-3.5 h-3.5" /> {tr('Cancel order')}
                 </button>
               )}
               {o.status !== 'pending' && o.status !== 'rejected' && (
@@ -224,10 +223,10 @@ export default function MerchantOrders({ merchant, ping }) {
                     order: toInvoiceOrder(o),
                     items: o.items,
                     merchant,
-                    customerName: o.customerName || 'Customer',
+                    customerName: o.customerName || tr('Customer'),
                   })}
                   className={btnGhost + ' !py-2 !px-3.5 !text-xs'}>
-                  <Download className="w-3.5 h-3.5" /> Invoice
+                  <Download className="w-3.5 h-3.5" /> {tr('Invoice')}
                 </button>
               )}
               {busy && <Spinner className="!w-4 !h-4" />}

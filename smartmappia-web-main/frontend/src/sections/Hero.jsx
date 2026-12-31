@@ -4,11 +4,12 @@ import { Link, useNavigate } from "react-router-dom";
 import PhoneMockup from "../components/PhoneMockup";
 import MarketplaceCategories from "./MarketplaceCategories";
 import MobileMarketplaceHome from "./MobileMarketplaceHome";
+import { tr } from '../lib/i18n.js';
 
 const stats = [
-  { value: "500+", label: "Restaurants & stores" },
-  { value: "15 min", label: "Avg. delivery" },
-  { value: "50k+", label: "Orders delivered" },
+  { value: "500+", label: tr('Restaurants & stores') },
+  { value: "15 min", label: tr('Avg. delivery') },
+  { value: "50k+", label: tr('Orders delivered') },
 ];
 
 // 2xl (1536px): phones and tablets — including iPad Pro landscape (~1366px) —
@@ -49,8 +50,8 @@ const Hero = () => {
       className="relative w-full min-h-screen bg-brand-light flex items-center px-6 md:px-16 lg:px-20 pt-28 pb-16 overflow-hidden"
     >
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-brand-orange/8 blur-[120px]" />
-        <div className="absolute bottom-0 -left-40 w-[420px] h-[420px] rounded-full bg-brand-red/5 blur-[100px]" />
+        <div className="absolute -top-32 -end-32 w-[520px] h-[520px] rounded-full bg-brand-orange/8 blur-[120px]" />
+        <div className="absolute bottom-0 -start-40 w-[420px] h-[420px] rounded-full bg-brand-red/5 blur-[100px]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(255,126,33,0.08),transparent)]" />
         <div
           className="absolute inset-0 opacity-[0.4]"
@@ -79,20 +80,17 @@ const Hero = () => {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-orange opacity-60" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-orange" />
             </span>
-            Your marketplace, delivered
+            {tr('Your marketplace, delivered')}
           </motion.div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight text-brand-black leading-[1.05]">
-            Shop food, groceries{" "}
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
-              &amp; more
-            </span>{" "}
-            — delivered fast.
+            {tr('Shop food, groceries {span} — delivered fast.', { span: <span className="text-transparent bg-clip-text bg-linear-to-r from-brand-orange to-brand-red">
+              {tr('& more')}
+            </span> })}
           </h1>
 
           <p className="text-brand-grey text-base md:text-lg leading-relaxed max-w-lg">
-            Browse restaurants and stores, add to cart, and track every order live.
-            Food, essentials, and airport rides — all in one app.
+            {tr('Browse restaurants and stores, add to cart, and track every order live. Food, essentials, and airport rides — all in one app.')}
           </p>
 
           <form
@@ -117,8 +115,8 @@ const Hero = () => {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search restaurants, stores, or products..."
-                aria-label="Search restaurants, stores, or products"
+                placeholder={tr('Search restaurants, stores, or products...')}
+                aria-label={tr('Search restaurants, stores, or products')}
                 className="w-full bg-transparent text-brand-dark placeholder-brand-grey text-sm focus:outline-none"
               />
             </div>
@@ -126,7 +124,7 @@ const Hero = () => {
               type="submit"
               className="bg-brand-orange hover:bg-brand-orange/90 text-white font-bold text-sm px-8 py-3.5 rounded-xl transition-all duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer shadow-md shadow-brand-orange/25 whitespace-nowrap"
             >
-              Search
+              {tr('Search')}
             </button>
           </form>
 
@@ -137,13 +135,13 @@ const Hero = () => {
               to="/services/food"
               className="bg-brand-orange hover:bg-brand-orange/90 text-white font-bold text-sm px-7 py-3.5 rounded-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer shadow-md shadow-brand-orange/20"
             >
-              Start Shopping
+              {tr('Start Shopping')}
             </Link>
             <Link
               to="/book"
               className="text-brand-dark hover:text-brand-orange font-bold text-sm px-5 py-3.5 rounded-xl border border-brand-border hover:border-brand-orange/30 transition-colors"
             >
-              Book a ride
+              {tr('Book a ride')}
             </Link>
           </div>
 

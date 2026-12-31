@@ -6,6 +6,7 @@
 // ---------------------------------------------------------------------
 import Swal from 'sweetalert2';
 import { LEGAL_DOCS } from './legalContent';
+import { tr } from '../../lib/i18n.js';
 
 // kind: 'privacy' | 'terms'
 export function openLegalModal(kind) {
@@ -16,7 +17,7 @@ export function openLegalModal(kind) {
     html: c.html,
     width: '44rem',
     showCloseButton: true,
-    confirmButtonText: 'Close',
+    confirmButtonText: tr('Close'),
     confirmButtonColor: '#FF7E21',
     scrollbarPadding: false,
   });
