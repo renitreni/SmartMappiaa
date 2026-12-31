@@ -30,7 +30,7 @@ android {
         // re-upload of the same build after a rejection; Play refuses a code it
         // has already seen and the number can never go back down. versionName is
         // the semver string users see and is not required to be unique.
-        versionCode 26122801
+        versionCode 26123101
         versionName "1.0.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
