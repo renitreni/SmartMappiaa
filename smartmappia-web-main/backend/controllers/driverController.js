@@ -14,11 +14,13 @@
 const database = require('../lib/database/pool');
 const driverRepository = require('../repositories/driverRepository');
 const { config } = require('../lib/config');
-const { addTrackingEvent } = require('../lib/tracking');
+const { latestDriverFix, addTrackingEvent } = require('../lib/tracking');
 const { createLedgerEntryForBooking } = require('../lib/ledger');
 const { payableAmount, bookingVat } = require('../lib/fare');
 const { round2, isBlockedFromCash, driverCashView, chargeDriverCashOwed } = require('../lib/driverCash');
 const { haversineKm, etaMinutes } = require('../lib/geo');
+const { travelEtaMinutes } = require('../lib/eta');
+const { tripDistances, saveJobDistance, savedTrip, point } = require('../lib/tripDistance');
 const { assertWithinGeofence } = require('../lib/geofence');
 const { logNotification } = require('../lib/notifications');
 const { hasService } = require('../lib/serviceTypes');
@@ -54,7 +56,8 @@ async function listAvailableRides(req, res) {
 
     const lat = req.query.lat != null ? Number(req.query.lat) : null;
     const lng = req.query.lng != null ? Number(req.query.lng) : null;
-    const here = lat != null && lng != null ? { lat, lng } : null;
+    // A page that has just opened does not know where the phone is yet.
+    const here = lat != null && lng != null ? { lat, lng } : await latestDriverFix(req.driverId);
 
     const data = await driverRepository.availableRides();
 
@@ -85,6 +88,14 @@ async function listAvailableRides(req, res) {
       if (b.distanceKm == null) return -1;
       return a.distanceKm - b.distanceKm;
     });
+
+    const trips = await tripDistances(rides.map((r) => ({
+      kind: 'ride',
+      code: r.booking_code,
+      pickup: point(r.pickup_lat, r.pickup_lng),
+      dropoff: point(r.dropoff_lat, r.dropoff_lng),
+    })), req.driverId, here && point(here.lat, here.lng));
+    rides.forEach((r, i) => { r.trip = trips[i]; });
 
     return res.json({ rides });
   } catch (err) {
@@ -149,6 +160,7 @@ async function acceptRide(req, res) {
       driver: driverPayload,
     });
     announceRequestTaken(booking.booking_code);
+    saveJobDistance('ride', booking.booking_code, req.driverId);
     logNotification({
       userId: booking.user_id,
       bookingId: booking.id,
@@ -215,6 +227,13 @@ const BROADCAST_EVERY_MS = 8000;
 // the marker would otherwise interpolate ~290m in a straight line.
 const BROADCAST_IF_MOVED_KM = 0.12;
 
+// Before pickup the driver is heading to the restaurant or store.
+function deliveryTarget(o) {
+  return o.delivery_status === 'picked_up'
+    ? { lat: o.delivery_lat, lng: o.delivery_lng }
+    : { lat: o.merchant_lat, lng: o.merchant_lng };
+}
+
 // Keep the Map from growing without bound as drivers come and go across a
 // long-lived process. Entries older than an hour cannot affect a throttle
 // decision, so dropping them is free.
@@ -223,6 +242,35 @@ function pruneLastPing(now) {
   for (const [id, v] of lastPing) {
     if (now - Math.max(v.wroteAt || 0, v.sentAt || 0) > 3600000) lastPing.delete(id);
   }
+}
+
+// The phone app sends from native code while it is in the background, in the
+// location plugin's own format (metres per second, `bearing`, a GPS `time`).
+// Turn it into the normal ping so everything after this is shared.
+//
+// Points can arrive late and out of order on a weak signal. They are compared
+// only with this driver's previous point, never with the server clock, so a
+// phone whose clock is wrong still works.
+const LATE_POINT_MS = 10 * 60 * 1000;
+
+function fromNativePoint(req, res, next) {
+  const p = req.body || {};
+  const positive = (v) => (typeof v === 'number' && v >= 0 ? v : null);
+  const time = positive(p.time);
+  const prev = lastPing.get(req.driverId) || {};
+  if (time != null && prev.pointAt != null && time < prev.pointAt && prev.pointAt - time < LATE_POINT_MS) {
+    return res.json({ ok: true, ignored: true });
+  }
+  const speed = positive(p.speed);
+  req.pointAt = time;
+  req.body = {
+    lat: p.latitude,
+    lng: p.longitude,
+    accuracy: positive(p.accuracy),
+    heading: positive(p.bearing),
+    speed_kmh: speed == null ? null : speed * 3.6,
+  };
+  return next();
 }
 
 async function updateDriverLocation(req, res) {
@@ -239,7 +287,11 @@ async function updateDriverLocation(req, res) {
       return res.status(400).json({ error: 'Invalid GPS coordinates or accuracy' });
     }
     const now = Date.now();
-    const prev = lastPing.get(req.driverId) || {};
+    const prev = { ...lastPing.get(req.driverId) };
+    if (req.pointAt != null) {
+      prev.pointAt = req.pointAt;
+      lastPing.set(req.driverId, prev);
+    }
     pruneLastPing(now);
 
     // --- 1. Persist (throttled) ---
@@ -278,42 +330,45 @@ async function updateDriverLocation(req, res) {
     };
 
     // Push live position to any active ride this driver is on.
+    //
+    // The arrival time is for the stop the driver is heading to now, and uses
+    // the same once-a-minute lookup the tracking pages read.
     const activeRides = await driverRepository.activeRides(req.driverId);
 
-    (activeRides || []).forEach((r) => {
-      const distanceKm = haversineKm(here, { lat: r.pickup_lat, lng: r.pickup_lng });
+    await Promise.all((activeRides || []).map(async (r) => {
+      const target = r.driver_ride_status === 'started'
+        ? { lat: r.dropoff_lat, lng: r.dropoff_lng }
+        : { lat: r.pickup_lat, lng: r.pickup_lng };
       pushBookingStatus(r.booking_code, {
         driverLocation: fix,
-        etaMinutes: etaMinutes(distanceKm),
+        etaMinutes: await travelEtaMinutes(here, target, { trip: r.booking_code }),
       });
-    });
+    }));
 
     // Same for any food delivery this driver is carrying — the customer's
     // tracking map moves the rider pin on every ping (Grab-style).
     const activeDeliveries = await driverRepository.activeDeliveries('food', req.driverId, ['accepted','preparing','ready','out_for_delivery']);
 
-    (activeDeliveries || []).forEach((o) => {
-      const distanceKm = haversineKm(here, { lat: o.delivery_lat, lng: o.delivery_lng });
+    await Promise.all((activeDeliveries || []).map(async (o) => {
       pushFoodOrderStatus(o.order_code, {
         status: o.status,
         riderLocation: fix,
-        riderEtaMinutes: etaMinutes(distanceKm),
+        riderEtaMinutes: await travelEtaMinutes(here, deliveryTarget(o), { trip: o.order_code }),
       });
-    });
+    }));
 
     // ...and any shop delivery. This branch did not exist: a rider could be
     // carrying an ecommerce order and the customer's map had no pin to move,
     // which is why shop tracking looked permanently frozen.
     const shopDeliveries = await driverRepository.activeDeliveries('shop', req.driverId, ['accepted','packing','ready','out_for_delivery']);
 
-    (shopDeliveries || []).forEach((o) => {
-      const distanceKm = haversineKm(here, { lat: o.delivery_lat, lng: o.delivery_lng });
+    await Promise.all((shopDeliveries || []).map(async (o) => {
       pushShopOrderStatus(o.order_code, {
         status: o.status,
         riderLocation: fix,
-        riderEtaMinutes: etaMinutes(distanceKm),
+        riderEtaMinutes: await travelEtaMinutes(here, deliveryTarget(o), { trip: o.order_code }),
       });
-    });
+    }));
 
     return res.json({ ok: true });
   } catch (err) {
@@ -325,7 +380,11 @@ async function updateDriverLocation(req, res) {
 // --- GET /api/driver/rides -------------------------------------------
 async function listMyRides(req, res) {
   try {
-    return res.json({ rides: await driverRepository.listRides(req.driverId, req.query.driver_ride_status) });
+    const rows = await driverRepository.listRides(req.driverId, req.query.driver_ride_status);
+    const rides = rows.map(({ to_pickup_km, trip_km, km_approximate, ...ride }) => ({
+      ...ride, trip: savedTrip({ to_pickup_km, trip_km, km_approximate }),
+    }));
+    return res.json({ rides });
   } catch (err) {
     console.error('listMyRides error:', err);
     return res.status(500).json({ error: 'Unexpected server error' });
@@ -516,6 +575,7 @@ module.exports = {
   listAvailableRides,
   acceptRide,
   updateDriverLocation,
+  fromNativePoint,
   listMyRides,
   updateRideStatus,
   getMyCash,

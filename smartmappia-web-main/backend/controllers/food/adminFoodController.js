@@ -20,6 +20,7 @@ const { hashPassword } = require('../../lib/passwords');
 const { config } = require('../../lib/config');
 const { round2 } = require('../../lib/foodMoney');
 const { logFoodEvent } = require('../../lib/foodEvents');
+const { saveJobDistance } = require('../../lib/tripDistance');
 const { logAudit } = require('../../lib/audit');
 const { logNotification } = require('../../lib/notifications');
 const { pushFoodOrderStatus, pushMerchantFeed, pingFoodAdmin } = require('../../lib/realtime');
@@ -729,6 +730,7 @@ async function assignDriver(req, res) {
       resourceId: order.order_code,
       meta: { driver_id: driver.id },
     });
+    saveJobDistance('food', order.order_code, driver.id);
     logNotification({
       userId: order.customer_id,
       orderId: order.id,

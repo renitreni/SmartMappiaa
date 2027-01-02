@@ -58,8 +58,14 @@ const PRIVACY_HTML = `
     <h3 class="font-black text-brand-black pt-2">4. Use of Location Data</h3>
     <p>Location data is used solely to identify your pickup or drop off point, to match you with a
     driver, and to display your trip on the live map. Sharing your precise GPS location is always
-    optional. We collect location only while the app is open and in use. We do not collect your
-    location in the background or when the app is closed.</p>
+    optional. For customers, we collect location only while the app is open and in use, never in the
+    background or when the app is closed.</p>
+    <p>For drivers using the mobile app, we also collect location in the background, including while
+    another app is open, the phone is locked, or the app is closed during a job. We do this only while
+    the driver is online or carrying an order or ride, so the customer can follow it and we can offer
+    nearby jobs. The phone shows a notification the whole time. It stops when the driver finishes
+    the job and goes offline, or signs out. The customer sees the driver's position only for their own
+    order, from when a driver is assigned until it is completed.</p>
 
     <h3 class="font-black text-brand-black pt-2">5. How We Use Your Data</h3>
     <ul class="list-disc pl-5 space-y-1">

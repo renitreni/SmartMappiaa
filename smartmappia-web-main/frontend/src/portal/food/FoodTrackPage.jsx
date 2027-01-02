@@ -43,7 +43,7 @@ import {
 } from '../lib/constants';
 import { bearingDeg } from '../lib/geo';
 import { PortalShell, Card, Badge, Spinner, btnGhost } from '../components/ui';
-import RiderPosition from '../components/RiderPosition';
+import RiderPosition, { RiderPaused } from '../components/RiderPosition';
 import { latestPosition } from '../lib/riderPosition';
 import RoutedRideMap from '../components/RoutedRideMap';
 import RateDriver from '../components/RateDriver';
@@ -439,6 +439,10 @@ export default function FoodTrackPage() {
                 ]}
               />
               </>
+            )}
+
+            {!failed && !riderLive && data.rider?.lastSeenAt && order.status !== 'delivered' && (
+              <RiderPaused lastSeenAt={data.rider.lastSeenAt} />
             )}
 
             {/* Rider card — appears the moment a rider is assigned. */}

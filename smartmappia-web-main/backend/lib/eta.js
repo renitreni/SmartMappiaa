@@ -71,10 +71,16 @@ function isPoint(p) {
 // --- the real driving time -------------------------------------------
 // Minutes from `from` to `to`, or null when neither Google nor haversine can
 // answer (i.e. a coordinate is missing). Never throws.
-async function travelEtaMinutes(from, to) {
+//
+// `trip` names a journey in progress (an order code). A moving driver changes
+// coordinates on every ping, so caching by position would look the route up
+// each time; caching by trip and destination asks once per cache period.
+async function travelEtaMinutes(from, to, { trip } = {}) {
   if (!isPoint(from) || !isPoint(to)) return null;
 
-  const key = cacheKey(from, to);
+  const key = trip
+    ? `${trip}->${Number(to.lat).toFixed(3)},${Number(to.lng).toFixed(3)}`
+    : cacheKey(from, to);
   const cached = readCache(key);
   if (cached !== undefined) return cached;
 

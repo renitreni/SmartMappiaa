@@ -94,6 +94,11 @@ async function payments(driverId, offsetNote, { limit, offset }) {
   return rows;
 }
 
+// The km the driver was shown when they took the job ($1 is the driver).
+const SAVED_KM = (kind, code) => ['to_pickup_km', 'trip_km', 'approximate'].map((column) =>
+  `(SELECT jd.${column} FROM public.job_distances jd
+    WHERE jd.kind='${kind}' AND jd.code=${code} AND jd.driver_id=$1) AS ${column === 'approximate' ? 'km_approximate' : column}`).join(',');
+
 // One finished job of this driver. The same filters as the list, so a job that
 // is not in the driver's list cannot be opened either.
 async function jobDetails(driverId, kind, code) {
@@ -103,7 +108,7 @@ async function jobDetails(driverId, kind, code) {
   if (kind === 'ride') {
     const { rows } = await database.query(
       `SELECT b.booking_code AS code,b.trip_type AS title,l.created_at AS done_at,l.driver_net AS earned,
-              b.payment_method,coalesce(b.total_amount,b.fare_amount) AS customer_paid,b.distance_km,
+              b.payment_method,coalesce(b.total_amount,b.fare_amount) AS customer_paid,b.distance_km,${SAVED_KM('ride', 'b.booking_code')},
               b.pickup_datetime,b.airport_terminal,
               coalesce(b.passenger_name,(SELECT p.full_name FROM public.profiles p WHERE p.id=b.user_id)) AS customer_name,
               b.pickup_address,b.pickup_street,b.pickup_building,
@@ -116,7 +121,7 @@ async function jobDetails(driverId, kind, code) {
     ? [FOOD, 'order_items', 'size_snapshot'] : [SHOP, 'shop_order_items', 'variant_label_snapshot'];
   const { rows } = await database.query(
     `SELECT o.id AS order_id,o.order_code AS code,m.name AS title,coalesce(o.delivered_at,o.created_at) AS done_at,
-            o.driver_fee AS earned,o.payment_method,o.total AS customer_paid,o.distance_km,
+            o.driver_fee AS earned,o.payment_method,o.total AS customer_paid,o.distance_km,${SAVED_KM(kind, 'o.order_code')},
             o.accepted_at,d.picked_up_at,d.pickup_photo_path,d.delivery_photo_path,
             (SELECT p.full_name FROM public.profiles p WHERE p.id=o.customer_id) AS customer_name,
             m.address AS pickup_address,m.street AS pickup_street,m.building_number AS pickup_building,

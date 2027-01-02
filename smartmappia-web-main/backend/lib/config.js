@@ -299,8 +299,9 @@ const config = {
     sweepMs: toNumber(process.env.DISPATCH_SWEEP_MS, 5000),
     // A rider who accepted a delivery but whose GPS goes silent for longer than
     // this (before pickup) is treated as disconnected: the order is released and
-    // re-offered to the next-nearest driver by the watchdog.
-    abandonMinutes: toNumber(process.env.DISPATCH_ABANDON_MINUTES, 5),
+    // re-offered to the next-nearest driver by the watchdog. Long enough for a
+    // drive to the restaurant with Google Maps open, which pauses the web app.
+    abandonMinutes: toNumber(process.env.DISPATCH_ABANDON_MINUTES, 15),
   },
 
   // GPS-vicinity check before a driver can mark arrived/picked_up/delivered

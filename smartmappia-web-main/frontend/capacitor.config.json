@@ -2,6 +2,9 @@
   "appId": "com.smartmappia",
   "appName": "Smart Mappia",
   "webDir": "dist",
+  "android": {
+    "useLegacyBridge": true
+  },
   "ios": {
     "scheme": "capacitor",
     "contentInset": "always"
