@@ -24,7 +24,7 @@ const { chargeForOrder, respondToCharge } = require('../../lib/cardCharge');
 const { confirmGatewayPayment } = require('../../lib/gatewayPaid');
 const { haversineKm } = require('../../lib/geo');
 const { travelEtaMinutes, deliveryEtaBand } = require('../../lib/eta');
-const { latestDriverFix } = require('../../lib/tracking');
+const { driverPosition } = require('../../lib/tracking');
 const { priceOrder } = require('../../lib/foodMoney');
 const { checkedTotal, checkedLine } = require('../../lib/money');
 const { getMaxDistanceKm } = require('../../lib/settings');
@@ -387,7 +387,8 @@ async function getOrder(req, res) {
       // a rider who went offline mid-delivery stops rendering rather than
       // freezing on the map pretending to still be en route.
       if (['assigned', 'picked_up'].includes(delivery.status)) {
-        const lastFix = await latestDriverFix(delivery.driver_id);
+        const { fix: lastFix, lastSeenAt } = await driverPosition(delivery.driver_id);
+        rider.lastSeenAt = lastSeenAt;
         if (lastFix) {
           rider.location = lastFix;
           // Real driving time, not haversine-over-30km/h. Before pickup the
@@ -398,7 +399,7 @@ async function getOrder(req, res) {
             delivery.status === 'picked_up'
               ? { lat: order.delivery_lat, lng: order.delivery_lng }
               : { lat: merchant?.lat, lng: merchant?.lng };
-          rider.etaMinutes = await travelEtaMinutes(lastFix, legTarget);
+          rider.etaMinutes = await travelEtaMinutes(lastFix, legTarget, { trip: order.order_code });
           rider.leg = delivery.status === 'picked_up' ? 'to_customer' : 'to_restaurant';
         }
       }
@@ -415,7 +416,12 @@ async function getOrder(req, res) {
     const eta = ETA_IRRELEVANT_STATUSES.includes(order.status)
       ? { min: null, max: null, label: null }
       : deliveryEtaBand(
-          await travelEtaMinutes(etaOrigin, { lat: order.delivery_lat, lng: order.delivery_lng })
+          await travelEtaMinutes(
+            etaOrigin,
+            { lat: order.delivery_lat, lng: order.delivery_lng },
+            // The driver's position moves; the restaurant's does not.
+            rider?.leg === 'to_customer' ? { trip: order.order_code } : {}
+          )
         );
 
     // Has this customer already rated the rider? (drives the stars widget)

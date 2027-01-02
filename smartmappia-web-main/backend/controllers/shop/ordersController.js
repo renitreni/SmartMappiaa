@@ -31,7 +31,7 @@ const { chargeForOrder, respondToCharge } = require('../../lib/cardCharge');
 const { confirmGatewayPayment } = require('../../lib/gatewayPaid');
 const { haversineKm } = require('../../lib/geo');
 const { travelEtaMinutes, deliveryEtaBand } = require('../../lib/eta');
-const { latestDriverFix } = require('../../lib/tracking');
+const { driverPosition } = require('../../lib/tracking');
 const { priceShopOrder, resolveUnitPricing } = require('../../lib/shopMoney');
 const { getMaxDistanceKm } = require('../../lib/settings');
 const { transferPaymentInfo } = require('../../lib/manualTransfer');
@@ -373,7 +373,8 @@ async function getOrder(req, res) {
         // past customer must not be able to keep polling a delivered order and
         // follow the rider around for the rest of their shift.
         if (['assigned', 'picked_up'].includes(delivery.status)) {
-          const lastFix = await latestDriverFix(delivery.driver_id);
+          const { fix: lastFix, lastSeenAt } = await driverPosition(delivery.driver_id);
+          rider.lastSeenAt = lastSeenAt;
           if (lastFix) {
             rider.location = lastFix;
             // Real driving time. Before pickup the rider is heading to the
@@ -383,7 +384,7 @@ async function getOrder(req, res) {
               delivery.status === 'picked_up'
                 ? { lat: order.delivery_lat, lng: order.delivery_lng }
                 : { lat: store?.lat, lng: store?.lng };
-            rider.etaMinutes = await travelEtaMinutes(lastFix, legTarget);
+            rider.etaMinutes = await travelEtaMinutes(lastFix, legTarget, { trip: order.order_code });
             rider.leg = delivery.status === 'picked_up' ? 'to_customer' : 'to_store';
           }
         }
@@ -398,7 +399,12 @@ async function getOrder(req, res) {
     const eta = ETA_IRRELEVANT_STATUSES.includes(order.status)
       ? { min: null, max: null, label: null }
       : deliveryEtaBand(
-          await travelEtaMinutes(etaOrigin, { lat: order.delivery_lat, lng: order.delivery_lng })
+          await travelEtaMinutes(
+            etaOrigin,
+            { lat: order.delivery_lat, lng: order.delivery_lng },
+            // The driver's position moves; the store's does not.
+            rider?.leg === 'to_customer' ? { trip: order.order_code } : {}
+          )
         );
 
     let driverRating = null;

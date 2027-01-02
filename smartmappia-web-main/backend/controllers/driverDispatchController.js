@@ -17,7 +17,8 @@ const driverDispatchRepository = require('../repositories/driverDispatchReposito
 const { config } = require('../lib/config');
 const { haversineKm, etaMinutes } = require('../lib/geo');
 const { assertWithinGeofence } = require('../lib/geofence');
-const { addTrackingEvent } = require('../lib/tracking');
+const { addTrackingEvent, latestDriverFix } = require('../lib/tracking');
+const { tripDistance, tripDistances, saveJobDistance, savedTrip, point } = require('../lib/tripDistance');
 const { logAudit } = require('../lib/audit');
 const { logNotification } = require('../lib/notifications');
 const { buildDriverDocPath, createProofUploadUrl } = require('../lib/storage');
@@ -52,9 +53,19 @@ async function listOffers(req, res) {
   try {
     const offers = await driverDispatchRepository.listOffers(req.driverId);
 
+    // The whole trip, so the driver knows what they are saying yes to.
+    const here = offers.length ? await latestDriverFix(req.driverId) : null;
+    const trips = await Promise.all(offers.map((o) => tripDistance({
+      kind: o.order_id ? 'food' : o.shop_order_id ? 'shop' : 'ride',
+      code: o.orders?.order_code || o.shop_orders?.order_code || o.bookings?.booking_code,
+      pickup: point(o.pins[0], o.pins[1]),
+      dropoff: point(o.pins[2], o.pins[3]),
+    }, req.driverId, here && point(here.lat, here.lng))));
+
     return res.json({
-      offers: (offers || []).map((o) => ({
+      offers: offers.map((o, i) => ({
         id: o.id,
+        trip: trips[i],
         // Three job kinds since 0028. Deriving this from order_id alone used
         // to label a shop offer as a 'ride' with code undefined.
         kind: o.order_id ? 'food' : o.shop_order_id ? 'shop' : 'ride',
@@ -143,6 +154,7 @@ async function claimFoodDelivery(order, driverId) {
     resourceType: 'order',
     resourceId: order.code,
   });
+  saveJobDistance('food', order.code, driverId);
   return { ok: true };
 }
 
@@ -179,6 +191,7 @@ async function claimShopDelivery(order, driverId) {
     resourceType: 'shop_order',
     resourceId: order.code,
   });
+  saveJobDistance('shop', order.code, driverId);
   return { ok: true };
 }
 
@@ -211,6 +224,7 @@ async function claimRide(bookingId, driverId) {
     driver: driver ? { name: driver.full_name, whatsapp: driver.whatsapp_number } : null,
   });
   announceRequestTaken(booking.booking_code);
+  saveJobDistance('ride', booking.booking_code, driverId);
   logNotification({
     userId: booking.user_id,
     bookingId: booking.id,
@@ -325,6 +339,7 @@ function shapeDelivery(d) {
     total: o.total,
     deliveryFee: o.delivery_fee,
     deliveryStatus: d.status,
+    trip: savedTrip(d),
     hasPickupPhoto: !!d.pickup_photo_path,
     merchant: o.merchants
       ? {
@@ -406,7 +421,8 @@ async function listOpenDeliveries(req, res) {
 
     const lat = req.query.lat != null ? Number(req.query.lat) : null;
     const lng = req.query.lng != null ? Number(req.query.lng) : null;
-    const here = lat != null && lng != null ? { lat, lng } : null;
+    // A page that has just opened does not know where the phone is yet.
+    const here = lat != null && lng != null ? { lat, lng } : await latestDriverFix(req.driverId);
 
     const [food, shop] = await Promise.all([
       wantsFood ? driverDispatchRepository.deliveryRows('food', { open: true, statuses: VERTICALS.food.prePickupStatuses, limit: 50 }) : [],
@@ -435,6 +451,14 @@ async function listOpenDeliveries(req, res) {
       if (b.distanceKm == null) return -1;
       return a.distanceKm - b.distanceKm;
     });
+
+    const trips = await tripDistances(deliveries.map((d) => ({
+      kind: d.kind,
+      code: d.orderCode,
+      pickup: point(d.merchant?.lat, d.merchant?.lng),
+      dropoff: point(d.dropoffLat, d.dropoffLng),
+    })), req.driverId, here && point(here.lat, here.lng));
+    deliveries.forEach((d, i) => { d.trip = trips[i]; });
 
     return res.json({ deliveries });
   } catch (err) {

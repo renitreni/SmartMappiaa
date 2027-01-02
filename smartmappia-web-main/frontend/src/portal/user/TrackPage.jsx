@@ -17,7 +17,7 @@ import { downloadRideInvoice } from '../lib/invoice';
 import { useBroadcast } from '../lib/useBroadcast';
 import { realtimeEnabled } from '../lib/gatewayClient';
 import { statusMeta, whatsappLink, CANCELLABLE } from '../lib/constants';
-import { fetchRoute } from '../lib/osrm';
+import { useRoadRoute } from '../lib/useRoadRoute';
 import { movementFrom, bearingDeg, resolveCoordsFromAddress } from '../lib/geo';
 import { confirmAction, notifyAlert } from '../lib/notify';
 import { useAuth } from '../lib/AuthProvider';
@@ -28,7 +28,6 @@ import EditableContact from '../components/EditableContact';
 import { isRTL, LOCALE, tr, trServer } from '../../lib/i18n.js';
 
 // Round a coord to ~100m so the OSRM route only refetches on real movement.
-const r3 = (x) => (x == null ? '' : Math.round(x * 1000) / 1000);
 
 // Mini car glyph for the map legend's Driver chip (matches the map marker).
 const LEGEND_CAR_SVG =
@@ -43,7 +42,6 @@ export default function TrackPage() {
   const { session, profile, user } = useAuth(); // rating requires a signed-in owner
   const [data, setData] = useState(null);
   const [live, setLive] = useState({ driverLocation: null, etaMinutes: null });
-  const [route, setRoute] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
@@ -97,33 +95,15 @@ export default function TrackPage() {
   // is on the way, otherwise pickup→dropoff (shown immediately, even before a
   // driver is assigned, so the passenger sees their route — not just pins).
   // Falls back silently to a straight line when OSRM is unreachable.
-  const driverPoint = live.driverLocation || data?.driverLocation || null;
-  const routeSig = data
-    ? [
-        r3(data.pickupLat), r3(data.pickupLng), r3(data.dropoffLat), r3(data.dropoffLng),
-        data.driverRideStatus, r3(driverPoint?.lat), r3(driverPoint?.lng),
-      ].join(',')
-    : '';
-
-  useEffect(() => {
-    if (!data) return undefined;
+  const tripPoints = (() => {
+    if (!data) return [null, null];
     const pickup = resolveCoordsFromAddress(data.pickupAddress, data.pickupLat, data.pickupLng);
     const dropoff = resolveCoordsFromAddress(data.dropoffAddress, data.dropoffLat, data.dropoffLng);
     const driverLoc = live.driverLocation || data.driverLocation;
-    const tripStarted = data.driverRideStatus === 'started';
-
-    let from = null;
-    let to = null;
-    if (driverLoc && pickup && !tripStarted) { from = driverLoc; to = pickup; }
-    else if (pickup && dropoff) { from = pickup; to = dropoff; }
-
-    if (!from || !to) { setRoute(null); return undefined; }
-
-    let cancelled = false;
-    fetchRoute(from, to).then((r) => { if (!cancelled) setRoute(r); });
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routeSig]);
+    if (!driverLoc || !pickup) return [pickup, dropoff];
+    return data.driverRideStatus === 'started' && dropoff ? [driverLoc, dropoff] : [driverLoc, pickup];
+  })();
+  const route = useRoadRoute(tripPoints[0], tripPoints[1]);
 
   // Speed + heading for the live badge and the car's facing direction.
   //

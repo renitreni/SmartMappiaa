@@ -25,7 +25,7 @@ import {
   TONE_CLASSES,
 } from '../lib/constants';
 import { PortalShell, Card, btnGhost } from '../components/ui';
-import RiderPosition from '../components/RiderPosition';
+import RiderPosition, { RiderPaused } from '../components/RiderPosition';
 import { latestPosition } from '../lib/riderPosition';
 import RoutedRideMap from '../components/RoutedRideMap';
 import EditableContact from '../components/EditableContact';
@@ -293,6 +293,10 @@ export default function ShopTrackPage() {
         <div className="mb-4">
           <PaymentPanel code={order.order_code} vertical="shop" onPaid={load} />
         </div>
+      )}
+
+      {!riderLive && rider?.lastSeenAt && !['delivered', 'cancelled', 'rejected'].includes(order.status) && (
+        <div className="mb-4"><RiderPaused lastSeenAt={rider.lastSeenAt} /></div>
       )}
 
       {markers.length > 0 && (

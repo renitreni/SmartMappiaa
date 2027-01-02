@@ -68,6 +68,7 @@ async function computeFallbackRoute(from, to) {
   const roadKm = Math.max(0.5, km * 1.25);
   return {
     ok: true,
+    approximate: true, // a guess, not a road
     encodedPolyline: encodePolyline([from, to]),
     distanceMeters: Math.round(roadKm * 1000),
     durationSeconds: Math.round((roadKm / 40) * 3600),
@@ -103,7 +104,9 @@ async function computeRoute({ from, to }) {
       overview: 'full',
       access_token: apiKey,
     });
-    const upstream = await fetch(`${DIRECTIONS_URL}/${coords}?${qs}`);
+    const upstream = await fetch(`${DIRECTIONS_URL}/${coords}?${qs}`, {
+      signal: AbortSignal.timeout(4000),
+    });
 
     if (!upstream.ok) {
       const text = await upstream.text();

@@ -17,6 +17,7 @@ const { createProofDownloadUrl, createDriverDocDownloadUrl } = require('../lib/s
 const { pushBookingStatus, announceRequestTaken } = require('../lib/realtime');
 const { driverCashView, settleDriverCash: settleDriverCashBalance } = require('../lib/driverCash');
 const { config } = require('../lib/config');
+const { saveJobDistance } = require('../lib/tripDistance');
 
 function adminId(req) {
   return req.adminId || null;
@@ -464,6 +465,7 @@ async function assignDriver(req, res) {
       driver: { name: driver.full_name, whatsapp: null },
     });
     announceRequestTaken(updated.booking_code);
+    saveJobDistance('ride', updated.booking_code, driver.id);
 
     return res.json({
       bookingCode: updated.booking_code,

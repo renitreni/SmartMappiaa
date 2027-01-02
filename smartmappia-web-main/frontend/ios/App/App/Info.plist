@@ -47,6 +47,12 @@
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Smart Mappia uses your location to set your pickup point, match you with nearby drivers, and show live delivery tracking.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Smart Mappia shares a driver's location with the customer while the driver is online or carrying an order, even when another app is open or the phone is locked.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>Smart Mappia needs camera access so you can photograph your ID and vehicle documents for driver verification, and payment receipts at checkout.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from './api';
 import { getSessionToken, onSessionChange, setSessionToken } from './sessionStore';
 import { ensureLocationPermission } from './geo';
+import { checkDriverTrackingLogin } from './driverTracking';
 import { setDiagnosticsAudience } from './notify';
 import { unregisterCurrentWebPush } from './pushNotifications';
 import { tr } from '../../lib/i18n.js';
@@ -28,6 +29,12 @@ export function AuthProvider({ children }) {
   const syncedFor = useRef(null);
   const shown = useRef(null); // the profile on screen, readable after an await
   const navigate = useNavigate();
+
+  // Phone app: a driver's background location ends with their login.
+  useEffect(() => {
+    checkDriverTrackingLogin();
+    return onSessionChange(checkDriverTrackingLogin);
+  }, []);
 
   // Set by signIn() and consumed by the sync effect below, so a login is
   // recorded once per real credential sign-in. It cannot live in the sync

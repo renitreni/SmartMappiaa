@@ -47,6 +47,19 @@ function Row({ title, detail, code, amount, note, onOpen }) {
   );
 }
 
+// The km the driver was shown when they took the job. Jobs from before that was
+// kept only have the straight-line distance between the two places.
+function distanceRows({ trip, distanceKm }) {
+  const km = (value, about) => (value == null ? null
+    : tr(about ? 'about {value} km' : '{value} km', { value: value.toFixed(1) }));
+  if (!trip) return [[tr('Distance'), distanceKm > 0 ? km(distanceKm) : null]];
+  return [
+    [tr('To pickup'), km(trip.toPickupKm, trip.approximate)],
+    [tr('Pickup to drop-off'), km(trip.tripKm, trip.approximate)],
+    [tr('Total distance'), km(trip.totalKm, trip.approximate)],
+  ];
+}
+
 function JobDetails({ job, loadJob, own }) {
   // One request per opened job, however often the page behind it re-renders.
   const [fetchJob] = useState(() => loadJob);
@@ -65,7 +78,7 @@ function JobDetails({ job, loadJob, own }) {
         [tr('Customer'), data.customerName],
         [tr('From'), placeText(data.pickup)],
         [tr('To'), placeText(data.dropoff)],
-        [tr('Distance'), data.distanceKm > 0 ? tr('{value} km', { value: data.distanceKm.toFixed(1) }) : null],
+        ...distanceRows(data),
         [tr('Pickup time'), time(data.scheduledAt)],
         [tr('Order accepted'), time(data.acceptedAt)],
         [tr('Picked up'), time(data.pickedUpAt)],

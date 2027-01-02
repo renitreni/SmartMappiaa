@@ -20,6 +20,7 @@ const { hashPassword } = require('../../lib/passwords');
 const { config } = require('../../lib/config');
 const { round2 } = require('../../lib/foodMoney');
 const { logAudit } = require('../../lib/audit');
+const { saveJobDistance } = require('../../lib/tripDistance');
 const { logNotification } = require('../../lib/notifications');
 const { pushShopOrderStatus, pushMerchantFeed, pingShopAdmin } = require('../../lib/realtime');
 const {
@@ -898,6 +899,7 @@ async function assignDriver(req, res) {
       resourceId: order.order_code,
       meta: { driver_id: driver.id },
     });
+    saveJobDistance('shop', order.order_code, driver.id);
     logNotification({ userId: order.customer_id, type: 'shop_rider_assigned', code: order.order_code });
     logNotification({ userId: driver.id, type: 'shop_delivery_assigned', code: order.order_code });
     pushShopOrderStatus(order.order_code, { status: order.status, rider: { name: driver.full_name, status: 'assigned' } });
