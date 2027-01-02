@@ -16,8 +16,10 @@ import { useBroadcast } from '../lib/useBroadcast';
 import { realtimeEnabled, uploadProofFile } from '../lib/gatewayClient';
 import { fmtSAR, whatsappLink, googleMapsNavLink } from '../lib/constants';
 import { formatAddressDetail } from '../lib/address';
+import { isNativeApp } from '../lib/platformView';
 import { confirmAction, notifyAlert } from '../lib/notify';
 import { Card, Badge, Spinner, btnPrimary, btnGhost, fileInputClass } from '../components/ui';
+import TripKm from '../components/TripKm';
 import { tr } from '../../lib/i18n.js';
 
 const OFFERS_POLL_MS = 5000;
@@ -71,9 +73,6 @@ function OfferCard({ offer, busy, onAccept, onDecline }) {
           <p className="text-xs">
             <span className="text-brand-grey">{tr('Order value:')}</span>{' '}
             <span className="font-bold text-brand-dark">{fmtSAR(job.total)}</span>
-            {offer.distanceKm != null && (
-              <span className="text-brand-grey"> · {tr('{distanceKm} km away', { distanceKm: offer.distanceKm })}</span>
-            )}
           </p>
         </div>
       )}
@@ -86,11 +85,9 @@ function OfferCard({ offer, busy, onAccept, onDecline }) {
           <p className="text-brand-grey text-xs truncate">
             {tr('To: {formatAddressDetail}', { formatAddressDetail: formatAddressDetail({ street: offer.ride.dropoffStreet, building: offer.ride.dropoffBuilding, address: offer.ride.dropoffAddress }) })}
           </p>
-          {offer.distanceKm != null && (
-            <p className="text-xs text-brand-grey">{tr('{distanceKm} km from you', { distanceKm: offer.distanceKm })}</p>
-          )}
         </div>
       )}
+      <TripKm trip={offer.trip} kind={offer.kind} className="mt-3" />
 
       <div className="flex gap-2 mt-4">
         <button
@@ -106,6 +103,17 @@ function OfferCard({ offer, busy, onAccept, onDecline }) {
         </button>
       </div>
     </div>
+  );
+}
+
+// The website version is paused by the phone when another app opens. The phone
+// app keeps sending, so it does not need this.
+export function KeepOpenNote() {
+  if (isNativeApp()) return null;
+  return (
+    <p className="mt-2 text-xs font-medium text-amber-800">
+      {tr('While another app is open, the customer can\'t see you move. Use the map on this page to keep sharing your location.')}
+    </p>
   );
 }
 
@@ -162,6 +170,8 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
         </p>
       </div>
 
+      <TripKm trip={delivery.trip} kind={delivery.kind} line className="mt-2" />
+
       {/* Cash on delivery: the amount the rider must collect at the door. */}
       {delivery.collectCash != null && (
         <div className="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 flex items-center gap-1.5">
@@ -197,6 +207,7 @@ function DeliveryCard({ delivery, busy, onStatus, onCancel }) {
           </a>
         )}
       </div>
+      {navUrl && <KeepOpenNote />}
 
       {/* Mandatory photo proof, then the status button unlocks. The delivery
           shot must show either the customer holding the order (handover) or
@@ -458,8 +469,8 @@ export default function DriverDispatch({ online, foodEnabled = true, driverId, c
                 <p className="font-bold text-brand-dark truncate">{d.merchant?.name || (d.kind === 'shop' ? tr('Store') : tr('Restaurant'))}</p>
                 <p className="text-xs text-brand-grey line-clamp-2">
                   {tr('To: {formatAddressDetail}', { formatAddressDetail: formatAddressDetail({ street: d.dropoffStreet, building: d.dropoffBuilding, address: d.dropoffAddress }) })}
-                  {d.distanceKm != null && ` ${tr('· {distanceKm} km from you', { distanceKm: d.distanceKm })}`}
                 </p>
+                <TripKm trip={d.trip} kind={d.kind} line className="mt-1" />
               </div>
               <button
                 type="button"

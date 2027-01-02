@@ -12,6 +12,7 @@ const repository = require('../repositories/driverPayRepository');
 const { round2 } = require('./money');
 const { paging } = require('./paging');
 const { deliveryPhotoUrls } = require('./storage');
+const { savedTrip } = require('./tripDistance');
 
 const OFFSET_NOTE = 'Deducted from payout';
 const METHODS = ['bank_transfer', 'stcpay', 'cash'];
@@ -95,6 +96,7 @@ async function jobDetails(driverId, kind, code) {
     pickup: { ...place('pickup'), terminal: job.airport_terminal || null },
     dropoff: place('dropoff'),
     distanceKm: job.distance_km == null ? null : Number(job.distance_km),
+    trip: savedTrip(job),
     scheduledAt: job.pickup_datetime || null,
     acceptedAt: job.accepted_at || null,
     pickedUpAt: job.picked_up_at || null,

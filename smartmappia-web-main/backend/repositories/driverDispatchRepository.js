@@ -1,6 +1,7 @@
 'use strict';
 
 const database = require('../lib/database/pool');
+const { SAVED_COLUMNS, savedJoin } = require('../lib/tripDistance');
 const VERTICALS = Object.freeze({
   food: { orders: 'orders', deliveries: 'deliveries', code: 'order_code' },
   shop: { orders: 'shop_orders', deliveries: 'shop_deliveries', code: 'order_code' },
@@ -14,12 +15,15 @@ async function listOffers(driverId, now = new Date()) {
        fo.delivery_street AS food_street,fo.delivery_building AS food_building,
        fm.name AS food_merchant,fm.address AS food_pickup,fm.street AS food_pickup_street,
        fm.building_number AS food_pickup_building,
+       fm.lat AS food_pickup_lat,fm.lng AS food_pickup_lng,fo.delivery_lat AS food_lat,fo.delivery_lng AS food_lng,
        so.order_code AS shop_code,so.total AS shop_total,so.delivery_address AS shop_dropoff,
        so.delivery_street AS shop_street,so.delivery_building AS shop_building,
        sm.name AS shop_merchant,sm.address AS shop_pickup,sm.street AS shop_pickup_street,
        sm.building_number AS shop_pickup_building,
+       sm.lat AS shop_pickup_lat,sm.lng AS shop_pickup_lng,so.delivery_lat AS shop_lat,so.delivery_lng AS shop_lng,
        b.booking_code,b.trip_type,b.pickup_address,b.pickup_street,b.pickup_building,
-       b.dropoff_address,b.dropoff_street,b.dropoff_building,b.fare_amount
+       b.dropoff_address,b.dropoff_street,b.dropoff_building,b.fare_amount,
+       b.pickup_lat,b.pickup_lng,b.dropoff_lat,b.dropoff_lng
       FROM public.dispatch_offers f
       LEFT JOIN public.orders fo ON fo.id=f.order_id
       LEFT JOIN public.merchants fm ON fm.id=fo.merchant_id
@@ -31,6 +35,9 @@ async function listOffers(driverId, now = new Date()) {
   return result.rows.map((r) => ({
     id:r.id, order_id:r.order_id, shop_order_id:r.shop_order_id, booking_id:r.booking_id,
     distance_km:r.distance_km, expires_at:r.expires_at,
+    pins:r.order_id ? [r.food_pickup_lat,r.food_pickup_lng,r.food_lat,r.food_lng]
+      : r.shop_order_id ? [r.shop_pickup_lat,r.shop_pickup_lng,r.shop_lat,r.shop_lng]
+        : [r.pickup_lat,r.pickup_lng,r.dropoff_lat,r.dropoff_lng],
     orders:r.order_id ? { order_code:r.food_code,total:r.food_total,delivery_address:r.food_dropoff,
       delivery_street:r.food_street,delivery_building:r.food_building,
       merchants:{name:r.food_merchant,address:r.food_pickup,street:r.food_pickup_street,building_number:r.food_pickup_building} } : null,
@@ -114,15 +121,17 @@ async function deliveryRows(kind, {driverId = null, open = false, statuses = [],
   values.push(limit);
   const result = await database.query(
     `SELECT d.id,d.status AS delivery_status,d.delivered_at,d.pickup_photo_path,d.delivery_photo_path,
-       ${ORDER_DISPLAY}
+       ${SAVED_COLUMNS},${ORDER_DISPLAY}
       FROM public.${source.deliveries} d JOIN public.${source.orders} o ON o.id=d.order_id
       LEFT JOIN public.merchants m ON m.id=o.merchant_id
       LEFT JOIN public.profiles c ON c.id=o.customer_id
+      ${savedJoin(kind,'o.order_code','d.driver_id')}
       WHERE ${where.join(' AND ')} ORDER BY d.created_at DESC LIMIT $${values.length}`,
     values,
   );
   return result.rows.map((r) => ({
     id:r.id,status:r.delivery_status,delivered_at:r.delivered_at,pickup_photo_path:r.pickup_photo_path,
+    to_pickup_km:r.to_pickup_km,trip_km:r.trip_km,km_approximate:r.km_approximate,
     delivery_photo_path:r.delivery_photo_path,
     orders:{order_code:r.order_code,status:r.status,payment_status:r.payment_status,payment_method:r.payment_method,
       total:r.total,delivery_fee:r.delivery_fee,delivery_address:r.delivery_address,delivery_street:r.delivery_street,

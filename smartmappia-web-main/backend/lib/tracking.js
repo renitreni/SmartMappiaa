@@ -38,25 +38,40 @@ async function addTrackingEvent(bookingId, { eventType, title, message, createdB
 //
 // Returns { lat, lng, at, heading, speedKmh } | null.
 async function latestDriverFix(driverId) {
-  if (!driverId) return null;
+  return (await driverPosition(driverId)).fix;
+}
+
+// Same rule, but also says when a silent driver was last seen, so a tracking
+// page can explain the missing map. The old position itself is never returned.
+//
+// Returns { fix, lastSeenAt } where lastSeenAt is only set when fix is null.
+async function driverPosition(driverId) {
+  const none = { fix: null, lastSeenAt: null };
+  if (!driverId) return none;
   const { rows } = await database.query(
     `SELECT lat,lng,recorded_at,accuracy_meters,heading,speed_kmh FROM public.driver_locations
      WHERE driver_id=$1 ORDER BY recorded_at DESC LIMIT 1`, [driverId],
   );
   const data=rows[0];
-  if (!data) return null;
+  if (!data) return none;
 
   const ageMs = Date.now() - new Date(data.recorded_at).getTime();
-  if (!Number.isFinite(ageMs) || ageMs > config.dispatch.driverFreshMinutes * 60 * 1000) return null;
+  if (!Number.isFinite(ageMs)) return none;
+  if (ageMs > config.dispatch.driverFreshMinutes * 60 * 1000) {
+    return { fix: null, lastSeenAt: data.recorded_at };
+  }
 
   return {
-    lat: data.lat,
-    lng: data.lng,
-    at: data.recorded_at,
-    accuracy: data.accuracy_meters,
-    heading: data.heading,
-    speedKmh: data.speed_kmh,
+    fix: {
+      lat: data.lat,
+      lng: data.lng,
+      at: data.recorded_at,
+      accuracy: data.accuracy_meters,
+      heading: data.heading,
+      speedKmh: data.speed_kmh,
+    },
+    lastSeenAt: null,
   };
 }
 
-module.exports = { addTrackingEvent, latestDriverFix };
+module.exports = { addTrackingEvent, latestDriverFix, driverPosition };

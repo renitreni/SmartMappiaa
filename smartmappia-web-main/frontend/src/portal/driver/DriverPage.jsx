@@ -51,7 +51,9 @@ import { realtimeEnabled } from '../lib/gatewayClient';
 
 import DriverVerification from './DriverVerification';
 
-import DriverDispatch from './DriverDispatch';
+import DriverDispatch, { KeepOpenNote } from './DriverDispatch';
+import { isNativeApp } from '../lib/platformView';
+import { syncDriverTracking } from '../lib/driverTracking';
 import { forgetOnline, rememberOnline, wasOnline } from './onlineState';
 
 import { whatsappLink, googleMapsNavLink } from '../lib/constants';
@@ -59,6 +61,7 @@ import { formatAddressDetail } from '../lib/address';
 import { confirmAction, notifyAlert } from '../lib/notify';
 
 import { PortalShell, Card, Badge, Spinner, btnPrimary } from '../components/ui';
+import TripKm from '../components/TripKm';
 
 import RoutedRideMap from '../components/RoutedRideMap';
 import { tr, isRTL } from '../../lib/i18n.js';
@@ -73,6 +76,8 @@ const ACTIVE = ['accepted', 'on_the_way', 'arrived', 'started'];
 // re-broadcasts, so a quicker ping here does not multiply database rows or
 // Realtime messages. Stays under the 30/min POST /location rate limit.
 const PING_MS = 4000;
+// The phone app also sends from its background service, every 8 seconds.
+const NATIVE_PING_MS = 12000;
 
 // The open-ride feed. Unchanged: new requests do not appear fast enough to
 // justify polling it at GPS cadence.
@@ -219,6 +224,8 @@ function normRide(r) {
     dropoffLng: dropoffCoords?.lng ?? null,
 
     fareAmount: r.fareAmount ?? r.fare_amount,
+
+    trip: r.trip || null,
 
     passengerName: r.passengerName || r.passenger_name,
 
@@ -407,7 +414,7 @@ function ServiceToggles({ services, onToggle, saving }) {
 
 
 
-function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
+function ActiveRidePanel({ ride, here, road, busyCode, onAdvance, onCancel }) {
 
   const started = ride.driverRideStatus === 'started';
 
@@ -434,9 +441,9 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
   );
 
-  const distToTarget = here && navTarget.lat != null ? haversineKm(here, navTarget) : null;
+  const distToTarget = road?.distanceKm ?? (here && navTarget.lat != null ? haversineKm(here, navTarget) : null);
 
-  const eta = distToTarget != null ? etaMinutes(distToTarget) : null;
+  const eta = road?.durationMin ?? (distToTarget != null ? etaMinutes(distToTarget) : null);
 
   const next = NEXT[ride.driverRideStatus];
 
@@ -570,6 +577,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
 
 
 
+        <TripKm trip={ride.trip} kind="ride" line />
         {next && (
 
           <button
@@ -657,6 +665,7 @@ function ActiveRidePanel({ ride, here, busyCode, onAdvance, onCancel }) {
           )}
 
         </div>
+        {navUrl && <KeepOpenNote />}
 
         {/* Give up the ride — only before the trip starts. It's re-offered to
             the next-nearest driver (the passenger keeps their booking). */}
@@ -711,7 +720,7 @@ function RequestCard({ ride, dist, busyCode, onAccept }) {
 
             <Clock className="w-3 h-3" />
 
-            {tr('{toFixed} km · ~{dist} min', { toFixed: dist.toFixed(1), dist: etaMinutes(dist) })}
+            {tr('~{minutes} min', { minutes: etaMinutes(ride.trip?.toPickupKm ?? dist) })}
 
           </span>
 
@@ -739,6 +748,7 @@ function RequestCard({ ride, dist, busyCode, onAccept }) {
 
       </div>
 
+      <TripKm trip={ride.trip} kind="ride" line className="mb-3" />
       <div className="flex items-center justify-between gap-3 pt-2 border-t border-brand-border/60">
 
         <span className="font-black text-brand-orange">{tr('SAR {amount}', { amount: ride.fareAmount })}</span>
@@ -802,6 +812,8 @@ export default function DriverPage() {
   const hasActiveDelivery = !!deliveryTarget;
 
   const [available, setAvailable] = useState([]);
+  // Road distance and minutes still to go, from the route drawn on the map.
+  const [road, setRoad] = useState(null);
 
   const [activeRide, setActiveRide] = useState(null);
 
@@ -848,6 +860,21 @@ export default function DriverPage() {
   const coordsRef = useRef(coords);
 
   coordsRef.current = coords;
+
+  // Phone app: keep sending while Google Maps is open or the phone is locked.
+  // Waits for the first position, so only one permission question shows.
+  const hasFix = !!coords;
+  const backgroundMode = !driverApproved || !tracking ? null
+    : hasActiveDelivery || activeRide ? 'job' : 'online';
+  useEffect(() => {
+    if (!isNativeApp() || (backgroundMode && !hasFix)) return undefined;
+    const sync = () => {
+      if (document.visibilityState === 'visible') syncDriverTracking(backgroundMode);
+    };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [backgroundMode, hasFix]);
 
   const driverId = profile?.id;
   useEffect(() => {
@@ -972,9 +999,15 @@ export default function DriverPage() {
 
     let stop = false;
 
-    const tick = async () => {
+    const native = isNativeApp();
 
-      const c = coordsRef.current;
+    const tick = async (fresh) => {
+
+      // In the background the app sends by itself (driverTracking.js). This
+      // page is paused there and would only repeat an old position.
+      if (native && document.visibilityState !== 'visible') return;
+
+      const c = fresh || coordsRef.current;
 
       if (!c) return;
 
@@ -1024,9 +1057,23 @@ export default function DriverPage() {
 
     tick();
 
-    const id = setInterval(tick, PING_MS);
+    const id = setInterval(() => tick(), native ? NATIVE_PING_MS : PING_MS);
 
-    return () => { stop = true; clearInterval(id); };
+    // Back from Google Maps: show the customer the new position right away.
+    const onReturn = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const fresh = await getCurrentPositionOnce({ maximumAge: 0 });
+        if (!stop) tick(fresh);
+      } catch { /* the normal ping carries on */ }
+    };
+    document.addEventListener('visibilitychange', onReturn);
+
+    return () => {
+      stop = true;
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onReturn);
+    };
 
   }, [online, hasActiveDelivery, driverApproved, activeRide, refreshProfile]);
 
@@ -1229,14 +1276,14 @@ export default function DriverPage() {
 
     ].filter(Boolean);
 
-    if (here && activeRide.pickupLat != null && activeRide.driverRideStatus !== 'started') {
+    const next = activeRide.driverRideStatus === 'started'
+      ? { lat: activeRide.dropoffLat, lng: activeRide.dropoffLng }
+      : { lat: activeRide.pickupLat, lng: activeRide.pickupLng };
 
-      line = [here, { lat: activeRide.pickupLat, lng: activeRide.pickupLng }];
-
+    if (here && next.lat != null) {
+      line = [here, next];
       routeFrom = here;
-
-      routeTo = { lat: activeRide.pickupLat, lng: activeRide.pickupLng };
-
+      routeTo = next;
     }
 
   } else {
@@ -1482,6 +1529,8 @@ export default function DriverPage() {
 
                 fallbackLine={line}
 
+                onRoad={setRoad}
+
                 legend={mapLegend}
 
                 height="clamp(250px, 42svh, 420px)"
@@ -1512,7 +1561,7 @@ export default function DriverPage() {
 
 
 
-              {activeRide && !clientFarAway && clientDist != null && (
+              {activeRide && activeRide.driverRideStatus !== 'started' && !clientFarAway && clientDist != null && (
 
                 <div className="absolute top-3 end-3 z-[400] pointer-events-none">
 
@@ -1520,7 +1569,7 @@ export default function DriverPage() {
 
                     <div className="text-[10px] font-bold text-brand-grey uppercase">{tr('To client')}</div>
 
-                    <div className="font-black text-brand-black">{tr('{toFixed} km · ~{clientDist} min', { toFixed: clientDist.toFixed(1), clientDist: etaMinutes(clientDist) })}</div>
+                    <div className="font-black text-brand-black">{tr('{toFixed} km · ~{clientDist} min', { toFixed: (road?.distanceKm ?? clientDist).toFixed(1), clientDist: road?.durationMin ?? etaMinutes(clientDist) })}</div>
 
                   </div>
 
@@ -1556,6 +1605,8 @@ export default function DriverPage() {
                 ride={activeRide}
 
                 here={here}
+
+                road={road}
 
                 busyCode={busyCode}
 

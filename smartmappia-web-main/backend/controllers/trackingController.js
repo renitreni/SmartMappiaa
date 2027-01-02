@@ -49,10 +49,14 @@ async function getTracking(req, res) {
           // or packing stage in front of it, so the road leg is the whole
           // wait. Flooring it the way deliveries are would advertise 45
           // minutes for a 20-minute airport run.
-          liveEtaMinutes = await travelEtaMinutes(fix, {
-            lat: booking.pickup_lat,
-            lng: booking.pickup_lng,
-          });
+          const started = booking.driver_ride_status === 'started';
+          liveEtaMinutes = await travelEtaMinutes(
+            fix,
+            started
+              ? { lat: booking.dropoff_lat, lng: booking.dropoff_lng }
+              : { lat: booking.pickup_lat, lng: booking.pickup_lng },
+            { trip: bookingCode }
+          );
         }
       }
     }
